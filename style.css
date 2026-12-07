@@ -1,0 +1,194 @@
+:root{
+  --bg:#0d1117; --panel:#161b22; --border:#30363d;
+  --text:#e6edf3; --muted:#8b949e;
+  --accent:#2f81f7; --accent-hover:#388bfd;
+  --green:#3fb950; --red:#f85149;
+  --admin-bg:#0f1f16; --admin-border:#238636; --admin-text:#7ee787;
+  --radius:10px;
+}
+/* Tema (data-theme diatur dari pemilih tema) */
+:root[data-theme="light"]{
+  --bg:#ffffff; --panel:#f6f8fa; --border:#d0d7de;
+  --text:#1f2328; --muted:#59636e;
+  --accent:#0969da; --accent-hover:#0550ae;
+  --admin-bg:#eaf5ec; --admin-border:#1a7f37; --admin-text:#1a7f37;
+}
+:root[data-theme="paper"]{
+  --bg:#faf4e6; --panel:#fffdf6; --border:#e2d5b8;
+  --text:#3d3220; --muted:#8a7a5c;
+  --accent:#9a6b1f; --accent-hover:#7d5514;
+  --admin-bg:#eef3e0; --admin-border:#6b8f3e; --admin-text:#4c6b24;
+}
+:root[data-theme="forest"]{
+  --bg:#0c1710; --panel:#14231a; --border:#2c4634;
+  --text:#e4f1e7; --muted:#93b39c;
+  --accent:#3fb27f; --accent-hover:#57c48f;
+  --admin-bg:#12291a; --admin-border:#2ea043; --admin-text:#7ee2a0;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:16px;line-height:1.55;overflow-x:clip}
+a{color:var(--accent);text-decoration:none}
+button,a{-webkit-tap-highlight-color:transparent}
+.hidden{display:none!important}
+[hidden]{display:none!important}
+.muted{color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* Ikon SVG — satu ukuran & ketebalan garis */
+.icon{width:18px;height:18px;flex:0 0 auto;display:block}
+.icon-sm{width:15px;height:15px}
+.icon-lg{width:26px;height:26px}
+.icon-social{width:24px;height:24px}
+
+/* Halaman satu kolom, gaya link-in-bio */
+.page{width:100%;max-width:600px;margin:0 auto;padding:18px 16px 36px}
+.top-actions{display:flex;justify-content:flex-end;align-items:flex-start;gap:10px;min-height:44px}
+
+/* Pemilih tema */
+.theme-wrap{position:relative}
+.theme-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;
+  min-width:200px;background:var(--panel);border:1px solid var(--border);border-radius:10px;
+  padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.theme-option{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;
+  padding:8px 10px;border:none;border-radius:7px;background:none;color:var(--text);
+  font:inherit;font-size:.92rem;cursor:pointer;text-align:left}
+.theme-option:hover{background:var(--bg)}
+.theme-option .swatches{display:flex;flex:0 0 auto}
+.theme-option .swatch{width:14px;height:14px;border-radius:50%;border:1px solid var(--border);margin-left:-5px}
+.theme-option .swatch:first-child{margin-left:0}
+.theme-option .theme-check{margin-left:auto;color:var(--accent);visibility:hidden}
+.theme-option.active .theme-check{visibility:visible}
+
+/* Tombol — target sentuh minimum 44px */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+  border:1px solid var(--border);background:var(--panel);color:var(--text);
+  padding:9px 16px;border-radius:8px;font-size:.92rem;font-weight:500;
+  cursor:pointer;touch-action:manipulation;text-align:center}
+.btn:hover{border-color:#8b949e;text-decoration:none}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn-danger{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.btn-danger-ghost{color:var(--red);background:transparent}
+.btn-danger-ghost:hover{border-color:var(--red)}
+.btn-admin{color:var(--muted);background:transparent}
+.btn-admin:hover{color:var(--text);border-color:#8b949e}
+.btn-admin.unlocked{color:var(--green);border-color:var(--green)}
+.btn-icon{width:44px;height:44px;padding:0;border-radius:10px}
+.btn-sm{min-height:40px;padding:7px 12px;font-size:.86rem}
+.btn-block{width:100%}
+
+/* Admin bar */
+.admin-bar{background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:var(--radius);
+  padding:12px;display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.admin-badge{display:inline-flex;align-items:center;gap:7px;font-size:.87rem;color:var(--admin-text)}
+.admin-bar-actions{display:flex;gap:8px;flex-wrap:wrap}
+.admin-bar .btn-ghost{background:transparent}
+
+/* Profil */
+.profile{text-align:center;padding:30px 8px 26px}
+.profile h1{font-size:1.65rem;font-weight:700;letter-spacing:-.01em;line-height:1.2;margin:0;overflow-wrap:break-word}
+.profile-photo{width:96px;height:96px;margin:16px auto 0;border-radius:50%;overflow:hidden;
+  border:1px solid var(--border);background:var(--panel);display:grid;place-items:center;
+  font-weight:650;font-size:1.45rem;color:var(--muted)}
+.profile-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.profile-role{margin:7px 0 0;font-size:.98rem}
+.profile-bio{margin:8px auto 0;color:var(--muted);font-size:.92rem;max-width:440px}
+
+/* Daftar repository — baris link penuh */
+.repo-list{display:flex;flex-direction:column;gap:12px}
+.repo-item{min-width:0}
+.repo-item.is-hidden-card{opacity:.55}
+.repo-link{display:flex;align-items:center;gap:14px;padding:12px 14px;
+  border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);color:var(--text)}
+.repo-link:hover{border-color:#8b949e;text-decoration:none}
+.repo-item.featured .repo-link{border-color:var(--accent)}
+.repo-thumb{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;
+  border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--muted)}
+.repo-text{flex:1;min-width:0}
+.repo-title{display:block;font-size:.98rem;font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.repo-meta{display:block;margin-top:2px;color:var(--muted);font-size:.83rem;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:0}
+.repo-arrow{flex:0 0 auto;color:var(--muted)}
+.repo-hidden-tag{display:inline-flex;align-items:center;gap:5px}
+.repo-actions{display:flex;gap:8px;padding:8px 2px 0}
+.repo-actions .btn{flex:1}
+.empty-state{text-align:center;color:var(--muted);padding:40px 16px;
+  border:1px dashed var(--border);border-radius:var(--radius)}
+
+/* Footer & sosial */
+.page-footer{margin-top:30px;text-align:center}
+.social-row{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}
+.social-row a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--muted)}
+.social-row a:hover{color:var(--text);text-decoration:none}
+.footer-note{margin:6px 0 0;color:var(--muted);font-size:.83rem}
+
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(1,4,9,.7);z-index:100;
+  display:grid;place-items:center;padding:16px}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  padding:26px;width:100%;max-width:520px;max-height:92dvh;overflow-y:auto;position:relative;
+  -webkit-overflow-scrolling:touch}
+.modal-small{max-width:360px}
+.modal h3{margin:0 0 6px;font-size:1.15rem;font-weight:650;padding-right:32px}
+.modal-close{position:absolute;top:6px;right:6px;width:44px;height:44px;background:none;border:none;
+  color:var(--muted);cursor:pointer;display:grid;place-items:center;border-radius:8px}
+.modal-close:hover{color:var(--text)}
+.pin-icon{width:48px;height:48px;margin:0 auto 14px;display:grid;place-items:center;
+  border:1px solid var(--border);border-radius:10px;color:var(--muted)}
+.modal-small h3,.modal-small p{text-align:center}
+.modal label{display:block;font-size:.88rem;font-weight:500;margin:16px 0 0}
+.modal input:not([type=checkbox]):not([type=hidden]),.modal textarea{
+  width:100%;margin-top:6px;background:var(--bg);border:1px solid var(--border);border-radius:8px;
+  color:var(--text);padding:11px 12px;min-height:46px;font-size:16px;font-family:inherit;outline:none}
+.modal textarea{min-height:0;resize:vertical}
+.modal input:focus,.modal textarea:focus{border-color:var(--accent)}
+.form-sub{margin:26px 0 0;font-size:.78rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-checks{display:flex;gap:10px 24px;margin-top:18px;flex-wrap:wrap}
+.check{display:flex!important;align-items:center;gap:8px;margin:0!important;cursor:pointer;min-height:44px;font-weight:400!important}
+.check input{width:19px;height:19px;accent-color:var(--accent);flex:0 0 auto;margin:0}
+.form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+.modal-small .form-actions{justify-content:center}
+#pinInput{text-align:center;font-size:1.2rem;letter-spacing:.3em;margin:18px 0 12px}
+.form-error{color:var(--red);font-size:.87rem;margin:8px 0 0;text-align:left}
+.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  background:var(--panel);border:1px solid var(--border);color:var(--text);
+  padding:12px 18px;border-radius:8px;font-size:.9rem;z-index:200;
+  max-width:min(92vw,520px);text-align:center}
+::selection{background:rgba(47,129,247,.35)}
+
+/* ================= MOBILE ================= */
+@media(max-width:700px){
+  .page{padding:14px 14px 32px}
+  .profile{padding:22px 4px 22px}
+  .admin-bar-actions{display:grid;grid-template-columns:1fr 1fr}
+  .admin-bar-actions .btn,.admin-bar-actions label.btn{min-height:46px;width:100%}
+  .form-row{grid-template-columns:1fr}
+  .form-actions .btn{flex:1;min-height:50px}
+  .toast{left:16px;right:16px;transform:none;max-width:none}
+}
+
+/* ================= MOBILE KECIL (≤480px) ================= */
+@media(max-width:480px){
+  .repo-link{gap:12px;padding:11px 12px}
+  .repo-thumb{width:42px;height:42px;flex-basis:42px}
+  .repo-actions{display:grid;grid-template-columns:1fr 1fr}
+  .repo-actions .btn:last-child{grid-column:1/-1}
+  /* Modal jadi bottom-sheet */
+  .modal-backdrop{padding:0;align-items:end}
+  .modal{max-width:100%;border-radius:14px 14px 0 0;border-bottom:none;
+    padding:24px 18px calc(18px + env(safe-area-inset-bottom))}
+  .empty-state{padding:32px 16px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}

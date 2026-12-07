@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <title>Portofolio — Repository</title>
+  <meta name="description" content="Daftar repository GitHub." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e6edf3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='24' height='24' fill='%23161b22' stroke='none'/%3E%3Cpath d='M8 7l-5 5 5 5M16 7l5 5-5 5'/%3E%3C/svg%3E" />
+  <script>
+    // Terapkan tema tersimpan sebelum halaman digambar agar tidak berkedip.
+    try {
+      var savedTheme = localStorage.getItem("portfolio_theme_v1");
+      if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+    } catch (e) { /* abaikan */ }
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page">
+
+    <div class="top-actions">
+      <div class="theme-wrap">
+        <button id="themeBtn" class="btn btn-admin btn-icon" type="button" aria-label="Pilih tema" title="Tema" aria-haspopup="menu" aria-expanded="false">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18v-18Z" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <div id="themeMenu" class="theme-menu hidden" role="menu" aria-label="Pilih tema"></div>
+      </div>
+      <button id="adminBtn" class="btn btn-admin btn-icon" type="button" aria-label="Admin" title="Admin">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.4" fill="currentColor" stroke="none"/></svg>
+      </button>
+    </div>
+
+    <!-- Admin bar (muncul setelah PIN benar) -->
+    <div id="adminBar" class="admin-bar hidden" role="region" aria-label="Panel admin">
+      <span class="admin-badge">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        Mode admin aktif. Perubahan tersimpan di perangkat ini.
+      </span>
+      <div class="admin-bar-actions">
+        <button id="addRepoBtn" class="btn btn-sm btn-primary" type="button">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Tambah repository
+        </button>
+        <button id="profileBtn" class="btn btn-sm btn-ghost" type="button">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+          Edit profil
+        </button>
+        <button id="exportBtn" class="btn btn-sm btn-ghost" type="button" title="Unduh data.js, lalu commit ke GitHub Pages agar perubahan tampil untuk semua pengunjung">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          Unduh data.js
+        </button>
+        <label class="btn btn-sm btn-ghost" title="Impor data JSON">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0 4 4m-4-4L8 7"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          Impor JSON
+          <input id="importInput" type="file" accept=".json,application/json" hidden />
+        </label>
+        <button id="resetBtn" class="btn btn-sm btn-danger-ghost" type="button">Reset</button>
+        <button id="logoutBtn" class="btn btn-sm btn-ghost" type="button">Keluar</button>
+      </div>
+    </div>
+
+    <!-- Profil -->
+    <header class="profile">
+      <h1 id="profileName">Nama Kamu</h1>
+      <div class="profile-photo" aria-hidden="true">
+        <img id="profilePhoto" alt="" hidden />
+        <span id="profileInitials">NK</span>
+      </div>
+      <p id="profileRole" class="profile-role"></p>
+      <p id="profileBio" class="profile-bio"></p>
+    </header>
+
+    <!-- Daftar repository -->
+    <main>
+      <div id="repoList" class="repo-list"></div>
+      <p id="emptyState" class="empty-state hidden">Belum ada repository yang ditampilkan.</p>
+    </main>
+
+    <!-- Sosial & footer -->
+    <footer class="page-footer">
+      <div id="socialRow" class="social-row"></div>
+      <p class="footer-note">© <span id="year"></span> <span id="footerName">Nama Kamu</span></p>
+    </footer>
+  </div>
+
+  <!-- ===== MODAL: PIN ADMIN ===== -->
+  <div id="pinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+    <div class="modal modal-small">
+      <button class="modal-close" data-close="pinModal" type="button" aria-label="Tutup">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="pin-icon" aria-hidden="true">
+        <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.4" fill="currentColor" stroke="none"/></svg>
+      </div>
+      <h3 id="pinTitle">Masuk admin</h3>
+      <p class="muted">Masukkan PIN untuk mengelola daftar repository.</p>
+      <form id="pinForm">
+        <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" maxlength="12" aria-label="PIN admin" />
+        <p id="pinError" class="form-error hidden">PIN salah.</p>
+        <button class="btn btn-primary btn-block" type="submit">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: FORM REPO ===== -->
+  <div id="repoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="repoFormTitle">
+    <div class="modal">
+      <button class="modal-close" data-close="repoModal" type="button" aria-label="Tutup">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <h3 id="repoFormTitle">Tambah repository</h3>
+      <form id="repoForm">
+        <input type="hidden" id="repoId" />
+        <label>Nama repository *
+          <input id="repoTitle" required placeholder="contoh: portfolio-website" />
+        </label>
+        <label>URL GitHub *
+          <input id="repoUrl" required type="url" placeholder="https://github.com/username/repo" />
+        </label>
+        <label>Deskripsi
+          <textarea id="repoDesc" rows="3" placeholder="Deskripsi singkat repository"></textarea>
+        </label>
+        <div class="form-row">
+          <label>Bahasa
+            <input id="repoLang" placeholder="JavaScript" list="langList" />
+            <datalist id="langList">
+              <option value="JavaScript"></option><option value="TypeScript"></option><option value="Python"></option>
+              <option value="HTML"></option><option value="CSS"></option><option value="Go"></option>
+              <option value="Rust"></option><option value="Java"></option><option value="PHP"></option><option value="Laravel"></option>
+            </datalist>
+          </label>
+          <label>Tag
+            <input id="repoTags" placeholder="web, api (pisahkan dengan koma)" />
+          </label>
+        </div>
+        <div class="form-checks">
+          <label class="check"><input id="repoFeatured" type="checkbox" /> Tandai sebagai unggulan</label>
+          <label class="check"><input id="repoVisible" type="checkbox" checked /> Tampilkan ke pengunjung</label>
+        </div>
+        <p id="repoFormError" class="form-error hidden"></p>
+        <div class="form-actions">
+          <button class="btn btn-ghost" type="button" data-close="repoModal">Batal</button>
+          <button class="btn btn-primary" type="submit">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: EDIT PROFIL ===== -->
+  <div id="profileModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profileFormTitle">
+    <div class="modal">
+      <button class="modal-close" data-close="profileModal" type="button" aria-label="Tutup">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <h3 id="profileFormTitle">Edit profil</h3>
+      <form id="profileForm">
+        <div class="form-row">
+          <label>Nama *
+            <input id="pfName" required placeholder="Nama Kamu" />
+          </label>
+          <label>Inisial
+            <input id="pfInitials" maxlength="3" placeholder="NK" />
+          </label>
+        </div>
+        <label>Peran
+          <input id="pfRole" placeholder="Pengembang perangkat lunak" />
+        </label>
+        <label>Bio
+          <textarea id="pfBio" rows="3"></textarea>
+        </label>
+        <label>URL foto profil
+          <input id="pfPhoto" type="url" placeholder="https://.../foto.jpg (kosongkan untuk inisial)" />
+        </label>
+        <p class="form-sub">Media sosial &amp; kontak</p>
+        <label>Email
+          <input id="pfEmail" type="email" placeholder="nama@email.com" />
+        </label>
+        <label>GitHub
+          <input id="pfGithub" type="url" placeholder="https://github.com/username" />
+        </label>
+        <div class="form-row">
+          <label>Instagram
+            <input id="pfInstagram" type="url" placeholder="https://instagram.com/username" />
+          </label>
+          <label>TikTok
+            <input id="pfTiktok" type="url" placeholder="https://tiktok.com/@username" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>YouTube
+            <input id="pfYoutube" type="url" placeholder="https://youtube.com/@channel" />
+          </label>
+          <label>LinkedIn
+            <input id="pfLinkedin" type="url" placeholder="https://linkedin.com/in/username" />
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-ghost" type="button" data-close="profileModal">Batal</button>
+          <button class="btn btn-primary" type="submit">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: KONFIRMASI ===== -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal modal-small">
+      <h3 id="confirmTitle">Hapus repository?</h3>
+      <p id="confirmText" class="muted"></p>
+      <div class="form-actions">
+        <button id="confirmCancel" class="btn btn-ghost" type="button">Batal</button>
+        <button id="confirmOk" class="btn btn-danger" type="button">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
