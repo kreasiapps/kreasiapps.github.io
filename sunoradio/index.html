@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="id" class="dark" data-theme="violet">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUNO Radio — Pemutar Lagu</title>
+  <link rel="icon" href="data:," />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+      overflow-x: hidden;
+    }
+
+    /* Animasi equalizer bar untuk lagu yang sedang diputar */
+    @keyframes eq-bounce {
+      0%, 100% { height: 20%; }
+      50% { height: 100%; }
+    }
+    .eq-bar {
+      animation: eq-bounce 1s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.1s; }
+
+    /* Custom scrollbar untuk panel admin */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #18181b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3f3f46;
+      border-radius: 9999px;
+    }
+
+    /* Tema tampilan (diganti admin di panel). Kelas warna ungu bawaan
+       Tailwind di seluruh markup dipetakan ulang ke variabel tema ini. */
+    :root {
+      --accent-solid: #7c3aed;
+      --accent-bright: #a78bfa;
+      --accent-hover: #8b5cf6;
+      --accent-soft: rgba(139, 92, 246, 0.3);
+      --accent-10: rgba(124, 58, 237, 0.10);
+      --accent-15: rgba(124, 58, 237, 0.15);
+      --accent-20: rgba(124, 58, 237, 0.20);
+      --accent-30: rgba(124, 58, 237, 0.30);
+      --accent-border: rgba(167, 139, 250, 0.45);
+      --accent-2: #d946ef;
+      --glow: rgba(124, 58, 237, 0.13);
+      --page-bg: radial-gradient(1000px 620px at 50% -10%, rgba(124, 58, 237, 0.16), transparent 62%), #09090b;
+      --font-display: inherit;
+    }
+    html[data-theme="maroon"] {
+      --accent-solid: #e11d48;
+      --accent-bright: #fb7185;
+      --accent-hover: #f43f5e;
+      --accent-soft: rgba(244, 63, 94, 0.32);
+      --accent-10: rgba(225, 29, 72, 0.12);
+      --accent-15: rgba(225, 29, 72, 0.16);
+      --accent-20: rgba(225, 29, 72, 0.22);
+      --accent-30: rgba(225, 29, 72, 0.30);
+      --accent-border: rgba(251, 113, 133, 0.45);
+      --accent-2: #fb923c;
+      --glow: rgba(225, 29, 72, 0.20);
+      --page-bg: radial-gradient(1100px 700px at 50% -12%, rgba(136, 19, 55, 0.5), transparent 62%), radial-gradient(800px 500px at 85% 110%, rgba(225, 29, 72, 0.14), transparent 60%), #0d0307;
+      --font-display: 'Playfair Display', Georgia, serif;
+    }
+    html[data-theme="ocean"] {
+      --accent-solid: #0284c7;
+      --accent-bright: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(14, 165, 233, 0.30);
+      --accent-10: rgba(2, 132, 199, 0.10);
+      --accent-15: rgba(2, 132, 199, 0.15);
+      --accent-20: rgba(2, 132, 199, 0.22);
+      --accent-30: rgba(2, 132, 199, 0.30);
+      --accent-border: rgba(56, 189, 248, 0.45);
+      --accent-2: #22d3ee;
+      --glow: rgba(14, 165, 233, 0.18);
+      --page-bg: radial-gradient(1000px 620px at 50% -10%, rgba(2, 132, 199, 0.34), transparent 62%), #040b12;
+      --font-display: inherit;
+    }
+    html[data-theme="emerald"] {
+      --accent-solid: #059669;
+      --accent-bright: #34d399;
+      --accent-hover: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.28);
+      --accent-10: rgba(5, 150, 105, 0.10);
+      --accent-15: rgba(5, 150, 105, 0.15);
+      --accent-20: rgba(5, 150, 105, 0.22);
+      --accent-30: rgba(5, 150, 105, 0.30);
+      --accent-border: rgba(52, 211, 153, 0.45);
+      --accent-2: #2dd4bf;
+      --glow: rgba(16, 185, 129, 0.16);
+      --page-bg: radial-gradient(1000px 620px at 50% -10%, rgba(5, 150, 105, 0.30), transparent 62%), #03100a;
+      --font-display: inherit;
+    }
+
+    body { background: var(--page-bg) !important; }
+    ::selection { background-color: var(--accent-soft) !important; }
+    h1, h2 { font-family: var(--font-display); }
+    #ambient-glow { background-color: var(--glow) !important; }
+    #progress-bar { background-image: linear-gradient(90deg, var(--accent-solid), var(--accent-2)) !important; }
+    .bg-violet-400 { background-color: var(--accent-bright) !important; }
+    .bg-violet-500 { background-color: var(--accent-bright) !important; }
+    .bg-violet-500\/20 { background-color: var(--accent-20) !important; }
+    .bg-violet-500\/30 { background-color: var(--accent-30) !important; }
+    .bg-violet-600 { background-color: var(--accent-solid) !important; }
+    .bg-violet-600\/10 { background-color: var(--accent-10) !important; }
+    .bg-violet-600\/15 { background-color: var(--accent-15) !important; }
+    .bg-violet-600\/20 { background-color: var(--accent-20) !important; }
+    .hover\:bg-violet-500:hover { background-color: var(--accent-hover) !important; }
+    .hover\:bg-violet-600:hover { background-color: var(--accent-solid) !important; }
+    .hover\:bg-violet-600\/30:hover { background-color: var(--accent-30) !important; }
+    .text-violet-300 { color: var(--accent-bright) !important; }
+    .text-violet-400 { color: var(--accent-bright) !important; }
+    .border-violet-500\/30 { border-color: var(--accent-border) !important; }
+    .border-violet-500\/40 { border-color: var(--accent-border) !important; }
+    .border-violet-500\/50 { border-color: var(--accent-border) !important; }
+    .focus\:border-violet-500:focus { border-color: var(--accent-bright) !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-zinc-950 text-zinc-100 selection:bg-violet-500/30">
+
+  <!-- Ambient Background Glow -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div id="ambient-glow" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-violet-600/10 rounded-full blur-[120px]"></div>
+  </div>
+
+  <!-- Header Minimalis (Hanya Info Playlist Aktif & Tombol Admin Tersembunyi/Discreet) -->
+  <header class="relative z-10 w-full px-6 py-5 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <span class="relative flex h-2.5 w-2.5">
+        <span id="live-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-violet-500"></span>
+      </span>
+      <span class="text-xs font-medium tracking-widest uppercase text-zinc-400">
+        <span id="site-name">SUNO Radio</span> &bull; <span id="header-playlist-name" class="text-zinc-200">Chill Vibes</span>
+      </span>
+    </div>
+
+    <!-- Tombol Admin (Discreet) -->
+    <button
+      id="btn-open-admin"
+      title="Panel Admin"
+      class="p-2.5 rounded-full text-zinc-600 hover:text-zinc-200 hover:bg-zinc-900/80 transition-colors focus:outline-none"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- TAMPILAN UTAMA PENDENGAR (Read-Only, Tanpa Tombol Kontrol) -->
+  <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-6 py-8 w-full max-w-2xl mx-auto text-center select-none pointer-events-none">
+    
+    <!-- Track Sebelumnya (Telah Diputar) -->
+    <div class="w-full mb-8 opacity-40 transition-all duration-500">
+      <p class="text-[11px] font-semibold tracking-widest uppercase text-zinc-500 mb-1">Telah Diputar</p>
+      <p id="prev-track-title" class="text-base sm:text-lg font-medium text-zinc-300 truncate">-</p>
+    </div>
+
+    <!-- Track Saat Ini (Sedang Diputar) -->
+    <div class="w-full py-8 px-6 rounded-3xl bg-zinc-900/40 border border-zinc-800/60 backdrop-blur-md shadow-2xl transition-all duration-500">
+      <div class="flex items-center justify-center gap-2 mb-3">
+        <!-- Equalizer animasi -->
+        <div id="eq-container" class="flex items-end gap-1 h-4">
+          <span class="eq-bar w-1 bg-violet-400 rounded-full h-full"></span>
+          <span class="eq-bar w-1 bg-violet-400 rounded-full h-full"></span>
+          <span class="eq-bar w-1 bg-violet-400 rounded-full h-full"></span>
+          <span class="eq-bar w-1 bg-violet-400 rounded-full h-full"></span>
+        </div>
+        <span class="text-xs font-semibold tracking-widest uppercase text-violet-400">Sedang Diputar</span>
+      </div>
+
+      <h1 id="curr-track-title" class="text-2xl sm:text-4xl font-bold text-white tracking-tight leading-tight mb-2 break-words">
+        Memuat Lagu...
+      </h1>
+      <p id="curr-track-artist" class="text-sm sm:text-base text-zinc-400 font-normal mb-6">
+        Suno AI
+      </p>
+
+      <!-- Progress Bar Pasif (Tidak bisa diklik pendengar) -->
+      <div class="w-full max-w-md mx-auto">
+        <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-violet-500 to-fuchsia-500 w-0 transition-all duration-300 rounded-full"></div>
+        </div>
+        <div class="flex justify-between text-[11px] text-zinc-500 mt-2 font-mono">
+          <span id="time-current">0:00</span>
+          <span id="time-duration">0:00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Track Selanjutnya (Akan Diputar) -->
+    <div class="w-full mt-8 opacity-40 transition-all duration-500">
+      <p class="text-[11px] font-semibold tracking-widest uppercase text-zinc-500 mb-1">Akan Diputar</p>
+      <p id="next-track-title" class="text-base sm:text-lg font-medium text-zinc-300 truncate">-</p>
+    </div>
+
+  </main>
+
+  <!-- Footer Minimalis -->
+  <footer class="relative z-10 w-full px-6 py-4 text-center text-xs text-zinc-600">
+    <span id="site-footer">SUNO Radio by Budijoi</span>
+  </footer>
+
+  <!-- Overlay Awal jika Browser Memblokir Autoplay Audio -->
+  <div id="autoplay-overlay" class="fixed inset-0 z-40 bg-zinc-950/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center cursor-pointer transition-opacity duration-300">
+    <div class="w-16 h-16 rounded-full bg-violet-500/20 border border-violet-500/40 flex items-center justify-center mb-4 animate-pulse">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-violet-400 ml-1" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M8 5v14l11-7z"/>
+      </svg>
+    </div>
+    <h2 class="text-xl font-semibold text-white mb-1">Ketuk di mana saja untuk mulai mendengarkan</h2>
+    <p class="text-sm text-zinc-400">Browser memerlukan interaksi pertama untuk memutar audio</p>
+  </div>
+
+  <!-- MODAL LOGIN ADMIN (PIN) -->
+  <div id="pin-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl">
+      <h3 class="text-lg font-semibold text-white mb-1">Akses Admin</h3>
+      <p class="text-xs text-zinc-400 mb-4">Masukkan PIN untuk mengelola playlist &amp; lagu.</p>
+      <input
+        id="pin-input"
+        type="password"
+        inputmode="numeric"
+        autocomplete="off"
+        maxlength="12"
+        placeholder="Masukkan PIN..."
+        class="w-full px-4 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-white text-center tracking-widest font-mono focus:outline-none focus:border-violet-500 mb-3"
+      />
+      <p id="pin-error" class="text-xs text-rose-400 text-center mb-3 hidden">PIN salah. Silakan coba lagi.</p>
+      <div class="flex gap-2">
+        <button id="btn-pin-cancel" class="flex-1 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-medium text-zinc-300 transition">Batal</button>
+        <button id="btn-pin-submit" class="flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-medium text-white transition">Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PANEL ADMIN -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-4xl max-h-[90vh] bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      
+      <!-- Header Admin -->
+      <div class="px-6 py-4 border-b border-zinc-800 flex items-center justify-between bg-zinc-900/90">
+        <div>
+          <h2 class="text-lg font-bold text-white">Panel Admin Suno</h2>
+          <p class="text-xs text-zinc-400">Kelola playlist, tambah/edit/hapus lagu, dan kontrol pemutaran</p>
+        </div>
+        <button id="btn-close-admin" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Konten Admin (Scrollable) -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-6">
+        
+        <!-- Kontrol Pemutaran Khusus Admin -->
+        <div class="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 flex flex-wrap items-center justify-between gap-4">
+          <div class="min-w-0">
+            <p class="text-xs text-zinc-500 uppercase tracking-wider font-semibold">Kontrol Siaran</p>
+            <p id="admin-now-playing" class="text-sm font-medium text-white truncate">-</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="admin-prev" class="p-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white transition" title="Sebelumnya">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            <button id="admin-play-pause" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium transition">
+              Play / Pause
+            </button>
+            <button id="admin-next" class="p-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white transition" title="Selanjutnya">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pengaturan Web, Server, Tema & PIN -->
+        <div class="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-4">
+          <div>
+            <label for="site-name-input" class="text-xs text-zinc-500 uppercase tracking-wider font-semibold block mb-2">Nama Web</label>
+            <input id="site-name-input" type="text" maxlength="60" placeholder="SUNO Radio" class="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-sm text-white focus:outline-none focus:border-violet-500" />
+          </div>
+          <div>
+            <label for="server-base-input" class="text-xs text-zinc-500 uppercase tracking-wider font-semibold block mb-2">Server BudijoiSuno</label>
+            <p class="text-xs text-zinc-500 mb-2">Link lagu <span class="font-mono text-zinc-300">suno.com/song/…</span> akan diubah menjadi <span class="font-mono text-zinc-300">…/api/audio/&lt;id&gt;</span> di server ini.</p>
+            <div class="flex gap-2">
+              <input id="server-base-input" type="url" placeholder="https://joi.stb.biz.id" class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-sm text-white focus:outline-none focus:border-violet-500" />
+              <button id="btn-save-server" class="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-xs font-medium text-white shrink-0">Simpan</button>
+            </div>
+            <p class="text-[11px] text-zinc-500 mt-1.5">Tombol Simpan menyimpan nama web &amp; server di atas.</p>
+          </div>
+          <div>
+            <label for="theme-select" class="text-xs text-zinc-500 uppercase tracking-wider font-semibold block mb-2">Tema Tampilan</label>
+            <select id="theme-select" class="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-sm text-white focus:outline-none focus:border-violet-500">
+              <option value="violet">Ungu Gelap (Default)</option>
+              <option value="maroon">Merah Marun</option>
+              <option value="ocean">Samudra Biru</option>
+              <option value="emerald">Zamrud</option>
+            </select>
+          </div>
+          <div>
+            <span class="text-xs text-zinc-500 uppercase tracking-wider font-semibold block mb-2">PIN Admin Baru</span>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="new-pin-input" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" placeholder="PIN baru (6–12 digit)" class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-sm text-white focus:outline-none focus:border-violet-500" />
+              <input id="confirm-pin-input" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" placeholder="Konfirmasi PIN baru" class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-sm text-white focus:outline-none focus:border-violet-500" />
+              <button id="btn-change-pin" class="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-xs font-medium text-white shrink-0">Ubah PIN</button>
+            </div>
+            <p class="text-[11px] text-zinc-500 mt-2">PIN disimpan sebagai hash — tidak tertulis di source. Gunakan minimal 6 digit agar lebih aman. Jangan lupa PIN barunya.</p>
+          </div>
+          <div>
+            <button id="btn-export-html" class="w-full py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-zinc-200 transition">Unduh HTML untuk Server</button>
+            <p class="text-[11px] text-zinc-500 mt-2">File HTML hasil unduhan berisi playlist saat ini — upload file itu ke server untuk mengganti playlist yang didengar semua pengunjung.</p>
+          </div>
+        </div>
+
+        <!-- Grid: Manajemen Playlist & Manajemen Lagu -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          <!-- Kolom Kiri: Daftar Playlist -->
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-zinc-200 uppercase tracking-wider">Playlist</h3>
+              <button id="btn-add-playlist" class="text-xs px-2.5 py-1.5 rounded-lg bg-violet-600/20 text-violet-400 hover:bg-violet-600/30 font-medium transition">
+                + Tambah
+              </button>
+            </div>
+
+            <!-- Form Tambah/Edit Playlist (Inline) -->
+            <div id="playlist-form" class="hidden p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2">
+              <input id="playlist-name-input" type="text" placeholder="Nama Playlist..." class="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-sm text-white focus:outline-none focus:border-violet-500" />
+              <div class="flex gap-2">
+                <button id="btn-save-playlist" class="flex-1 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-xs font-medium text-white">Simpan</button>
+                <button id="btn-cancel-playlist" class="flex-1 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-zinc-300">Batal</button>
+              </div>
+            </div>
+
+            <div id="admin-playlist-list" class="space-y-2">
+              <!-- Diisi via JS -->
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Daftar Lagu dalam Playlist Terpilih -->
+          <div class="md:col-span-2 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-zinc-200 uppercase tracking-wider">
+                Lagu di <span id="selected-playlist-label" class="text-violet-400">-</span>
+              </h3>
+              <button id="btn-add-track" class="text-xs px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-medium transition">
+                + Tambah Lagu Suno
+              </button>
+            </div>
+
+            <!-- Form Tambah/Edit Lagu -->
+            <div id="track-form" class="hidden p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-3">
+              <h4 id="track-form-title" class="text-sm font-semibold text-white">Tambah Lagu Baru</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input id="track-title-input" type="text" placeholder="Judul Lagu (misal: Midnight Neon)" class="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-sm text-white focus:outline-none focus:border-violet-500" />
+                <input id="track-artist-input" type="text" placeholder="Style / Prompt Suno (misal: Synthwave)" class="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-sm text-white focus:outline-none focus:border-violet-500" />
+              </div>
+              <input id="track-url-input" type="url" placeholder="URL Audio (.mp3 / CDN / link suno.com/song/...)" class="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-sm text-white focus:outline-none focus:border-violet-500" />
+              <p class="text-[11px] text-zinc-500 -mt-1">Tempel link <span class="font-mono text-zinc-400">suno.com/song/…</span> — judul &amp; artis akan terisi otomatis.</p>
+              <div class="flex gap-2 justify-end">
+                <button id="btn-cancel-track" class="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-zinc-300">Batal</button>
+                <button id="btn-save-track" class="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-xs font-medium text-white">Simpan Lagu</button>
+              </div>
+            </div>
+
+            <div id="admin-track-list" class="space-y-2">
+              <!-- Diisi via JS -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Toast Notifikasi Admin -->
+      <div id="admin-toast" class="hidden px-6 py-2.5 bg-violet-600/20 border-t border-violet-500/30 text-violet-300 text-xs text-center">
+        Perubahan disimpan!
+      </div>
+    </div>
+  </div>
+
+  <!-- Elemen Audio Tersembunyi -->
+  <audio id="audio-player" preload="auto"></audio>
+
+  <script>
+    /**
+     * Data Default Playlist & Lagu Suno
+     * Menggunakan contoh URL audio bebas royalti agar langsung dapat diuji,
+     * Admin dapat mengganti/menambah dengan URL MP3 dari Suno.
+     */
+    /*__EMBEDDED_STATE_START__*/
+    const DEFAULT_DATA = {
+      activePlaylistId: 'pl-1',
+      currentTrackIndex: 0,
+      serverBaseUrl: 'https://joi.stb.biz.id',
+      dataVersion: 0,
+      siteName: 'SUNO Radio',
+      theme: 'violet',
+      adminPinSalt: 'c5ca04d6df533db1b60a8792cf69eaca',
+      adminPinHash: 'da7c671186b01350c74965aa2372c9594c16ce1665138a92eceee7d3540f8f3b',
+      playlists: [
+        {
+          id: 'pl-1',
+          name: 'Suno Chill & Lo-Fi',
+          tracks: [
+            {
+              id: 'tr-1',
+              title: 'Midnight Neon Rain',
+              artist: 'Suno AI • Lo-Fi Synthwave',
+              url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3'
+            },
+            {
+              id: 'tr-2',
+              title: 'Coffee Shop at 2 AM',
+              artist: 'Suno AI • Acoustic Chill',
+              url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3'
+            },
+            {
+              id: 'tr-3',
+              title: 'Digital Horizon',
+              artist: 'Suno AI • Ambient Electronic',
+              url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3'
+            }
+          ]
+        },
+        {
+          id: 'pl-2',
+          name: 'Suno Upbeat Focus',
+          tracks: [
+            {
+              id: 'tr-4',
+              title: 'Cyberpunk Sprint',
+              artist: 'Suno AI • Future Bass',
+              url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3'
+            },
+            {
+              id: 'tr-5',
+              title: 'Morning Sunbeam',
+              artist: 'Suno AI • Indie Pop',
+              url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3'
+            }
+          ]
+        }
+      ]
+    };
+    /*__EMBEDDED_STATE_END__*/
+
+    const STORAGE_KEY = 'suno_radio_data_v1';
+
+    // State Aplikasi
+    let appState = loadState();
+    let editingPlaylistId = null;
+    let editingTrackId = null;
+    let adminSelectedPlaylistId = appState.activePlaylistId;
+
+    // Elemen DOM
+    const audio = document.getElementById('audio-player');
+    const autoplayOverlay = document.getElementById('autoplay-overlay');
+    const headerPlaylistName = document.getElementById('header-playlist-name');
+    const prevTrackTitle = document.getElementById('prev-track-title');
+    const currTrackTitle = document.getElementById('curr-track-title');
+    const currTrackArtist = document.getElementById('curr-track-artist');
+    const nextTrackTitle = document.getElementById('next-track-title');
+    const progressBar = document.getElementById('progress-bar');
+    const timeCurrent = document.getElementById('time-current');
+    const timeDuration = document.getElementById('time-duration');
+    const eqContainer = document.getElementById('eq-container');
+
+    // Elemen Admin
+    const pinModal = document.getElementById('pin-modal');
+    const pinInput = document.getElementById('pin-input');
+    const pinError = document.getElementById('pin-error');
+    const adminModal = document.getElementById('admin-modal');
+    const adminNowPlaying = document.getElementById('admin-now-playing');
+    const adminPlaylistList = document.getElementById('admin-playlist-list');
+    const adminTrackList = document.getElementById('admin-track-list');
+    const selectedPlaylistLabel = document.getElementById('selected-playlist-label');
+    const adminToast = document.getElementById('admin-toast');
+    const serverBaseInput = document.getElementById('server-base-input');
+    const siteNameEl = document.getElementById('site-name');
+    const siteFooterEl = document.getElementById('site-footer');
+    const siteNameInput = document.getElementById('site-name-input');
+    const themeSelect = document.getElementById('theme-select');
+    const newPinInput = document.getElementById('new-pin-input');
+    const confirmPinInput = document.getElementById('confirm-pin-input');
+
+    applyTheme(appState.theme);
+
+    // Load & Save State
+    // ID unik (Date.now() saja bisa bentrok bila dua item dibuat dalam 1 ms)
+    function makeId(prefix) {
+      let suffix = '';
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        try { suffix = crypto.randomUUID(); } catch (e) { suffix = ''; }
+      }
+      if (!suffix) {
+        suffix = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+      }
+      return `${prefix}-${suffix}`;
+    }
+
+    // Link halaman lagu Suno (https://suno.com/song/<id>) adalah halaman HTML,
+    // bukan berkas audio, dan stream di baliknya terenkripsi khusus aplikasi
+    // Suno — <audio> biasa tidak bisa memutarnya secara langsung.
+    // Karena itu link seperti itu diubah menjadi URL endpoint audio di
+    // server BudijoiSuno milik admin sendiri, yang sudah melayani stream
+    // lagu dari /api/audio/<id>, misalnya:
+    // https://joi.stb.biz.id/api/audio/<id>
+    function extractSunoSongId(url) {
+      if (typeof url !== 'string') return null;
+      const match = url.trim().match(/^(?:https?:\/\/)?(?:www\.)?suno\.com\/song\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?(?:[?#].*)?$/i);
+      return match ? match[1].toLowerCase() : null;
+    }
+
+    function isSunoSongPageUrl(url) {
+      return extractSunoSongId(url) !== null;
+    }
+
+    // Normalisasi URL dasar server BudijoiSuno (tanpa slash di akhir).
+    // String kosong dipertahankan sebagai '' (artinya belum diatur);
+    // nilai tidak valid / bukan string memakai fallback.
+    function normalizeServerBaseUrl(raw, fallback) {
+      if (typeof raw !== 'string') return fallback;
+      const trimmed = raw.trim().replace(/\/+$/, '');
+      if (!trimmed) return '';
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return fallback;
+      } catch (e) {
+        return fallback;
+      }
+      return trimmed;
+    }
+
+    function getServerBaseUrl() {
+      return normalizeServerBaseUrl(appState.serverBaseUrl, DEFAULT_DATA.serverBaseUrl);
+    }
+
+    // Ubah link halaman Suno menjadi URL /api/audio/<id> di server
+    // BudijoiSuno; URL audio langsung lainnya dibiarkan apa adanya.
+    function resolveTrackUrl(url, serverBaseUrl) {
+      if (typeof url !== 'string') return url;
+      const trimmed = url.trim();
+      const songId = extractSunoSongId(trimmed);
+      if (songId && serverBaseUrl) {
+        return `${serverBaseUrl.replace(/\/+$/, '')}/api/audio/${songId}`;
+      }
+      return trimmed;
+    }
+
+    // PIN admin hanya disimpan sebagai hash SHA-256(salt:pin) — PIN aslinya
+    // tidak pernah tertulis di source. Verifikasi membutuhkan WebCrypto,
+    // yang tersedia di konteks aman (https, localhost, dan file://).
+    async function hashPin(pin, salt) {
+      const data = new TextEncoder().encode(`${salt}:${pin}`);
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function randomSalt() {
+      if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+        return Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      let salt = '';
+      for (let i = 0; i < 32; i++) salt += Math.floor(Math.random() * 16).toString(16);
+      return salt;
+    }
+
+    function applyTheme(theme) {
+      const validThemes = ['violet', 'maroon', 'ocean', 'emerald'];
+      const valid = validThemes.includes(theme) ? theme : 'violet';
+      document.documentElement.setAttribute('data-theme', valid);
+      return valid;
+    }
+
+    function applySiteName() {
+      const name = appState.siteName || DEFAULT_DATA.siteName;
+      document.title = `${name} — Pemutar Lagu`;
+      if (siteNameEl) siteNameEl.textContent = name;
+      if (siteFooterEl) siteFooterEl.textContent = `${name} by Budijoi`;
+    }
+
+    // Bersihkan data dari localStorage: data lama/rusak tidak boleh membuat
+    // aplikasi crash (mis. playlist tanpa array tracks, index di luar rentang,
+    // id duplikat, atau activePlaylistId yang sudah tidak ada).
+    function sanitizeState(raw) {
+      if (!raw || typeof raw !== 'object' || !Array.isArray(raw.playlists) || raw.playlists.length === 0) {
+        return null;
+      }
+
+      const serverBaseUrl = normalizeServerBaseUrl(raw.serverBaseUrl, DEFAULT_DATA.serverBaseUrl);
+
+      const playlistIds = new Set();
+      const playlists = [];
+
+      for (const p of raw.playlists) {
+        if (!p || typeof p !== 'object') continue;
+
+        let playlistId = (typeof p.id === 'string' && p.id && !playlistIds.has(p.id)) ? p.id : makeId('pl');
+        if (playlistIds.has(playlistId)) playlistId = makeId('pl');
+        playlistIds.add(playlistId);
+
+        const trackIds = new Set();
+        const tracks = [];
+        if (Array.isArray(p.tracks)) {
+          for (const t of p.tracks) {
+            if (!t || typeof t !== 'object') continue;
+            const title = typeof t.title === 'string' ? t.title.trim() : '';
+            const url = typeof t.url === 'string' ? resolveTrackUrl(t.url, serverBaseUrl) : '';
+            if (!title || !url) continue;
+
+            let trackId = (typeof t.id === 'string' && t.id && !trackIds.has(t.id)) ? t.id : makeId('tr');
+            if (trackIds.has(trackId)) trackId = makeId('tr');
+            trackIds.add(trackId);
+
+            tracks.push({
+              id: trackId,
+              title,
+              artist: (typeof t.artist === 'string' && t.artist.trim()) ? t.artist.trim() : 'Suno AI',
+              url
+            });
+          }
+        }
+
+        playlists.push({
+          id: playlistId,
+          name: (typeof p.name === 'string' && p.name.trim()) ? p.name.trim() : 'Playlist Tanpa Nama',
+          tracks
+        });
+      }
+
+      if (playlists.length === 0) return null;
+
+      const activePlaylist = playlists.find(pl => pl.id === raw.activePlaylistId) || playlists[0];
+
+      let currentTrackIndex = Number(raw.currentTrackIndex);
+      if (!Number.isFinite(currentTrackIndex)) currentTrackIndex = 0;
+      currentTrackIndex = Math.trunc(currentTrackIndex);
+      if (activePlaylist.tracks.length === 0) {
+        currentTrackIndex = 0;
+      } else {
+        currentTrackIndex = Math.min(Math.max(currentTrackIndex, 0), activePlaylist.tracks.length - 1);
+      }
+
+      const dataVersion = Number.isFinite(Number(raw.dataVersion)) ? Number(raw.dataVersion) : 0;
+
+      const validThemes = ['violet', 'maroon', 'ocean', 'emerald'];
+      const theme = validThemes.includes(raw.theme) ? raw.theme : 'violet';
+      const siteName = (typeof raw.siteName === 'string' && raw.siteName.trim()) ? raw.siteName.trim().slice(0, 60) : DEFAULT_DATA.siteName;
+      const adminPinSalt = (typeof raw.adminPinSalt === 'string' && raw.adminPinSalt) ? raw.adminPinSalt : DEFAULT_DATA.adminPinSalt;
+      const adminPinHash = (typeof raw.adminPinHash === 'string' && /^[0-9a-f]{64}$/i.test(raw.adminPinHash)) ? raw.adminPinHash.toLowerCase() : DEFAULT_DATA.adminPinHash;
+
+      return {
+        activePlaylistId: activePlaylist.id,
+        currentTrackIndex,
+        serverBaseUrl,
+        dataVersion,
+        siteName,
+        theme,
+        adminPinSalt,
+        adminPinHash,
+        playlists
+      };
+    }
+
+    function loadState() {
+      let storedState = null;
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) storedState = sanitizeState(JSON.parse(saved));
+      } catch (e) {
+        console.error('Gagal memuat data:', e);
+      }
+
+      const embeddedState = sanitizeState(JSON.parse(JSON.stringify(DEFAULT_DATA)));
+      if (!embeddedState) return storedState || JSON.parse(JSON.stringify(DEFAULT_DATA));
+
+      // Playlist yang tertanam di file (hasil export untuk server) selalu
+      // diperbarui dengan dataVersion baru, jadi versi tertanam yang lebih
+      // baru mengalahkan salinan lama di localStorage pengunjung. Salinan
+      // lokal dengan versi sama/lebih baru (hasil edit admin di browser
+      // ini) tetap dipakai.
+      if (storedState && storedState.dataVersion >= embeddedState.dataVersion) return storedState;
+      return embeddedState;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Gagal menyimpan data:', e);
+      }
+    }
+
+    function getActivePlaylist() {
+      return appState.playlists.find(p => p.id === appState.activePlaylistId) || appState.playlists[0];
+    }
+
+    // Format waktu mm:ss
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    // Pakai getAttribute('src'), BUKAN audio.src: properti IDL mengembalikan
+    // URL absolut hasil resolve browser, sehingga URL relatif tidak akan
+    // pernah sama dengan string aslinya dan lagu terus di-load ulang.
+    function hasAudioSrc() {
+      return !!audio.getAttribute('src');
+    }
+
+    function resetProgress() {
+      progressBar.style.width = '0%';
+      timeCurrent.textContent = '0:00';
+      timeDuration.textContent = '0:00';
+    }
+
+    // audio.play() selalu mengembalikan Promise di browser modern;
+    // bungkus agar .then/.catch aman dipakai di semua jalur pemutaran.
+    function tryPlayAudio() {
+      try {
+        return Promise.resolve(audio.play());
+      } catch (err) {
+        return Promise.reject(err);
+      }
+    }
+
+    // Update Tampilan Pendengar (Telah, Sedang, Akan Diputar)
+    function updateListenerUI() {
+      const playlist = getActivePlaylist();
+      if (!playlist) return;
+
+      headerPlaylistName.textContent = playlist.name;
+      applySiteName();
+      const tracks = playlist.tracks;
+
+      if (tracks.length === 0) {
+        prevTrackTitle.textContent = '-';
+        currTrackTitle.textContent = 'Playlist Kosong';
+        currTrackArtist.textContent = 'Admin belum menambahkan lagu';
+        nextTrackTitle.textContent = '-';
+        adminNowPlaying.textContent = 'Tidak ada lagu';
+        resetProgress();
+        return;
+      }
+
+      // Pastikan index valid (dan simpan bila index terpaksa dikoreksi,
+      // agar index rusak tidak terus tersimpan di localStorage)
+      let indexCorrected = false;
+      if (appState.currentTrackIndex >= tracks.length) { appState.currentTrackIndex = 0; indexCorrected = true; }
+      if (!Number.isFinite(appState.currentTrackIndex) || appState.currentTrackIndex < 0) { appState.currentTrackIndex = tracks.length - 1; indexCorrected = true; }
+      if (indexCorrected) saveState();
+
+      const currIdx = appState.currentTrackIndex;
+      const prevIdx = (currIdx - 1 + tracks.length) % tracks.length;
+      const nextIdx = (currIdx + 1) % tracks.length;
+
+      const currTrack = tracks[currIdx];
+      const prevTrack = tracks.length > 1 ? tracks[prevIdx] : null;
+      const nextTrack = tracks.length > 1 ? tracks[nextIdx] : null;
+
+      prevTrackTitle.textContent = prevTrack ? prevTrack.title : '-';
+      currTrackTitle.textContent = currTrack.title;
+      currTrackArtist.textContent = currTrack.artist || 'Suno AI';
+      nextTrackTitle.textContent = nextTrack ? nextTrack.title : '-';
+      adminNowPlaying.textContent = `${currTrack.title} (${playlist.name})`;
+    }
+
+    // Memutar Lagu Berdasarkan Index
+    function playTrack(index, autoPlay = true) {
+      const playlist = getActivePlaylist();
+      if (!playlist || playlist.tracks.length === 0) {
+        audio.pause();
+        audio.removeAttribute('src');
+        eqContainer.classList.add('opacity-20');
+        resetProgress();
+        appState.currentTrackIndex = 0;
+        saveState();
+        updateListenerUI();
+        return;
+      }
+
+      appState.currentTrackIndex = (index + playlist.tracks.length) % playlist.tracks.length;
+      saveState();
+      updateListenerUI();
+
+      const track = playlist.tracks[appState.currentTrackIndex];
+      if (!track) return;
+
+      // Bandingkan dengan getAttribute('src') (string asli), bukan audio.src
+      // yang sudah di-resolve menjadi URL absolut oleh browser.
+      if (audio.getAttribute('src') !== track.url) {
+        audio.src = track.url;
+        resetProgress();
+      }
+
+      if (autoPlay) {
+        tryPlayAudio().then(() => {
+          autoplayOverlay.classList.add('hidden');
+          eqContainer.classList.remove('opacity-20');
+        }).catch((err) => {
+          // AbortError: play() dibatalkan karena src diganti / pause cepat —
+          // bukan kegagalan, jangan tampilkan overlay.
+          if (err && err.name === 'AbortError') return;
+          // Jika browser memblokir autoplay, tampilkan overlay ketuk
+          autoplayOverlay.classList.remove('hidden');
+        });
+      }
+    }
+
+    // Event Audio
+    audio.addEventListener('ended', () => {
+      playTrack(appState.currentTrackIndex + 1, true);
+      renderAdminTracks();
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        const pct = (audio.currentTime / audio.duration) * 100;
+        progressBar.style.width = `${pct}%`;
+        timeCurrent.textContent = formatTime(audio.currentTime);
+        timeDuration.textContent = formatTime(audio.duration);
+      }
+    });
+
+    audio.addEventListener('pause', () => {
+      eqContainer.classList.add('opacity-20');
+    });
+
+    // Jumlah lagu berurutan yang gagal dimuat (untuk handler error di bawah)
+    let consecutiveAudioErrors = 0;
+
+    audio.addEventListener('play', () => {
+      consecutiveAudioErrors = 0;
+      eqContainer.classList.remove('opacity-20');
+    });
+
+    audio.addEventListener('playing', () => {
+      consecutiveAudioErrors = 0;
+    });
+
+    // URL lagu mati (404 / jaringan putus): lewati ke lagu berikutnya alih-alih
+    // berhenti diam-diam. Berhenti setelah semua lagu gagal agar tidak loop.
+    audio.addEventListener('error', () => {
+      if (!hasAudioSrc()) return; // src memang sedang dikosongkan (playlist kosong)
+      eqContainer.classList.add('opacity-20');
+      resetProgress();
+
+      const playlist = getActivePlaylist();
+      if (!playlist || playlist.tracks.length === 0) return;
+
+      consecutiveAudioErrors++;
+      if (consecutiveAudioErrors >= playlist.tracks.length) {
+        consecutiveAudioErrors = 0;
+        currTrackArtist.textContent = 'Gagal memuat audio — periksa URL lagu';
+        autoplayOverlay.classList.remove('hidden');
+        return;
+      }
+
+      console.warn('Gagal memuat lagu, melewati ke lagu berikutnya...');
+      playTrack(appState.currentTrackIndex + 1, true);
+      renderAdminTracks();
+    });
+
+    // Klik Overlay Autoplay
+    autoplayOverlay.addEventListener('click', () => {
+      const playlist = getActivePlaylist();
+      if (!playlist || playlist.tracks.length === 0) {
+        autoplayOverlay.classList.add('hidden');
+        return;
+      }
+      // Overlay hanya disembunyikan bila pemutaran berhasil dimulai;
+      // sebelumnya overlay langsung hilang lalu audio.play() bisa gagal diam-diam.
+      if (!hasAudioSrc()) {
+        playTrack(appState.currentTrackIndex, true);
+      } else {
+        tryPlayAudio().then(() => {
+          autoplayOverlay.classList.add('hidden');
+          eqContainer.classList.remove('opacity-20');
+        }).catch((err) => {
+          if (err && err.name === 'AbortError') return;
+        });
+      }
+    });
+
+    // ================= LOGIKA ADMIN =================
+
+    let toastTimer = null;
+    function showToast(msg) {
+      adminToast.textContent = msg;
+      adminToast.classList.remove('hidden');
+      // Batalkan timer sebelumnya agar toast baru tidak hilang terlalu cepat
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => adminToast.classList.add('hidden'), 2500);
+    }
+
+    // Buka Modal PIN
+    document.getElementById('btn-open-admin').addEventListener('click', () => {
+      pinInput.value = '';
+      pinError.textContent = 'PIN salah. Silakan coba lagi.';
+      pinError.classList.add('hidden');
+      pinModal.classList.remove('hidden');
+      pinInput.focus();
+    });
+
+    document.getElementById('btn-pin-cancel').addEventListener('click', () => {
+      pinModal.classList.add('hidden');
+    });
+
+    async function verifyPin() {
+      if (typeof crypto === 'undefined' || !crypto.subtle) {
+        pinError.textContent = 'Browser tidak mendukung verifikasi PIN aman di konteks ini. Gunakan HTTPS atau localhost.';
+        pinError.classList.remove('hidden');
+        return;
+      }
+
+      const candidateHash = await hashPin(pinInput.value, appState.adminPinSalt || '');
+      const expectedHash = (appState.adminPinHash || '').toLowerCase();
+      let mismatch = candidateHash.length !== expectedHash.length ? 1 : 0;
+      for (let i = 0; i < candidateHash.length; i++) {
+        mismatch |= candidateHash.charCodeAt(i) ^ (expectedHash.charCodeAt(i) || 0);
+      }
+
+      if (mismatch === 0) {
+        pinError.textContent = 'PIN salah. Silakan coba lagi.';
+        pinModal.classList.add('hidden');
+        adminSelectedPlaylistId = appState.activePlaylistId;
+        serverBaseInput.value = appState.serverBaseUrl || DEFAULT_DATA.serverBaseUrl;
+        siteNameInput.value = appState.siteName || DEFAULT_DATA.siteName;
+        themeSelect.value = applyTheme(appState.theme || 'violet');
+        renderAdminPlaylists();
+        renderAdminTracks();
+        adminModal.classList.remove('hidden');
+      } else {
+        pinError.textContent = 'PIN salah. Silakan coba lagi.';
+        pinError.classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('btn-pin-submit').addEventListener('click', verifyPin);
+    pinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') verifyPin();
+    });
+
+    document.getElementById('btn-close-admin').addEventListener('click', () => {
+      adminModal.classList.add('hidden');
+    });
+
+    // Kontrol Siaran Admin
+    document.getElementById('admin-prev').addEventListener('click', () => {
+      playTrack(appState.currentTrackIndex - 1, true);
+      renderAdminTracks();
+    });
+    document.getElementById('admin-next').addEventListener('click', () => {
+      playTrack(appState.currentTrackIndex + 1, true);
+      renderAdminTracks();
+    });
+    document.getElementById('admin-play-pause').addEventListener('click', () => {
+      if (audio.paused) {
+        if (!hasAudioSrc()) {
+          playTrack(appState.currentTrackIndex, true);
+        } else {
+          tryPlayAudio().catch((err) => {
+            if (err && err.name === 'AbortError') return;
+            autoplayOverlay.classList.remove('hidden');
+          });
+        }
+      } else {
+        audio.pause();
+      }
+    });
+
+    // Simpan nama web & URL dasar server BudijoiSuno (dipakai untuk link suno.com/song)
+    document.getElementById('btn-save-server').addEventListener('click', () => {
+      const normalizedServer = normalizeServerBaseUrl(serverBaseInput.value, null);
+      if (!normalizedServer) {
+        showToast('URL server tidak valid! Gunakan URL http/https yang benar.');
+        serverBaseInput.focus();
+        return;
+      }
+
+      const siteName = siteNameInput.value.trim().slice(0, 60);
+      if (!siteName) {
+        showToast('Nama web wajib diisi!');
+        siteNameInput.focus();
+        return;
+      }
+
+      appState.serverBaseUrl = normalizedServer;
+      appState.siteName = siteName;
+      serverBaseInput.value = normalizedServer;
+      siteNameInput.value = siteName;
+      saveState();
+      updateListenerUI();
+      showToast('Pengaturan disimpan!');
+    });
+
+    // Ganti tema tampilan (langsung teraplikasi & tersimpan)
+    themeSelect.addEventListener('change', () => {
+      appState.theme = applyTheme(themeSelect.value);
+      saveState();
+      showToast('Tema diterapkan!');
+    });
+
+    // Ganti PIN admin (tersimpan sebagai hash baru dengan salt baru)
+    document.getElementById('btn-change-pin').addEventListener('click', async () => {
+      if (typeof crypto === 'undefined' || !crypto.subtle) {
+        showToast('Browser tidak mendukung penyimpanan PIN aman di konteks ini. Gunakan HTTPS atau localhost.');
+        return;
+      }
+
+      const newPin = newPinInput.value.trim();
+      const confirmPin = confirmPinInput.value.trim();
+
+      if (!/^\d{6,12}$/.test(newPin)) {
+        showToast('PIN baru harus 6–12 digit angka.');
+        newPinInput.focus();
+        return;
+      }
+      if (newPin !== confirmPin) {
+        showToast('Konfirmasi PIN tidak sama.');
+        confirmPinInput.focus();
+        return;
+      }
+
+      const salt = randomSalt();
+      appState.adminPinSalt = salt;
+      appState.adminPinHash = await hashPin(newPin, salt);
+      saveState();
+
+      newPinInput.value = '';
+      confirmPinInput.value = '';
+      showToast('PIN admin berhasil diubah! Gunakan PIN baru untuk masuk berikutnya.');
+    });
+
+    // Unduh salinan HTML ini dengan playlist saat ini tertanam di dalamnya,
+    // untuk di-upload ke server. Pengunjung kemudian mendengar playlist
+    // yang sama (dataVersion baru mengalahkan localStorage lama mereka).
+    async function exportServerHtml() {
+      appState.dataVersion = Date.now();
+      saveState();
+
+      try {
+        if (!/^https?:$/.test(window.location.protocol)) throw new Error('not-http');
+
+        const res = await fetch(window.location.href, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const html = await res.text();
+
+        const serialized = JSON.stringify(appState, null, 2).replace(/</g, '\\u003c');
+        const replacement = `/*__EMBEDDED_STATE_START__*/\n    const DEFAULT_DATA = ${serialized};\n    /*__EMBEDDED_STATE_END__*/`;
+        const exported = html.replace(/\/\*__EMBEDDED_STATE_START__\*\/[\s\S]*?\/\*__EMBEDDED_STATE_END__\*\//, () => replacement);
+        if (exported === html) throw new Error('marker-not-found');
+
+        const blob = new Blob([exported], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'suno_radio_player.html';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast('HTML untuk server berhasil diunduh. Upload file ini ke server untuk memperbarui playlist pengunjung.');
+      } catch (e) {
+        console.error('Export HTML gagal:', e);
+        showToast('Export gagal. Buka player ini lewat server http/https (bukan file://), lalu coba lagi.');
+      }
+    }
+
+    document.getElementById('btn-export-html').addEventListener('click', exportServerHtml);
+
+    // Pembuat tombol admin. Semua teks dari pengguna dimasukkan lewat
+    // textContent (bukan innerHTML) agar nama playlist/judul lagu tidak
+    // bisa menyuntikkan HTML/JS (XSS) atau merusak markup di sekitarnya.
+    function createAdminButton(text, className, title, onClick) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = className;
+      btn.textContent = text;
+      if (title) btn.title = title;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onClick();
+      });
+      return btn;
+    }
+
+    // Render Daftar Playlist di Admin
+    function renderAdminPlaylists() {
+      adminPlaylistList.innerHTML = '';
+      appState.playlists.forEach(pl => {
+        const isSelected = pl.id === adminSelectedPlaylistId;
+        const isActive = pl.id === appState.activePlaylistId;
+
+        const div = document.createElement('div');
+        div.className = `p-3 rounded-xl border transition flex items-center justify-between gap-2 cursor-pointer ${
+          isSelected ? 'bg-violet-600/15 border-violet-500/50' : 'bg-zinc-950 border-zinc-800 hover:border-zinc-700'
+        }`;
+        div.addEventListener('click', () => selectAdminPlaylist(pl.id));
+
+        const info = document.createElement('div');
+        info.className = 'min-w-0 flex-1';
+
+        const titleRow = document.createElement('div');
+        titleRow.className = 'flex items-center gap-2';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'text-sm font-medium text-white truncate';
+        nameEl.textContent = pl.name;
+        titleRow.appendChild(nameEl);
+
+        if (isActive) {
+          const badge = document.createElement('span');
+          badge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-semibold';
+          badge.textContent = 'AKTIF';
+          titleRow.appendChild(badge);
+        }
+        info.appendChild(titleRow);
+
+        const countEl = document.createElement('p');
+        countEl.className = 'text-xs text-zinc-500';
+        countEl.textContent = `${pl.tracks.length} lagu`;
+        info.appendChild(countEl);
+        div.appendChild(info);
+
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-1';
+
+        if (!isActive) {
+          actions.appendChild(createAdminButton(
+            'Putar',
+            'px-2 py-1 rounded-lg bg-zinc-800 hover:bg-violet-600 text-[11px] text-zinc-300 hover:text-white transition',
+            'Putar Playlist Ini',
+            () => setActivePlaylist(pl.id)
+          ));
+        }
+        actions.appendChild(createAdminButton(
+          '✎',
+          'p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800',
+          'Edit Nama',
+          () => editPlaylist(pl.id)
+        ));
+        if (appState.playlists.length > 1) {
+          actions.appendChild(createAdminButton(
+            '✕',
+            'p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-zinc-800',
+            'Hapus',
+            () => deletePlaylist(pl.id)
+          ));
+        }
+        div.appendChild(actions);
+
+        adminPlaylistList.appendChild(div);
+      });
+    }
+
+    function selectAdminPlaylist(id) {
+      adminSelectedPlaylistId = id;
+      renderAdminPlaylists();
+      renderAdminTracks();
+    }
+
+    function setActivePlaylist(id) {
+      if (!appState.playlists.some(p => p.id === id)) return;
+      appState.activePlaylistId = id;
+      appState.currentTrackIndex = 0;
+      saveState();
+      playTrack(0, true);
+      renderAdminPlaylists();
+      renderAdminTracks();
+      showToast('Playlist aktif berhasil diganti!');
+    }
+
+    // Tambah / Edit Playlist
+    const playlistForm = document.getElementById('playlist-form');
+    const playlistNameInput = document.getElementById('playlist-name-input');
+
+    document.getElementById('btn-add-playlist').addEventListener('click', () => {
+      editingPlaylistId = null;
+      playlistNameInput.value = '';
+      playlistForm.classList.remove('hidden');
+      playlistNameInput.focus();
+    });
+
+    function editPlaylist(id) {
+      const pl = appState.playlists.find(p => p.id === id);
+      if (!pl) return;
+      editingPlaylistId = id;
+      playlistNameInput.value = pl.name;
+      playlistForm.classList.remove('hidden');
+      playlistNameInput.focus();
+    }
+
+    document.getElementById('btn-cancel-playlist').addEventListener('click', () => {
+      playlistForm.classList.add('hidden');
+    });
+
+    document.getElementById('btn-save-playlist').addEventListener('click', () => {
+      const name = playlistNameInput.value.trim();
+      if (!name) {
+        showToast('Nama playlist wajib diisi!');
+        playlistNameInput.focus();
+        return;
+      }
+
+      if (editingPlaylistId) {
+        const pl = appState.playlists.find(p => p.id === editingPlaylistId);
+        if (pl) pl.name = name;
+        showToast('Playlist diperbarui!');
+      } else {
+        const newId = makeId('pl');
+        appState.playlists.push({ id: newId, name, tracks: [] });
+        adminSelectedPlaylistId = newId;
+        showToast('Playlist baru ditambahkan!');
+      }
+
+      playlistForm.classList.add('hidden');
+      saveState();
+      updateListenerUI();
+      renderAdminPlaylists();
+      renderAdminTracks();
+    });
+
+    function deletePlaylist(id) {
+      if (appState.playlists.length <= 1) return;
+      appState.playlists = appState.playlists.filter(p => p.id !== id);
+      if (appState.activePlaylistId === id) {
+        appState.activePlaylistId = appState.playlists[0].id;
+        appState.currentTrackIndex = 0;
+        playTrack(0, true);
+      }
+      if (adminSelectedPlaylistId === id) {
+        adminSelectedPlaylistId = appState.playlists[0].id;
+      }
+      saveState();
+      updateListenerUI();
+      renderAdminPlaylists();
+      renderAdminTracks();
+      showToast('Playlist dihapus!');
+    }
+
+    // Render Daftar Lagu di Admin
+    function renderAdminTracks() {
+      const pl = appState.playlists.find(p => p.id === adminSelectedPlaylistId);
+      if (!pl) return;
+
+      selectedPlaylistLabel.textContent = pl.name;
+      adminTrackList.innerHTML = '';
+
+      if (pl.tracks.length === 0) {
+        adminTrackList.innerHTML = `<p class="text-xs text-zinc-500 py-6 text-center border border-dashed border-zinc-800 rounded-xl">Belum ada lagu di playlist ini.</p>`;
+        return;
+      }
+
+      pl.tracks.forEach((tr, idx) => {
+        const isCurrentlyPlaying = pl.id === appState.activePlaylistId && idx === appState.currentTrackIndex;
+        const div = document.createElement('div');
+        div.className = `p-3 rounded-xl border flex items-center justify-between gap-3 ${
+          isCurrentlyPlaying ? 'bg-violet-600/10 border-violet-500/40' : 'bg-zinc-950 border-zinc-800'
+        }`;
+
+        const info = document.createElement('div');
+        info.className = 'min-w-0 flex-1';
+
+        const titleEl = document.createElement('p');
+        titleEl.className = 'text-sm font-medium text-white truncate';
+        titleEl.textContent = `${idx + 1}. ${tr.title}`;
+        info.appendChild(titleEl);
+
+        const artistEl = document.createElement('p');
+        artistEl.className = 'text-xs text-zinc-500 truncate';
+        artistEl.textContent = tr.artist || 'Suno AI';
+        info.appendChild(artistEl);
+        div.appendChild(info);
+
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-1';
+        actions.appendChild(createAdminButton(
+          'Putar',
+          'px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-violet-600 text-xs text-zinc-300 hover:text-white transition',
+          '',
+          () => adminPlaySpecific(pl.id, idx)
+        ));
+        actions.appendChild(createAdminButton(
+          '✎',
+          'p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800',
+          'Edit',
+          () => editTrack(tr.id)
+        ));
+        actions.appendChild(createAdminButton(
+          '✕',
+          'p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-zinc-800',
+          'Hapus',
+          () => deleteTrack(tr.id)
+        ));
+        div.appendChild(actions);
+
+        adminTrackList.appendChild(div);
+      });
+    }
+
+    function adminPlaySpecific(playlistId, idx) {
+      appState.activePlaylistId = playlistId;
+      adminSelectedPlaylistId = playlistId;
+      playTrack(idx, true);
+      renderAdminPlaylists();
+      renderAdminTracks();
+    }
+
+    // Tambah / Edit Lagu
+    const trackForm = document.getElementById('track-form');
+    const trackFormTitle = document.getElementById('track-form-title');
+    const trackTitleInput = document.getElementById('track-title-input');
+    const trackArtistInput = document.getElementById('track-artist-input');
+    const trackUrlInput = document.getElementById('track-url-input');
+
+    // Auto-fill judul & artis dari metadata server BudijoiSuno saat admin
+    // menempel link lagu Suno (cukup field yang masih kosong; gagal fetch
+    // berarti admin mengisi manual seperti biasa).
+    let sunoAutofillForId = null;
+    let sunoAutofillTimer = null;
+    trackUrlInput.addEventListener('input', () => {
+      const songId = extractSunoSongId(trackUrlInput.value);
+      if (sunoAutofillTimer) clearTimeout(sunoAutofillTimer);
+      if (!songId || songId === sunoAutofillForId) return;
+
+      const serverBaseUrl = getServerBaseUrl();
+      if (!serverBaseUrl) return;
+
+      sunoAutofillTimer = setTimeout(async () => {
+        try {
+          const res = await fetch(`${serverBaseUrl}/api/track/${songId}`, { headers: { Accept: 'application/json' } });
+          if (!res.ok) return;
+          const data = await res.json();
+          // Link sudah diganti saat fetch berlangsung — jangan isi apa pun
+          if (extractSunoSongId(trackUrlInput.value) !== songId) return;
+
+          sunoAutofillForId = songId;
+          let filled = false;
+          if (!trackTitleInput.value.trim() && data.title) { trackTitleInput.value = data.title; filled = true; }
+          if (!trackArtistInput.value.trim() && data.artist) { trackArtistInput.value = data.artist; filled = true; }
+          if (filled) showToast('Judul & artis terisi otomatis dari Suno.');
+        } catch (e) {
+          console.warn('Gagal mengisi otomatis dari server:', e);
+        }
+      }, 600);
+    });
+
+    document.getElementById('btn-add-track').addEventListener('click', () => {
+      editingTrackId = null;
+      sunoAutofillForId = null;
+      trackFormTitle.textContent = 'Tambah Lagu Baru';
+      trackTitleInput.value = '';
+      trackArtistInput.value = '';
+      trackUrlInput.value = '';
+      trackForm.classList.remove('hidden');
+      trackTitleInput.focus();
+    });
+
+    function editTrack(trackId) {
+      const pl = appState.playlists.find(p => p.id === adminSelectedPlaylistId);
+      const tr = pl?.tracks.find(t => t.id === trackId);
+      if (!tr) return;
+
+      editingTrackId = trackId;
+      trackFormTitle.textContent = 'Edit Lagu';
+      trackTitleInput.value = tr.title;
+      trackArtistInput.value = tr.artist;
+      trackUrlInput.value = tr.url;
+      trackForm.classList.remove('hidden');
+      trackTitleInput.focus();
+    }
+
+    document.getElementById('btn-cancel-track').addEventListener('click', () => {
+      trackForm.classList.add('hidden');
+    });
+
+    document.getElementById('btn-save-track').addEventListener('click', () => {
+      const title = trackTitleInput.value.trim();
+      const artist = trackArtistInput.value.trim() || 'Suno AI';
+      const url = trackUrlInput.value.trim();
+
+      if (!title || !url) {
+        showToast('Judul dan URL Audio wajib diisi!');
+        (!title ? trackTitleInput : trackUrlInput).focus();
+        return;
+      }
+
+      // Tolak skema berbahaya (javascript:, data:, dst). URL relatif
+      // (mis. "lagu.mp3" di samping file HTML ini) tetap diizinkan.
+      try {
+        const parsedUrl = new URL(url, window.location.href);
+        if (!['http:', 'https:', 'file:', 'blob:'].includes(parsedUrl.protocol)) {
+          throw new Error('Skema URL tidak diizinkan');
+        }
+      } catch (e) {
+        showToast('URL audio tidak valid! Gunakan URL audio yang benar.');
+        trackUrlInput.focus();
+        return;
+      }
+
+      // Link halaman lagu Suno diubah menjadi URL /api/audio/<id> di
+      // server BudijoiSuno (diatur di panel admin), karena link halaman
+      // itu sendiri tidak bisa diputar <audio> secara langsung.
+      const serverBaseUrl = getServerBaseUrl();
+      if (isSunoSongPageUrl(url) && !serverBaseUrl) {
+        showToast('Atur URL server BudijoiSuno di panel admin dulu untuk memakai link suno.com/song.');
+        trackUrlInput.focus();
+        return;
+      }
+      const playableUrl = resolveTrackUrl(url, serverBaseUrl);
+
+      const pl = appState.playlists.find(p => p.id === adminSelectedPlaylistId);
+      if (!pl) return;
+
+      let editedCurrentTrack = false;
+      let wasPlaying = false;
+      let isFirstTrackOfActivePlaylist = false;
+
+      if (editingTrackId) {
+        const trIdx = pl.tracks.findIndex(t => t.id === editingTrackId);
+        const tr = trIdx >= 0 ? pl.tracks[trIdx] : null;
+        if (tr) {
+          tr.title = title;
+          tr.artist = artist;
+          tr.url = playableUrl;
+          // Bila lagu yang sedang diputar inilah yang diedit, audio harus
+          // dimuat ulang agar URL baru benar-benar dipakai (bukan URL lama).
+          editedCurrentTrack = pl.id === appState.activePlaylistId && trIdx === appState.currentTrackIndex;
+          wasPlaying = !audio.paused;
+        }
+        showToast('Lagu berhasil diperbarui!');
+      } else {
+        pl.tracks.push({
+          id: makeId('tr'),
+          title,
+          artist,
+          url: playableUrl
+        });
+        isFirstTrackOfActivePlaylist = pl.id === appState.activePlaylistId && pl.tracks.length === 1;
+        showToast('Lagu baru ditambahkan!');
+      }
+
+      trackForm.classList.add('hidden');
+
+      if (editedCurrentTrack) {
+        playTrack(appState.currentTrackIndex, wasPlaying);
+      } else if (isFirstTrackOfActivePlaylist && !hasAudioSrc()) {
+        // Playlist aktif sebelumnya kosong: muat lagu pertama dalam keadaan
+        // pause; pemutaran dimulai setelah interaksi pertama pendengar.
+        playTrack(0, false);
+      } else {
+        saveState();
+        updateListenerUI();
+      }
+      renderAdminPlaylists();
+      renderAdminTracks();
+    });
+
+    function deleteTrack(trackId) {
+      const pl = appState.playlists.find(p => p.id === adminSelectedPlaylistId);
+      if (!pl) return;
+
+      const idx = pl.tracks.findIndex(t => t.id === trackId);
+      if (idx === -1) return;
+
+      const isActivePlaylist = pl.id === appState.activePlaylistId;
+      const isCurrentTrack = isActivePlaylist && idx === appState.currentTrackIndex;
+      const wasPlaying = !audio.paused && hasAudioSrc();
+
+      pl.tracks.splice(idx, 1);
+
+      if (isCurrentTrack) {
+        // Lagu yang sedang diputar dihapus: tampilkan & putar lagu pengganti
+        // di posisi yang sama (atau lagu terakhir bila yang dihapus terakhir),
+        // jangan biarkan audio terus memutar lagu yang sudah tidak ada di daftar.
+        if (pl.tracks.length === 0) {
+          appState.currentTrackIndex = 0;
+          audio.pause();
+          audio.removeAttribute('src');
+          saveState();
+          updateListenerUI();
+        } else {
+          playTrack(Math.min(idx, pl.tracks.length - 1), wasPlaying);
+        }
+      } else {
+        // Lagu sebelum lagu aktif terhapus: geser index agar tetap menunjuk
+        // lagu yang sama. Lagu yang sedang terdengar tidak perlu dimuat ulang.
+        if (isActivePlaylist && idx < appState.currentTrackIndex) {
+          appState.currentTrackIndex--;
+        }
+        saveState();
+        updateListenerUI();
+      }
+
+      renderAdminPlaylists();
+      renderAdminTracks();
+      showToast('Lagu dihapus!');
+    }
+
+    // Inisialisasi Awal
+    window.addEventListener('DOMContentLoaded', () => {
+      updateListenerUI();
+      playTrack(appState.currentTrackIndex, true);
+    });
+  </script>
+</body>
+</html>
