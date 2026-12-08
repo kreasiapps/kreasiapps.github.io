@@ -1,10 +1,10 @@
 // Diperbarui dari panel admin. Commit file ini ke GitHub Pages.
 window.DEFAULT_PROFILE = {
-  "name": "Budijoi",
+  "name": "Kreasi Apps",
   "initials": "BJ",
-  "role": "Forker & Noob",
-  "bio": "Daftar repository GitHub saya. Silakan kunjungi repo untuk melihat kode sumber dan dokumentasinya.",
-  "photoUrl": "",
+  "role": "By Budijoi",
+  "bio": "Berikut ini beberapa Kreasi App yang saya buat. Semoga Bermanfaat.",
+  "photoUrl": "https://github.com/kreasiapps/kreasiapps.github.io/blob/main/icon_kreasi2.jpeg?raw=true",
   "email": "",
   "githubUrl": "https://github.com/",
   "instagramUrl": "https://www.instagram.com/apah_udi",
@@ -15,18 +15,33 @@ window.DEFAULT_PROFILE = {
 
 window.DEFAULT_REPOS = [
   {
-    "title": "CaLis Learning",
-    "url": "https://kreasiapps.github.io/calis",
-    "description": "Belajar Baca dan Tulis",
+    "title": "Lirik Kreasi",
+    "url": "https://kreasiapps.github.io/LirikKreasi",
+    "description": "Membantu Kreasi Lirik Lagumu",
     "language": "HTML",
-    "tags": [
-      "web",
-      "html",
-      "js",
-      "css"
-    ],
+    "tags": [],
     "featured": false,
     "visible": true,
-    "id": "repo-mxevn1gz"
+    "id": "repo-mxfa0afc"
+  },
+  {
+    "title": "Narasi Kreasi",
+    "url": "https://kreasiapps.github.io/NarasiKreasi",
+    "description": "Membantu Membuat Narasi",
+    "language": "HTML",
+    "tags": [],
+    "featured": false,
+    "visible": true,
+    "id": "repo-mxfa0xzq"
+  },
+  {
+    "title": "Visual Kreasi",
+    "url": "https://kreasiapps.github.io/VisualKreasi",
+    "description": "Memvisualisasikan Audiomu",
+    "language": "HTML",
+    "tags": [],
+    "featured": false,
+    "visible": true,
+    "id": "repo-mxfa1lut"
   }
 ];
