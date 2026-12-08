@@ -1,16 +1,16 @@
 // Diperbarui dari panel admin. Commit file ini ke GitHub Pages.
 window.DEFAULT_PROFILE = {
-  "name": "Nama Kamu",
-  "role": "Pengembang perangkat lunak",
+  "name": "Budijoi",
+  "initials": "BJ",
+  "role": "Forker & Noob",
   "bio": "Daftar repository GitHub saya. Silakan kunjungi repo untuk melihat kode sumber dan dokumentasinya.",
   "photoUrl": "",
   "email": "",
   "githubUrl": "https://github.com/",
-  "instagramUrl": "",
+  "instagramUrl": "https://www.instagram.com/apah_udi",
   "tiktokUrl": "",
   "youtubeUrl": "",
-  "linkedinUrl": "",
-  "initials": "NK"
+  "linkedinUrl": ""
 };
 
 window.DEFAULT_REPOS = [
