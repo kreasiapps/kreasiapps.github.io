@@ -1,0 +1,1302 @@
+/**
+ * Mastering Audio - Mastering Chain (SunoMaster PRO UI)
+ * Connects DSP engine with the new professional UI
+ */
+
+const MasteringChainApp = (() => {
+
+  let audioContext = null;
+  let audioBuffer = null;
+  let processedBuffer = null;
+  let originalBuffer = null;
+
+  let chain = null;
+  let currentGenre = null;
+  // Profil default agar slider/preset tidak crash sebelum analisis pertama.
+  let currentProfile = { lufs: -14, truePeak: -1, dr: 8, bass: 2, presence: 2, air: 2, width: 70 };
+
+  // Nama modul dari modal picker -> kunci modul di DSP chain.
+  const MODULE_ALIASES = { 'ms-eq': 'mseq', compressor: 'comp' };
+  const resolveModule = (name) => MODULE_ALIASES[name] || name;
+
+  let processTimer = null;
+  let toastTimer = null;
+  let toastHideTimer = null;
+  let lastDrawnBuffer = null;
+
+  const PLAY_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+  const STOP_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" ry="2"/></svg>';
+
+  // UI elements
+  const els = {};
+
+  // Playback state
+  let isPlaying = false;
+  let isSolo = false;
+  let sourceNode = null;
+  let playStartTime = 0;
+  let playOffset = 0;
+
+  // ============================================================
+  // Initialization
+  // ============================================================
+  function init() {
+    cacheElements();
+    bindEvents();
+    // Buat chain sejak awal agar toggle/slider berfungsi sebelum file dimuat
+    // dan status toggle di UI sinkron dengan engine.
+    ensureChain(44100);
+    applySlidersToChain();
+    renderChainUI();
+    renderMeters(null);
+    observeCanvasResize();
+    drawWaveform(null);
+    drawFFT(null);
+    log('Sistem siap. Muat file audio untuk memulai.');
+  }
+
+  function ensureChain(sampleRate) {
+    if (!chain) chain = new DSP.MasteringChain(sampleRate || 44100);
+    return chain;
+  }
+
+  // Terapkan nilai awal semua slider HTML ke engine.
+  function applySlidersToChain() {
+    if (!chain) return;
+    chain.modules.declipper.setThreshold(parseFloat(els.paramDeclipThresh.value));
+    chain.modules.geq.setBand(0, 100, parseFloat(els.paramEqBass.value), 0.7);
+    chain.modules.geq.setBand(2, 3000, parseFloat(els.paramEqPres.value), 1);
+    chain.modules.geq.setBand(3, 10000, parseFloat(els.paramEqAir.value), 1);
+    chain.modules.exciter.amount = parseFloat(els.paramExcAmount.value) / 100;
+    chain.modules.comp.threshold = parseFloat(els.paramCompThresh.value);
+    chain.modules.comp.ratio = parseFloat(els.paramCompRatio.value);
+    chain.modules.comp.makeup = parseFloat(els.paramCompMakeup.value);
+    chain.modules.limiter.setCeiling(parseFloat(els.paramLimCeiling.value));
+    syncTogglesFromUI();
+  }
+
+  // Toggle di HTML semuanya aktif secara default — samakan engine dengannya.
+  function syncTogglesFromUI() {
+    if (!chain) return;
+    ['declipper', 'geq', 'exciter', 'comp', 'limiter', 'mseq'].forEach(name => {
+      chain.setModuleEnabled(name, true);
+    });
+  }
+
+  function formatDb(v, unit = 'dB') {
+    const n = parseFloat(v);
+    return (n >= 0 ? '+' : '') + n.toFixed(1) + ' ' + unit;
+  }
+
+  // Escape data sebelum dirender lewat innerHTML.
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function interleave(buffer) {
+    const frames = buffer.length;
+    const out = new Float32Array(frames * 2);
+    const ch0 = buffer.getChannelData(0);
+    const ch1 = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : ch0;
+    for (let i = 0; i < frames; i++) {
+      out[i * 2] = ch0[i];
+      out[i * 2 + 1] = ch1[i];
+    }
+    return out;
+  }
+
+  function showStatusPills(mastered) {
+    if (els.statusPill) els.statusPill.style.display = mastered ? 'inline-flex' : 'none';
+    if (els.statusPillRaw) els.statusPillRaw.style.display = mastered ? 'none' : 'inline-flex';
+  }
+
+  function cacheElements() {
+    // Header
+    els.btnLoadFile = document.getElementById('btnLoadFile');
+    els.btnDemoTrack = document.getElementById('btnDemoTrack');
+    els.btnExport = document.getElementById('btnExport');
+    els.btnPlay = document.getElementById('btnPlay');
+    els.btnStop = document.getElementById('btnStop');
+
+    // Info bar
+    els.trackName = document.getElementById('trackName');
+    els.trackMeta = document.getElementById('trackMeta');
+    els.statusPill = document.getElementById('statusPill');
+    els.statusPillRaw = document.getElementById('statusPillRaw');
+    els.genreResult = document.getElementById('genreResult');
+    els.genreSelect = document.getElementById('genreSelect');
+    els.btnScan = document.getElementById('btnScan');
+    els.meterLufs = document.getElementById('meterLufs');
+    els.meterTruePeak = document.getElementById('meterTruePeak');
+    els.complianceSummary = document.getElementById('complianceSummary');
+    els.fftPhase = document.getElementById('fftPhase');
+    els.btnFixRemaster = document.getElementById('btnFixRemaster');
+    els.mpSearch = document.getElementById('mpSearch');
+    els.mpGrid = document.getElementById('mpGrid');
+    els.navTabs = document.querySelectorAll('.nav-tab');
+
+    // File input
+    els.fileInput = document.getElementById('fileInput');
+
+    // Module cards - toggles
+    els.toggleDeclipper = document.getElementById('toggle-declipper');
+    els.toggleGeq = document.getElementById('toggle-geq');
+    els.toggleExciter = document.getElementById('toggle-exciter');
+    els.toggleComp = document.getElementById('toggle-comp');
+    els.toggleLimiter = document.getElementById('toggle-limiter');
+
+    // Module params
+    els.paramDeclipThresh = document.getElementById('param-declip-thresh');
+    els.valDeclipThresh = document.getElementById('val-declip-thresh');
+    els.paramEqBass = document.getElementById('param-eq-bass');
+    els.valEqBass = document.getElementById('val-eq-bass');
+    els.paramEqPres = document.getElementById('param-eq-pres');
+    els.valEqPres = document.getElementById('val-eq-pres');
+    els.paramEqAir = document.getElementById('param-eq-air');
+    els.valEqAir = document.getElementById('val-eq-air');
+    els.paramExcAmount = document.getElementById('param-exc-amount');
+    els.valExcAmount = document.getElementById('val-exc-amount');
+    els.paramMsWidth = document.getElementById('param-ms-width');
+    els.valMsWidth = document.getElementById('val-ms-width');
+    els.paramCompThresh = document.getElementById('param-comp-thresh');
+    els.valCompThresh = document.getElementById('val-comp-thresh');
+    els.paramCompRatio = document.getElementById('param-comp-ratio');
+    els.valCompRatio = document.getElementById('val-comp-ratio');
+    els.paramCompMakeup = document.getElementById('param-comp-makeup');
+    els.valCompMakeup = document.getElementById('val-comp-makeup');
+    els.paramLimCeiling = document.getElementById('param-lim-ceiling');
+    els.valLimCeiling = document.getElementById('val-lim-ceiling');
+
+    // Canvases
+    els.waveformCanvas = document.getElementById('waveformCanvas');
+    els.fftCanvas = document.getElementById('fftCanvas');
+
+    // Modals
+    els.moduleModal = document.getElementById('moduleModal');
+    els.modalBackdrop = document.getElementById('modalBackdrop');
+    els.btnCloseModal = document.getElementById('btnCloseModal');
+    els.mpModal = document.getElementById('marketplaceModal');
+    els.mpBackdrop = document.getElementById('mpBackdrop');
+    els.btnCloseMp = document.getElementById('btnCloseMp');
+    els.fixModal = document.getElementById('fixModal');
+    els.fixBackdrop = document.getElementById('fixBackdrop');
+    els.btnCloseFix = document.getElementById('btnCloseFix');
+    els.fixIssues = document.getElementById('fixIssues');
+
+    // Add module
+    els.btnAddModule = document.getElementById('btnAddModule');
+
+    // Remove module buttons
+    document.querySelectorAll('.btn-icon.remove').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const card = e.target.closest('.module-card');
+        if (card && card.id && card.id.startsWith('mod-')) {
+          const moduleName = card.id.replace('mod-', '');
+          removeModule(moduleName);
+        }
+      });
+    });
+  }
+
+  function bindEvents() {
+    // File load
+    els.btnLoadFile.addEventListener('click', () => els.fileInput.click());
+    els.fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      e.target.value = ''; // izinkan memilih file yang sama lagi
+      if (file) loadFile(file);
+    });
+
+    els.btnDemoTrack.addEventListener('click', loadDemoTrack);
+    els.btnExport.addEventListener('click', exportMaster);
+
+    // Playback
+    els.btnPlay.addEventListener('click', togglePlay);
+    els.btnStop.addEventListener('click', stopPlayback);
+
+    // Genre
+    els.btnScan.addEventListener('click', runAnalysis);
+    els.genreSelect.addEventListener('change', (e) => {
+      applyGenrePreset(e.target.value);
+    });
+
+    // Module toggles
+    els.toggleDeclipper.addEventListener('click', () => toggleBool('declipper', els.toggleDeclipper));
+    els.toggleGeq.addEventListener('click', () => toggleBool('geq', els.toggleGeq));
+    els.toggleExciter.addEventListener('click', () => toggleBool('exciter', els.toggleExciter));
+    els.toggleComp.addEventListener('click', () => toggleBool('comp', els.toggleComp));
+    els.toggleLimiter.addEventListener('click', () => toggleBool('limiter', els.toggleLimiter));
+
+    // Module params
+    els.paramDeclipThresh.addEventListener('input', (e) => {
+      els.valDeclipThresh.textContent = e.target.value;
+      if (chain) { chain.modules.declipper.setThreshold(parseFloat(e.target.value)); processOffline(); }
+    });
+
+    els.paramEqBass.addEventListener('input', (e) => {
+      els.valEqBass.textContent = formatDb(e.target.value);
+      if (chain) { chain.modules.geq.setBand(0, 100, parseFloat(e.target.value), 0.7); if (currentProfile) currentProfile.bass = parseFloat(e.target.value); processOffline(); }
+    });
+    els.paramEqPres.addEventListener('input', (e) => {
+      els.valEqPres.textContent = formatDb(e.target.value);
+      if (chain) { chain.modules.geq.setBand(2, 3000, parseFloat(e.target.value), 1); if (currentProfile) currentProfile.presence = parseFloat(e.target.value); processOffline(); }
+    });
+    els.paramEqAir.addEventListener('input', (e) => {
+      els.valEqAir.textContent = formatDb(e.target.value);
+      if (chain) { chain.modules.geq.setBand(3, 10000, parseFloat(e.target.value), 1); if (currentProfile) currentProfile.air = parseFloat(e.target.value); processOffline(); }
+    });
+
+    els.paramExcAmount.addEventListener('input', (e) => {
+      els.valExcAmount.textContent = e.target.value + '%';
+      if (chain) { chain.modules.exciter.amount = parseFloat(e.target.value) / 100; processOffline(); }
+    });
+
+    els.paramMsWidth.addEventListener('input', (e) => {
+      els.valMsWidth.textContent = e.target.value + '%';
+      if (chain) {
+        const sideGain = (parseFloat(e.target.value) - 100) / 20;
+        chain.modules.mseq.sideEQ.setBand(0, 8000, sideGain, 1);
+        processOffline();
+      }
+    });
+
+    els.paramCompThresh.addEventListener('input', (e) => {
+      els.valCompThresh.textContent = formatDb(e.target.value);
+      if (chain) { chain.modules.comp.threshold = parseFloat(e.target.value); processOffline(); }
+    });
+    els.paramCompRatio.addEventListener('input', (e) => {
+      els.valCompRatio.textContent = e.target.value + ' : 1';
+      if (chain) { chain.modules.comp.ratio = parseFloat(e.target.value); processOffline(); }
+    });
+    els.paramCompMakeup.addEventListener('input', (e) => {
+      els.valCompMakeup.textContent = formatDb(e.target.value);
+      if (chain) { chain.modules.comp.makeup = parseFloat(e.target.value); processOffline(); }
+    });
+
+    els.paramLimCeiling.addEventListener('input', (e) => {
+      els.valLimCeiling.textContent = formatDb(e.target.value, 'dBTP');
+      if (chain) { chain.modules.limiter.setCeiling(parseFloat(e.target.value)); processOffline(); }
+    });
+
+    // Modals
+    els.btnCloseModal.addEventListener('click', closeModuleModal);
+    els.modalBackdrop.addEventListener('click', closeModuleModal);
+    els.btnCloseMp.addEventListener('click', closeMarketplace);
+    els.mpBackdrop.addEventListener('click', closeMarketplace);
+    els.btnCloseFix.addEventListener('click', closeFixModal);
+    els.fixBackdrop.addEventListener('click', closeFixModal);
+
+    // Module modal items
+    document.querySelectorAll('.module-item').forEach(item => {
+      item.addEventListener('click', () => addModule(item.dataset.module));
+    });
+
+    // Fix
+    document.getElementById('btnApplyFix').addEventListener('click', applyFix);
+
+    // Add module button
+    els.btnAddModule.addEventListener('click', openModuleModal);
+
+    // Header nav tabs
+    els.navTabs.forEach(tab => {
+      tab.addEventListener('click', () => handleNav(tab.dataset.nav));
+    });
+
+    // Fix & Remaster (tombol di header)
+    if (els.btnFixRemaster) els.btnFixRemaster.addEventListener('click', openFixModal);
+
+    // Marketplace: pencarian + delegasi klik tombol "Muat"
+    if (els.mpSearch) {
+      els.mpSearch.addEventListener('input', (e) => renderMarketplace(e.target.value));
+    }
+    if (els.mpGrid) {
+      els.mpGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-preset-id]');
+        if (btn) applyMarketplacePreset(btn.dataset.presetId);
+      });
+    }
+
+    // Item modal bisa dipilih dengan keyboard (Enter/Space)
+    document.querySelectorAll('.module-item').forEach(item => {
+      item.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          addModule(item.dataset.module);
+        }
+      });
+    });
+
+    // Escape menutup modal yang terbuka
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      closeModuleModal();
+      closeMarketplace();
+      closeFixModal();
+    });
+  }
+
+  function handleNav(name) {
+    els.navTabs.forEach(t => t.classList.toggle('active', t.dataset.nav === name));
+    if (name === 'marketplace') {
+      openMarketplace();
+    } else if (name === 'bulk') {
+      toast('Bulk Mastering (4 track) segera hadir. Untuk sekarang, mastering satu per satu dulu ya.', 'info');
+    } else {
+      closeModuleModal();
+      closeMarketplace();
+      closeFixModal();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  // ============================================================
+  // File Loading
+  // ============================================================
+  async function loadFile(file) {
+    try {
+      setStatus('Memuat file...', true);
+      const arrayBuffer = await file.arrayBuffer();
+
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+
+      audioBuffer = await audioContext.decodeAudioData(arrayBuffer.slice(0));
+      originalBuffer = audioBuffer;
+
+      stopPlayback();
+      ensureChain(audioBuffer.sampleRate);
+      chain.setSampleRate(audioBuffer.sampleRate);
+      applySlidersToChain();
+      processedBuffer = null;
+      lastDrawnBuffer = null;
+
+      // Update UI (status masih RAW sampai proses mastering selesai)
+      els.trackName.textContent = file.name;
+      els.trackName.title = file.name;
+      const duration = formatDuration(audioBuffer.duration);
+      const sr = audioBuffer.sampleRate + ' Hz';
+      const ch = audioBuffer.numberOfChannels === 2 ? 'Stereo' : 'Mono';
+      els.trackMeta.textContent = `00:00 / ${duration} · ${sr} · ${ch} · 24-Bit`;
+      showStatusPills(false);
+      renderMeters(null);
+      renderCompliance(null);
+      lastDrawnBuffer = interleave(audioBuffer);
+      drawWaveform(lastDrawnBuffer);
+      drawFFT(lastDrawnBuffer);
+
+      setStatus('Siap', false);
+      toast(`File dimuat: ${file.name}`, 'success');
+      log(`File dimuat: ${file.name} (${duration})`);
+
+      // Auto analysis after short delay
+      setTimeout(() => runAnalysis(), 500);
+
+    } catch (err) {
+      console.error(err);
+      toast('Gagal memuat file audio', 'error');
+      setStatus('Siap', false);
+    }
+  }
+
+  async function loadDemoTrack() {
+    // Generate a demo synthwave-like track
+    try {
+      setStatus('Membuat demo track...', true);
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+
+      const sampleRate = audioContext.sampleRate;
+      const duration = 16; // seconds
+      const numFrames = sampleRate * duration;
+      const numChannels = 2;
+      const buffer = audioContext.createBuffer(numChannels, numFrames, sampleRate);
+
+      for (let c = 0; c < numChannels; c++) {
+        const ch = buffer.getChannelData(c);
+        for (let i = 0; i < numFrames; i++) {
+          const t = i / sampleRate;
+          // Synthwave demo: bass + arp + noise
+          const bass = Math.sin(2 * Math.PI * 55 * t) * 0.3;
+          const arp = Math.sin(2 * Math.PI * 220 * t) * 0.2;
+          const pad = Math.sin(2 * Math.PI * 110 * t) * 0.15;
+          const noise = (Math.random() * 2 - 1) * 0.05;
+          let sample = bass + arp + pad + noise;
+
+          // Add some clipping to simulate Suno
+          if (i % sampleRate < 1000) sample = Math.sign(sample) * 1.0; // hard clip
+          sample = Math.max(-1, Math.min(1, sample));
+
+          ch[i] = sample;
+        }
+      }
+
+      audioBuffer = buffer;
+      originalBuffer = buffer;
+      stopPlayback();
+      ensureChain(sampleRate);
+      chain.setSampleRate(sampleRate);
+      applySlidersToChain();
+      processedBuffer = null;
+      lastDrawnBuffer = null;
+
+      els.trackName.textContent = 'Suno_Synthwave_Demo_v4.wav';
+      els.trackName.title = 'Suno_Synthwave_Demo_v4.wav';
+      els.trackMeta.textContent = `00:00 / 00:16 · ${sampleRate} Hz · Stereo · 24-Bit`;
+      showStatusPills(false);
+      renderMeters(null);
+      renderCompliance(null);
+      lastDrawnBuffer = interleave(audioBuffer);
+      drawWaveform(lastDrawnBuffer);
+      drawFFT(lastDrawnBuffer);
+
+      setStatus('Siap', false);
+      toast('Demo track dimuat', 'success');
+
+      setTimeout(() => runAnalysis(), 500);
+
+    } catch (err) {
+      console.error(err);
+      toast('Gagal membuat demo track', 'error');
+      setStatus('Siap', false);
+    }
+  }
+
+  // ============================================================
+  // Analysis
+  // ============================================================
+  async function runAnalysis() {
+    if (!audioBuffer) {
+      toast('Muat file audio atau klik Demo dulu, baru Scan.', 'warning');
+      return;
+    }
+
+    try {
+      setStatus('Menganalisis genre...', true);
+      els.btnScan.disabled = true;
+
+      const features = await GenreDetector.FeatureExtractor.analyze(audioBuffer, (p) => {
+        // Progress could be shown here
+      });
+      const result = GenreDetector.Classifier.classify(features);
+
+      currentGenre = result.primary;
+      currentProfile = GenreDetector.Classifier.getProfile(currentGenre.id);
+
+      // Update UI (dropdown hanya punya 7 genre umum — jangan kosongkan jika
+      // genre terdeteksi tidak ada di daftar pilihan manual)
+      els.genreResult.textContent = `${currentGenre.name.toUpperCase()} · ${Math.round(currentGenre.confidence)}% MATCH`;
+      if (els.genreSelect.querySelector(`option[value="${currentGenre.id}"]`)) {
+        els.genreSelect.value = currentGenre.id;
+      }
+
+      applyGenreMastering(currentGenre.id, currentProfile);
+
+      els.btnScan.disabled = false;
+      setStatus('Analisis selesai', false);
+
+      toast(`Genre terdeteksi: ${currentGenre.name} (${Math.round(currentGenre.confidence)}%)`, 'success');
+      log(`Analisis: ${currentGenre.name} - BPM ${features.bpm}`);
+
+    } catch (err) {
+      console.error(err);
+      toast('Analisis gagal', 'error');
+      setStatus('Siap', false);
+      els.btnScan.disabled = false;
+    }
+  }
+
+  function applyGenrePreset(genreId) {
+    const profile = GenreDetector.Classifier.getProfile(genreId);
+    const genre = GenreDetector.Classifier.getAllGenres().find(g => g.id === genreId);
+    currentGenre = { id: genreId, name: genre ? genre.name : genreId, family: genre ? genre.family : '', confidence: 100 };
+    currentProfile = profile;
+    els.genreResult.textContent = `${currentGenre.name.toUpperCase()} · MANUAL`;
+
+    // Terapkan profil genre secara penuh (EQ, exciter, M/S, comp, limiter)
+    // agar konsisten dengan hasil auto-scan, bukan hanya sebagian slider.
+    ensureChain(audioBuffer ? audioBuffer.sampleRate : 44100);
+    applyGenreMastering(genreId, profile);
+
+    toast(`Preset diterapkan: ${currentGenre.name}`, 'success');
+  }
+
+  // ============================================================
+  // Apply Genre-Aware Mastering
+  // ============================================================
+  function applyGenreMastering(genreId, profile) {
+    if (!chain) return;
+    const p = profile;
+
+    // Set UI sliders
+    els.paramEqBass.value = p.bass;
+    els.valEqBass.textContent = formatDb(p.bass);
+    els.paramEqPres.value = p.presence;
+    els.valEqPres.textContent = formatDb(p.presence);
+    els.paramEqAir.value = p.air;
+    els.valEqAir.textContent = formatDb(p.air);
+    els.paramLimCeiling.value = p.truePeak;
+    els.valLimCeiling.textContent = formatDb(p.truePeak, 'dBTP');
+
+    // De-clipper
+    chain.setModuleEnabled('declipper', true);
+    chain.modules.declipper.setThreshold(0.95);
+
+    // Exciter
+    const exciteAmount = genreId === 'metal' || genreId === 'rock' ? 0.25 :
+                         genreId === 'edm' || genreId === 'electropop' ? 0.35 :
+                         genreId === 'classical' || genreId === 'ambient' ? 0.05 : 0.15;
+    chain.setModuleEnabled('exciter', exciteAmount > 0);
+    chain.modules.exciter.amount = exciteAmount;
+    chain.modules.exciter.mix = 0.25;
+    els.paramExcAmount.value = exciteAmount * 100;
+    els.valExcAmount.textContent = (exciteAmount * 100) + '%';
+
+    // M/S EQ
+    chain.setModuleEnabled('mseq', true);
+    const sideGain = genreId === 'edm' || genreId === 'house' || genreId === 'trance' ? 2 :
+                     genreId === 'rnb' || genreId === 'soul' || genreId === 'country' ? -1 : 0;
+    chain.modules.mseq.sideEQ.setBand(0, 8000, sideGain, 1);
+    els.paramMsWidth.value = 100 + sideGain * 20;
+    els.valMsWidth.textContent = (100 + sideGain * 20) + '%';
+
+    // Genre EQ
+    chain.setModuleEnabled('geq', true);
+    chain.modules.geq.setHighPass(genreId === 'hiphop' || genreId === 'trap' || genreId === 'edm' ? 30 : 20, 0.7);
+    chain.modules.geq.setLowPass(genreId === 'classical' || genreId === 'ambient' ? 18000 : 20000, 0.7);
+    chain.modules.geq.setBand(0, 100, p.bass, 0.7);
+    chain.modules.geq.setBand(1, 500, -1, 1);
+    chain.modules.geq.setBand(2, 3000, p.presence, 1);
+    chain.modules.geq.setBand(3, 10000, p.air, 1);
+
+    // Compressor
+    const compRatio = genreId === 'classical' || genreId === 'ambient' || genreId === 'jazz' ? 1.5 :
+                      genreId === 'hiphop' || genreId === 'trap' || genreId === 'edm' ? 5 : 3;
+    chain.setModuleEnabled('comp', true);
+    chain.modules.comp.threshold = -14;
+    chain.modules.comp.ratio = compRatio;
+    chain.modules.comp.attack = genreId === 'hiphop' || genreId === 'trap' ? 0.005 : 0.01;
+    chain.modules.comp.release = 0.1;
+    chain.modules.comp.makeup = 2;
+    els.paramCompThresh.value = -14;
+    els.valCompThresh.textContent = '-14 dB';
+    els.paramCompRatio.value = compRatio;
+    els.valCompRatio.textContent = compRatio + ' : 1';
+    els.paramCompMakeup.value = 2;
+    els.valCompMakeup.textContent = '+2.0 dB';
+
+    // Limiter
+    chain.setModuleEnabled('limiter', true);
+    chain.modules.limiter.setCeiling(p.truePeak);
+
+    renderChainUI();
+    processOffline();
+  }
+
+  // ============================================================
+  // Chain UI
+  // ============================================================
+  function renderChainUI() {
+    if (!chain) return;
+
+    // Update toggle states
+    const toggles = {
+      declipper: els.toggleDeclipper,
+      geq: els.toggleGeq,
+      exciter: els.toggleExciter,
+      comp: els.toggleComp,
+      limiter: els.toggleLimiter,
+    };
+
+    Object.entries(toggles).forEach(([name, el]) => {
+      if (!el) return;
+      const active = !!chain.moduleEnabled[name];
+      el.classList.toggle('active', active);
+      el.setAttribute('aria-checked', String(active));
+      const card = el.closest('.module-card');
+      if (card) card.classList.toggle('is-disabled', !active);
+    });
+  }
+
+  function cardForModule(chainName) {
+    const toggles = {
+      declipper: els.toggleDeclipper,
+      geq: els.toggleGeq,
+      exciter: els.toggleExciter,
+      comp: els.toggleComp,
+      limiter: els.toggleLimiter,
+    };
+    const el = toggles[chainName];
+    return el ? el.closest('.module-card') : null;
+  }
+
+  // ============================================================
+  // Module Management
+  // ============================================================
+  function toggleBool(moduleName, toggleEl) {
+    ensureChain(audioBuffer ? audioBuffer.sampleRate : 44100);
+    const name = resolveModule(moduleName);
+    const active = !chain.moduleEnabled[name];
+    chain.setModuleEnabled(name, active);
+    if (toggleEl) {
+      toggleEl.classList.toggle('active', active);
+      toggleEl.setAttribute('aria-checked', String(active));
+      const card = toggleEl.closest('.module-card');
+      if (card) card.classList.toggle('is-disabled', !active);
+    }
+    processOffline();
+  }
+
+  function removeModule(moduleName) {
+    ensureChain(audioBuffer ? audioBuffer.sampleRate : 44100);
+    const name = resolveModule(moduleName);
+    chain.setModuleEnabled(name, false);
+    renderChainUI();
+    processOffline();
+    toast(`Modul ${name} dinonaktifkan`, 'info');
+  }
+
+  function addModule(name) {
+    ensureChain(audioBuffer ? audioBuffer.sampleRate : 44100);
+    // Nama dari modal ("ms-eq", "compressor") harus dipetakan ke kunci chain
+    // ("mseq", "comp") — sebelumnya kedua modul itu diam-diam tidak aktif.
+    const chainName = resolveModule(name);
+    chain.setModuleEnabled(chainName, true);
+    closeModuleModal();
+    renderChainUI();
+    processOffline();
+    toast(`Modul ditambahkan: ${name}`, 'success');
+  }
+
+  function setModalVisible(el, visible) {
+    if (!el) return;
+    el.style.display = visible ? 'flex' : 'none';
+    el.setAttribute('aria-hidden', String(!visible));
+  }
+
+  function openModuleModal() { setModalVisible(els.moduleModal, true); }
+  function closeModuleModal() { setModalVisible(els.moduleModal, false); }
+  function openMarketplace() { renderMarketplace(els.mpSearch ? els.mpSearch.value : ''); setModalVisible(els.mpModal, true); }
+  function closeMarketplace() { setModalVisible(els.mpModal, false); }
+  function closeFixModal() { setModalVisible(els.fixModal, false); }
+
+  // ============================================================
+  // Offline Processing
+  // ============================================================
+  // Debounce: memproses ulang seluruh track setiap event slider membuat UI
+  // membeku. Tunggu jeda singkat lalu proses sekali.
+  function processOffline() {
+    if (!audioBuffer || !chain) return;
+    clearTimeout(processTimer);
+    processTimer = setTimeout(() => { processTimer = null; doProcessOffline(); }, 150);
+  }
+
+  function processOfflineNow() {
+    clearTimeout(processTimer);
+    processTimer = null;
+    doProcessOffline();
+  }
+
+  function doProcessOffline() {
+    if (!audioBuffer || !chain) return;
+
+    try {
+      processedBuffer = chain.processBuffer(interleave(audioBuffer), audioBuffer.sampleRate);
+      chain.computeMetrics();
+
+      const metrics = chain.getMetrics();
+      renderMeters(metrics);
+      renderCompliance(metrics);
+      if (els.fftPhase && isFinite(metrics.correlation)) {
+        els.fftPhase.textContent = (metrics.correlation >= 0 ? '+' : '') + metrics.correlation.toFixed(2);
+      }
+      showStatusPills(true);
+      lastDrawnBuffer = processedBuffer;
+      drawWaveform(processedBuffer);
+      drawFFT(processedBuffer);
+
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  function renderMeters(metrics) {
+    if (!metrics) {
+      els.meterLufs.textContent = '-∞ LUFS';
+      els.meterTruePeak.textContent = '-∞ dBTP';
+      return;
+    }
+    const lufs = metrics.integratedLufs;
+    const tp = metrics.truePeakDb;
+    els.meterLufs.textContent = lufs === -Infinity ? '-∞ LUFS' : lufs.toFixed(1) + ' LUFS';
+    els.meterTruePeak.textContent = tp === -Infinity ? '-∞ dBTP' : tp.toFixed(1) + ' dBTP';
+  }
+
+  function renderCompliance(metrics) {
+    if (!els.complianceSummary) return;
+    if (!metrics || typeof Compliance === 'undefined') {
+      els.complianceSummary.textContent = 'Streaming: —';
+      els.complianceSummary.className = 'compliance-summary';
+      return;
+    }
+    const results = Compliance.check(metrics);
+    const summary = Compliance.getSummary(results);
+    const spotify = results.find(r => r.id === 'spotify');
+    const spotifyOk = spotify && spotify.overall === 'pass';
+    els.complianceSummary.textContent = `Streaming ✓ ${summary.pass}/${summary.total}`;
+    els.complianceSummary.title =
+      `Lolos ${summary.pass}, perhatian ${summary.notice}, gagal ${summary.fail} dari ${summary.total} platform` +
+      (spotify ? ` · Spotify target ${spotify.target} LUFS` : '') +
+      `. ${Compliance.getRecommendation(results, metrics)}`;
+    els.complianceSummary.className = 'compliance-summary ' +
+      (summary.fail > 0 ? 'fail' : (summary.notice > 0 || !spotifyOk ? 'warn' : 'ok'));
+  }
+
+  // ============================================================
+  // Waveform Drawing
+  // ============================================================
+  // Sesuaikan ukuran canvas dengan kontainer & devicePixelRatio (tampilan
+  // tajam di layar retina/HP, tidak lagi melebar dari atribut 1400x320).
+  function fitCanvas(canvas) {
+    const parent = canvas.parentElement;
+    const rect = parent ? parent.getBoundingClientRect() : { width: 300, height: 200 };
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function observeCanvasResize() {
+    if (typeof ResizeObserver === 'undefined' || !els.waveformCanvas) return;
+    let raf = null;
+    const redraw = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        raf = null;
+        if (lastDrawnBuffer) {
+          drawWaveform(lastDrawnBuffer);
+          drawFFT(lastDrawnBuffer);
+        }
+      });
+    };
+    const ro = new ResizeObserver(redraw);
+    if (els.waveformCanvas.parentElement) ro.observe(els.waveformCanvas.parentElement);
+    if (els.fftCanvas && els.fftCanvas.parentElement) ro.observe(els.fftCanvas.parentElement);
+  }
+
+  function drawWaveform(buffer) {
+    if (!els.waveformCanvas) return;
+    const { ctx, w, h } = fitCanvas(els.waveformCanvas);
+    ctx.clearRect(0, 0, w, h);
+
+    // Garis tengah
+    const centerY = h / 2;
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, centerY);
+    ctx.lineTo(w, centerY);
+    ctx.stroke();
+
+    if (!buffer || buffer.length < 2) {
+      ctx.fillStyle = 'rgba(168,162,158,0.9)';
+      ctx.font = '13px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Belum ada audio — muat file atau klik Demo', w / 2, centerY + 34);
+      return;
+    }
+
+    // Hitung puncak per piksel sekali saja (versi lama: 3x loop penuh buffer)
+    const numFrames = Math.floor(buffer.length / 2);
+    const peaks = new Float32Array(w);
+    const step = Math.max(1, Math.floor(numFrames / w));
+    for (let x = 0; x < w; x++) {
+      const start = Math.min(numFrames - 1, x * step);
+      const end = Math.min(numFrames, start + step);
+      let max = 0;
+      for (let i = start; i < end; i++) {
+        const a = Math.abs(buffer[i * 2]);
+        const b = Math.abs(buffer[i * 2 + 1]);
+        if (a > max) max = a;
+        if (b > max) max = b;
+      }
+      peaks[x] = max;
+    }
+
+    // Area waveform terisi gradien oranye, cermin atas/bawah
+    const amp = centerY - 10;
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, 'rgba(234,88,12,0.78)');
+    grad.addColorStop(0.5, 'rgba(245,158,11,0.92)');
+    grad.addColorStop(1, 'rgba(234,88,12,0.78)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    for (let x = 0; x < w; x++) {
+      const y = centerY - peaks[x] * amp;
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    for (let x = w - 1; x >= 0; x--) {
+      ctx.lineTo(x, centerY + peaks[x] * amp);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawFFT(buffer) {
+    if (!els.fftCanvas) return;
+    const { ctx, w, h } = fitCanvas(els.fftCanvas);
+    ctx.clearRect(0, 0, w, h);
+
+    // Garis grid horizontal
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    for (let gy = 0.25; gy < 1; gy += 0.25) {
+      ctx.beginPath();
+      ctx.moveTo(0, h * gy);
+      ctx.lineTo(w, h * gy);
+      ctx.stroke();
+    }
+
+    if (!buffer || buffer.length < 2) {
+      ctx.fillStyle = 'rgba(168,162,158,0.9)';
+      ctx.font = '13px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Spektrum muncul setelah track dimuat', w / 2, h / 2);
+      return;
+    }
+
+    const numFrames = Math.floor(buffer.length / 2);
+    const numBars = 56;
+    const barGap = 3;
+    const barWidth = Math.max(2, w / numBars - barGap);
+
+    for (let i = 0; i < numBars; i++) {
+      const start = Math.floor((i / numBars) * numFrames);
+      const end = Math.floor(((i + 1) / numBars) * numFrames);
+      let energy = 0;
+      const stride = Math.max(1, Math.floor((end - start) / 64));
+      let count = 0;
+      for (let j = start; j < end && j < numFrames; j += stride) {
+        energy += Math.abs(buffer[j * 2]) + Math.abs(buffer[j * 2 + 1]);
+        count++;
+      }
+      energy = count > 0 ? (energy / count) * 2.2 : 0; // rata-rata -> skala
+
+      const barHeight = Math.min(h * 0.92, Math.sqrt(Math.max(0, energy)) * h * 0.9);
+      const x = i * (w / numBars) + barGap / 2;
+      const y = h - barHeight;
+
+      const hue = 26 - (i / numBars) * 12; // oranye -> oranye tua, selaras tema
+      ctx.fillStyle = `hsl(${hue}, 86%, 56%)`;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(x, y, barWidth, Math.max(0, barHeight), [3, 3, 0, 0]);
+      } else {
+        ctx.rect(x, y, barWidth, barHeight);
+      }
+      ctx.fill();
+    }
+  }
+
+  // ============================================================
+  // Fix & Remaster
+  // ============================================================
+  async function openFixModal() {
+    if (!audioBuffer) {
+      toast('Muat file audio atau klik Demo dulu.', 'warning');
+      return;
+    }
+    ensureChain(audioBuffer.sampleRate);
+    if (!processedBuffer) processOfflineNow();
+
+    const metrics = chain.getMetrics() || {};
+    const issues = [];
+
+    if (isFinite(metrics.clipPercent) && metrics.clipPercent > 1) {
+      issues.push({ name: 'Clipping', desc: `${metrics.clipPercent.toFixed(1)}% sampel ter-clipping`, severity: 'high' });
+    }
+    if (isFinite(metrics.truePeakDb) && metrics.truePeakDb > -1) {
+      issues.push({ name: 'True Peak Tinggi', desc: `Peak ${metrics.truePeakDb.toFixed(1)} dBTP melebihi -1 dBTP`, severity: 'high' });
+    }
+    if (isFinite(metrics.dynamicRangeDb) && metrics.dynamicRangeDb > 0 && metrics.dynamicRangeDb < 5) {
+      issues.push({ name: 'Dynamic Range Rendah', desc: `${metrics.dynamicRangeDb.toFixed(1)} dB DR`, severity: 'medium' });
+    }
+    if (currentProfile && isFinite(metrics.integratedLufs) && metrics.integratedLufs < currentProfile.lufs - 4) {
+      issues.push({ name: 'Loudness Rendah', desc: `Di bawah target ${currentProfile.lufs} LUFS`, severity: 'low' });
+    }
+
+    if (issues.length === 0) {
+      toast('Tidak ada masalah yang terdeteksi', 'info');
+      return;
+    }
+
+    els.fixIssues.innerHTML = issues.map(iss => `
+      <div class="fix-issue">
+        <div class="fix-issue-info">
+          <div class="fi-name">${escapeHTML(iss.name)}</div>
+          <div class="fi-desc">${escapeHTML(iss.desc)}</div>
+        </div>
+        <span class="fix-issue-severity ${escapeHTML(iss.severity)}">${escapeHTML(iss.severity)}</span>
+      </div>
+    `).join('');
+
+    setModalVisible(els.fixModal, true);
+  }
+
+  function applyFix() {
+    ensureChain(audioBuffer ? audioBuffer.sampleRate : 44100);
+    if (!currentProfile) currentProfile = { truePeak: -1 };
+
+    chain.setModuleEnabled('declipper', true);
+    chain.modules.declipper.setThreshold(0.90);
+    els.paramDeclipThresh.value = 0.90;
+    els.valDeclipThresh.textContent = '0.90';
+
+    chain.setModuleEnabled('limiter', true);
+    chain.modules.limiter.setCeiling(currentProfile.truePeak);
+    els.paramLimCeiling.value = currentProfile.truePeak;
+    els.valLimCeiling.textContent = formatDb(currentProfile.truePeak, 'dBTP');
+
+    chain.modules.comp.makeup = 3;
+    els.paramCompMakeup.value = 3;
+    els.valCompMakeup.textContent = formatDb(3);
+
+    renderChainUI();
+    processOfflineNow();
+    closeFixModal();
+    toast('Perbaikan diterapkan dan remaster selesai', 'success');
+  }
+
+  // ============================================================
+  // Export
+  // ============================================================
+  async function exportMaster() {
+    if (!audioBuffer) {
+      toast('Muat file audio atau klik Demo dulu untuk diexport', 'warning');
+      return;
+    }
+
+    try {
+      setStatus('Mengexport...', true);
+      if (els.btnExport) els.btnExport.disabled = true;
+
+      // Pastikan hasil proses terbaru (termasuk perubahan slider terakhir)
+      processOfflineNow();
+      if (!processedBuffer) throw new Error('Belum ada audio hasil proses');
+
+      const wav = encodeWAV(processedBuffer, 2, audioBuffer.sampleRate);
+      const blob = new Blob([wav], { type: 'audio/wav' });
+      const url = URL.createObjectURL(blob);
+
+      // Nama file dari track asal (tanpa ekstensi), disanitasi
+      const base = (els.trackName.title || 'audio').replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_');
+      const genre = currentGenre ? currentGenre.id : 'mastered';
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mastered_${genre}_${base}.wav`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      toast('Export berhasil! File WAV 24-bit siap distribusi.', 'success');
+      setStatus('Siap', false);
+    } catch (err) {
+      console.error(err);
+      toast('Export gagal', 'error');
+      setStatus('Siap', false);
+    } finally {
+      if (els.btnExport) els.btnExport.disabled = false;
+    }
+  }
+
+  // WAV PCM 24-bit (sesuai label tombol "Export 24-Bit WAV").
+  // Versi lama menulis PCM 16-bit namun dilabeli 24-bit.
+  function encodeWAV(samples, numChannels, sampleRate) {
+    const bytesPerSample = 3;
+    const blockAlign = numChannels * bytesPerSample;
+    const dataSize = samples.length * bytesPerSample;
+    const buffer = new ArrayBuffer(44 + dataSize);
+    const view = new DataView(buffer);
+
+    const writeString = (offset, str) => {
+      for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+    };
+
+    writeString(0, 'RIFF');
+    view.setUint32(4, 36 + dataSize, true);
+    writeString(8, 'WAVE');
+    writeString(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); // PCM
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * blockAlign, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, 24, true); // bits per sample
+    writeString(36, 'data');
+    view.setUint32(40, dataSize, true);
+
+    let offset = 44;
+    for (let i = 0; i < samples.length; i++) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      const v = Math.round(s < 0 ? s * 0x800000 : s * 0x7FFFFF); // int24
+      view.setUint8(offset, v & 0xFF);
+      view.setUint8(offset + 1, (v >> 8) & 0xFF);
+      view.setUint8(offset + 2, (v >> 16) & 0xFF);
+      offset += 3;
+    }
+    return buffer;
+  }
+
+  // ============================================================
+  // Playback — memutar hasil mastering, bukan file mentah.
+  // (Versi lama memakai flag isSolo yang tidak pernah diatur sehingga
+  //  yang terdengar selalu audio asli; dan processedBuffer adalah
+  //  Float32Array interleaved, bukan AudioBuffer, sehingga akan error.)
+  // ============================================================
+  function processedAudioBuffer() {
+    const frames = Math.floor(processedBuffer.length / 2);
+    const buf = audioContext.createBuffer(2, frames, audioBuffer.sampleRate);
+    const chL = buf.getChannelData(0);
+    const chR = buf.getChannelData(1);
+    for (let i = 0; i < frames; i++) {
+      chL[i] = processedBuffer[i * 2];
+      chR[i] = processedBuffer[i * 2 + 1];
+    }
+    return buf;
+  }
+
+  function togglePlay() {
+    if (!audioBuffer) {
+      toast('Muat file audio atau klik Demo dulu.', 'warning');
+      return;
+    }
+    if (!audioContext) return;
+    if (audioContext.state === 'suspended') audioContext.resume();
+
+    if (isPlaying) {
+      stopPlayback();
+      return;
+    }
+
+    // Flush perubahan slider yang masih menunggu debounce
+    if (processTimer) processOfflineNow();
+
+    try {
+      const node = audioContext.createBufferSource();
+      node.buffer = processedBuffer ? processedAudioBuffer() : audioBuffer;
+      node.connect(audioContext.destination);
+
+      sourceNode = node;
+      isPlaying = true;
+      if (els.btnPlay) els.btnPlay.innerHTML = STOP_ICON;
+
+      node.onended = () => {
+        if (sourceNode !== node) return; // sudah dihentikan manual
+        sourceNode = null;
+        isPlaying = false;
+        playOffset = 0;
+        if (els.btnPlay) els.btnPlay.innerHTML = PLAY_ICON;
+      };
+      node.start(0, playOffset);
+    } catch (err) {
+      console.error(err);
+      isPlaying = false;
+      sourceNode = null;
+      if (els.btnPlay) els.btnPlay.innerHTML = PLAY_ICON;
+      toast('Gagal memutar audio', 'error');
+    }
+  }
+
+  function stopPlayback() {
+    if (sourceNode) {
+      try { sourceNode.stop(); } catch (e) { /* sudah berhenti */ }
+      sourceNode.disconnect();
+      sourceNode = null;
+    }
+    isPlaying = false;
+    playOffset = 0;
+    if (els.btnPlay) els.btnPlay.innerHTML = PLAY_ICON;
+  }
+
+  // ============================================================
+  // Marketplace
+  // ============================================================
+  function renderMarketplace(filter = '') {
+    if (!els.mpGrid) return;
+    const q = String(filter).toLowerCase().trim();
+    const presets = Presets.getAll().filter(p => {
+      if (!q) return true;
+      const haystack = `${p.name} ${p.genre} ${p.author} ${(p.tags || []).join(' ')}`.toLowerCase();
+      return haystack.includes(q);
+    });
+
+    if (presets.length === 0) {
+      els.mpGrid.innerHTML = '<div class="marketplace-empty">Tidak ada preset yang cocok dengan pencarian.</div>';
+      return;
+    }
+
+    els.mpGrid.innerHTML = presets.map(p => `
+      <div class="marketplace-item">
+        <div class="marketplace-item-info">
+          <div class="mi-name">${escapeHTML(p.name)}</div>
+          <div class="mi-genre">${escapeHTML(p.genre)} • oleh ${escapeHTML(p.author)}</div>
+        </div>
+        <div class="marketplace-item-actions">
+          <button type="button" class="btn btn-sm btn-primary" data-preset-id="${escapeHTML(p.id)}">Muat</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function applyMarketplacePreset(presetId) {
+    const preset = Presets.getById(presetId);
+    if (!preset) return;
+    closeMarketplace();
+
+    ensureChain(audioBuffer ? audioBuffer.sampleRate : 44100);
+    if (!currentProfile) currentProfile = { bass: 0, presence: 0, air: 0, truePeak: -1 };
+
+    if (preset.settings) {
+      const s = preset.settings;
+
+      if (s.declipper) {
+        chain.setModuleEnabled('declipper', s.declipper.enabled);
+        if (isFinite(s.declipper.threshold)) {
+          chain.modules.declipper.setThreshold(s.declipper.threshold);
+          els.paramDeclipThresh.value = s.declipper.threshold;
+          els.valDeclipThresh.textContent = Number(s.declipper.threshold).toFixed(2);
+        }
+      }
+
+      if (s.exciter) {
+        chain.setModuleEnabled('exciter', s.exciter.enabled);
+        if (isFinite(s.exciter.amount)) {
+          chain.modules.exciter.amount = s.exciter.amount;
+          els.paramExcAmount.value = Math.round(s.exciter.amount * 100);
+          els.valExcAmount.textContent = Math.round(s.exciter.amount * 100) + '%';
+        }
+        if (isFinite(s.exciter.mix)) chain.modules.exciter.mix = s.exciter.mix;
+      }
+
+      if (s.mseq) chain.setModuleEnabled('mseq', s.mseq.enabled);
+
+      if (s.geq) {
+        chain.setModuleEnabled('geq', s.geq.enabled);
+        // Terapkan ke band EQ DAN slider UI (versi lama hanya mengubah
+        // currentProfile sehingga tidak ada efek suara sama sekali)
+        if (isFinite(s.geq.bass)) {
+          chain.modules.geq.setBand(0, 100, s.geq.bass, 0.7);
+          els.paramEqBass.value = s.geq.bass;
+          els.valEqBass.textContent = formatDb(s.geq.bass);
+          currentProfile.bass = s.geq.bass;
+        }
+        if (isFinite(s.geq.presence)) {
+          chain.modules.geq.setBand(2, 3000, s.geq.presence, 1);
+          els.paramEqPres.value = s.geq.presence;
+          els.valEqPres.textContent = formatDb(s.geq.presence);
+          currentProfile.presence = s.geq.presence;
+        }
+        if (isFinite(s.geq.air)) {
+          chain.modules.geq.setBand(3, 10000, s.geq.air, 1);
+          els.paramEqAir.value = s.geq.air;
+          els.valEqAir.textContent = formatDb(s.geq.air);
+          currentProfile.air = s.geq.air;
+        }
+      }
+
+      if (s.comp) {
+        chain.setModuleEnabled('comp', s.comp.enabled);
+        if (isFinite(s.comp.threshold)) {
+          chain.modules.comp.threshold = s.comp.threshold;
+          els.paramCompThresh.value = s.comp.threshold;
+          els.valCompThresh.textContent = formatDb(s.comp.threshold);
+        }
+        if (isFinite(s.comp.ratio)) {
+          chain.modules.comp.ratio = s.comp.ratio;
+          els.paramCompRatio.value = s.comp.ratio;
+          els.valCompRatio.textContent = s.comp.ratio + ' : 1';
+        }
+        if (isFinite(s.comp.makeup)) {
+          chain.modules.comp.makeup = s.comp.makeup;
+          els.paramCompMakeup.value = s.comp.makeup;
+          els.valCompMakeup.textContent = formatDb(s.comp.makeup);
+        }
+      }
+
+      if (s.limiter) {
+        chain.setModuleEnabled('limiter', s.limiter.enabled);
+        if (isFinite(s.limiter.ceiling)) {
+          chain.modules.limiter.setCeiling(s.limiter.ceiling);
+          els.paramLimCeiling.value = s.limiter.ceiling;
+          els.valLimCeiling.textContent = formatDb(s.limiter.ceiling, 'dBTP');
+        }
+      }
+
+      renderChainUI();
+      processOfflineNow();
+    }
+    toast(`Preset dimuat: ${preset.name}`, 'success');
+  }
+
+  // ============================================================
+  // UI Helpers
+  // ============================================================
+  function setStatus(text, loading) {
+    // Status ditampilkan lewat toast & tombol yang dinonaktifkan sementara.
+  }
+
+  function toast(message, type = 'info') {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = message;
+    const colors = { success: 'var(--success)', error: 'var(--danger)', warning: 'var(--warning)', info: 'var(--accent)' };
+    t.style.borderLeftColor = colors[type] || colors.info;
+    t.style.display = 'block';
+    t.classList.remove('show');
+    clearTimeout(toastTimer);
+    clearTimeout(toastHideTimer);
+    requestAnimationFrame(() => t.classList.add('show'));
+    toastTimer = setTimeout(() => {
+      t.classList.remove('show');
+      toastHideTimer = setTimeout(() => { t.style.display = 'none'; }, 350);
+    }, 3500);
+  }
+
+  function log(msg) { console.log('[SunoMaster]', msg); }
+
+  function formatDuration(sec) {
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  }
+
+  // Expose
+  return {
+    init,
+    applyMarketplacePreset,
+    openModuleModal,
+    closeModuleModal,
+    openMarketplace,
+    closeMarketplace,
+    openFixModal,
+    closeFixModal,
+    toggleBool,
+  };
+
+})();
+
+document.addEventListener('DOMContentLoaded', () => {
+  MasteringChainApp.init();
+});
