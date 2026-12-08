@@ -43,5 +43,15 @@ window.DEFAULT_REPOS = [
     "featured": false,
     "visible": true,
     "id": "repo-mxfa1lut"
+  },
+  {
+    "title": "Audio Mastering",
+    "url": "https://kreasiapps.github.io/AudioMaster",
+    "description": "Audio Mastering For Publishing",
+    "language": "JavaScript",
+    "tags": [],
+    "featured": false,
+    "visible": true,
+    "id": "repo-mxfcjme5"
   }
 ];
