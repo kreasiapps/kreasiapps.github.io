@@ -10,7 +10,7 @@ link repo** lewat panel admin dengan PIN **`170884`**.
 |---|---|
 | `index.html` | Struktur halaman |
 | `style.css` | Tampilan (tema gelap ala GitHub) |
-| `app.js` | Logika: render, filter, pencarian, panel admin |
+| `app.js` | Logika: render, pilihan tema, panel admin, publikasi ke GitHub |
 | `data.js` | **Data repo + profil** (`DEFAULT_REPOS`, `DEFAULT_PROFILE`) — ini yang di-commit |
 
 ## Deploy ke GitHub Pages
@@ -35,15 +35,30 @@ git push -u origin main
 1. Buka situs → klik tombol **Admin** (pojok kanan atas).
 2. Masukkan PIN: **`170884`**
 3. Gunakan panel admin:
-   - **+ Tambah Repo** — isi nama, link GitHub, deskripsi, bahasa, tags, centang *Unggulan* / *Tampil*.
-   - **Edit / Sembunyikan / Hapus** — pada setiap kartu repo.
-   - **Edit Profil** — nama, peran, bio, link GitHub profil.
-   - **Impor** — muat file JSON berisi daftar repo.
+   - **Tambah repository** — isi nama, link GitHub, deskripsi, bahasa, tags, centang *Unggulan* / *Tampil*.
+   - **Edit / Sembunyikan / Hapus** — pada setiap repo.
+   - **Edit Profil** — nama, peran, bio, foto profil, email, dan media sosial.
+   - **Impor JSON** — muat file JSON berisi daftar repo.
    - **Reset** — kembali ke isi `data.js` di GitHub.
-4. **Penting — agar perubahan tampil untuk semua pengunjung:**
-   klik **Unduh data.js**, ganti file `data.js` lama di repo dengan file
-   hasil unduhan, lalu commit/push. (Sebelum itu, perubahan tersimpan di
-   `localStorage` browser admin sendiri — cocok untuk pratinjau.)
+4. **Publikasikan agar tampil untuk semua pengunjung** (pilih salah satu):
+
+   **Cara otomatis (sekali atur):**
+   1. Buat token di GitHub: **Settings → Developer settings → Fine-grained tokens
+      → Generate new token** → pilih hanya repo GitHub Pages ini, izin
+      **Contents: Read and write**.
+   2. Di panel admin klik **Pengaturan publikasi**, isi `username/username.github.io`,
+      branch `main`, dan token tersebut → **Publikasikan sekarang**.
+      Token hanya tersimpan di browser ini; jangan bagikan ke siapa pun.
+   3. Setelah itu, setiap perubahan cukup klik **Publikasikan ke GitHub**.
+      Situs ter-update ±1 menit kemudian.
+
+   **Cara manual:** klik **Unduh data.js**, ganti file `data.js` lama di repo
+   dengan file hasil unduhan, lalu commit/push.
+
+   > Sebelum dipublikasikan, perubahan hanya tersimpan di `localStorage`
+   > browser admin sendiri (pratinjau) — pengunjung lain belum melihatnya.
+   > GitHub Pages tidak punya server/database, jadi data yang dilihat
+   > pengunjung selalu berasal dari file `data.js` di repo.
 
 ### Mengganti PIN
 

@@ -1,7 +1,8 @@
 // Portofolio — render repository dan panel admin (PIN).
 // Data bawaan berasal dari data.js (DEFAULT_REPOS / DEFAULT_PROFILE).
-// Perubahan admin tersimpan di localStorage. Untuk memperbaruinya
-// di GitHub Pages: Admin > Unduh data.js, lalu commit file tersebut.
+// Perubahan admin tersimpan di localStorage. Agar tampil untuk semua
+// pengunjung: Admin > Publikasikan ke GitHub (commit data.js via API),
+// atau Admin > Unduh data.js lalu commit manual.
 (function () {
   "use strict";
 
@@ -386,6 +387,118 @@
     download("data.js", buildDataJs(), "text/javascript");
     toast("data.js terunduh. Commit file ini ke GitHub Pages agar perubahan tampil untuk semua pengunjung.");
   });
+
+  // ---------- Admin: publikasi langsung ke GitHub (GitHub API) ----------
+  // Meng-commit data.js ke repo GitHub Pages memakai token admin,
+  // sehingga perubahan tampil untuk semua pengunjung tanpa unduh manual.
+  var LS_PUBLISH = "portfolio_publish_v1";
+  var publishSettings = (function () {
+    try {
+      var s = JSON.parse(localStorage.getItem(LS_PUBLISH) || "{}");
+      return { repo: s.repo || "", branch: s.branch || "main", token: s.token || "" };
+    } catch (e) { return { repo: "", branch: "main", token: "" }; }
+  })();
+
+  function normalizeRepo(value) {
+    return String(value || "").trim()
+      .replace(/^https?:\/\/github\.com\//i, "")
+      .replace(/\.git$/, "")
+      .replace(/\/$/, "");
+  }
+  function savePublishSettings() {
+    publishSettings = {
+      repo: normalizeRepo($("pubRepo").value),
+      branch: $("pubBranch").value.trim() || "main",
+      token: $("pubToken").value.trim()
+    };
+    try { localStorage.setItem(LS_PUBLISH, JSON.stringify(publishSettings)); } catch (e) { /* abaikan */ }
+    return publishSettings;
+  }
+  function publishFormError(msg) {
+    var el = $("pubError");
+    if (msg) { el.textContent = msg; el.classList.remove("hidden"); }
+    else el.classList.add("hidden");
+  }
+  function validatePublishForm() {
+    savePublishSettings();
+    if (!/^[\w.-]+\/[\w.-]+$/.test(publishSettings.repo)) {
+      publishFormError("Repository belum benar. Contoh: username/username.github.io");
+      $("pubRepo").focus(); return false;
+    }
+    if (!publishSettings.token) {
+      publishFormError("Token akses GitHub wajib diisi.");
+      $("pubToken").focus(); return false;
+    }
+    publishFormError("");
+    return true;
+  }
+  function openPublishModal() {
+    $("pubRepo").value = publishSettings.repo || "";
+    $("pubBranch").value = publishSettings.branch || "main";
+    $("pubToken").value = publishSettings.token || "";
+    publishFormError("");
+    openModal("publishModal");
+    setTimeout(function () { $("pubRepo").focus(); }, 50);
+  }
+  $("pubSettingsBtn").addEventListener("click", openPublishModal);
+  $("pubSave").addEventListener("click", function () {
+    if (!validatePublishForm()) return;
+    closeModal("publishModal");
+    toast("Pengaturan publikasi disimpan di perangkat ini.");
+  });
+  $("pubNow").addEventListener("click", function () {
+    if (!validatePublishForm()) return;
+    closeModal("publishModal");
+    doPublish();
+  });
+  $("publishBtn").addEventListener("click", function () {
+    if (!publishSettings.repo || !publishSettings.token) { openPublishModal(); return; }
+    askConfirm("Publikasikan perubahan?",
+      'data.js akan di-commit ke repo "' + publishSettings.repo + '" (branch ' + (publishSettings.branch || "main") + "). Semua pengunjung akan melihat perubahan setelah GitHub Pages selesai membangun (±1 menit).",
+      doPublish);
+  });
+
+  function utf8ToBase64(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = "";
+    bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+  function doPublish() {
+    var repo = publishSettings.repo;
+    var branch = publishSettings.branch || "main";
+    var btn = $("publishBtn");
+    if (btn) btn.disabled = true;
+    var headers = {
+      "Accept": "application/vnd.github+json",
+      "Authorization": "Bearer " + publishSettings.token,
+      "X-GitHub-Api-Version": "2022-11-28"
+    };
+    function done(ok) {
+      if (btn) btn.disabled = false;
+      toast(ok
+        ? "Terpublikasi ke GitHub. Perubahan akan tampil untuk semua pengunjung setelah GitHub Pages selesai membangun (sekitar 1 menit)."
+        : "Publikasi gagal. Periksa repository, branch, izin token (Contents: Read and write), dan koneksi internet.");
+    }
+    fetch("https://api.github.com/repos/" + repo + "/contents/data.js?ref=" + encodeURIComponent(branch), { headers: headers })
+      .then(function (res) {
+        if (res.status === 404) return null;
+        if (!res.ok) throw new Error("get " + res.status);
+        return res.json();
+      })
+      .then(function (existing) {
+        var body = { message: "Perbarui data portofolio", content: utf8ToBase64(buildDataJs()), branch: branch };
+        if (existing && existing.sha) body.sha = existing.sha;
+        return fetch("https://api.github.com/repos/" + repo + "/contents/data.js", {
+          method: "PUT", headers: headers, body: JSON.stringify(body)
+        });
+      })
+      .then(function (res) {
+        if (!res.ok) throw new Error("put " + res.status);
+        done(true);
+      })
+      .catch(function () { done(false); });
+  }
 
   $("importInput").addEventListener("change", function () {
     var file = this.files[0];

@@ -35,12 +35,20 @@
     <div id="adminBar" class="admin-bar hidden" role="region" aria-label="Panel admin">
       <span class="admin-badge">
         <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-        Mode admin aktif. Perubahan tersimpan di perangkat ini.
+        Mode admin aktif. Klik Publikasikan agar perubahan tampil untuk semua pengunjung.
       </span>
       <div class="admin-bar-actions">
-        <button id="addRepoBtn" class="btn btn-sm btn-primary" type="button">
+        <button id="addRepoBtn" class="btn btn-sm btn-ghost" type="button">
           <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           Tambah repository
+        </button>
+        <button id="publishBtn" class="btn btn-sm btn-primary" type="button" title="Commit data.js langsung ke repo GitHub Pages lewat GitHub API">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16V8m0 0-3 3m3-3 3 3"/></svg>
+          Publikasikan ke GitHub
+        </button>
+        <button id="pubSettingsBtn" class="btn btn-sm btn-ghost" type="button" title="Atur repository dan token untuk publikasi otomatis">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Pengaturan publikasi
         </button>
         <button id="profileBtn" class="btn btn-sm btn-ghost" type="button">
           <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
@@ -200,6 +208,39 @@
           <button class="btn btn-primary" type="submit">Simpan</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: PUBLIKASI KE GITHUB ===== -->
+  <div id="publishModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="publishTitle">
+    <div class="modal">
+      <button class="modal-close" data-close="publishModal" type="button" aria-label="Tutup">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <h3 id="publishTitle">Publikasikan ke GitHub</h3>
+      <p class="muted">Perubahan akan di-commit ke <strong>data.js</strong> di repo GitHub Pages, sehingga tampil untuk semua pengunjung (±1 menit setelah GitHub Pages membangun ulang situs).</p>
+      <label>Repository GitHub Pages
+        <input id="pubRepo" placeholder="username/username.github.io" />
+      </label>
+      <div class="form-row">
+        <label>Branch
+          <input id="pubBranch" placeholder="main" />
+        </label>
+        <label>Token akses GitHub
+          <input id="pubToken" type="password" autocomplete="off" placeholder="github_pat_..." />
+        </label>
+      </div>
+      <p class="muted small" style="margin-top:14px">
+        Buat token di GitHub &rarr; Settings &rarr; Developer settings &rarr; Fine-grained tokens &rarr;
+        pilih repo ini saja, izin <strong>Contents: Read and write</strong>.
+        Token hanya tersimpan di browser ini — jangan bagikan ke siapa pun.
+      </p>
+      <p id="pubError" class="form-error hidden"></p>
+      <div class="form-actions">
+        <button class="btn btn-ghost" type="button" data-close="publishModal">Batal</button>
+        <button id="pubSave" class="btn btn-ghost" type="button">Simpan pengaturan</button>
+        <button id="pubNow" class="btn btn-primary" type="button">Publikasikan sekarang</button>
+      </div>
     </div>
   </div>
 
