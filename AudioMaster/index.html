@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f6f4">
+  <meta name="description" content="SunoMaster PRO — mastering console di browser: de-clipper, genre-aware EQ, exciter, kompresor, dan true-peak limiter dengan export WAV 24-bit.">
+  <title>SunoMaster PRO | Mastering Console</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ea580c'/%3E%3Ctext x='16' y='22' font-family='Arial,sans-serif' font-size='16' font-weight='800' fill='white' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+
+  <!-- Terapkan tema sebelum render pertama agar tidak berkedip -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        var dark = saved
+          ? saved === 'dark'
+          : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) document.documentElement.classList.add('dark');
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#121110' : '#f6f6f4');
+      } catch (e) { /* localStorage tidak tersedia */ }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== APP SHELL ===== -->
+  <div class="app">
+
+    <!-- ===== TOP HEADER ===== -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">M</div>
+          <div class="brand-text">
+            <div class="brand-name">SunoMaster PRO</div>
+            <div class="brand-sub">DSP ENGINE v4.2</div>
+          </div>
+        </div>
+
+        <nav class="header-nav" aria-label="Navigasi utama">
+          <button type="button" class="nav-tab active" data-nav="console">Mastering Console</button>
+          <button type="button" class="nav-tab" data-nav="marketplace">Preset Marketplace</button>
+          <button type="button" class="nav-tab" data-nav="bulk">Bulk Mastering <span class="badge-count">4</span></button>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" class="btn btn-outline" id="btnLoadFile" title="Muat track Suno" aria-label="Muat track Suno">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span class="btn-label">Load Suno Track</span>
+          </button>
+          <button type="button" class="btn btn-outline" id="btnDemoTrack" title="Muat demo track" aria-label="Muat demo track">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            <span class="btn-label">Demo Suno Track</span>
+          </button>
+          <button type="button" class="btn btn-outline" id="btnFixRemaster" title="Fix &amp; Remaster" aria-label="Fix dan remaster">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg>
+            <span class="btn-label">Fix &amp; Remaster</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="btnExport" title="Export 24-Bit WAV" aria-label="Export 24-bit WAV">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span class="btn-label">Export 24-Bit WAV</span>
+          </button>
+        </div>
+
+        <button type="button" class="btn-icon theme-toggle" id="btnThemeToggle" title="Ganti tema" aria-label="Ganti tema">
+          <svg class="icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="app-body">
+
+      <!-- ===== INFO / CONTROL PANEL ===== -->
+      <aside class="info-bar" aria-label="Panel kontrol dan metering">
+        <div class="info-track">
+          <div class="player-controls">
+            <button type="button" class="btn-icon play" id="btnPlay" title="Play / Pause" aria-label="Putar atau jeda">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            </button>
+            <button type="button" class="btn-icon stop" id="btnStop" title="Stop" aria-label="Berhenti">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" ry="2"/></svg>
+            </button>
+            <div class="track-status">
+              <span class="status-pill mastered" id="statusPill" style="display:none;">MASTERED</span>
+              <span class="status-pill raw" id="statusPillRaw" style="display:none;">RAW SUNO</span>
+            </div>
+          </div>
+          <div class="track-name" id="trackName" title="">Belum ada track — muat file atau coba demo</div>
+          <div class="track-meta" id="trackMeta">00:00 / 00:00 · — Hz · 24-Bit</div>
+        </div>
+
+        <div class="info-genre">
+          <div class="genre-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            AUTO GENRE AI <span class="genre-models">(44 MODELS)</span>
+          </div>
+          <div class="genre-result" id="genreResult">—</div>
+          <div class="genre-controls">
+            <select class="genre-select" id="genreSelect" aria-label="Pilih genre manual">
+              <option value="country" selected>Country / Americana</option>
+              <option value="pop">Pop / Electropop</option>
+              <option value="hiphop">Hip Hop / Trap</option>
+              <option value="edm">EDM / House</option>
+              <option value="rock">Rock / Metal</option>
+              <option value="jazz">Jazz / Blues</option>
+              <option value="classical">Classical / Ambient</option>
+            </select>
+            <button type="button" class="btn btn-sm btn-outline" id="btnScan" aria-label="Pindai genre otomatis">Scan</button>
+          </div>
+        </div>
+
+        <div class="info-metering">
+          <div class="meter-item">
+            <div class="meter-label">Integrated Loudness</div>
+            <div class="meter-value" id="meterLufs">-∞ LUFS</div>
+          </div>
+          <div class="meter-divider" aria-hidden="true"></div>
+          <div class="meter-item">
+            <div class="meter-label">8× True Peak</div>
+            <div class="meter-value" id="meterTruePeak">-∞ dBTP</div>
+          </div>
+          <div class="compliance-summary" id="complianceSummary" title="Kepatuhan loudness platform streaming">Streaming: —</div>
+        </div>
+      </aside>
+
+      <!-- ===== MAIN CONTENT ===== -->
+      <main class="main-content">
+
+        <!-- ===== WAVEFORM + FFT ROW ===== -->
+        <div class="waveform-fft-row">
+
+          <!-- Waveform Panel -->
+          <section class="panel waveform-panel" aria-label="Waveform">
+            <div class="panel-header">
+              <h3>Waveform &amp; Clipping Repair Overlay</h3>
+              <div class="panel-legend">
+                <span class="legend-dot clip" aria-hidden="true"></span><span>Suno Clips</span>
+                <span class="legend-dot repaired" aria-hidden="true"></span><span>Repaired Envelope</span>
+              </div>
+            </div>
+            <div class="waveform-container">
+              <canvas id="waveformCanvas" role="img" aria-label="Visualisasi waveform audio"></canvas>
+              <div class="waveform-overlay" aria-hidden="true"></div>
+            </div>
+          </section>
+
+          <!-- FFT / M/S Panel -->
+          <section class="panel fft-panel" aria-label="FFT dan stereo field">
+            <div class="panel-header">
+              <h3>Real-Time FFT &amp; M/S Field</h3>
+              <div class="fft-meta">
+                <span class="fft-label">Phase Correlation:</span>
+                <span class="fft-value" id="fftPhase">+0.86</span>
+              </div>
+            </div>
+            <div class="fft-container">
+              <canvas id="fftCanvas" role="img" aria-label="Visualisasi spektrum frekuensi"></canvas>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- ===== MODULE CHAIN ===== -->
+        <div class="module-chain" id="moduleChain">
+          <!-- Module 1: De-Clipper -->
+          <section class="module-card" id="mod-declipper" aria-label="Suno De-Clipper">
+            <div class="module-header">
+              <div class="module-number">1</div>
+              <div class="module-title">SUNO DE-CLIPPER</div>
+              <div class="module-toggle">
+                <button type="button" class="toggle-switch active" id="toggle-declipper" role="switch" aria-checked="true" aria-label="Aktifkan Suno De-Clipper"></button>
+              </div>
+              <button type="button" class="btn-icon remove" title="Nonaktifkan modul" aria-label="Nonaktifkan modul De-Clipper">&times;</button>
+            </div>
+            <div class="module-desc">
+              Cubic-spline peak reconstruction repairs digital flat-top clipping common in Suno v3/v4 generations.
+            </div>
+            <div class="module-params">
+              <div class="param-row">
+                <label class="param-label" for="param-declip-thresh">Clip Threshold</label>
+                <input type="range" class="param-slider" id="param-declip-thresh" aria-label="Clip Threshold" min="0.80" max="0.99" step="0.01" value="0.95">
+                <span class="param-value" id="val-declip-thresh">0.95</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Module 2: Genre-Aware EQ -->
+          <section class="module-card" id="mod-geq" aria-label="Genre-Aware EQ">
+            <div class="module-header">
+              <div class="module-number">2</div>
+              <div class="module-title">GENRE-AWARE EQ</div>
+              <div class="module-toggle">
+                <button type="button" class="toggle-switch active" id="toggle-geq" role="switch" aria-checked="true" aria-label="Aktifkan Genre-Aware EQ"></button>
+              </div>
+              <button type="button" class="btn-icon remove" title="Nonaktifkan modul" aria-label="Nonaktifkan modul Genre-Aware EQ">&times;</button>
+            </div>
+            <div class="module-desc">
+              Adaptive EQ curve based on detected genre profile.
+            </div>
+            <div class="module-params">
+              <div class="param-row">
+                <label class="param-label" for="param-eq-bass">Sub Punch (55&nbsp;Hz)</label>
+                <input type="range" class="param-slider" id="param-eq-bass" aria-label="Sub Punch" min="-6" max="6" step="0.1" value="1.4">
+                <span class="param-value" id="val-eq-bass">+1.4 dB</span>
+              </div>
+              <div class="param-row">
+                <label class="param-label" for="param-eq-pres">Presence (3&nbsp;kHz)</label>
+                <input type="range" class="param-slider" id="param-eq-pres" aria-label="Presence" min="-6" max="6" step="0.1" value="2.0">
+                <span class="param-value" id="val-eq-pres">+2.0 dB</span>
+              </div>
+              <div class="param-row">
+                <label class="param-label" for="param-eq-air">Air (10&nbsp;kHz)</label>
+                <input type="range" class="param-slider" id="param-eq-air" aria-label="Air" min="-6" max="6" step="0.1" value="1.0">
+                <span class="param-value" id="val-eq-air">+1.0 dB</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Module 3: Exciter + M/S EQ -->
+          <section class="module-card" id="mod-exciter" aria-label="Exciter dan M/S EQ">
+            <div class="module-header">
+              <div class="module-number">3</div>
+              <div class="module-title">EXCITER + M/S EQ</div>
+              <div class="module-toggle">
+                <button type="button" class="toggle-switch active" id="toggle-exciter" role="switch" aria-checked="true" aria-label="Aktifkan Exciter dan M/S EQ"></button>
+              </div>
+              <button type="button" class="btn-icon remove" title="Nonaktifkan modul" aria-label="Nonaktifkan modul Exciter">&times;</button>
+            </div>
+            <div class="module-desc">
+              Harmonic saturation with independent Mid/Side stereo shaping.
+            </div>
+            <div class="module-params">
+              <div class="param-row">
+                <label class="param-label" for="param-exc-amount">Tube Warmth (Even)</label>
+                <input type="range" class="param-slider" id="param-exc-amount" aria-label="Tube Warmth" min="0" max="100" step="1" value="28">
+                <span class="param-value" id="val-exc-amount">28%</span>
+              </div>
+              <div class="param-row">
+                <label class="param-label" for="param-ms-width">M/S Balance Width</label>
+                <input type="range" class="param-slider" id="param-ms-width" aria-label="M/S Balance Width" min="0" max="200" step="1" value="115">
+                <span class="param-value" id="val-ms-width">115%</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Module 4: Glue Compressor -->
+          <section class="module-card" id="mod-comp" aria-label="Glue Compressor">
+            <div class="module-header">
+              <div class="module-number">4</div>
+              <div class="module-title">GLUE COMPRESSOR</div>
+              <div class="module-toggle">
+                <button type="button" class="toggle-switch active" id="toggle-comp" role="switch" aria-checked="true" aria-label="Aktifkan Glue Compressor"></button>
+              </div>
+              <button type="button" class="btn-icon remove" title="Nonaktifkan modul" aria-label="Nonaktifkan modul Compressor">&times;</button>
+            </div>
+            <div class="module-desc">
+              VCA-style bus glue with auto makeup gain.
+            </div>
+            <div class="module-params">
+              <div class="param-row">
+                <label class="param-label" for="param-comp-thresh">Threshold</label>
+                <input type="range" class="param-slider" id="param-comp-thresh" aria-label="Threshold" min="-40" max="0" step="0.5" value="-17">
+                <span class="param-value" id="val-comp-thresh">-17.0 dB</span>
+              </div>
+              <div class="param-row">
+                <label class="param-label" for="param-comp-ratio">Ratio</label>
+                <input type="range" class="param-slider" id="param-comp-ratio" aria-label="Ratio" min="1" max="10" step="0.5" value="3">
+                <span class="param-value" id="val-comp-ratio">3 : 1</span>
+              </div>
+              <div class="param-row">
+                <label class="param-label" for="param-comp-makeup">Makeup</label>
+                <input type="range" class="param-slider" id="param-comp-makeup" aria-label="Makeup gain" min="0" max="12" step="0.5" value="2">
+                <span class="param-value" id="val-comp-makeup">+2.0 dB</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Module 5: True Peak Limiter -->
+          <section class="module-card" id="mod-limiter" aria-label="True Peak Limiter">
+            <div class="module-header">
+              <div class="module-number">5</div>
+              <div class="module-title">5.8× TP LIMITER</div>
+              <div class="module-toggle">
+                <button type="button" class="toggle-switch active" id="toggle-limiter" role="switch" aria-checked="true" aria-label="Aktifkan True Peak Limiter"></button>
+              </div>
+              <span class="module-badge">8× OS</span>
+              <button type="button" class="btn-icon remove" title="Nonaktifkan modul" aria-label="Nonaktifkan modul Limiter">&times;</button>
+            </div>
+            <div class="module-desc">
+              8× oversampled true-peak limiting for streaming compliance.
+            </div>
+            <div class="module-params">
+              <div class="param-row">
+                <label class="param-label" for="param-lim-ceiling">Maximizer Gain</label>
+                <input type="range" class="param-slider" id="param-lim-ceiling" aria-label="Ceiling limiter" min="-6" max="-0.1" step="0.1" value="-1">
+                <span class="param-value" id="val-lim-ceiling">-1.0 dBTP</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Add Module Button -->
+          <div class="module-card add-card" id="mod-add">
+            <button type="button" class="module-add-btn" id="btnAddModule">Tambah Modul</button>
+          </div>
+        </div>
+
+        <p class="footer-note">Tip: muat file audio apa pun (WAV/MP3/FLAC) — genre terdeteksi otomatis, lalu semua modul bisa diutak-atik secara real-time. Export menghasilkan WAV 24-bit.</p>
+
+      </main>
+    </div>
+
+    <!-- ===== BOTTOM NAV (mobile) ===== -->
+    <nav class="bottom-nav" aria-label="Navigasi bawah">
+      <button type="button" class="nav-tab bottom-nav-item active" data-nav="console" aria-label="Mastering Console">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Mastering</span>
+      </button>
+      <button type="button" class="nav-tab bottom-nav-item" data-nav="marketplace" aria-label="Preset Marketplace">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18M9 21V9M3 5h18v14H3z"/></svg>
+        <span>Preset</span>
+      </button>
+      <button type="button" class="nav-tab bottom-nav-item" data-nav="bulk" aria-label="Bulk Mastering">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Bulk</span>
+      </button>
+    </nav>
+
+    <!-- ===== MODALS ===== -->
+
+    <!-- Module Picker -->
+    <div class="modal" id="moduleModal" style="display:none;" role="dialog" aria-modal="true" aria-label="Tambah Modul Mastering">
+      <div class="modal-backdrop" id="modalBackdrop"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Tambah Modul Mastering</h3>
+          <button type="button" class="btn-icon close" id="btnCloseModal" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="module-grid">
+            <div class="module-item" data-module="declipper" tabindex="0" role="button">
+              <div class="module-icon" aria-hidden="true">🔧</div>
+              <div class="module-name">Suno De-Clipper</div>
+              <div class="module-desc">Reparasi hard-clip &amp; flat-top</div>
+            </div>
+            <div class="module-item" data-module="exciter" tabindex="0" role="button">
+              <div class="module-icon" aria-hidden="true">✨</div>
+              <div class="module-name">Harmonic Exciter</div>
+              <div class="module-desc">Saturation &amp; tube warmth</div>
+            </div>
+            <div class="module-item" data-module="ms-eq" tabindex="0" role="button">
+              <div class="module-icon" aria-hidden="true">🎚️</div>
+              <div class="module-name">M/S Stereo EQ</div>
+              <div class="module-desc">Mid/Side shaping independen</div>
+            </div>
+            <div class="module-item" data-module="geq" tabindex="0" role="button">
+              <div class="module-icon" aria-hidden="true">🎛️</div>
+              <div class="module-name">Genre-Aware EQ</div>
+              <div class="module-desc">EQ profil otomatis per genre</div>
+            </div>
+            <div class="module-item" data-module="compressor" tabindex="0" role="button">
+              <div class="module-icon" aria-hidden="true">📉</div>
+              <div class="module-name">Glue Compressor</div>
+              <div class="module-desc">VCA bus compression</div>
+            </div>
+            <div class="module-item" data-module="limiter" tabindex="0" role="button">
+              <div class="module-icon" aria-hidden="true">🛡️</div>
+              <div class="module-name">True Peak Limiter</div>
+              <div class="module-desc">8× oversampled limiting</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Marketplace -->
+    <div class="modal" id="marketplaceModal" style="display:none;" role="dialog" aria-modal="true" aria-label="Preset Marketplace">
+      <div class="modal-backdrop" id="mpBackdrop"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Preset Marketplace</h3>
+          <button type="button" class="btn-icon close" id="btnCloseMp" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="marketplace-search">
+            <input type="search" id="mpSearch" placeholder="Cari preset…" aria-label="Cari preset">
+          </div>
+          <div class="marketplace-grid" id="mpGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fix & Remaster -->
+    <div class="modal" id="fixModal" style="display:none;" role="dialog" aria-modal="true" aria-label="Fix and Remaster">
+      <div class="modal-backdrop" id="fixBackdrop"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Fix &amp; Remaster</h3>
+          <button type="button" class="btn-icon close" id="btnCloseFix" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="fix-issues" id="fixIssues"></div>
+          <div class="fix-actions">
+            <button type="button" class="btn btn-primary btn-full" id="btnApplyFix">Terapkan Perbaikan &amp; Remaster</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" style="display:none;" role="status" aria-live="polite"></div>
+
+    <!-- Hidden file input -->
+    <input type="file" id="fileInput" accept="audio/*" hidden aria-hidden="true" tabindex="-1">
+
+  </div>
+
+  <script src="js/dsp.js"></script>
+  <script src="js/genre-detector.js"></script>
+  <script src="js/mastering-chain.js"></script>
+  <script src="js/presets.js"></script>
+  <script src="js/compliance.js"></script>
+  <script src="js/ui.js"></script>
+
+  <!-- Theme toggle (UI only, tidak mengubah logic mastering) -->
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var btn = document.getElementById('btnThemeToggle');
+      var meta = document.querySelector('meta[name="theme-color"]');
+
+      function apply(dark, persist) {
+        root.classList.toggle('dark', dark);
+        if (meta) meta.setAttribute('content', dark ? '#121110' : '#f6f6f4');
+        if (btn) {
+          var label = dark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap';
+          btn.setAttribute('aria-label', label);
+          btn.setAttribute('title', label);
+        }
+        if (persist) {
+          try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) { /* abaikan */ }
+        }
+      }
+
+      apply(root.classList.contains('dark'), false);
+
+      if (btn) {
+        btn.addEventListener('click', function () {
+          apply(!root.classList.contains('dark'), true);
+        });
+      }
+
+      // Ikuti perubahan tema sistem bila user belum memilih manual
+      if (window.matchMedia) {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        var onChange = function (e) {
+          var saved = null;
+          try { saved = localStorage.getItem('theme'); } catch (err) { /* abaikan */ }
+          if (!saved) apply(e.matches, false);
+        };
+        if (mq.addEventListener) mq.addEventListener('change', onChange);
+        else if (mq.addListener) mq.addListener(onChange);
+      }
+    })();
+  </script>
+</body>
+</html>
