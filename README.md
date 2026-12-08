@@ -9,7 +9,7 @@ link repo** lewat panel admin dengan PIN **`170884`**.
 | File | Fungsi |
 |---|---|
 | `index.html` | Struktur halaman |
-| `style.css` | Tampilan (tema gelap ala GitHub) |
+| `style.css` | Tampilan responsif (tema terang/gelap + varian) |
 | `app.js` | Logika: render, pilihan tema, panel admin, publikasi ke GitHub |
 | `data.js` | **Data repo + profil** (`DEFAULT_REPOS`, `DEFAULT_PROFILE`) — ini yang di-commit |
 

@@ -3,73 +3,57 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d1117" />
+  <meta name="theme-color" content="#f6f6f4" />
   <title>Portofolio — Repository</title>
   <meta name="description" content="Daftar repository GitHub." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e6edf3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='24' height='24' fill='%23161b22' stroke='none'/%3E%3Cpath d='M8 7l-5 5 5 5M16 7l5 5-5 5'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ea580c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='24' height='24' fill='%231c1917' stroke='none'/%3E%3Cpath d='M8 7l-5 5 5 5M16 7l5 5-5 5'/%3E%3C/svg%3E" />
   <script>
-    // Terapkan tema tersimpan sebelum halaman digambar agar tidak berkedip.
-    try {
-      var savedTheme = localStorage.getItem("portfolio_theme_v1");
-      if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
-    } catch (e) { /* abaikan */ }
+    // Terapkan tema sebelum render pertama agar tidak berkedip.
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("portfolio_theme_v1"); } catch (e) { theme = null; }
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      var root = document.documentElement;
+      root.setAttribute("data-theme", theme);
+      if (theme === "dark" || theme === "forest") root.classList.add("dark");
+      var meta = document.querySelector('meta[name="theme-color"]');
+      var colors = { dark: "#121110", light: "#f6f6f4", paper: "#faf4e6", forest: "#0c1710" };
+      if (meta && colors[theme]) meta.setAttribute("content", colors[theme]);
+    })();
   </script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="page">
 
-    <div class="top-actions">
-      <div class="theme-wrap">
-        <button id="themeBtn" class="btn btn-admin btn-icon" type="button" aria-label="Pilih tema" title="Tema" aria-haspopup="menu" aria-expanded="false">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18v-18Z" fill="currentColor" stroke="none"/></svg>
+  <!-- ===== HEADER ===== -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <a href="#profileSection" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/></svg>
+        </span>
+        <span id="brandName" class="brand-name">Portofolio</span>
+      </a>
+      <div class="header-actions">
+        <div class="theme-wrap">
+          <button id="themeBtn" class="icon-btn" type="button" aria-label="Pilih tema" title="Tema" aria-haspopup="menu" aria-expanded="false">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18v-18Z" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <div id="themeMenu" class="theme-menu hidden" role="menu" aria-label="Pilih tema"></div>
+        </div>
+        <button id="adminBtn" class="icon-btn admin-btn" type="button" aria-label="Admin" title="Admin">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.4" fill="currentColor" stroke="none"/></svg>
         </button>
-        <div id="themeMenu" class="theme-menu hidden" role="menu" aria-label="Pilih tema"></div>
-      </div>
-      <button id="adminBtn" class="btn btn-admin btn-icon" type="button" aria-label="Admin" title="Admin">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.4" fill="currentColor" stroke="none"/></svg>
-      </button>
-    </div>
-
-    <!-- Admin bar (muncul setelah PIN benar) -->
-    <div id="adminBar" class="admin-bar hidden" role="region" aria-label="Panel admin">
-      <span class="admin-badge">
-        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-        Mode admin aktif. Klik Publikasikan agar perubahan tampil untuk semua pengunjung.
-      </span>
-      <div class="admin-bar-actions">
-        <button id="addRepoBtn" class="btn btn-sm btn-ghost" type="button">
-          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-          Tambah repository
-        </button>
-        <button id="publishBtn" class="btn btn-sm btn-primary" type="button" title="Commit data.js langsung ke repo GitHub Pages lewat GitHub API">
-          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16V8m0 0-3 3m3-3 3 3"/></svg>
-          Publikasikan ke GitHub
-        </button>
-        <button id="pubSettingsBtn" class="btn btn-sm btn-ghost" type="button" title="Atur repository dan token untuk publikasi otomatis">
-          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          Pengaturan publikasi
-        </button>
-        <button id="profileBtn" class="btn btn-sm btn-ghost" type="button">
-          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-          Edit profil
-        </button>
-        <button id="exportBtn" class="btn btn-sm btn-ghost" type="button" title="Unduh data.js, lalu commit ke GitHub Pages agar perubahan tampil untuk semua pengunjung">
-          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-          Unduh data.js
-        </button>
-        <label class="btn btn-sm btn-ghost" title="Impor data JSON">
-          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0 4 4m-4-4L8 7"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-          Impor JSON
-          <input id="importInput" type="file" accept=".json,application/json" hidden />
-        </label>
-        <button id="resetBtn" class="btn btn-sm btn-danger-ghost" type="button">Reset</button>
-        <button id="logoutBtn" class="btn btn-sm btn-ghost" type="button">Keluar</button>
       </div>
     </div>
+  </header>
 
-    <!-- Profil -->
-    <header class="profile">
+  <div class="container layout">
+
+    <!-- ===== PROFIL (sticky di desktop) ===== -->
+    <aside id="profileSection" class="profile-card" aria-labelledby="profileName">
       <h1 id="profileName">Nama Kamu</h1>
       <div class="profile-photo" aria-hidden="true">
         <img id="profilePhoto" alt="" hidden />
@@ -77,20 +61,84 @@
       </div>
       <p id="profileRole" class="profile-role"></p>
       <p id="profileBio" class="profile-bio"></p>
-    </header>
+    </aside>
 
-    <!-- Daftar repository -->
-    <main>
+    <!-- ===== KONTEN ===== -->
+    <main id="repoSection" class="content">
+
+      <!-- Admin bar (muncul setelah PIN benar) -->
+      <div id="adminBar" class="admin-bar hidden" role="region" aria-label="Panel admin">
+        <span class="admin-badge">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          Mode admin aktif. Publikasikan agar tampil untuk semua pengunjung.
+        </span>
+        <div class="admin-bar-actions">
+          <button id="addRepoBtn" class="btn btn-sm" type="button">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Tambah repository
+          </button>
+          <button id="publishBtn" class="btn btn-sm btn-primary" type="button" title="Commit data.js langsung ke repo GitHub Pages lewat GitHub API">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16V8m0 0-3 3m3-3 3 3"/></svg>
+            Publikasikan
+          </button>
+          <button id="pubSettingsBtn" class="btn btn-sm" type="button" title="Atur repository dan token untuk publikasi otomatis">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Pengaturan
+          </button>
+          <button id="profileBtn" class="btn btn-sm" type="button">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+            Edit profil
+          </button>
+          <button id="exportBtn" class="btn btn-sm" type="button" title="Unduh data.js, lalu commit ke GitHub Pages agar perubahan tampil untuk semua pengunjung">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            Unduh data.js
+          </button>
+          <label class="btn btn-sm" title="Impor data JSON">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0 4 4m-4-4L8 7"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            Impor JSON
+            <input id="importInput" type="file" accept=".json,application/json" hidden />
+          </label>
+          <button id="resetBtn" class="btn btn-sm btn-danger-ghost" type="button">Reset</button>
+          <button id="logoutBtn" class="btn btn-sm" type="button">Keluar</button>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>Repository</h2>
+        <span id="repoCount" class="section-count"></span>
+      </div>
       <div id="repoList" class="repo-list"></div>
       <p id="emptyState" class="empty-state hidden">Belum ada repository yang ditampilkan.</p>
     </main>
+  </div>
 
-    <!-- Sosial & footer -->
-    <footer class="page-footer">
+  <!-- ===== FOOTER: media sosial & kontak ===== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
       <div id="socialRow" class="social-row"></div>
       <p class="footer-note">© <span id="year"></span> <span id="footerName">Nama Kamu</span></p>
-    </footer>
-  </div>
+    </div>
+  </footer>
+
+  <!-- ===== BOTTOM NAVBAR (mobile) ===== -->
+  <nav class="bottom-nav" aria-label="Navigasi utama">
+    <a class="nav-item" href="#profileSection">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      <span>Profil</span>
+    </a>
+    <a class="nav-item" href="#repoSection">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Repository</span>
+    </a>
+    <button id="navTheme" class="nav-item" type="button" aria-label="Pilih tema" aria-haspopup="menu" aria-expanded="false">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18v-18Z" fill="currentColor" stroke="none"/></svg>
+      <span>Tema</span>
+    </button>
+    <button id="navAdmin" class="nav-item" type="button" aria-label="Admin">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <span>Admin</span>
+    </button>
+  </nav>
 
   <!-- ===== MODAL: PIN ADMIN ===== -->
   <div id="pinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
@@ -230,7 +278,7 @@
           <input id="pubToken" type="password" autocomplete="off" placeholder="github_pat_..." />
         </label>
       </div>
-      <p class="muted small" style="margin-top:14px">
+      <p class="muted small top-gap">
         Buat token di GitHub &rarr; Settings &rarr; Developer settings &rarr; Fine-grained tokens &rarr;
         pilih repo ini saja, izin <strong>Contents: Read and write</strong>.
         Token hanya tersimpan di browser ini — jangan bagikan ke siapa pun.
@@ -254,6 +302,13 @@
         <button id="confirmOk" class="btn btn-danger" type="button">Hapus</button>
       </div>
     </div>
+  </div>
+
+  <!-- Status proses panjang (publikasi) dengan tombol batal -->
+  <div id="taskBar" class="task-bar hidden" role="status" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span>
+    <span id="taskText" class="task-text">Memproses…</span>
+    <button id="taskCancel" class="btn btn-sm btn-ghost" type="button">Batalkan</button>
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>

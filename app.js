@@ -114,6 +114,7 @@
     $("profileRole").textContent = p.role || "";
     $("profileBio").textContent = p.bio || "";
     $("footerName").textContent = p.name || "";
+    $("brandName").textContent = p.name || "Portofolio";
     document.title = (p.name || "Portofolio") + " — Repository";
     $("year").textContent = new Date().getFullYear();
 
@@ -139,6 +140,8 @@
       if (!!b.featured !== !!a.featured) return b.featured ? 1 : -1;
       return String(a.title).localeCompare(String(b.title));
     });
+    var countEl = $("repoCount");
+    if (countEl) countEl.textContent = list.length + " repo";
     els.empty.classList.toggle("hidden", list.length > 0);
     els.grid.innerHTML = list.map(function (r) {
       var color = LANG_COLORS[r.language] || "#8b949e";
@@ -247,16 +250,20 @@
     });
   }
 
-  els.adminBtn.addEventListener("click", function () {
+  function openAdminPanel() {
     if (state.isAdmin) {
-      document.querySelector(".admin-bar").scrollIntoView({ behavior: "smooth" });
+      var bar = document.querySelector(".admin-bar");
+      if (bar) bar.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
     $("pinError").classList.add("hidden");
     $("pinInput").value = "";
     openModal("pinModal");
     setTimeout(function () { $("pinInput").focus(); }, 50);
-  });
+  }
+  els.adminBtn.addEventListener("click", openAdminPanel);
+  var navAdmin = $("navAdmin");
+  if (navAdmin) navAdmin.addEventListener("click", openAdminPanel);
 
   $("pinForm").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -464,23 +471,49 @@
     bytes.forEach(function (b) { bin += String.fromCharCode(b); });
     return btoa(bin);
   }
+
+  // Status proses panjang + tombol batalkan.
+  var publishController = null;
+  function showTask(text) {
+    $("taskText").textContent = text;
+    $("taskCancel").disabled = false;
+    $("taskBar").classList.remove("hidden");
+  }
+  function hideTask() { $("taskBar").classList.add("hidden"); }
+  $("taskCancel").addEventListener("click", function () {
+    if (!publishController) return;
+    publishController.abort();
+    $("taskCancel").disabled = true;
+    $("taskText").textContent = "Membatalkan…";
+  });
+
   function doPublish() {
+    if (publishController) return;
     var repo = publishSettings.repo;
     var branch = publishSettings.branch || "main";
     var btn = $("publishBtn");
+    var pubNow = $("pubNow");
     if (btn) btn.disabled = true;
+    if (pubNow) pubNow.disabled = true;
+    publishController = new AbortController();
+    var signal = publishController.signal;
     var headers = {
       "Accept": "application/vnd.github+json",
       "Authorization": "Bearer " + publishSettings.token,
       "X-GitHub-Api-Version": "2022-11-28"
     };
-    function done(ok) {
+    function done(ok, cancelled) {
+      publishController = null;
       if (btn) btn.disabled = false;
+      if (pubNow) pubNow.disabled = false;
+      hideTask();
+      if (cancelled) { toast("Publikasi dibatalkan."); return; }
       toast(ok
         ? "Terpublikasi ke GitHub. Perubahan akan tampil untuk semua pengunjung setelah GitHub Pages selesai membangun (sekitar 1 menit)."
         : "Publikasi gagal. Periksa repository, branch, izin token (Contents: Read and write), dan koneksi internet.");
     }
-    fetch("https://api.github.com/repos/" + repo + "/contents/data.js?ref=" + encodeURIComponent(branch), { headers: headers })
+    showTask("Mempublikasikan ke GitHub…");
+    fetch("https://api.github.com/repos/" + repo + "/contents/data.js?ref=" + encodeURIComponent(branch), { headers: headers, signal: signal })
       .then(function (res) {
         if (res.status === 404) return null;
         if (!res.ok) throw new Error("get " + res.status);
@@ -490,14 +523,16 @@
         var body = { message: "Perbarui data portofolio", content: utf8ToBase64(buildDataJs()), branch: branch };
         if (existing && existing.sha) body.sha = existing.sha;
         return fetch("https://api.github.com/repos/" + repo + "/contents/data.js", {
-          method: "PUT", headers: headers, body: JSON.stringify(body)
+          method: "PUT", headers: headers, body: JSON.stringify(body), signal: signal
         });
       })
       .then(function (res) {
         if (!res.ok) throw new Error("put " + res.status);
         done(true);
       })
-      .catch(function () { done(false); });
+      .catch(function (err) {
+        done(false, err && err.name === "AbortError");
+      });
   }
 
   $("importInput").addEventListener("change", function () {
@@ -542,10 +577,10 @@
   // ---------- Tema ----------
   var LS_THEME = "portfolio_theme_v1";
   var THEMES = [
-    { id: "dark", label: "Gelap", bg: "#0d1117", swatches: ["#0d1117", "#2f81f7", "#e6edf3"] },
-    { id: "light", label: "Terang", bg: "#ffffff", swatches: ["#ffffff", "#0969da", "#1f2328"] },
-    { id: "paper", label: "Kertas", bg: "#faf4e6", swatches: ["#faf4e6", "#9a6b1f", "#3d3220"] },
-    { id: "forest", label: "Hutan", bg: "#0c1710", swatches: ["#0c1710", "#3fb27f", "#e4f1e7"] }
+    { id: "light", label: "Terang", bg: "#f6f6f4", swatches: ["#f6f6f4", "#ea580c", "#1c1917"] },
+    { id: "dark", label: "Gelap", bg: "#121110", swatches: ["#121110", "#ea580c", "#f5f3f0"] },
+    { id: "paper", label: "Kertas", bg: "#faf4e6", swatches: ["#faf4e6", "#ea580c", "#3d3220"] },
+    { id: "forest", label: "Hutan", bg: "#0c1710", swatches: ["#0c1710", "#ea580c", "#e4f1e7"] }
   ];
   var themeBtn = $("themeBtn"), themeMenu = $("themeMenu");
 
@@ -553,10 +588,14 @@
     for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return THEMES[i];
     return THEMES[0];
   }
-  function applyTheme(id) {
+  function applyTheme(id, persist) {
     var theme = themeById(id);
-    document.documentElement.setAttribute("data-theme", theme.id);
-    try { localStorage.setItem(LS_THEME, theme.id); } catch (e) { /* abaikan */ }
+    var root = document.documentElement;
+    root.setAttribute("data-theme", theme.id);
+    root.classList.toggle("dark", theme.id === "dark" || theme.id === "forest");
+    if (persist !== false) {
+      try { localStorage.setItem(LS_THEME, theme.id); } catch (e) { /* abaikan */ }
+    }
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", theme.bg);
     if (themeMenu) {
@@ -571,6 +610,8 @@
     if (!themeMenu) return;
     themeMenu.classList.add("hidden");
     themeBtn.setAttribute("aria-expanded", "false");
+    var nt = $("navTheme");
+    if (nt) nt.setAttribute("aria-expanded", "false");
   }
 
   if (themeBtn && themeMenu) {
@@ -587,6 +628,8 @@
       e.stopPropagation();
       var open = themeMenu.classList.toggle("hidden") === false;
       themeBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      var nt = $("navTheme");
+      if (nt) nt.setAttribute("aria-expanded", open ? "true" : "false");
     });
     themeMenu.addEventListener("click", function (e) {
       var opt = e.target.closest(".theme-option");
@@ -601,8 +644,18 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && !themeMenu.classList.contains("hidden")) closeThemeMenu();
     });
+    var navTheme = $("navTheme");
+    if (navTheme) {
+      navTheme.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (!themeMenu.classList.contains("hidden")) { closeThemeMenu(); return; }
+        themeMenu.classList.remove("hidden");
+        themeBtn.setAttribute("aria-expanded", "true");
+        navTheme.setAttribute("aria-expanded", "true");
+      });
+    }
   }
-  applyTheme(document.documentElement.getAttribute("data-theme") || "dark");
+  applyTheme(document.documentElement.getAttribute("data-theme") || "light", false);
 
   render();
 })();
