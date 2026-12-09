@@ -20,7 +20,7 @@ window.DEFAULT_REPOS = [
     "description": "Membantu Kreasi Lirik Lagumu",
     "language": "HTML",
     "tags": [],
-    "featured": false,
+    "featured": true,
     "visible": true,
     "id": "repo-mxfa0afc"
   },
@@ -30,7 +30,7 @@ window.DEFAULT_REPOS = [
     "description": "Membantu Membuat Narasi",
     "language": "HTML",
     "tags": [],
-    "featured": false,
+    "featured": true,
     "visible": true,
     "id": "repo-mxfa0xzq"
   },
@@ -40,7 +40,7 @@ window.DEFAULT_REPOS = [
     "description": "Memvisualisasikan Audiomu",
     "language": "HTML",
     "tags": [],
-    "featured": false,
+    "featured": true,
     "visible": true,
     "id": "repo-mxfa1lut"
   },
@@ -53,5 +53,15 @@ window.DEFAULT_REPOS = [
     "featured": false,
     "visible": true,
     "id": "repo-mxfcjme5"
+  },
+  {
+    "title": "SUNO Radio",
+    "url": "https://kreasiapps.github.io/sunoradio",
+    "description": "Personal SUNO Radio",
+    "language": "HTML",
+    "tags": [],
+    "featured": false,
+    "visible": true,
+    "id": "repo-mxfk5k2g"
   }
 ];
