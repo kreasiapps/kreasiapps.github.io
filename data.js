@@ -63,5 +63,25 @@ window.DEFAULT_REPOS = [
     "featured": false,
     "visible": true,
     "id": "repo-mxfk5k2g"
+  },
+  {
+    "title": "SUNO Playlist Web Player",
+    "url": "https://github.com/kreasiapps/suno-playlist-player",
+    "description": "Kumpukan dan bagikan karya SUNO mu",
+    "language": "HTML",
+    "tags": [],
+    "featured": false,
+    "visible": true,
+    "id": "repo-mxgy80ca"
+  },
+  {
+    "title": "SUNO Downloader",
+    "url": "https://github.com/kreasiapps/suno-downloader",
+    "description": "Unlimited SUNO Downloader",
+    "language": "HTML",
+    "tags": [],
+    "featured": false,
+    "visible": true,
+    "id": "repo-mxgy9wtt"
   }
 ];
