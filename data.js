@@ -66,7 +66,7 @@ window.DEFAULT_REPOS = [
   },
   {
     "title": "SUNO Playlist Web Player",
-    "url": "https://github.com/kreasiapps/suno-playlist-player",
+    "url": "https://joi.stb.biz.id/?playlist=all-songs",
     "description": "Kumpukan dan bagikan karya SUNO mu",
     "language": "HTML",
     "tags": [],
