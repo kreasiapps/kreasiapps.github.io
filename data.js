@@ -83,5 +83,15 @@ window.DEFAULT_REPOS = [
     "featured": false,
     "visible": true,
     "id": "repo-mxgy9wtt"
+  },
+  {
+    "title": "TVRadio Streaming",
+    "url": "https://tvradio.joidev.workers.dev",
+    "description": "Nonton Tv sama denger Radio",
+    "language": "HTML",
+    "tags": [],
+    "featured": false,
+    "visible": true,
+    "id": "repo-mxht40id"
   }
 ];
