@@ -71,7 +71,7 @@ window.DEFAULT_REPOS = [
     "language": "HTML",
     "tags": [],
     "featured": false,
-    "visible": true,
+    "visible": false,
     "id": "repo-mxgy80ca"
   },
   {
