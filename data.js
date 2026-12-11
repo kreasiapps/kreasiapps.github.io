@@ -6,7 +6,7 @@ window.DEFAULT_PROFILE = {
   "bio": "Berikut ini beberapa Kreasi App yang saya buat. Semoga Bermanfaat.",
   "photoUrl": "https://github.com/kreasiapps/kreasiapps.github.io/blob/main/icon_kreasi2.jpeg?raw=true",
   "email": "",
-  "githubUrl": "https://github.com/",
+  "githubUrl": "https://github.com/budijoi",
   "instagramUrl": "https://www.instagram.com/apah_udi",
   "tiktokUrl": "",
   "youtubeUrl": "",
@@ -63,35 +63,5 @@ window.DEFAULT_REPOS = [
     "featured": false,
     "visible": true,
     "id": "repo-mxfk5k2g"
-  },
-  {
-    "title": "SUNO Playlist Web Player",
-    "url": "https://joi.stb.biz.id/?playlist=all-songs",
-    "description": "Kumpukan dan bagikan karya SUNO mu",
-    "language": "HTML",
-    "tags": [],
-    "featured": false,
-    "visible": false,
-    "id": "repo-mxgy80ca"
-  },
-  {
-    "title": "SUNO Downloader",
-    "url": "https://github.com/kreasiapps/suno-downloader",
-    "description": "Unlimited SUNO Downloader",
-    "language": "HTML",
-    "tags": [],
-    "featured": false,
-    "visible": true,
-    "id": "repo-mxgy9wtt"
-  },
-  {
-    "title": "TVRadio Streaming",
-    "url": "https://tvradio.joidev.workers.dev",
-    "description": "Nonton Tv sama denger Radio",
-    "language": "HTML",
-    "tags": [],
-    "featured": false,
-    "visible": true,
-    "id": "repo-mxht40id"
   }
 ];
