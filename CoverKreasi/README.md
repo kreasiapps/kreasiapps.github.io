@@ -1,0 +1,63 @@
+# Prompt Style Generator 🎸
+
+Aplikasi web statis untuk men-generate **prompt style musik** berdasarkan artis/band yang dipilih —
+dari **Indonesia** dan **dunia**. Setiap prompt berisi:
+
+1. **Jenis & gaya alat musik** — instrumen yang khas dari gaya artis tersebut
+2. **Jenis & gaya vokalis** — karakter suara, teknik, dan cara bernyanyi
+3. **Jenis & gaya mastering audio** — preset mastering (modern, vintage analog, lo-fi tape, loud metal/rock, dance/club, cinematic, audiophile, raw live) lengkap dengan target LUFS
+
+Prompt yang dihasilkan bisa **disalin** ke clipboard dan **di-export** ke file `.txt`, `.md`, atau `.json`.
+
+## Cara menjalankan
+
+Tidak perlu instalasi / build. Cukup buka `index.html` di browser, atau jalankan server lokal:
+
+```bash
+python3 -m http.server 8000
+# lalu buka http://localhost:8000
+```
+
+## Fitur
+
+- **117 artis/band**: 46 dari Indonesia (Slank, Dewa 19, NOAH, Sheila On 7, Iwan Fals, Denny Caknan, NIKI, Rich Brian, Raim Laode, Burgerkill, dll.) dan 71 dari dunia — termasuk Asia (TWICE, Stray Kids, YOASOBI, ONE OK ROCK, Fujii Kaze, Jay Chou, SB19), Eropa (ABBA, Måneskin, Rammstein), dan Amerika (Madonna, Whitney Houston, Tupac, Elvis Presley, Bob Dylan, Evanescence)
+- **Filter lengkap**: tab wilayah (Semua / Indonesia / Dunia), pencarian teks, kategori (Pop, Rock, Metal & Punk, Hip Hop & R&B, Dangdut & Koplo, Jazz & Soul, K-Pop, Reggae & Ska, Latin, Skor Film & Klasik, dll.), era mulai, dan urutan tampil
+- **Rincian gaya per artis**: kartu alat musik, vokal, dan mastering ditampilkan sebelum prompt dibuat
+- **Blend dua artis**: padukan gaya artis utama dengan pengaruh sekunder artis lain
+- **3 format prompt**:
+  - *Singkat EN* — satu paragraf ringkas Bahasa Inggris untuk kolom Style di Suno/Udio (dengan peringatan jika >500 karakter)
+  - *Lengkap EN* — prompt detail terstruktur Bahasa Inggris
+  - *Lengkap ID* — prompt detail terstruktur Bahasa Indonesia
+- **Opsi vokal**: sesuai artis, Bahasa Indonesia, Bahasa Inggris, atau instrumental murni
+- **Mood tambahan**: enerjik, melankolis, ceria, intim/akustik, gelap sinematik, epik
+- **Toggle bagian prompt**: alat musik / vokal / mastering / tempo bisa diaktifkan-dimatiikan
+- **Salin & export**: tombol *Salin Prompt*, unduh `.txt` (prompt + rincian), `.md` (Markdown terstruktur), `.json` (data lengkap untuk automasi)
+- **Favorit**: tandai artis dengan ★ (tersimpan di localStorage) dan filter "Favorit saja"
+- **Acak artis** untuk inspirasi spontan
+
+## Struktur file
+
+| File | Isi |
+|---|---|
+| `index.html` | Struktur halaman aplikasi |
+| `style.css` | Tampilan (tema studio gelap, tanpa dependensi eksternal) |
+| `data.js` | Database artis (`window.ARTISTS`) + preset mastering (`window.MASTERING_PRESETS`) |
+| `app.js` | Logika filter, pilihan artis, generator prompt, salin & export |
+
+## Menambah artis baru
+
+Edit `data.js`, tambahkan satu objek ke array `window.ARTISTS` dengan field:
+
+```js
+{ id:"kodalokal", name:"Nama Artis", region:"indonesia", country:"Indonesia", city:"Kota",
+  genre:"Genre utama", cat:"Pop", start:2000, era:"2000–sekarang", bpm:"90–120 BPM",
+  instruments:"... (Bahasa Indonesia)", instrumentsEn:"... (English)",
+  vocal:"... (Bahasa Indonesia)", vocalEn:"... (English)",
+  mastering:"modern", // kunci preset: modern | vintageWarm | audiophile | lofiTape | loudImpact | cinematic | danceClub | rawLive
+  mood:"... (Bahasa Indonesia)", moodEn:"... (English)",
+  desc:"Satu kalimat deskripsi.", tags:["kata","kunci"] }
+```
+
+Artis baru akan otomatis muncul di daftar, filter, dan pilihan blend.
+
+> Catatan: deskripsi gaya bersifat inspirasi umum berdasarkan ciri khas yang dikenal luas dari masing-masing artis — bukan tiruan persis karya tertentu. Tetap hormati hak cipta karya asli.
