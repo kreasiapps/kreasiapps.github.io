@@ -1188,7 +1188,8 @@ html.dark .done-icon{color:#4ade80}
         /* ===== Trial 5x/hari per IP (ks_trial_v1) ===== */
         var KS_TRIAL_LIMIT = 5;
         var KS_TRIAL_STORAGE_KEY = 'ks_trial_v1';
-        var ksTrialIpHashPromise = null;
+        var ksTrialIpInfoPromise = null;
+        var KS_TRIAL_VPN_KEYWORDS = ['vpn', 'mullvad', 'nordvpn', 'expressvpn', 'surfshark', 'cyberghost', 'proton', 'tunnelbear', 'private internet access', 'ivpn', 'vyprvpn', 'hotspot shield', 'datacenter', 'data center', 'hosting', 'm247', 'ovh', 'hetzner', 'digitalocean', 'linode', 'vultr', 'contabo', 'amazon', 'azure'];
 
         function ksTrialIsMemberBypass() {
             // Sesi donatur terakhir yang diverifikasi ke Supabase oleh aplikasi utama (ks_member_v1).
@@ -1231,24 +1232,70 @@ html.dark .done-icon{color:#4ade80}
             }
             return ksTrialFallbackHash(text);
         }
-        function ksTrialIpHash() {
-            if (!ksTrialIpHashPromise) {
-                ksTrialIpHashPromise = (async function () {
-                    var raw = '';
+        function ksTrialFetchJson(url, timeoutMs) {
+            var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+            var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs || 2500) : null;
+            return fetch(url, ctrl ? { signal: ctrl.signal } : undefined).then(function (resp) {
+                if (timer) clearTimeout(timer);
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                return resp.json();
+            }).catch(function (err) {
+                if (timer) clearTimeout(timer);
+                throw err;
+            });
+        }
+        function ksTrialIpInfo() {
+            if (!ksTrialIpInfoPromise) {
+                ksTrialIpInfoPromise = (async function () {
+                    var info = { ipHash: null, flagged: false, reason: '' };
+                    var rawIp = '';
+                    var orgText = '';
                     try {
-                        var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-                        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 2000) : null;
-                        var resp = await fetch('https://api.ipify.org?format=json', ctrl ? { signal: ctrl.signal } : undefined);
-                        if (timer) clearTimeout(timer);
-                        if (!resp.ok) throw new Error('Gagal mendeteksi IP');
-                        var data = await resp.json();
-                        raw = String((data && data.ip) || '');
-                    } catch (e) { raw = ''; }
-                    if (!raw) raw = 'unknown:' + (typeof navigator !== 'undefined' ? navigator.userAgent : 'device');
-                    return ksTrialHash(raw);
+                        var who = await ksTrialFetchJson('https://ipwho.is/');
+                        rawIp = String((who && who.ip) || '');
+                        var conn = (who && who.connection) || {};
+                        orgText = String(conn.org || '') + ' ' + String(conn.isp || '') + ' ' + String(conn.domain || '');
+                    } catch (e) { /* fallback ke ipify di bawah */ }
+                    if (!rawIp) {
+                        try {
+                            var ipData = await ksTrialFetchJson('https://api.ipify.org?format=json');
+                            rawIp = String((ipData && ipData.ip) || '');
+                        } catch (e) { rawIp = ''; }
+                    }
+                    if (!rawIp) {
+                        info.ipHash = await ksTrialHash('unknown:' + (typeof navigator !== 'undefined' ? navigator.userAgent : 'device'));
+                        return info;
+                    }
+                    info.ipHash = await ksTrialHash(rawIp);
+                    var checks = await Promise.all([
+                        ksTrialFetchJson('https://proxycheck.io/v2/' + encodeURIComponent(rawIp)).catch(function () { return null; }),
+                        ksTrialFetchJson('https://check.torproject.org/api/ip').catch(function () { return null; })
+                    ]);
+                    var proxyEntry = checks[0] && checks[0][rawIp];
+                    if (checks[1] && checks[1].IsTor) {
+                        info.flagged = true;
+                        info.reason = 'Tor';
+                    } else if (proxyEntry && String(proxyEntry.proxy || '').toLowerCase() === 'yes') {
+                        info.flagged = true;
+                        info.reason = String(proxyEntry.type || 'VPN/Proxy');
+                    } else if (orgText) {
+                        var haystack = orgText.toLowerCase();
+                        for (var i = 0; i < KS_TRIAL_VPN_KEYWORDS.length; i++) {
+                            if (haystack.indexOf(KS_TRIAL_VPN_KEYWORDS[i]) !== -1) {
+                                info.flagged = true;
+                                info.reason = 'VPN/Hosting terdeteksi';
+                                break;
+                            }
+                        }
+                    }
+                    return info;
                 })();
             }
-            return ksTrialIpHashPromise;
+            return ksTrialIpInfoPromise;
+        }
+        async function ksTrialIpHash() {
+            var info = await ksTrialIpInfo();
+            return info.ipHash;
         }
         function ksTrialLoad(ipHash) {
             var today = ksTrialToday();
@@ -1266,11 +1313,14 @@ html.dark .done-icon{color:#4ade80}
         function ksTrialSave(rec) {
             try { localStorage.setItem(KS_TRIAL_STORAGE_KEY, JSON.stringify(rec)); } catch (e) { /* storage penuh/tidak tersedia */ }
         }
-        function ksTrialState(rec) {
+        function ksTrialState(rec, info) {
             var member = ksTrialIsMemberBypass();
+            var flagged = !member && !!(info && info.flagged);
             return {
-                allowed: member || rec.used < KS_TRIAL_LIMIT,
+                allowed: member || (!flagged && rec.used < KS_TRIAL_LIMIT),
                 member: member,
+                flagged: flagged,
+                flagReason: flagged ? (info.reason || 'VPN/Proxy') : '',
                 used: rec.used,
                 remaining: member ? KS_TRIAL_LIMIT : Math.max(0, KS_TRIAL_LIMIT - rec.used),
                 limit: KS_TRIAL_LIMIT,
@@ -1278,15 +1328,20 @@ html.dark .done-icon{color:#4ade80}
             };
         }
         async function ksTrialCheck() {
-            var ipHash = await ksTrialIpHash();
-            var rec = ksTrialLoad(ipHash);
+            if (ksTrialIsMemberBypass()) {
+                var memberRec = ksTrialLoad('');
+                ksTrialSave(memberRec);
+                return ksTrialState(memberRec, null);
+            }
+            var info = await ksTrialIpInfo();
+            var rec = ksTrialLoad(info.ipHash);
             ksTrialSave(rec);
-            return ksTrialState(rec);
+            return ksTrialState(rec, info);
         }
         async function ksTrialConsume(moduleName) {
-            var ipHash = await ksTrialIpHash();
-            var rec = ksTrialLoad(ipHash);
-            var state = ksTrialState(rec);
+            var info = ksTrialIsMemberBypass() ? null : await ksTrialIpInfo();
+            var rec = ksTrialLoad(info ? info.ipHash : '');
+            var state = ksTrialState(rec, info);
             if (!state.allowed) { ksTrialSave(rec); return state; }
             if (!state.member) {
                 rec.used += 1;
@@ -1294,7 +1349,7 @@ html.dark .done-icon{color:#4ade80}
                 rec.byModule[key] = (rec.byModule[key] || 0) + 1;
             }
             ksTrialSave(rec);
-            return ksTrialState(rec);
+            return ksTrialState(rec, info);
         }
         if (typeof window !== 'undefined') window.KreasiTrial = { limit: KS_TRIAL_LIMIT, check: ksTrialCheck, consume: ksTrialConsume };
         /* ===== /Trial 5x/hari ===== */
@@ -1306,7 +1361,7 @@ html.dark .done-icon{color:#4ade80}
             if (!fileInput.files[0]) return showToast('Upload file audio terlebih dahulu untuk deteksi AI', 'error');
 
             const trialCheck = await ksTrialCheck();
-            if (!trialCheck.allowed) return showToast('Trial gratis hari ini sudah habis (5x). Coba lagi besok mulai 00:00 WIB.', 'error');
+            if (!trialCheck.allowed) return showToast(trialCheck.flagged ? 'Terdeteksi VPN/proxy pada koneksimu. Matikan VPN untuk memakai trial gratis, atau aktifkan akses donatur.' : 'Trial gratis hari ini sudah habis (5x). Coba lagi besok mulai 00:00 WIB.', 'error');
 
             showToast('Mendeteksi lirik dengan Gemini AI...', 'info');
             try {
