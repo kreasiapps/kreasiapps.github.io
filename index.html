@@ -67,39 +67,6 @@
 
     .container { position: relative; z-index: 1; width: min(1120px, 100% - 40px); margin-inline: auto; }
 
-    /* ===== Header ===== */
-    .header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      background: rgba(8, 7, 10, 0.72);
-      border-bottom: 1px solid var(--line);
-    }
-    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 14px; }
-    .brand { display: flex; align-items: center; gap: 11px; font-weight: 700; letter-spacing: -0.01em; }
-    .brand-mark {
-      width: 36px; height: 36px; flex: none;
-      border-radius: 11px;
-      display: grid; place-items: center;
-      background: var(--grad);
-      color: #180a05;
-      font-weight: 800; font-size: 15px;
-      overflow: hidden;
-    }
-    .brand-mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .brand small { display: block; font-size: 11px; font-weight: 500; color: var(--faint); letter-spacing: 0.06em; text-transform: uppercase; }
-    .nav { display: flex; align-items: center; gap: 6px; }
-    .nav a {
-      padding: 8px 14px; border-radius: 999px;
-      font-size: 14px; font-weight: 600; color: var(--muted);
-      transition: color .2s, background .2s;
-    }
-    .nav a:hover { color: var(--text); background: var(--surface-hover); }
-    .nav a.btn-nav { color: #180a05; background: var(--grad); }
-    .nav a.btn-nav:hover { filter: brightness(1.08); color: #180a05; }
-
     /* ===== Hero ===== */
     .hero { text-align: center; padding: 72px 0 40px; }
     .hero-badge {
@@ -245,14 +212,60 @@
     .copy-btn.copied { border-color: rgba(61, 220, 132, 0.6); color: #3ddc84; }
     .donasi-note { margin-top: 18px; color: var(--faint); font-size: 13.5px; line-height: 1.65; }
 
+    /* ===== Visitor ===== */
+    .visitor-row {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin-top: 18px; color: var(--faint); font-size: 13px; font-weight: 600;
+    }
+    .visitor-row img { height: 20px; }
+
+    /* ===== Kontak: kotak saran + media sosial ===== */
+    .kontak { padding: 48px 0 8px; }
+    .kontak-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
+    .saran-form { display: flex; flex-direction: column; gap: 12px; }
+    .saran-form label { font-size: 13px; font-weight: 600; color: var(--muted); }
+    .saran-form .opsional { color: var(--faint); font-weight: 500; }
+    .saran-form input,
+    .saran-form textarea {
+      width: 100%; padding: 12px 14px; margin-top: 6px;
+      border-radius: 12px; border: 1px solid var(--line-strong);
+      background: rgba(255, 255, 255, 0.03); color: var(--text);
+      font-size: 14.5px; outline: none;
+      transition: border-color .2s, background .2s;
+    }
+    .saran-form textarea { min-height: 110px; resize: vertical; }
+    .saran-form input:focus,
+    .saran-form textarea:focus { border-color: rgba(37, 211, 102, 0.55); background: var(--surface-hover); }
+    .saran-form input::placeholder,
+    .saran-form textarea::placeholder { color: var(--faint); }
+    .wa-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      padding: 13px 20px; border: none; border-radius: 999px;
+      background: #1eb856; color: #04170b;
+      font-size: 15px; font-weight: 700;
+      transition: filter .2s;
+    }
+    .wa-btn:hover { filter: brightness(1.08); }
+    .wa-btn svg { width: 18px; height: 18px; }
+    .social-panel { display: flex; align-items: center; justify-content: center; }
+    .social-icons { display: flex; gap: 14px; }
+    .social-icon {
+      width: 54px; height: 54px; border-radius: 15px;
+      display: grid; place-items: center; color: #fff;
+      transition: transform .2s, filter .2s;
+    }
+    .social-icon:hover { transform: translateY(-2px); filter: brightness(1.12); }
+    .social-icon svg { width: 24px; height: 24px; }
+    .social-icon.fb { background: #1877f2; }
+    .social-icon.ig { background: linear-gradient(135deg, #feda75, #fa7e1e 40%, #d62976 65%, #962fbf); }
+    .social-icon.threads { background: #000; border: 1px solid var(--line-strong); }
+
     /* ===== Footer ===== */
     footer { border-top: 1px solid var(--line); margin-top: 64px; }
     .footer-inner {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px;
       padding-block: 26px; color: var(--faint); font-size: 13.5px;
     }
-    .footer-inner a { color: var(--muted); font-weight: 600; }
-    .footer-inner a:hover { color: var(--text); }
     .footer-brand { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); font-weight: 600; }
 
     /* ===== Toast & modal QR ===== */
@@ -292,12 +305,11 @@
     @media (max-width: 920px) {
       .grid { grid-template-columns: repeat(2, 1fr); }
       .donasi-grid { grid-template-columns: 1fr; }
+      .kontak-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 580px) {
       .grid { grid-template-columns: 1fr; }
       .hero { padding-top: 48px; }
-      .nav a { padding: 8px 11px; font-size: 13px; }
-      .nav a.hide-mobile { display: none; }
       .pay-item { flex-wrap: wrap; }
       .copy-btn { width: 100%; justify-content: center; }
     }
@@ -309,23 +321,6 @@
   </style>
 </head>
 <body>
-
-  <!-- ===== HEADER ===== -->
-  <header class="header">
-    <div class="container header-inner">
-      <a class="brand" href="#" aria-label="KreasiApps by Budijoi">
-        <span class="brand-mark" aria-hidden="true">
-          <img src="https://kreasiapps.github.io/icon_kreasi2.jpeg" alt="" data-fallback="https://kreasiapps.github.io/kreasi_icon.jpeg" onerror="imgFallback(this)" />
-          <span data-fallback-text>K</span>
-        </span>
-        <span>KreasiApps<small>by Budijoi</small></span>
-      </a>
-      <nav class="nav" aria-label="Navigasi utama">
-        <a href="#aplikasi" class="hide-mobile">Aplikasi</a>
-        <a href="#donasi" class="btn-nav">Donasi</a>
-      </nav>
-    </div>
-  </header>
 
   <main class="container">
 
@@ -351,6 +346,9 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>
           Dibuat untuk kreator musik
         </span>
+      </div>
+      <div class="visitor-row">
+        <img src="https://visitor-badge.laobi.icu/badge?page_id=kreasiapps.github.io" alt="Jumlah pengunjung KreasiApps" loading="lazy" onerror="this.closest('.visitor-row').remove()" />
       </div>
     </section>
 
@@ -498,6 +496,48 @@
         </div>
       </div>
     </section>
+
+    <!-- ===== KONTAK: SARAN & MEDIA SOSIAL ===== -->
+    <section class="kontak" id="kontak" aria-labelledby="kontakTitle">
+      <div class="section-head">
+        <div class="eyebrow">Kotak Saran &amp; Media Sosial</div>
+        <h2 id="kontakTitle">Saran untuk <span class="serif">KreasiApps</span></h2>
+        <p>Punya ide, masukan, atau sekadar ingin menyapa? Kirim saran lewat WhatsApp, atau ikuti Budijoi di media sosial.</p>
+      </div>
+
+      <div class="kontak-grid">
+        <div class="panel">
+          <form class="saran-form" id="saranForm">
+            <div>
+              <label for="saranNama">Nama Anda <span class="opsional">(opsional)</span></label>
+              <input id="saranNama" type="text" autocomplete="name" placeholder="Nama Anda" />
+            </div>
+            <div>
+              <label for="saranPesan">Saran / pesan Anda</label>
+              <textarea id="saranPesan" placeholder="Tulis saran Anda di sini…" required></textarea>
+            </div>
+            <button type="submit" class="wa-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              Kirim
+            </button>
+          </form>
+        </div>
+
+        <div class="panel social-panel">
+          <div class="social-icons">
+            <a class="social-icon fb" href="https://www.facebook.com/budijoiBBJ" target="_blank" rel="noopener" aria-label="Facebook Budijoi (budijoiBBJ)" title="Facebook">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21.9v-7.65h2.56l.44-2.99H13.5V9.35c0-.87.24-1.45 1.49-1.45h1.6V5.22c-.28-.04-1.22-.12-2.31-.12-2.28 0-3.84 1.39-3.84 3.95v2.21H7.85v2.99h2.59v7.65a12.1 12.1 0 0 0 3.06 0Z"/></svg>
+            </a>
+            <a class="social-icon ig" href="https://www.instagram.com/apah_udi" target="_blank" rel="noopener" aria-label="Instagram apah_udi" title="Instagram">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="0.6" fill="currentColor" stroke="none"/></svg>
+            </a>
+            <a class="social-icon threads" href="https://www.threads.com/@apah_udi" target="_blank" rel="noopener" aria-label="Threads apah_udi" title="Threads">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- ===== FOOTER ===== -->
@@ -505,13 +545,6 @@
     <div class="container footer-inner">
       <span class="footer-brand">
         &copy; <span id="year">2026</span> KreasiApps by Budijoi
-      </span>
-      <span>
-        <a href="https://github.com/kreasiapps" target="_blank" rel="noopener">GitHub</a>
-        &middot;
-        <a href="#aplikasi">Aplikasi</a>
-        &middot;
-        <a href="#donasi">Donasi</a>
       </span>
     </div>
   </footer>
@@ -548,30 +581,12 @@
         var fb = box.querySelector(".qr-fallback");
         if (fb) fb.style.display = "grid";
       }
-      var mark = img.closest(".brand-mark");
-      if (mark) {
-        var t = mark.querySelector("[data-fallback-text]");
-        if (t) t.hidden = false;
-        else mark.textContent = "K";
-      }
     }
 
     // QR utama: raw QRIS.png dari repo kreasiapps.github.io.
     (function () {
       var img = document.getElementById("qrImg");
       img.src = "https://raw.githubusercontent.com/kreasiapps/kreasiapps.github.io/main/QRIS.png";
-    })();
-
-    // Logo: sembunyikan teks monogram di belakang gambar bila gambar termuat.
-    (function () {
-      var mark = document.querySelector(".brand-mark");
-      var img = mark && mark.querySelector("img");
-      var txt = mark && mark.querySelector("[data-fallback-text]");
-      if (txt) txt.hidden = true;
-      if (img) {
-        img.addEventListener("load", function () { if (txt) txt.hidden = true; });
-        img.addEventListener("error", function () { if (txt) txt.hidden = false; });
-      }
     })();
 
     // --- Toast ---
@@ -633,6 +648,25 @@
         var r = modal.getBoundingClientRect();
         var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
         if (!inside) modal.close();
+      });
+    })();
+
+    // --- Kotak saran -> WhatsApp 088224553181 (format internasional 6288224553181) ---
+    (function () {
+      var form = document.getElementById("saranForm");
+      if (!form) return;
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var nama = document.getElementById("saranNama").value.trim();
+        var pesan = document.getElementById("saranPesan").value.trim();
+        if (!pesan) {
+          showToast("Tulis saran Anda terlebih dahulu");
+          document.getElementById("saranPesan").focus();
+          return;
+        }
+        var text = "Halo KreasiApps by Budijoi,\n\nSaran saya:\n" + pesan + (nama ? "\n\n— " + nama : "");
+        var url = "https://wa.me/6288224553181?text=" + encodeURIComponent(text);
+        window.open(url, "_blank", "noopener");
       });
     })();
 
