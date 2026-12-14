@@ -4,79 +4,128 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin · Suno Player</title>
-  <meta name="theme-color" content="#08070a">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#f6f6f4">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23ea580c'/%3E%3Cstop offset='1' stop-color='%23c2410c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ffffff'/%3E%3C/svg%3E">
+  <script>
+    // Terapkan tema sebelum render pertama (kunci sama dengan pemutar utama).
+    (function () {
+      var dark = true;
+      try {
+        var saved = localStorage.getItem('sunoplayer.theme');
+        if (saved === 'dark' || saved === 'light') dark = saved === 'dark';
+        else dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      } catch (e) { /* Penyimpanan tidak tersedia: tetap gelap seperti sebelumnya. */ }
+      document.documentElement.classList.toggle('dark', dark);
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', dark ? '#121110' : '#f6f6f4');
+    })();
+  </script>
   <style>
     :root {
-      --bg: #08070a;
-      --surface: rgba(255, 255, 255, 0.045);
-      --surface-2: rgba(255, 255, 255, 0.07);
-      --line: rgba(255, 255, 255, 0.09);
-      --line-strong: rgba(255, 255, 255, 0.16);
-      --text: #f6f2ec;
-      --muted: rgba(246, 242, 236, 0.56);
-      --faint: rgba(246, 242, 236, 0.34);
-      --accent: #ff6a3d;
-      --accent-2: #ff2e73;
-      --accent-3: #ffb347;
-      --grad: linear-gradient(120deg, #ffb347, #ff6a3d 45%, #ff2e73);
-      --font-ui: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-      --font-display: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", serif;
-      --danger: #ff6b6b;
+      color-scheme: light;
+      --bg: #f6f6f4;
+      --surface: #ffffff;
+      --surface-2: #f3f1ec;
+      --border: #e4e1da;
+      --line: var(--border);
+      --line-strong: color-mix(in srgb, var(--text) 22%, transparent);
+      --text: #1c1917;
+      --muted: #6f6a63;
+      --faint: #8a847b;
+      --accent: #ea580c;
+      --accent-strong: #c2410c;
+      --accent-soft: #fff2e8;
+      --accent-3: #c2410c;
+      --accent-rgb: 234, 88, 12;
+      --accent-3-rgb: 194, 65, 12;
+      --on-accent: #ffffff;
+      --grad: linear-gradient(120deg, #ea580c, #c2410c);
+      --hover: color-mix(in srgb, var(--text) 6%, transparent);
+      --hover-strong: color-mix(in srgb, var(--text) 10%, transparent);
+      --dialog-bg: var(--surface);
+      --scrim: rgba(28, 25, 23, 0.45);
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.06), 0 12px 32px -16px rgba(28, 25, 23, 0.16);
+      --shadow-lg: 0 24px 60px -24px rgba(28, 25, 23, 0.35);
+      --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-display: var(--font-ui);
+      --danger: #b42318;
+    }
+    html.dark {
+      color-scheme: dark;
+      --bg: #121110;
+      --surface: #1e1d1b;
+      --surface-2: #282623;
+      --border: #37342f;
+      --text: #f5f3f0;
+      --muted: #a8a29e;
+      --faint: #857f78;
+      --accent-soft: #38220f;
+      --accent-3: #ff9a5c;
+      --accent-3-rgb: 255, 154, 92;
+      --scrim: rgba(0, 0, 0, 0.55);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 32px -16px rgba(0, 0, 0, 0.5);
+      --shadow-lg: 0 24px 60px -24px rgba(0, 0, 0, 0.75);
+      --danger: #ff8a80;
     }
     *, *::before, *::after { box-sizing: border-box; }
-    html { color-scheme: dark; }
     html, body { margin: 0; min-height: 100%; }
     body {
       font-family: var(--font-ui);
       background-color: var(--bg);
-      background-image:
-        radial-gradient(900px 600px at 12% -10%, rgba(255, 106, 61, 0.16), transparent 60%),
-        radial-gradient(800px 600px at 95% 4%, rgba(255, 46, 115, 0.13), transparent 55%),
-        radial-gradient(1000px 700px at 50% 120%, rgba(120, 80, 255, 0.10), transparent 60%);
-      background-attachment: fixed;
       color: var(--text);
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
-    a { color: inherit; text-decoration: none; }
+    a { color: inherit; text-decoration: none; cursor: pointer; }
     button, input, select, textarea { font: inherit; }
     button { -webkit-tap-highlight-color: transparent; cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent-3); outline-offset: 3px; }
     [hidden] { display: none !important; }
-    ::selection { background: rgba(255, 106, 61, 0.35); color: #fff; }
+    ::selection { background: rgba(var(--accent-rgb), 0.35); color: var(--text); }
     ::-webkit-scrollbar { width: 10px; height: 10px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border: 3px solid transparent; background-clip: content-box; border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, 0.24); }
+    ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--text) 16%, transparent); border: 3px solid transparent; background-clip: content-box; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--text) 28%, transparent); }
 
-    .wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px 80px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 24px 80px; }
 
     header.admin-top {
       position: sticky; top: 0; z-index: 50;
       padding: 14px 20px 10px;
-      background: linear-gradient(180deg, rgba(8, 7, 10, 0.94), rgba(8, 7, 10, 0.66) 62%, transparent);
+      background: color-mix(in srgb, var(--bg) 84%, transparent);
       -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--line);
     }
-    .top-inner { max-width: 960px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding: 0 20px; }
+    .top-inner { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 0 20px; }
     .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
-    .brand-mark { width: 32px; height: 32px; border-radius: 11px; background: var(--grad); display: grid; place-items: center; color: #160a05; box-shadow: 0 6px 18px -6px rgba(255, 90, 60, 0.65); }
+    .brand-mark { width: 32px; height: 32px; border-radius: 11px; background: var(--grad); display: grid; place-items: center; color: var(--on-accent); box-shadow: 0 6px 18px -6px rgba(var(--accent-rgb), 0.45); flex: none; }
     .brand-mark .icon { width: 18px; height: 18px; stroke-width: 2; }
     .brand-name span { color: var(--muted); font-weight: 500; }
     .brand-name > span + span { margin-left: 4px; }
-    .admin-tag { margin-left: auto; font-size: 11px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.14em; border: 1px solid var(--line); padding: 3px 8px; border-radius: 999px; }
+    .admin-tag { font-size: 11px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.14em; border: 1px solid var(--line); padding: 3px 8px; border-radius: 999px; }
+    .admin-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+    .notification-button { position: relative; display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--text); }
+    .notification-button:hover { background: var(--hover-strong); border-color: var(--line-strong); }
+    .notification-button:active { transform: scale(0.97); }
+    .notification-badge { position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px; border: 2px solid var(--bg); border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 10px; font-weight: 700; line-height: 15px; text-align: center; }
+    .notification-dialog { width: min(620px, calc(100vw - 24px)); max-height: min(82vh, 760px); margin: auto; padding: 20px; overflow-y: auto; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--dialog-bg); color: var(--text); box-shadow: var(--shadow-lg); }
+    .notification-dialog::backdrop { background: var(--scrim); }
+    .notification-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .notification-dialog-head h2 { margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 600; }
+    .notification-dialog .section-title { margin: 16px 0 10px; }
+    .notification-dialog .panel { margin-top: 0; padding: 12px; }
+    .notification-dialog .activity-list { max-height: 60vh; overflow-y: auto; }
 
     .panel {
       border: 1px solid var(--line);
       border-radius: 20px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012));
+      background: var(--surface);
       padding: 24px;
       margin-top: 24px;
-      box-shadow: 0 30px 80px -50px rgba(0, 0, 0, 0.9);
+      box-shadow: var(--shadow);
     }
-    .panel h2 { margin: 0 0 6px; font-family: var(--font-display); font-weight: 400; font-size: 20px; letter-spacing: -0.02em; }
+    .panel h2 { margin: 0 0 6px; font-family: var(--font-display); font-weight: 600; font-size: 20px; letter-spacing: -0.02em; }
     .panel p.sub { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
 
     .login {
@@ -88,8 +137,11 @@
 
     .field { margin-bottom: 14px; }
     .field label { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 7px; }
-    .field input { width: 100%; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.25); color: var(--text); padding: 0 14px; font-size: 14px; outline: none; }
-    .field input:focus { border-color: rgba(255, 106, 61, 0.5); box-shadow: 0 0 0 3px rgba(255, 106, 61, 0.08); }
+    .field input { width: 100%; min-height: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); padding: 0 14px; font-size: 16px; outline: none; }
+    .field textarea { width: 100%; min-height: 96px; resize: vertical; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); padding: 12px 14px; font: inherit; font-size: 16px; outline: none; }
+    .field textarea:focus { border-color: rgba(var(--accent-rgb), 0.5); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.08); }
+    .field input[type="color"] { height: 48px; padding: 4px; cursor: pointer; }
+    .field input:focus { border-color: rgba(var(--accent-rgb), 0.5); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.08); }
     .field input.error { border-color: var(--danger); }
 
     .password-input { position: relative; display: flex; align-items: center; }
@@ -97,31 +149,36 @@
     .password-input .btn-icon { position: absolute; right: 8px; z-index: 2; }
 
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid transparent; font-size: 13px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; transition: transform 0.18s, background 0.2s, border-color 0.2s; }
-    .btn-primary { background: var(--grad); color: #1b0a05; box-shadow: 0 12px 30px -12px rgba(255, 90, 60, 0.65); }
+    .btn-primary { background: var(--accent); color: var(--on-accent); box-shadow: 0 12px 30px -12px rgba(var(--accent-rgb), 0.45); }
     .btn-primary:hover { filter: brightness(1.07); transform: translateY(-1px); }
-    .btn-glass { background: rgba(255, 255, 255, 0.05); border-color: var(--line); color: var(--text); }
-    .btn-glass:hover { background: rgba(255, 255, 255, 0.09); border-color: var(--line-strong); }
+    .btn-glass { background: var(--surface-2); border-color: var(--line); color: var(--text); }
+    .btn-glass:hover { background: var(--hover-strong); border-color: var(--line-strong); }
     .btn-danger { background: rgba(255, 90, 90, 0.12); border-color: rgba(255, 90, 90, 0.3); color: var(--danger); }
     .btn-danger:hover { background: rgba(255, 90, 90, 0.22); }
-    .btn-sm { height: 32px; padding: 0 12px; font-size: 12px; }
-    .btn-icon { width: 36px; height: 36px; padding: 0; border-radius: 50%; background: transparent; border: 1px solid var(--line); color: var(--muted); display: grid; place-items: center; }
-    .btn-icon:hover { color: var(--text); background: rgba(255, 255, 255, 0.07); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.58; }
+    .btn-sm { min-height: 44px; height: 44px; padding: 0 12px; font-size: 12px; }
+    .btn-icon { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: transparent; border: 1px solid var(--line); color: var(--muted); display: grid; place-items: center; flex: none; }
+    .btn-icon:hover { color: var(--text); background: var(--hover); }
 
     .row { display: grid; grid-template-columns: 1fr; gap: 16px; }
     @media (min-width: 640px) { .row { grid-template-columns: 1fr 1fr; } }
 
-    .toast { position: fixed; left: 50%; bottom: 24px; z-index: 120; display: flex; align-items: center; gap: 8px; max-width: min(92vw, 520px); padding: 10px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: rgba(20, 17, 24, 0.96); color: var(--text); font-size: 12px; opacity: 0; transform: translate(-50%, 14px); pointer-events: none; transition: opacity 0.25s, transform 0.25s; }
+    .toast { position: fixed; left: 50%; bottom: 24px; z-index: 120; display: flex; align-items: center; gap: 8px; max-width: min(92vw, 520px); padding: 10px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: 12px; box-shadow: var(--shadow-lg); opacity: 0; transform: translate(-50%, 14px); pointer-events: none; transition: opacity 0.25s, transform 0.25s; }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
     .toast[data-type="error"] { border-color: rgba(255, 90, 90, 0.35); }
 
     table.playlist-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
     table.playlist-table th { text-align: left; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); padding: 8px 10px; border-bottom: 1px solid var(--line); }
-    table.playlist-table td { padding: 10px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); vertical-align: middle; }
+    table.playlist-table td { padding: 10px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .panel:has(table.playlist-table) { overflow-x: auto; }
+    table.playlist-table { min-width: 560px; }
     table.playlist-table tr:hover td { background: rgba(255, 255, 255, 0.03); }
     .track-actions { display: flex; gap: 6px; }
 
-    .back { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+    .back { display: inline-flex; align-items: center; min-height: 44px; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 10px; cursor: pointer; }
     .back:hover { color: var(--text); }
+    .login-back { margin-top: 10px; margin-bottom: 0; }
     .muted-note { font-size: 11.5px; color: var(--faint); margin-top: 6px; }
     .error-msg { color: var(--danger); font-size: 12px; margin-top: 6px; min-height: 16px; }
     .hidden { display: none !important; }
@@ -131,6 +188,74 @@
 
     .empty { text-align: center; color: var(--faint); padding: 30px 14px; font-size: 13px; }
     .empty strong { display: block; margin-bottom: 5px; color: var(--muted); }
+    .activity-list { display: grid; gap: 10px; }
+    .activity-item, .admin-comment { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+    .activity-title, .admin-comment-title { margin: 0; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+    .activity-meta, .admin-comment-meta { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .activity-summary, .admin-comment-text { margin: 8px 0 0; color: var(--text); font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .activity-item[data-unread="true"] { border-color: rgba(var(--accent-rgb), 0.3); }
+    .notification-count { margin-left: 7px; color: var(--accent-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .admin-comment-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .admin-comment-replies { display: grid; gap: 8px; margin: 12px 0 0; padding-left: 12px; border-left: 1px solid var(--line-strong); }
+    .admin-comment-reply { min-width: 0; }
+    .admin-comment-reply p { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .reply-form { display: grid; gap: 8px; margin-top: 12px; }
+    .reply-form label { color: var(--muted); font-size: 11px; font-weight: 600; }
+    .reply-form textarea { width: 100%; min-height: 76px; resize: vertical; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--text); padding: 12px; font-size: 16px; }
+    .reply-form textarea:focus { border-color: rgba(var(--accent-rgb), 0.5); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.08); outline: none; }
+    .reply-form .btn { justify-self: start; }
+    .reply-status { margin: 0; color: var(--muted); font-size: 11px; }
+    .reply-status[data-type="error"] { color: var(--danger); }
+    .pin-change-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .pin-change-form { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+    .pin-change-form h4 { margin: 0 0 12px; font-size: 13px; font-weight: 600; }
+    .pin-change-form .field { margin-bottom: 10px; }
+    .pin-change-form .btn { margin-top: 4px; }
+    .pin-status { min-height: 18px; margin: 8px 0 0; color: var(--muted); font-size: 11px; }
+    .pin-status[data-type="error"] { color: var(--danger); }
+    .admin-comment-delete { margin-left: auto; }
+    .offline-cache-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 0.45fr); align-items: end; gap: 18px; }
+    .offline-toggle { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; cursor: pointer; }
+    .offline-toggle input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); }
+    .offline-toggle input:focus-visible { outline: 2px solid var(--accent-3); outline-offset: 3px; }
+    .offline-toggle strong { display: block; color: var(--text); font-size: 13px; font-weight: 600; }
+    .offline-toggle span { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .offline-cache-status { min-height: 20px; margin: 14px 0 0; color: var(--muted); font-size: 12px; }
+
+    .theme-btn .icon-theme-sun { display: none; }
+    html.dark .theme-btn .icon-theme-sun { display: block; }
+    html.dark .theme-btn .icon-theme-moon { display: none; }
+
+    @media (min-width: 720px) {
+      .field input, .field textarea, .reply-form textarea { font-size: 14px; }
+    }
+
+    @media (max-width: 520px) {
+      header.admin-top { padding-right: 10px; padding-left: 10px; }
+      .top-inner { gap: 8px; padding: 0; }
+      .brand { gap: 7px; font-size: 12px; }
+      .brand-mark { width: 30px; height: 30px; }
+      .admin-tag { display: none; }
+      .admin-actions { gap: 6px; }
+      .admin-actions { flex-wrap: wrap; justify-content: flex-end; }
+      .admin-actions .btn { min-height: 44px; height: 44px; padding: 0 12px; font-size: 11px; }
+      .wrap { padding: 20px 16px 64px; }
+      .panel { padding: 18px; }
+      #loginBtn { width: 100%; min-height: 52px; }
+      .toast { bottom: calc(24px + env(safe-area-inset-bottom)); }
+      .notification-button { width: 40px; height: 40px; }
+      .pin-change-grid { grid-template-columns: 1fr; }
+      .offline-cache-controls { grid-template-columns: 1fr; gap: 4px; }
+      .notification-dialog { padding: 16px; }
+      .notification-dialog { width: 100%; max-width: none; max-height: 92dvh; margin-bottom: 0; border-radius: 24px 24px 0 0; border-bottom-width: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -141,7 +266,20 @@
         <span class="brand-name"><span id="adminBrandName">Suno</span><span>Admin</span></span>
         <span class="admin-tag">Admin</span>
       </a>
-      <button class="btn btn-sm btn-glass" id="logoutBtn" type="button" hidden>Keluar</button>
+      <nav class="admin-actions" id="adminActions" aria-label="Navigasi admin" hidden>
+        <a class="btn btn-sm btn-glass" href="/" aria-label="Kembali ke beranda pemutar">← Beranda</a>
+        <a class="btn btn-sm btn-glass" id="commentsLink" href="/nugaduhna/comments">Komentar</a>
+        <a class="btn btn-sm btn-glass" id="dashboardLink" href="/nugaduhna" hidden>Pengaturan</a>
+        <button class="notification-button" id="notificationButton" type="button" aria-label="Notifikasi" aria-haspopup="dialog" aria-expanded="false">
+          <svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>
+          <span class="notification-badge" id="notificationCount" aria-live="polite" hidden></span>
+        </button>
+        <button class="btn-icon theme-btn" id="themeBtn" type="button" aria-label="Aktifkan mode gelap" title="Mode gelap/terang" aria-pressed="false">
+          <svg class="icon-theme-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+          <svg class="icon-theme-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        </button>
+        <button class="btn btn-sm btn-glass" id="logoutBtn" type="button">Keluar</button>
+      </nav>
     </div>
   </header>
 
@@ -163,12 +301,14 @@
             <div class="error-msg" id="loginError"></div>
           </div>
           <button class="btn btn-primary" id="loginBtn" type="button">Masuk</button>
+          <div><a class="back login-back" href="/">← Kembali ke beranda</a></div>
         </div>
       </div>
     </section>
 
     <!-- Dashboard -->
     <section id="dashboardView" hidden>
+      <div id="homeAdminView">
       <div class="back" id="backToLogin" role="button" tabindex="0" hidden>← Tutup daftar lagu</div>
 
       <div class="section-title">
@@ -202,7 +342,54 @@
           <label>Footer</label>
           <input id="cfgFooter" maxlength="120" placeholder="Unofficial player. Not affiliated with Suno…">
         </div>
+        <div class="field">
+          <label for="cfgThemeColor">Warna tema pemutar</label>
+          <input id="cfgThemeColor" type="color" value="#ea580c">
+        </div>
         <div class="muted-note">Perubahan langsung diterapkan pada pemutar publik setelah disimpan.</div>
+      </div>
+
+      <div class="section-title"><h3>Cache offline</h3></div>
+      <div class="panel">
+        <div class="offline-cache-controls">
+          <label class="offline-toggle" for="offlineEnabled">
+            <input id="offlineEnabled" type="checkbox">
+            <span><strong>Izinkan simpan web dan lagu untuk offline</strong>Pengunjung dapat membuka halaman yang pernah dimuat dan menyimpan lagu satu per satu.</span>
+          </label>
+          <div class="field">
+            <label for="offlineMaxMB">Batas cache lagu per browser (MB)</label>
+            <input id="offlineMaxMB" type="number" min="16" max="2048" step="16" value="100" required>
+          </div>
+        </div>
+        <p class="muted-note">Cache disimpan terpisah di tiap browser. Saat batas tercapai, lagu tersimpan terlama akan diganti.</p>
+        <p class="offline-cache-status" id="offlineCacheStatus" role="status" aria-live="polite">Memeriksa cache di perangkat ini...</p>
+        <button class="btn btn-danger" id="clearOfflineCacheBtn" type="button">Hapus cache offline pengunjung</button>
+        <p class="muted-note">Perangkat online menghapus cache saat menerima perintah. Perangkat offline menghapusnya saat kembali online dan membuka web. Cache di perangkat ini langsung dihapus.</p>
+      </div>
+
+      <div class="section-title"><h3>PIN admin</h3></div>
+      <div class="panel">
+        <div class="pin-change-grid">
+          <form class="pin-change-form" data-pin-setting="adminPin">
+            <h4>PIN login</h4>
+            <div class="field">
+              <label for="newAdminPin">PIN login baru</label>
+              <input id="newAdminPin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,10}" minlength="4" maxlength="10" autocomplete="new-password" required>
+            </div>
+            <button class="btn btn-glass" type="submit">Ubah PIN login</button>
+            <p class="pin-status" role="status" aria-live="polite"></p>
+          </form>
+          <form class="pin-change-form" data-pin-setting="downloadPin">
+            <h4>PIN unduh audio</h4>
+            <div class="field">
+              <label for="newDownloadPin">PIN unduh baru</label>
+              <input id="newDownloadPin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,10}" minlength="4" maxlength="10" autocomplete="new-password" required>
+            </div>
+            <button class="btn btn-glass" type="submit">Ubah PIN unduh</button>
+            <p class="pin-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+        <div class="muted-note">PIN harus 4 sampai 10 digit. Nilai PIN tidak ditampilkan setelah disimpan.</div>
       </div>
 
       <div class="section-title">
@@ -224,6 +411,31 @@
         </table>
       </div>
 
+      </div>
+      <section id="commentsView" hidden aria-labelledby="commentsPageTitle">
+        <div class="section-title">
+          <h3 id="commentsPageTitle">Komentar pengunjung</h3>
+        </div>
+        <div class="panel" id="adminComments" aria-live="polite">
+          <div class="empty"><strong>Memuat komentar.</strong></div>
+        </div>
+      </section>
+
+      <dialog class="notification-dialog" id="notificationDialog" aria-labelledby="notificationTitle">
+        <div class="notification-dialog-head">
+          <h2 id="notificationTitle">Notifikasi</h2>
+          <button class="btn-icon" id="closeNotifications" type="button" aria-label="Tutup notifikasi">
+            <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+          </button>
+        </div>
+        <div class="section-title">
+          <span class="muted-note">Aktivitas terbaru pengunjung</span>
+          <button class="btn btn-sm btn-glass" id="markNotificationsRead" type="button">Tandai dibaca</button>
+        </div>
+        <div class="panel" id="notificationList" aria-live="polite">
+          <div class="empty"><strong>Memuat notifikasi.</strong></div>
+        </div>
+      </dialog>
       <div class="toast" id="toast" role="status" aria-live="polite" data-type="ok"><span id="toastMsg"></span></div>
     </section>
   </div>
@@ -236,18 +448,32 @@
       const els = {
         loginView: $('#loginView'),
         dashboardView: $('#dashboardView'),
+        homeAdminView: $('#homeAdminView'),
+        commentsView: $('#commentsView'),
         pinInput: $('#pinInput'),
         loginError: $('#loginError'),
         loginBtn: $('#loginBtn'),
         backToLogin: $('#backToLogin'),
+        adminActions: $('#adminActions'),
+        commentsLink: $('#commentsLink'),
+        dashboardLink: $('#dashboardLink'),
         logoutBtn: $('#logoutBtn'),
+        themeBtn: $('#themeBtn'),
+        notificationButton: $('#notificationButton'),
+        notificationDialog: $('#notificationDialog'),
+        closeNotifications: $('#closeNotifications'),
         saveConfigBtn: $('#saveConfigBtn'),
+        offlineEnabled: $('#offlineEnabled'),
+        offlineMaxMB: $('#offlineMaxMB'),
+        offlineCacheStatus: $('#offlineCacheStatus'),
+        clearOfflineCacheBtn: $('#clearOfflineCacheBtn'),
         cfgAppName: $('#cfgAppName'),
         cfgAppTag: $('#cfgAppTag'),
         cfgEyebrow: $('#cfgEyebrow'),
         cfgHeroTitle: $('#cfgHeroTitle'),
         cfgHeroSub: $('#cfgHeroSub'),
         cfgFooter: $('#cfgFooter'),
+        cfgThemeColor: $('#cfgThemeColor'),
         playlistList: $('#playlistList'),
         addPlaylistBtn: $('#addPlaylistBtn'),
         songSectionTitle: $('#songSectionTitle'),
@@ -255,12 +481,17 @@
         addSongBtn: $('#addSongBtn'),
         songPanel: $('#songPanel'),
         songTableBody: $('#songTableBody'),
+        notificationCount: $('#notificationCount'),
+        markNotificationsRead: $('#markNotificationsRead'),
+        notificationList: $('#notificationList'),
+        adminComments: $('#adminComments'),
         toast: $('#toast'),
         toastMsg: $('#toastMsg'),
         adminBrandName: $('#adminBrandName'),
       };
 
-      let state = { playlists: [], activePlaylistId: null };
+      let state = { playlists: [], activePlaylistId: null, notifications: [], comments: [] };
+      let adminEventSource = null;
 
       function $(sel, root = document) { return root.querySelector(sel); }
       function $$(sel, root = document) { return Array.from(root.querySelectorAll(sel)); }
@@ -283,6 +514,63 @@
         return data;
       }
 
+      async function offlineWorkerRequest(message) {
+        if (!window.isSecureContext || !('serviceWorker' in navigator)) {
+          throw new Error('Cache offline tidak didukung di browser ini.');
+        }
+        let registration = await navigator.serviceWorker.getRegistration('/');
+        if (!registration) registration = await navigator.serviceWorker.register('/service-worker.js', { scope: '/' });
+        registration = await navigator.serviceWorker.ready;
+        if (!registration.active) throw new Error('Service worker belum siap. Muat ulang halaman lalu coba lagi.');
+        return new Promise((resolve, reject) => {
+          const channel = new MessageChannel();
+          const timeout = setTimeout(() => {
+            channel.port1.close();
+            reject(new Error('Permintaan cache terlalu lama. Coba lagi.'));
+          }, 30000);
+          channel.port1.onmessage = (event) => {
+            clearTimeout(timeout);
+            channel.port1.close();
+            if (!event.data?.ok) reject(new Error(event.data?.error || 'Cache offline gagal diperbarui.'));
+            else resolve(event.data);
+          };
+          registration.active.postMessage(message, [channel.port2]);
+        });
+      }
+
+      function offlinePolicy(config, clearVersion = config.offlineClearVersion) {
+        return {
+          enabled: config.offlineEnabled !== false,
+          maxMB: Number(config.offlineMaxMB) || 100,
+          clearVersion: Number(clearVersion) || 0,
+        };
+      }
+
+      async function loadOfflineCacheStatus(config) {
+        els.offlineCacheStatus.textContent = 'Memeriksa cache di perangkat ini...';
+        try {
+          if (config) {
+            await offlineWorkerRequest({
+              type: 'APPLY_OFFLINE_POLICY',
+              policy: offlinePolicy(config),
+            });
+          }
+          const status = await offlineWorkerRequest({ type: 'GET_OFFLINE_STATUS' });
+          if (!status.enabled) {
+            els.offlineCacheStatus.textContent = 'Cache offline sedang dimatikan.';
+            return;
+          }
+          if (!status.tracks.length) {
+            els.offlineCacheStatus.textContent = 'Belum ada lagu yang tersimpan di cache perangkat ini.';
+            return;
+          }
+          const sizeMB = (status.usedBytes / (1024 * 1024)).toFixed(1);
+          els.offlineCacheStatus.textContent = `${status.tracks.length} lagu tersimpan di perangkat ini, ${sizeMB} MB dari batas ${status.maxMB} MB.`;
+        } catch (error) {
+          els.offlineCacheStatus.textContent = `Cache gagal dimuat. ${error.message}`;
+        }
+      }
+
       function toast(msg, type = 'ok') {
         els.toastMsg.textContent = msg;
         els.toast.dataset.type = type;
@@ -291,21 +579,59 @@
         toast.timer = setTimeout(() => els.toast.classList.remove('show'), 3000);
       }
 
+      function syncThemeButton() {
+        if (!els.themeBtn) return;
+        const dark = document.documentElement.classList.contains('dark');
+        const label = dark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap';
+        els.themeBtn.setAttribute('aria-label', label);
+        els.themeBtn.setAttribute('title', label);
+        els.themeBtn.setAttribute('aria-pressed', String(dark));
+      }
+
+      function setTheme(mode) {
+        const dark = mode === 'dark';
+        document.documentElement.classList.toggle('dark', dark);
+        try {
+          localStorage.setItem('sunoplayer.theme', dark ? 'dark' : 'light');
+        } catch {
+          /* Storage may be unavailable. */
+        }
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#121110' : '#f6f6f4');
+        syncThemeButton();
+      }
+
       function showLogin() {
+        if (adminEventSource) {
+          adminEventSource.close();
+          adminEventSource = null;
+        }
+        if (els.notificationDialog.open) els.notificationDialog.close();
+        els.adminActions.hidden = true;
         els.loginView.hidden = false;
         els.dashboardView.hidden = true;
-        els.logoutBtn.hidden = true;
         els.pinInput.focus();
       }
       function showDashboard() {
         els.loginView.hidden = true;
         els.dashboardView.hidden = false;
-        els.logoutBtn.hidden = false;
+        els.adminActions.hidden = false;
+        const commentsPage = location.pathname === `${ADMIN_PATH}/comments`;
+        els.homeAdminView.hidden = commentsPage;
+        els.commentsView.hidden = !commentsPage;
+        els.commentsLink.hidden = commentsPage;
+        els.dashboardLink.hidden = !commentsPage;
+        connectAdminEvents();
       }
 
       async function checkAuth() {
         try {
           await api(`${API}/config`);
+          if (location.pathname === `${ADMIN_PATH}/login`) {
+            const next = new URLSearchParams(location.search).get('next');
+            location.replace(next === 'comments' ? `${ADMIN_PATH}/comments` : ADMIN_PATH);
+            return;
+          }
           showDashboard();
           await loadAll();
         } catch {
@@ -319,8 +645,11 @@
         els.pinInput.classList.remove('error');
         try {
           await api(`${ADMIN_PATH}/login`, { method: 'POST', body: JSON.stringify({ pin }) });
-          showDashboard();
-          await loadAll();
+          const next = new URLSearchParams(location.search).get('next');
+          const destination = next === 'comments' || location.pathname === `${ADMIN_PATH}/comments`
+            ? `${ADMIN_PATH}/comments`
+            : ADMIN_PATH;
+          location.replace(destination);
         } catch (e) {
           els.loginError.textContent = e.message || 'Gagal masuk.';
           els.pinInput.classList.add('error');
@@ -338,8 +667,34 @@
       }
       els.pinInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') els.loginBtn.click(); });
       els.logoutBtn.addEventListener('click', async () => {
-        try { await api(`${ADMIN_PATH}/logout`, { method: 'POST' }); } catch {}
-        showLogin();
+        els.logoutBtn.disabled = true;
+        try {
+          await api(`${ADMIN_PATH}/logout`, { method: 'POST' });
+          location.assign('/');
+        } catch (error) {
+          toast(error.message || 'Gagal keluar dari admin.', 'error');
+        } finally {
+          els.logoutBtn.disabled = false;
+        }
+      });
+      els.notificationButton.addEventListener('click', () => {
+        els.notificationDialog.showModal();
+        els.notificationButton.setAttribute('aria-expanded', 'true');
+        els.closeNotifications.focus();
+      });
+      els.closeNotifications.addEventListener('click', () => els.notificationDialog.close());
+      els.notificationDialog.addEventListener('close', () => {
+        els.notificationButton.setAttribute('aria-expanded', 'false');
+        els.notificationButton.focus();
+      });
+      els.notificationDialog.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        els.notificationDialog.close();
+      });
+      syncThemeButton();
+      els.themeBtn?.addEventListener('click', () => {
+        setTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
       });
       els.backToLogin.addEventListener('click', () => {
         state.activePlaylistId = null;
@@ -356,7 +711,205 @@
         applyConfig(config);
         state.playlists = Array.isArray(playlists) ? playlists : [];
         renderPlaylists();
+        await Promise.all([
+          loadAdminNotifications(),
+          loadAdminComments(),
+          loadOfflineCacheStatus(config),
+        ]);
       }
+
+      async function loadAdminNotifications() {
+        try {
+          const notifications = await api(`${API}/notifications`);
+          state.notifications = Array.isArray(notifications) ? notifications : [];
+          renderAdminNotifications();
+        } catch (error) {
+          els.notificationList.textContent = `Notifikasi gagal dimuat. ${error.message}`;
+        }
+      }
+
+      async function loadAdminComments() {
+        try {
+          const comments = await api(`${API}/comments`);
+          state.comments = Array.isArray(comments) ? comments : [];
+          renderAdminComments();
+        } catch (error) {
+          els.adminComments.textContent = `Komentar gagal dimuat. ${error.message}`;
+        }
+      }
+
+      function connectAdminEvents() {
+        if (adminEventSource || typeof EventSource !== 'function') return;
+        adminEventSource = new EventSource(`${API}/events`);
+        adminEventSource.addEventListener('admin-notification', () => {
+          loadAdminNotifications();
+          loadAdminComments();
+        });
+      }
+
+      function renderAdminNotifications() {
+        const unread = state.notifications.filter((notification) => !notification.readAt).length;
+        els.notificationCount.hidden = unread === 0;
+        els.notificationCount.textContent = unread > 99 ? '99+' : String(unread);
+        els.notificationButton.setAttribute('aria-label', unread ? `Notifikasi, ${unread} belum dibaca` : 'Notifikasi');
+        if (!state.notifications.length) {
+          els.notificationList.innerHTML = '<div class="empty"><strong>Belum ada notifikasi.</strong>Notifikasi like lagu dan komentar baru akan muncul di sini.</div>';
+          return;
+        }
+        els.notificationList.innerHTML = `<div class="activity-list">${state.notifications.map((notification) => {
+          const title = notification.type === 'comment' ? 'Komentar baru' : 'Like lagu baru';
+          const date = notification.createdAt ? new Date(notification.createdAt).toLocaleString('id-ID') : '';
+          return `<article class="activity-item" data-unread="${!notification.readAt}">
+            <h4 class="activity-title">${title}: ${esc(notification.trackTitle || 'Lagu')}</h4>
+            <p class="activity-meta">${esc(date)}</p>
+            <p class="activity-summary">${esc(notification.summary || '')}</p>
+          </article>`;
+        }).join('')}</div>`;
+      }
+
+      function renderAdminComments() {
+        if (!state.comments.length) {
+          els.adminComments.innerHTML = '<div class="empty"><strong>Belum ada komentar.</strong>Komentar pengunjung akan muncul di sini.</div>';
+          return;
+        }
+        els.adminComments.innerHTML = `<div class="activity-list">${state.comments.map((comment) => {
+          const date = comment.createdAt ? new Date(comment.createdAt).toLocaleString('id-ID') : '';
+          const replies = Array.isArray(comment.replies) ? comment.replies : [];
+          return `<article class="admin-comment">
+            <h4 class="admin-comment-title">${esc(comment.trackTitle || 'Lagu')}</h4>
+            <p class="admin-comment-meta">${esc(comment.name || 'Pengunjung')} · ${esc(date)}</p>
+            <p class="admin-comment-text">${esc(comment.text || '')}</p>
+            ${replies.length ? `<div class="admin-comment-replies">${replies.map((reply) => `
+              <div class="admin-comment-reply">
+                <strong>${esc(reply.name || 'Budijoi')}</strong>
+                <p>${esc(reply.text || '')}</p>
+              </div>`).join('')}</div>` : ''}
+            <div class="admin-comment-tools">
+              <button class="btn btn-glass" type="button" data-action="like-comment" data-id="${esc(comment.id)}" aria-pressed="${Boolean(comment.adminLiked)}">${comment.adminLiked ? 'Batal suka' : 'Sukai komentar'}</button>
+              <button class="btn btn-danger btn-sm admin-comment-delete" type="button" data-action="delete-comment" data-id="${esc(comment.id)}" aria-label="Hapus komentar dari ${esc(comment.name || 'Pengunjung')} untuk ${esc(comment.trackTitle || 'lagu')}">Hapus</button>
+            </div>
+            <form class="reply-form" data-comment-reply="${esc(comment.id)}">
+              <label for="reply-${esc(comment.id)}">Balas sebagai Budijoi</label>
+              <textarea id="reply-${esc(comment.id)}" name="text" maxlength="1000" required></textarea>
+              <button class="btn btn-primary" type="submit">Kirim balasan</button>
+              <p class="reply-status" role="status" aria-live="polite"></p>
+            </form>
+          </article>`;
+        }).join('')}</div>`;
+      }
+
+      async function toggleAdminCommentLike(commentId, button) {
+        button.disabled = true;
+        try {
+          await api(`${API}/comments/${encodeURIComponent(commentId)}/like`, {
+            method: 'POST',
+            body: JSON.stringify({}),
+          });
+          await loadAdminComments();
+        } catch (error) {
+          toast(error.message, 'error');
+        } finally {
+          button.disabled = false;
+        }
+      }
+
+      async function deleteAdminComment(commentId, button) {
+        if (!confirm('Hapus komentar ini? Tindakan ini tidak dapat dibatalkan.')) return;
+        button.disabled = true;
+        try {
+          await api(`${API}/comments/${encodeURIComponent(commentId)}`, { method: 'DELETE' });
+          await loadAdminComments();
+          toast('Komentar dihapus.');
+        } catch (error) {
+          toast(error.message || 'Komentar gagal dihapus.', 'error');
+        } finally {
+          button.disabled = false;
+        }
+      }
+
+      async function submitAdminReply(form) {
+        const commentId = form.dataset.commentReply;
+        const input = $('textarea[name="text"]', form);
+        const status = $('.reply-status', form);
+        const submit = $('button[type="submit"]', form);
+        submit.disabled = true;
+        status.textContent = '';
+        try {
+          await api(`${API}/comments/${encodeURIComponent(commentId)}/reply`, {
+            method: 'POST',
+            body: JSON.stringify({ text: input.value }),
+          });
+          await loadAdminComments();
+          toast('Balasan dikirim.');
+        } catch (error) {
+          status.dataset.type = 'error';
+          status.textContent = error.message || 'Balasan gagal dikirim.';
+        } finally {
+          submit.disabled = false;
+        }
+      }
+
+      async function changeAdminPin(form) {
+        const setting = form.dataset.pinSetting;
+        const input = $('input[name="pin"]', form);
+        const status = $('.pin-status', form);
+        const submit = $('button[type="submit"]', form);
+        const pin = input.value.trim();
+        status.textContent = '';
+        status.dataset.type = '';
+        if (!/^[0-9]{4,10}$/.test(pin)) {
+          status.dataset.type = 'error';
+          status.textContent = 'PIN harus terdiri dari 4 sampai 10 digit.';
+          return;
+        }
+
+        submit.disabled = true;
+        try {
+          await api(`${API}/pins`, {
+            method: 'POST',
+            body: JSON.stringify({ [setting]: pin }),
+          });
+          input.value = '';
+          status.textContent = 'PIN berhasil diubah.';
+          toast('PIN berhasil diubah.');
+        } catch (error) {
+          status.dataset.type = 'error';
+          status.textContent = error.message || 'PIN gagal diubah.';
+        } finally {
+          submit.disabled = false;
+        }
+      }
+
+      els.markNotificationsRead.addEventListener('click', async () => {
+        try {
+          await api(`${API}/notifications/read`, { method: 'POST', body: JSON.stringify({}) });
+          await loadAdminNotifications();
+        } catch (error) {
+          toast(error.message, 'error');
+        }
+      });
+
+      els.adminComments.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-action="like-comment"]');
+        if (button) {
+          toggleAdminCommentLike(button.dataset.id, button);
+          return;
+        }
+        const deleteButton = event.target.closest('[data-action="delete-comment"]');
+        if (deleteButton) deleteAdminComment(deleteButton.dataset.id, deleteButton);
+      });
+      els.adminComments.addEventListener('submit', (event) => {
+        const form = event.target.closest('[data-comment-reply]');
+        if (!form) return;
+        event.preventDefault();
+        submitAdminReply(form);
+      });
+      $$('.pin-change-form').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+          event.preventDefault();
+          changeAdminPin(form);
+        });
+      });
 
       function applyConfig(c) {
         els.cfgAppName.value = c.appName || '';
@@ -365,8 +918,12 @@
         els.cfgHeroTitle.value = c.heroTitle || '';
         els.cfgHeroSub.value = c.heroSub || '';
         els.cfgFooter.value = c.footer || '';
+        els.cfgThemeColor.value = /^#[0-9a-f]{6}$/i.test(c.themeColor || '') ? c.themeColor : '#ea580c';
+        els.offlineEnabled.checked = c.offlineEnabled !== false;
+        els.offlineMaxMB.value = String(Number(c.offlineMaxMB) || 100);
         els.adminBrandName.textContent = c.appName || 'Suno';
-        document.title = `Admin · ${c.appName || 'Suno Player'}`;
+        const pageName = location.pathname === `${ADMIN_PATH}/comments` ? 'Komentar' : 'Admin';
+        document.title = `${pageName} · ${c.appName || 'Suno Player'}`;
       }
 
       els.saveConfigBtn.addEventListener('click', async () => {
@@ -377,11 +934,38 @@
           heroTitle: els.cfgHeroTitle.value.trim(),
           heroSub: els.cfgHeroSub.value.trim(),
           footer: els.cfgFooter.value.trim(),
+          themeColor: els.cfgThemeColor.value,
+          offlineEnabled: els.offlineEnabled.checked,
+          offlineMaxMB: Number(els.offlineMaxMB.value),
         };
         try {
-          await api(`${API}/config`, { method: 'POST', body: JSON.stringify(config) });
+          const saved = await api(`${API}/config`, { method: 'POST', body: JSON.stringify(config) });
+          await loadOfflineCacheStatus(saved);
           toast('Pengaturan disimpan.');
         } catch (e) { toast(e.message, 'error'); }
+      });
+
+      els.clearOfflineCacheBtn.addEventListener('click', async () => {
+        if (!confirm('Hapus cache offline pengunjung? Perangkat lain akan menghapus cache saat kembali online.')) return;
+        els.clearOfflineCacheBtn.disabled = true;
+        try {
+          const config = await api(`${API}/config`);
+          const result = await api(`${API}/offline-cache/clear`, {
+            method: 'POST',
+            body: JSON.stringify({}),
+          });
+          await offlineWorkerRequest({
+            type: 'APPLY_OFFLINE_POLICY',
+            policy: offlinePolicy(config, result.offlineClearVersion),
+          });
+          await loadOfflineCacheStatus();
+          toast('Cache perangkat ini dihapus. Perangkat lain akan menghapus saat online.');
+        } catch (error) {
+          toast(error.message || 'Cache offline gagal dihapus.', 'error');
+          await loadOfflineCacheStatus();
+        } finally {
+          els.clearOfflineCacheBtn.disabled = false;
+        }
       });
 
       function renderPlaylists() {

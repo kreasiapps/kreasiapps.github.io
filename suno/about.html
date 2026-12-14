@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f6f4">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23ea580c'/%3E%3Cstop offset='1' stop-color='%23c2410c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ffffff'/%3E%3C/svg%3E">
+  <title>Tentang Budijoi</title>
+  <script>
+    // Terapkan tema sebelum render pertama (kunci sama dengan pemutar utama).
+    (function () {
+      var dark = true;
+      try {
+        var saved = localStorage.getItem('sunoplayer.theme');
+        if (saved === 'dark' || saved === 'light') dark = saved === 'dark';
+        else dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      } catch (e) { /* Penyimpanan tidak tersedia: tetap gelap seperti sebelumnya. */ }
+      document.documentElement.classList.toggle('dark', dark);
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', dark ? '#121110' : '#f6f6f4');
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --bg: #f6f6f4;
+      --surface: #ffffff;
+      --border: #e4e1da;
+      --text: #1c1917;
+      --muted: #6f6a63;
+      --faint: #8a847b;
+      --accent: #ea580c;
+      --accent-3: #c2410c;
+      --accent-rgb: 234, 88, 12;
+      --accent-3-rgb: 194, 65, 12;
+      --shadow-lg: 0 24px 60px -24px rgba(28, 25, 23, 0.35);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    html.dark {
+      color-scheme: dark;
+      --bg: #121110;
+      --surface: #1e1d1b;
+      --border: #37342f;
+      --text: #f5f3f0;
+      --muted: #a8a29e;
+      --faint: #857f78;
+      --accent-3: #ff9a5c;
+      --accent-3-rgb: 255, 154, 92;
+      --shadow-lg: 0 24px 60px -24px rgba(0, 0, 0, 0.75);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); }
+    a { color: inherit; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--accent-3); outline-offset: 3px; }
+    .topbar { border-bottom: 1px solid var(--border); }
+    .topbar-inner, main, footer { width: min(100% - 32px, 860px); margin: 0 auto; }
+    .topbar-inner { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); font-size: 13px; font-weight: 700; text-decoration: none; }
+    .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-3); font-size: 12px; font-weight: 600; text-decoration: none; }
+    .push-toggle, .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      flex: none;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .push-toggle:hover, .push-toggle:focus-visible,
+    .theme-toggle:hover, .theme-toggle:focus-visible { border-color: rgba(var(--accent-3-rgb),.55); color: var(--accent-3); }
+    .push-toggle[aria-pressed="true"] { color: var(--accent-3); }
+    .push-toggle:disabled { cursor: not-allowed; opacity: .58; }
+    .push-toggle svg, .theme-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .theme-toggle .icon-theme-sun { display: none; }
+    html.dark .theme-toggle .icon-theme-sun { display: block; }
+    html.dark .theme-toggle .icon-theme-moon { display: none; }
+    .embedded .topbar, .embedded footer { display: none; }
+    .embedded main { padding-top: 30px; }
+    main { padding: clamp(42px, 8vw, 88px) 0 64px; }
+    .eyebrow { margin: 0 0 12px; color: var(--accent-3); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    h1, h2, p { margin-top: 0; }
+    h1 { max-width: 720px; margin-bottom: 18px; font-size: clamp(2rem, 7vw, 3.4rem); font-weight: 700; line-height: 1.05; letter-spacing: -.03em; }
+    .intro { max-width: 680px; color: var(--muted); font-size: 16px; line-height: 1.75; }
+    .about-list { display: grid; gap: 0; margin-top: clamp(36px, 7vw, 64px); border-top: 1px solid var(--border); }
+    .about-item { display: grid; grid-template-columns: minmax(150px, .7fr) minmax(0, 1.3fr); gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--border); }
+    h2 { margin-bottom: 0; color: var(--accent-3); font-size: 13px; font-weight: 600; }
+    .about-item p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.75; }
+    .about-item p + p { margin-top: 10px; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; }
+    .links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-3); font-size: 12px; font-weight: 600; text-underline-offset: 3px; }
+    .links a:hover { color: var(--text); }
+    footer { padding: 0 0 32px; color: var(--faint); font-size: 11px; }
+    .site-notice { position: fixed; right: 16px; bottom: 16px; z-index: 2; width: min(420px, calc(100vw - 32px)); padding: 13px 16px; border: 1px solid rgba(var(--accent-3-rgb),.35); border-radius: 12px; background: var(--surface); color: var(--text); font-size: 13px; line-height: 1.5; box-shadow: var(--shadow-lg); }
+    .site-notice[hidden] { display: none; }
+    @media (max-width: 600px) {
+      .about-item { grid-template-columns: 1fr; gap: 9px; }
+      .topbar-inner, main, footer { width: min(100% - 32px, 860px); }
+      .topbar-inner { gap: 8px; }
+      .push-toggle, .theme-toggle { width: 44px; height: 44px; }
+      .embedded main { padding-top: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="topbar-inner" aria-label="Navigasi utama">
+      <a class="brand" href="/">Budijoi Suno Player</a>
+      <button class="push-toggle" type="button" data-push-toggle aria-label="Aktifkan notifikasi lagu baru" title="Aktifkan notifikasi lagu baru" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7M10 20h4"></path></svg>
+      </button>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Aktifkan mode gelap" title="Mode gelap/terang" aria-pressed="false">
+        <svg class="icon-theme-moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+        <svg class="icon-theme-sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+      </button>
+      <a class="back" href="/">Kembali ke pemutar</a>
+    </nav>
+  </header>
+  <main>
+    <p class="eyebrow">Tentang</p>
+    <h1>Siapa itu Budijoi?</h1>
+    <p class="intro">Budijoi merujuk pada nama musisi independen dan pembuat konten asal Indonesia yang aktif merilis lagu bertema kehidupan sehari-hari, nostalgia, dan cerita lokal, termasuk “Bandung 1001 Sepeda”.</p>
+
+    <div class="about-list">
+      <section class="about-item" aria-labelledby="about-music">
+        <h2 id="about-music">Musisi dan pencipta lagu</h2>
+        <div>
+          <p>Budijoi merilis karya musik independen dengan nuansa keseharian dan lokal Bandung. Beberapa judulnya antara lain “Lampu Merah Buahbatu”, “Mamang Bakso Baik Hati”, “Bandung 1001 Sepeda”, dan “Sepuluh Tahun dan Kamu”.</p>
+          <div class="links" aria-label="Platform musik">
+            <a href="https://open.spotify.com/track/1BduVTcC8mGD6k5RlfCDcv" target="_blank" rel="noopener noreferrer">Spotify</a>
+            <a href="https://soundcloud.com/joibudiman" target="_blank" rel="noopener noreferrer">SoundCloud</a>
+            <a href="https://music.amazon.com/artists/B0DF672WWR/budijoi" target="_blank" rel="noopener noreferrer">Amazon Music</a>
+            <a href="https://open.spotify.com/track/7Jy8Xrep2b69xBl78Y06Bn" target="_blank" rel="noopener noreferrer">Referensi Spotify</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-item" aria-labelledby="about-content">
+        <h2 id="about-content">Kreator konten dan media sosial</h2>
+        <div>
+          <p>Budijoi berbagi konten tentang gaya hidup ramah lingkungan dan bersepeda melalui Instagram, serta video lagu dan tutorial ringan di YouTube.</p>
+          <div class="links" aria-label="Media sosial">
+            <a href="https://www.instagram.com/budijoi_eco/" target="_blank" rel="noopener noreferrer">Instagram @budijoi_eco</a>
+            <a href="https://www.youtube.com/@budijoi" target="_blank" rel="noopener noreferrer">YouTube Budijoi</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-item" aria-labelledby="about-photo">
+        <h2 id="about-photo">Kontributor fotografi</h2>
+        <div>
+          <p>Portofolio foto Budijoi juga tersedia di Shutterstock.</p>
+          <div class="links">
+            <a href="https://www.shutterstock.com/g/Budijoi" target="_blank" rel="noopener noreferrer">Lihat portofolio Shutterstock</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>Halaman tentang Budijoi, bagian dari pemutar musik Budijoi.</footer>
+  <div class="site-notice" id="siteNotice" data-push-status role="status" aria-live="polite" hidden></div>
+  <script src="/push-client.js" defer></script>
+  <script>
+    if (new URLSearchParams(location.search).has('embedded')) {
+      document.body.classList.add('embedded');
+    }
+    function applyThemeColor(value) {
+      if (typeof value !== 'string') return;
+      const match = /^#([0-9a-f]{6})$/i.exec(value || '');
+      if (!match) return;
+      const rgb = match[1].match(/.{2}/g).map((part) => parseInt(part, 16));
+      const dark = document.documentElement.classList.contains('dark');
+      const lighter = rgb.map((channel) => dark
+        ? Math.round(channel * 0.45 + 255 * 0.55)
+        : Math.round(channel * 0.72));
+      const hex = (channels) => `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+      document.documentElement.style.setProperty('--accent', value.toLowerCase());
+      document.documentElement.style.setProperty('--accent-3', hex(lighter));
+      document.documentElement.style.setProperty('--accent-rgb', rgb.join(', '));
+      document.documentElement.style.setProperty('--accent-3-rgb', lighter.join(', '));
+    }
+    fetch('/api/config', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+      .then((response) => {
+        if (!response.ok) throw new Error(`Theme config request failed (${response.status}).`);
+        return response.json();
+      })
+      .then((config) => applyThemeColor(config.themeColor))
+      .catch((error) => console.error('Could not load theme color:', error));
+    const themeToggle = document.querySelector('#themeToggle');
+    function syncThemeToggle() {
+      if (!themeToggle) return;
+      const dark = document.documentElement.classList.contains('dark');
+      const label = dark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap';
+      themeToggle.setAttribute('aria-label', label);
+      themeToggle.setAttribute('title', label);
+      themeToggle.setAttribute('aria-pressed', String(dark));
+    }
+    syncThemeToggle();
+    themeToggle?.addEventListener('click', () => {
+      const dark = !document.documentElement.classList.contains('dark');
+      document.documentElement.classList.toggle('dark', dark);
+      try { localStorage.setItem('sunoplayer.theme', dark ? 'dark' : 'light'); } catch (e) { /* Storage may be unavailable. */ }
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', dark ? '#121110' : '#f6f6f4');
+      syncThemeToggle();
+      fetch('/api/config', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+        .then((response) => response.ok ? response.json() : null)
+        .then((config) => { if (config) applyThemeColor(config.themeColor); })
+        .catch(() => { /* Warna aksen tetap dari CSS. */ });
+    });
+    const notice = document.querySelector('#siteNotice');
+    let noticeTimer = 0;
+    const events = new EventSource('/api/events');
+    events.addEventListener('app-config-updated', (event) => {
+      applyThemeColor(JSON.parse(event.data).themeColor);
+    });
+    events.addEventListener('song-added', (event) => {
+      const song = JSON.parse(event.data);
+      const link = document.createElement('a');
+      link.href = song.playlistId && song.trackId
+        ? `/?playlist=${encodeURIComponent(song.playlistId)}&track=${encodeURIComponent(song.trackId)}`
+        : song.songUrl || '/';
+      link.textContent = 'Mainkan sekarang';
+      notice.replaceChildren(
+        document.createTextNode(`Ditambahkan ${song.title || 'Lagu baru'} pada ${song.playlistName || 'Playlist'} `),
+        link
+      );
+      notice.hidden = false;
+      window.clearTimeout(noticeTimer);
+      noticeTimer = window.setTimeout(() => { notice.hidden = true; }, 5000);
+    });
+  </script>
+</body>
+</html>

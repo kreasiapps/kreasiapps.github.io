@@ -1,8 +1,12 @@
 {
-  "appName": "Budijoi Suno",
-  "appTag": "unofficial",
-  "eyebrow": "Budijoi Suno player",
-  "heroTitle": "Play <em>Budijoi</em> Suno playlists.",
+  "appName": "My Suno",
+  "appTag": "v.1.1",
+  "eyebrow": "Pemutar Suno Budijoi",
+  "heroTitle": "Putar playlist Suno <em>Budijoi</em>.",
   "heroSub": "Pilih salah satu playlist di bawah, atau putar kembali playlist terakhirmu.",
-  "footer": "Unofficial player. Not affiliated with Suno. Music belongs to Budijoi"
+  "footer": "Pemutar tidak resmi. Tidak berafiliasi dengan Suno. Musik adalah milik Budijoi.",
+  "themeColor": "#00a347",
+  "offlineEnabled": true,
+  "offlineMaxMB": 1024,
+  "offlineClearVersion": 1
 }
