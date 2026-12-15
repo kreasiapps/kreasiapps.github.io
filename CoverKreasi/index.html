@@ -33,10 +33,6 @@
   <section class="panel" aria-labelledby="pilihArtisTitle">
     <div class="panel-head">
       <h2 id="pilihArtisTitle">1 · Pilih Artis / Band</h2>
-      <label class="fav-toggle">
-        <input type="checkbox" id="favOnly">
-        <span>Favorit saja</span>
-      </label>
     </div>
 
     <div class="region-tabs" role="tablist" aria-label="Wilayah artis">
@@ -46,13 +42,6 @@
     </div>
 
     <div class="filters">
-      <label class="field grow">
-        <span>Cari artis, genre, atau alat musik</span>
-        <span class="input-wrap">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <input type="search" id="searchInput" placeholder="cth: Slank, koplo, gitar slide, falsetto…" autocomplete="off">
-        </span>
-      </label>
       <label class="field">
         <span>Kategori</span>
         <select id="catSelect"><option value="all">Semua kategori</option></select>
@@ -84,8 +73,27 @@
     <div class="artist-grid" id="artistGrid"></div>
     <div class="empty-state" id="emptyState" hidden>
       <p><strong>Tidak ada artis yang cocok.</strong></p>
-      <p>Coba ubah kata kunci atau filter kategori / era di atas.</p>
+      <p>Coba ubah filter kategori / era di atas.</p>
       <button type="button" class="btn btn-ghost" id="resetFilterBtn">Reset filter</button>
+    </div>
+
+    <div class="suggest-box">
+      <h3>Punya saran artis?</h3>
+      <p class="hint">Artis favoritmu belum ada di daftar? Tulis namanya di bawah — saranmu akan terkirim ke WhatsApp <strong>088224553181</strong>.</p>
+      <form id="suggestForm" class="suggest-form">
+        <label class="field">
+          <span>Nama artis / band</span>
+          <input type="text" id="suggestionName" placeholder="cth: Nama artis atau band" required autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Catatan (opsional)</span>
+          <input type="text" id="suggestionNote" placeholder="cth: genre / negara asalnya" autocomplete="off">
+        </label>
+        <button type="submit" class="btn btn-whatsapp">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Kirim via WhatsApp
+        </button>
+      </form>
     </div>
   </section>
 
@@ -98,7 +106,6 @@
         <h2 id="detailTitle">Belum ada artis terpilih</h2>
         <p class="detail-sub" id="detailSub"></p>
       </div>
-      <button type="button" class="fav-btn" id="detailFavBtn" aria-pressed="false" title="Simpan ke favorit" disabled>☆</button>
     </div>
 
     <p class="desc" id="detailDesc"></p>
@@ -166,8 +173,6 @@
         Salin Prompt
       </button>
       <button type="button" class="btn" id="exportTxtBtn">Unduh .txt</button>
-      <button type="button" class="btn" id="exportMdBtn">Unduh .md</button>
-      <button type="button" class="btn" id="exportJsonBtn">Unduh .json</button>
     </div>
     <p class="hint">Tempel prompt ke Suno, Udio, atau generator musik AI lain. Format “Singkat EN” paling cocok untuk kolom <em>Style</em> Suno (di bawah 500 karakter).</p>
     <button type="button" class="btn btn-ghost btn-back-card" id="backToCardBtn">↑ Kembali ke Kartu Artis Terpilih</button>

@@ -7,7 +7,7 @@ dari **Indonesia** dan **dunia**. Setiap prompt berisi:
 2. **Jenis & gaya vokalis** — karakter suara, teknik, dan cara bernyanyi
 3. **Jenis & gaya mastering audio** — preset mastering (modern, vintage analog, lo-fi tape, loud metal/rock, dance/club, cinematic, audiophile, raw live) lengkap dengan target LUFS
 
-Prompt yang dihasilkan bisa **disalin** ke clipboard dan **di-export** ke file `.txt`, `.md`, atau `.json`.
+Prompt yang dihasilkan bisa **disalin** ke clipboard dan **di-export** ke file `.txt`.
 
 ## Cara menjalankan
 
@@ -20,9 +20,9 @@ python3 -m http.server 8000
 
 ## Fitur
 
-- **117 artis/band**: 46 dari Indonesia (Slank, Dewa 19, NOAH, Sheila On 7, Iwan Fals, Denny Caknan, NIKI, Rich Brian, Raim Laode, Burgerkill, dll.) dan 71 dari dunia — termasuk Asia (TWICE, Stray Kids, YOASOBI, ONE OK ROCK, Fujii Kaze, Jay Chou, SB19), Eropa (ABBA, Måneskin, Rammstein), dan Amerika (Madonna, Whitney Houston, Tupac, Elvis Presley, Bob Dylan, Evanescence)
-- **Filter lengkap**: tab wilayah (Semua / Indonesia / Dunia), pencarian teks, kategori (Pop, Rock, Metal & Punk, Hip Hop & R&B, Dangdut & Koplo, Jazz & Soul, K-Pop, Reggae & Ska, Latin, Skor Film & Klasik, dll.), era mulai, dan urutan tampil
-- **Panel detail artis**: genre, era aktif, dan deskripsi singkat artis terpilih; rincian alat musik/vokal/mastering tersedia pada hasil export `.txt`/`.md`
+- **161 artis/band**: 48 dari Indonesia (Slank, Dewa 19, NOAH, Sheila On 7, Iwan Fals, Denny Caknan, NIKI, Rich Brian, Raim Laode, JKT48, No Na, Burgerkill, dll.) dan 113 dari dunia — termasuk Jepang (YOASOBI, Ado, King Gnu, RADWIMPS, BAND-MAID, AKB48), Thailand (Bodyslam, MILLI, 4EVE, BUS), Korea (BTS, BLACKPINK, IU, SEVENTEEN, NewJeans, aespa, DAY6, BIGBANG, BABYMONSTER), Eropa (ABBA, John Lennon, Blur, Måneskin, Rammstein), Amerika (Frank Sinatra, Madonna, Whitney Houston, Tupac, Elvis Presley, Bob Dylan, Evanescence), dan Brasil (Tom Jobim, Astrud Gilberto)
+- **Filter lengkap**: tab wilayah (Semua / Indonesia / Dunia), kategori (Pop, Rock, Metal & Punk, Hip Hop & R&B, Dangdut & Koplo, Jazz & Soul, K-Pop, Reggae & Ska, Latin, Skor Film & Klasik, dll.), era mulai, dan urutan tampil — kartu artis juga menampilkan bendera negara asal
+- **Panel detail artis**: genre, era aktif, dan deskripsi singkat artis terpilih; rincian alat musik/vokal/mastering tersedia pada hasil export `.txt`
 - **Blend dua artis**: padukan gaya artis utama dengan pengaruh sekunder artis lain
 - **3 format prompt**:
   - *Singkat EN* — satu paragraf ringkas Bahasa Inggris untuk kolom Style di Suno/Udio (dengan peringatan jika >500 karakter)
@@ -31,9 +31,9 @@ python3 -m http.server 8000
 - **Opsi vokal**: sesuai artis, Bahasa Indonesia, Bahasa Inggris, atau instrumental murni
 - **Mood tambahan**: enerjik, melankolis, ceria, intim/akustik, gelap sinematik, epik
 - **Toggle bagian prompt**: alat musik / vokal / mastering / tempo bisa diaktifkan-dimatiikan
-- **Salin & export**: tombol *Salin Prompt*, unduh `.txt` (prompt + rincian), `.md` (Markdown terstruktur), `.json` (data lengkap untuk automasi)
-- **Favorit**: tandai artis dengan ★ (tersimpan di localStorage) dan filter "Favorit saja"
+- **Salin & export**: tombol *Salin Prompt* dan unduh `.txt` (prompt + rincian gaya)
 - **Acak artis** untuk inspirasi spontan
+- **Kotak saran artis**: pengunjung bisa mengirim saran nama artis/band lewat WhatsApp (terbuka di wa.me dengan pesan terisi otomatis)
 
 ## Struktur file
 

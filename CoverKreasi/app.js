@@ -8,15 +8,14 @@
   var $ = function (id) { return document.getElementById(id); };
   var els = {
     stats: $("statsBar"), grid: $("artistGrid"), empty: $("emptyState"), count: $("resultCount"),
-    search: $("searchInput"), cat: $("catSelect"), era: $("eraSelect"), sort: $("sortSelect"),
-    favOnly: $("favOnly"), resetBtn: $("resetFilterBtn"), randomBtn: $("randomBtn"),
+    cat: $("catSelect"), era: $("eraSelect"), sort: $("sortSelect"),
+    resetBtn: $("resetFilterBtn"), randomBtn: $("randomBtn"),
     avatar: $("detailAvatar"), region: $("detailRegion"), title: $("detailTitle"), sub: $("detailSub"),
     desc: $("detailDesc"),
-    detailFav: $("detailFavBtn"),
     blend: $("blendSelect"), format: $("formatSelect"), vocalLang: $("vocalLangSelect"), extraMood: $("extraMoodSelect"),
     incI: $("incInstruments"), incV: $("incVocal"), incM: $("incMastering"), incBpm: $("incBpm"),
     toggleHint: $("toggleHint"), output: $("promptOutput"), charCount: $("charCount"), lenWarn: $("lenWarn"),
-    copy: $("copyBtn"), expTxt: $("exportTxtBtn"), expMd: $("exportMdBtn"), expJson: $("exportJsonBtn"),
+    copy: $("copyBtn"), expTxt: $("exportTxtBtn"),
     backToCard: $("backToCardBtn"),
     toast: $("toast")
   };
@@ -24,8 +23,7 @@
   /* ---------- State ---------- */
   var state = {
     region: "all",
-    selectedId: "slank",
-    favorites: loadFavorites()
+    selectedId: "slank"
   };
 
   var EXTRA_MOODS = {
@@ -39,6 +37,18 @@
 
   var PALETTE = ["#c8502e", "#207567", "#a67c1b", "#38618c", "#8c4a6e",
                  "#4e7a3a", "#9c3848", "#2f6f6a", "#b5651d", "#5b7c99"];
+
+  /* Bendera negara asal artis (kunci sesuai field country di data.js) */
+  var FLAG_MAP = {
+    "Indonesia": "🇮🇩", "Amerika Serikat": "🇺🇸", "Australia": "🇦🇺", "Belanda": "🇳🇱",
+    "Filipina": "🇵🇭", "India": "🇮🇳", "Inggris": "🇬🇧", "Inggris / Albania": "🇬🇧🇦🇱",
+    "Irlandia": "🇮🇪", "Italia": "🇮🇹", "Jamaika": "🇯🇲", "Jepang": "🇯🇵", "Jepang / AS": "🇯🇵🇺🇸",
+    "Jerman": "🇩🇪", "Kanada": "🇨🇦", "Kolombia": "🇨🇴", "Korea Selatan": "🇰🇷",
+    "Korea Selatan / AS": "🇰🇷🇺🇸", "Prancis": "🇫🇷", "Puerto Riko": "🇵🇷", "Singapura": "🇸🇬",
+    "Swedia": "🇸🇪", "Taiwan": "🇹🇼", "Thailand": "🇹🇭", "Thailand / AS": "🇹🇭🇺🇸",
+    "Norwegia": "🇳🇴", "Rusia": "🇷🇺", "Denmark": "🇩🇰", "Brasil": "🇧🇷", "Meksiko": "🇲🇽"
+  };
+  function flagFor(country) { return FLAG_MAP[country] || "🌐"; }
 
   /* ---------- Util ---------- */
   function byId(id) {
@@ -57,23 +67,12 @@
   }
   function initials(name) {
     var words = name.replace(/^The\s+/i, "").split(/\s+/).filter(Boolean);
-    if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
-    return (words[0] || "?").slice(0, 2).toUpperCase();
+    function lettersOf(word) { return word.match(/[\p{L}]/gu) || []; }
+    if (words.length >= 2) {
+      return ((lettersOf(words[0])[0] || "") + (lettersOf(words[1])[0] || "")).toUpperCase();
+    }
+    return lettersOf(words[0] || "?").slice(0, 2).join("").toUpperCase() || "?";
   }
-  function escMd(s) { return String(s).replace(/\|/g, "\\|"); }
-
-  function loadFavorites() {
-    try {
-      var raw = window.localStorage.getItem("promptStyleFavorites");
-      var arr = raw ? JSON.parse(raw) : [];
-      return new Set(arr.filter(function (id) { return !!byId(id); }));
-    } catch (e) { return new Set(); }
-  }
-  function saveFavorites() {
-    try { window.localStorage.setItem("promptStyleFavorites", JSON.stringify(Array.from(state.favorites))); }
-    catch (e) { /* penyimpanan lokal tidak tersedia — favorit tetap jalan selama sesi ini */ }
-  }
-
   var toastTimer = null;
   function toast(msg) {
     els.toast.textContent = msg;
@@ -134,18 +133,10 @@
   }
 
   function filteredArtists() {
-    var q = els.search.value.trim().toLowerCase();
     var list = ARTISTS.filter(function (a) {
       if (state.region !== "all" && a.region !== state.region) return false;
       if (els.cat.value !== "all" && a.cat !== els.cat.value) return false;
       if (!eraMatches(a, els.era.value)) return false;
-      if (els.favOnly.checked && !state.favorites.has(a.id)) return false;
-      if (q) {
-        var hay = [a.name, a.genre, a.cat, a.country, a.city, a.instruments, a.vocal,
-                   a.desc, (a.tags || []).join(" ")]
-          .join(" ").toLowerCase();
-        if (hay.indexOf(q) === -1) return false;
-      }
       return true;
     });
     var mode = els.sort.value;
@@ -187,21 +178,13 @@
       var era = document.createElement("p"); era.className = "card-era"; era.textContent = a.era;
 
       var badge = document.createElement("span");
-      badge.className = "region-badge" + (a.region === "indonesia" ? " indo" : "");
-      badge.textContent = a.region === "indonesia" ? "Indonesia" : "Dunia";
-
-      var fav = document.createElement("button");
-      fav.type = "button";
-      fav.className = "card-fav" + (state.favorites.has(a.id) ? " on" : "");
-      fav.textContent = state.favorites.has(a.id) ? "★" : "☆";
-      fav.setAttribute("aria-label", (state.favorites.has(a.id) ? "Hapus dari" : "Simpan ke") + " favorit: " + a.name);
-      fav.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        toggleFavorite(a.id);
-      });
+      badge.className = "region-badge";
+      badge.textContent = flagFor(a.country);
+      badge.title = a.country;
+      badge.setAttribute("aria-label", a.country);
 
       card.appendChild(top); card.appendChild(genre); card.appendChild(era);
-      card.appendChild(badge); card.appendChild(fav);
+      card.appendChild(badge);
 
       card.addEventListener("click", function () { selectArtist(a.id, false); scrollToPromptResult(); });
       card.addEventListener("keydown", function (ev) {
@@ -214,11 +197,9 @@
   }
 
   function resetFilters() {
-    els.search.value = "";
     els.cat.value = "all";
     els.era.value = "all";
     els.sort.value = "name";
-    els.favOnly.checked = false;
     setRegion("all");
     renderCards();
   }
@@ -232,24 +213,6 @@
     });
   }
 
-  /* ---------- Favorit ---------- */
-  function toggleFavorite(id) {
-    if (state.favorites.has(id)) state.favorites.delete(id); else state.favorites.add(id);
-    saveFavorites();
-    var a = byId(id);
-    toast(state.favorites.has(id)
-      ? a.name + " disimpan ke favorit ★"
-      : a.name + " dihapus dari favorit");
-    renderCards();
-    if (id === state.selectedId) syncDetailFav();
-  }
-  function syncDetailFav() {
-    var on = state.favorites.has(state.selectedId);
-    els.detailFav.textContent = on ? "★" : "☆";
-    els.detailFav.classList.toggle("on", on);
-    els.detailFav.setAttribute("aria-pressed", on ? "true" : "false");
-  }
-
   /* ---------- Detail artis ---------- */
   function renderDetail() {
     var a = byId(state.selectedId);
@@ -260,8 +223,6 @@
     els.title.textContent = a.name;
     els.sub.textContent = a.genre + " — " + a.era;
     els.desc.textContent = a.desc;
-    els.detailFav.disabled = false;
-    syncDetailFav();
   }
 
   function scrollToPromptResult() {
@@ -417,7 +378,7 @@
 
     var ok = hasSection(o);
     els.toggleHint.hidden = ok;
-    [els.copy, els.expTxt, els.expMd, els.expJson].forEach(function (btn) { btn.disabled = !ok; });
+    [els.copy, els.expTxt].forEach(function (btn) { btn.disabled = !ok; });
   }
 
   /* ---------- Salin & export ---------- */
@@ -479,43 +440,6 @@
     download("prompt-" + slug(a.name) + ".txt", lines.join("\n"), "text/plain");
   }
 
-  function exportMd() {
-    var d = currentExportData(); var a = d.artist;
-    var lines = [
-      "# Prompt Style", "",
-      "| Field | Isi |", "|---|---|",
-      "| Wilayah | " + escMd(a.country + " · " + a.city) + " |",
-      "| Genre | " + escMd(a.genre) + " |",
-      "| Era | " + escMd(a.era) + " |",
-      "| Kategori | " + escMd(a.cat) + " |"
-    ];
-    if (d.blend) lines.push("| Blend | Ya, dengan pengaruh sekunder |");
-    lines.push("",
-      "## Prompt", "", "```text", d.prompt, "```", "",
-      "## Rincian Gaya", "",
-      "- **Alat Musik:** " + cap(a.instruments) + ".",
-      "- **Vokal:** " + cap(a.vocal) + ".",
-      "- **Mastering Audio:** " + cap(d.preset.id || a.mastering) + ".",
-      "- **Tempo & Mood:** " + a.bpm + " · " + a.mood + ".",
-      "- **Ciri khas:** " + (a.tags || []).join(", ") + ".", "",
-      "_Digenerate dengan Prompt Style Generator._"
-    );
-    download("prompt-" + slug(a.name) + ".md", lines.join("\n"), "text/markdown");
-  }
-
-  function exportJson() {
-    var d = currentExportData();
-    var payload = {
-      generatedAt: new Date().toISOString(),
-      artist: d.artist,
-      blendArtist: d.blend,
-      options: d.options,
-      masteringPreset: d.preset.label || d.artist.mastering,
-      prompt: d.prompt
-    };
-    download("prompt-" + slug(d.artist.name) + ".json", JSON.stringify(payload, null, 2), "application/json");
-  }
-
   /* ---------- Event ---------- */
   document.querySelectorAll(".tab").forEach(function (tab) {
     tab.addEventListener("click", function () {
@@ -523,9 +447,7 @@
       renderCards();
     });
   });
-  [els.search].forEach(function (el) { el.addEventListener("input", renderCards); });
   [els.cat, els.era, els.sort].forEach(function (el) { el.addEventListener("change", renderCards); });
-  els.favOnly.addEventListener("change", renderCards);
   els.resetBtn.addEventListener("click", resetFilters);
 
   els.randomBtn.addEventListener("click", function () {
@@ -535,8 +457,6 @@
     toast("Artis acak: " + pick.name);
   });
 
-  els.detailFav.addEventListener("click", function () { toggleFavorite(state.selectedId); });
-
   [els.blend, els.format, els.vocalLang, els.extraMood,
    els.incI, els.incV, els.incM, els.incBpm].forEach(function (el) {
     el.addEventListener("change", generate);
@@ -545,8 +465,23 @@
 
   els.copy.addEventListener("click", copyPrompt);
   els.expTxt.addEventListener("click", exportTxt);
-  els.expMd.addEventListener("click", exportMd);
-  els.expJson.addEventListener("click", exportJson);
+
+  /* Kotak saran artis -> WhatsApp (nomor tujuan 088224553181 dalam format internasional) */
+  var WA_NUMBER = "6288224553181";
+  $("suggestForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var nameInput = $("suggestionName");
+    var name = nameInput.value.trim();
+    if (!name) {
+      toast("Isi nama artisnya dulu ya");
+      nameInput.focus();
+      return;
+    }
+    var note = $("suggestionNote").value.trim();
+    var message = "Halo! Saya ingin menyarankan artis/band untuk ditambahkan ke Prompt Style Generator.\n\n" +
+      "Nama artis: " + name + (note ? "\nCatatan: " + note : "");
+    window.open("https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(message), "_blank", "noopener");
+  });
   els.backToCard.addEventListener("click", scrollToSelectedCard);
 
   /* ---------- Init ---------- */
