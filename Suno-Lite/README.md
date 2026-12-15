@@ -12,8 +12,9 @@ npm start
 ```
 
 Tidak ada dependensi npm. Butuh Node.js 18 atau lebih baru. Untuk unduhan
-MP3/WAV/FLAC, server membutuhkan `ffmpeg` di PATH; tanpa itu hanya M4A yang
-tersedia.
+MP3/WAV/FLAC, server membutuhkan `ffmpeg` di PATH; tanpa ffmpeg, ketiga
+format itu tampil gelap dan tidak bisa diklik di menu unduh — hanya M4A yang
+bisa diunduh.
 
 ```bash
 PORT=4173 node server.js
@@ -45,9 +46,31 @@ SUNO_TOKEN="token-suno" npm start   # hanya untuk lagu privat
 - Terakhir didengar (lagu, posisi, volume) disimpan di `localStorage`.
 - Media Session: kontrol dari notifikasi/layar kunci HP.
 
+## Screenshot
+
+**Pemutar — lagu sedang diputar**
+
+![Pemutar](screenshots/player.jpg)
+
+**Menu unduh dari judul lagu (M4A, MP3, WAV, FLAC)**
+
+![Menu unduh](screenshots/download-menu.jpg)
+
+**Tema terang**
+
+![Tema terang](screenshots/player-light.jpg)
+
+**Panel admin**
+
+![Panel admin](screenshots/admin.jpg)
+
+**Daftar lagu di admin**
+
+![Daftar lagu admin](screenshots/admin-tracks.jpg)
+
 ## Admin
 
-Panel minimal di `/nugaduhna` (PIN dari `ADMIN_PIN`, default `170884`):
+Panel minimal di `/nugaduhna` (PIN dari `ADMIN_PIN`, default `123456`):
 
 - Ubah nama & deskripsi playlist.
 - Tambah lagu lewat URL Suno (`https://suno.com/song/<id>`).
@@ -55,7 +78,7 @@ Panel minimal di `/nugaduhna` (PIN dari `ADMIN_PIN`, default `170884`):
 
 PIN yang sebelumnya pernah diganti dari panel versi penuh (file
 `admin-pins.json`) tetap berlaku. File runtime lain dari versi penuh
-(komentar, like, push, unduhan) tidak dipakai lagi di versi Lite.
+(komentar, like, play-count, dan push) tidak dipakai lagi di versi Lite.
 
 ## File data
 

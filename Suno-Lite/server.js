@@ -46,7 +46,7 @@ const RIGHTS_TTL = 20 * 60 * 1000; // kunci hak hanya di memori server
 const ADMIN_PATH = '/nugaduhna';
 const SESSION_COOKIE = 'sp_admin';
 const SESSION_TTL = 7 * 24 * 60 * 60 * 1000;
-const DEFAULT_ADMIN_PIN = process.env.ADMIN_PIN || '170884';
+const DEFAULT_ADMIN_PIN = process.env.ADMIN_PIN || '123456';
 const UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 const UA =
   'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
@@ -83,7 +83,7 @@ function readAppConfig() {
   const merged = { ...defaultConfig, ...config };
   if (typeof merged.appName !== 'string' || !merged.appName.trim()) merged.appName = defaultConfig.appName;
   if (!/^#[0-9a-f]{6}$/i.test(merged.themeColor || '')) merged.themeColor = defaultConfig.themeColor;
-  return { appName: merged.appName, themeColor: merged.themeColor };
+  return { appName: merged.appName, themeColor: merged.themeColor, ffmpegAvailable };
 }
 
 function writeJsonFile(file, value) {

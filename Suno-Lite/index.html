@@ -229,6 +229,7 @@
     .download-menu-title { padding: 7px 10px 5px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); }
     .download-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px; border-radius: 9px; text-decoration: none; color: var(--text); }
     .download-item:hover { background: var(--hover); }
+    .download-item.is-disabled { color: var(--faint); opacity: 0.45; cursor: not-allowed; pointer-events: none; }
     .download-fmt { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; }
     .download-note { font-size: 11px; color: var(--faint); }
 
@@ -323,7 +324,7 @@
         <span class="brand-tag">Lite</span>
       </a>
       <div class="topbar-actions">
-        <a class="icon-btn" href="/Suno-Lite/admin.html" aria-label="Admin" title="Admin">
+        <a class="icon-btn" href="admin.html" aria-label="Admin" title="Admin">
           <svg class="icon"><use href="#i-lock"></use></svg>
         </a>
         <button class="icon-btn" id="themeBtn" type="button" aria-label="Ganti tema" title="Ganti tema">
@@ -470,6 +471,7 @@
         currentIndex: -1,
         shuffle: false,
         repeat: 'off', // off | all | one
+        convertEnabled: true, // diisi dari /api/config (ffmpeg di server)
         seeking: false,
         pendingPosition: 0,
         lastSavedAt: 0,
@@ -538,6 +540,10 @@
 
       function applyConfig(config) {
         if (!config) return;
+        if (typeof config.ffmpegAvailable === 'boolean') {
+          state.convertEnabled = config.ffmpegAvailable;
+          syncDownloadItems();
+        }
         if (config.appName) {
           els.appName.textContent = config.appName;
           document.title = config.appName + ' — Lite';
@@ -890,11 +896,28 @@
         els.npTitle.setAttribute('aria-expanded', 'false');
       }
 
+      // Tanpa ffmpeg: MP3/WAV/FLAC tampil gelap dan tidak bisa diklik; M4A selalu aktif.
+      function syncDownloadItems() {
+        els.downloadMenu.querySelectorAll('[data-format]').forEach(function (a) {
+          var disabled = a.getAttribute('data-format') !== 'm4a' && !state.convertEnabled;
+          a.classList.toggle('is-disabled', disabled);
+          if (disabled) {
+            a.removeAttribute('href');
+            a.setAttribute('aria-disabled', 'true');
+          } else {
+            a.removeAttribute('aria-disabled');
+          }
+        });
+      }
+
       function openDownloadMenu() {
         var track = state.tracks[state.currentIndex];
         if (!track) return;
+        syncDownloadItems();
         els.downloadMenu.querySelectorAll('[data-format]').forEach(function (a) {
-          a.href = '/api/download/' + encodeURIComponent(track.id) + '?format=' + a.getAttribute('data-format');
+          if (!a.classList.contains('is-disabled')) {
+            a.href = '/api/download/' + encodeURIComponent(track.id) + '?format=' + a.getAttribute('data-format');
+          }
         });
         var rect = els.npTitle.getBoundingClientRect();
         els.downloadMenu.hidden = false;
