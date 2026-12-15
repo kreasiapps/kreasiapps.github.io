@@ -1,0 +1,77 @@
+# Suno Player Lite
+
+Pemutar web ringan untuk **satu playlist utama** dari lagu-lagu Suno publik.
+Hanya pemutar audio — tanpa cache offline dan tanpa fitur tambahan, dengan
+menu unduh dari judul lagu (M4A, MP3, WAV, FLAC).
+
+## Menjalankan
+
+```bash
+npm start
+# → http://localhost:3000
+```
+
+Tidak ada dependensi npm. Butuh Node.js 18 atau lebih baru. Untuk unduhan
+MP3/WAV/FLAC, server membutuhkan `ffmpeg` di PATH; tanpa itu hanya M4A yang
+tersedia.
+
+```bash
+PORT=4173 node server.js
+ADMIN_PIN="pin-baru" npm start
+SUNO_TOKEN="token-suno" npm start   # hanya untuk lagu privat
+```
+
+## Cara kerja
+
+- `server.js` melayani halaman pemutar, satu playlist dari `playlist.json`,
+  dan audio lewat `/api/audio/<id>`.
+- Audio baru Suno terenkripsi AES-128-CTR (kunci dibungkus AES-256-GCM).
+  Server meminta kunci ke endpoint rights Suno lalu mendekripsi saat
+  streaming, dengan dukungan HTTP Range agar seek berfungsi. Audio tidak
+  disimpan di disk maupun di cache browser (`Cache-Control: no-store`).
+- Nama aplikasi & warna tema diatur di `config.json` (`appName`, `themeColor`).
+
+## Fitur
+
+- Satu playlist utama: daftar lagu, klik untuk putar.
+- Kontrol standar: putar/jeda, berikutnya/sebelumnya, seek, volume + mute,
+  acak, ulangi (semua/satu lagu).
+- Klik judul lagu di player untuk mengunduh: M4A (audio asli), MP3, WAV, dan
+  FLAC dikonversi via ffmpeg di server sambil mengalir (tanpa file perantara).
+  Baris lagu menampilkan genre, bukan nama artis.
+- Pintasan keyboard: `Space` putar/jeda, `←`/`→` geser 10 detik,
+  `N`/`P` lagu berikutnya/sebelumnya, `M` mute, `S` acak, `R` ulangi.
+- Tema gelap/terang (mengikuti sistem pada kunjungan pertama).
+- Terakhir didengar (lagu, posisi, volume) disimpan di `localStorage`.
+- Media Session: kontrol dari notifikasi/layar kunci HP.
+
+## Admin
+
+Panel minimal di `/nugaduhna` (PIN dari `ADMIN_PIN`, default `170884`):
+
+- Ubah nama & deskripsi playlist.
+- Tambah lagu lewat URL Suno (`https://suno.com/song/<id>`).
+- Hapus lagu dari playlist.
+
+PIN yang sebelumnya pernah diganti dari panel versi penuh (file
+`admin-pins.json`) tetap berlaku. File runtime lain dari versi penuh
+(komentar, like, push, unduhan) tidak dipakai lagi di versi Lite.
+
+## File data
+
+| File | Isi |
+| --- | --- |
+| `playlist.json` | Satu playlist utama: `name`, `description`, `image`, `tracks[]` |
+| `config.json` | `appName`, `themeColor` |
+| `admin-pins.json` | (opsional, gitignored) override PIN lama |
+
+Setiap lagu di `playlist.json` berbentuk
+`{ id, title, artist, image, duration, audio, songUrl, addedAt }`
+dengan `audio` = `/api/audio/<id>`.
+
+## Catatan
+
+- Proyek tidak resmi, tidak berafiliasi dengan Suno. Hormati syarat layanan
+  Suno dan hak para pencipta lagu.
+- API/enkripsi Suno bisa berubah sewaktu-waktu; pemutaran mungkin rusak
+  bila itu terjadi.
