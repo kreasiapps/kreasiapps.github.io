@@ -11,8 +11,7 @@
     search: $("searchInput"), cat: $("catSelect"), era: $("eraSelect"), sort: $("sortSelect"),
     favOnly: $("favOnly"), resetBtn: $("resetFilterBtn"), randomBtn: $("randomBtn"),
     avatar: $("detailAvatar"), region: $("detailRegion"), title: $("detailTitle"), sub: $("detailSub"),
-    desc: $("detailDesc"), meta: $("metaGrid"),
-    bInst: $("breakInstruments"), bVocal: $("breakVocal"), bMaster: $("breakMastering"),
+    desc: $("detailDesc"),
     detailFav: $("detailFavBtn"),
     blend: $("blendSelect"), format: $("formatSelect"), vocalLang: $("vocalLangSelect"), extraMood: $("extraMoodSelect"),
     incI: $("incInstruments"), incV: $("incVocal"), incM: $("incMastering"), incBpm: $("incBpm"),
@@ -187,12 +186,6 @@
       var genre = document.createElement("p"); genre.className = "card-genre"; genre.textContent = a.genre;
       var era = document.createElement("p"); era.className = "card-era"; era.textContent = a.era;
 
-      var tags = document.createElement("div"); tags.className = "card-tags";
-      (a.tags || []).slice(0, 4).forEach(function (t) {
-        var s = document.createElement("span"); s.className = "tag"; s.textContent = t;
-        tags.appendChild(s);
-      });
-
       var badge = document.createElement("span");
       badge.className = "region-badge" + (a.region === "indonesia" ? " indo" : "");
       badge.textContent = a.region === "indonesia" ? "Indonesia" : "Dunia";
@@ -208,7 +201,7 @@
       });
 
       card.appendChild(top); card.appendChild(genre); card.appendChild(era);
-      card.appendChild(tags); card.appendChild(badge); card.appendChild(fav);
+      card.appendChild(badge); card.appendChild(fav);
 
       card.addEventListener("click", function () { selectArtist(a.id, false); scrollToPromptResult(); });
       card.addEventListener("keydown", function (ev) {
@@ -261,7 +254,6 @@
   function renderDetail() {
     var a = byId(state.selectedId);
     if (!a) return;
-    var preset = PRESETS[a.mastering] || {};
     els.avatar.textContent = initials(a.name);
     els.avatar.style.background = colorFor(a.name);
     els.region.textContent = (a.region === "indonesia" ? "Indonesia" : "Dunia") + " · " + a.country + " · " + a.city;
@@ -270,27 +262,6 @@
     els.desc.textContent = a.desc;
     els.detailFav.disabled = false;
     syncDetailFav();
-
-    var rows = [
-      ["Genre", a.genre],
-      ["Kategori", a.cat],
-      ["Era aktif", a.era],
-      ["Tempo", a.bpm],
-      ["Wilayah", a.country + " · " + a.city],
-      ["Preset mastering", preset.label || a.mastering]
-    ];
-    els.meta.innerHTML = "";
-    rows.forEach(function (r) {
-      var wrap = document.createElement("div");
-      var dt = document.createElement("dt"); dt.textContent = r[0];
-      var dd = document.createElement("dd"); dd.textContent = r[1];
-      wrap.appendChild(dt); wrap.appendChild(dd);
-      els.meta.appendChild(wrap);
-    });
-
-    els.bInst.textContent = cap(a.instruments) + ".";
-    els.bVocal.textContent = cap(a.vocal) + ".";
-    els.bMaster.textContent = cap(preset.id || a.mastering) + ".";
   }
 
   function scrollToPromptResult() {

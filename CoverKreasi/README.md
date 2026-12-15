@@ -22,7 +22,7 @@ python3 -m http.server 8000
 
 - **117 artis/band**: 46 dari Indonesia (Slank, Dewa 19, NOAH, Sheila On 7, Iwan Fals, Denny Caknan, NIKI, Rich Brian, Raim Laode, Burgerkill, dll.) dan 71 dari dunia — termasuk Asia (TWICE, Stray Kids, YOASOBI, ONE OK ROCK, Fujii Kaze, Jay Chou, SB19), Eropa (ABBA, Måneskin, Rammstein), dan Amerika (Madonna, Whitney Houston, Tupac, Elvis Presley, Bob Dylan, Evanescence)
 - **Filter lengkap**: tab wilayah (Semua / Indonesia / Dunia), pencarian teks, kategori (Pop, Rock, Metal & Punk, Hip Hop & R&B, Dangdut & Koplo, Jazz & Soul, K-Pop, Reggae & Ska, Latin, Skor Film & Klasik, dll.), era mulai, dan urutan tampil
-- **Rincian gaya per artis**: kartu alat musik, vokal, dan mastering ditampilkan sebelum prompt dibuat
+- **Panel detail artis**: genre, era aktif, dan deskripsi singkat artis terpilih; rincian alat musik/vokal/mastering tersedia pada hasil export `.txt`/`.md`
 - **Blend dua artis**: padukan gaya artis utama dengan pengaruh sekunder artis lain
 - **3 format prompt**:
   - *Singkat EN* — satu paragraf ringkas Bahasa Inggris untuk kolom Style di Suno/Udio (dengan peringatan jika >500 karakter)
