@@ -18,7 +18,7 @@ compatibility_date = "2025-01-01"
 
 [vars]
 APP_NAME = "My Suno"
-THEME_COLOR = "#00a347"
+THEME_COLOR = "#a30036"
 
 # Aktifkan setelah membuat namespace KV (lihat instruksi di atas):
 # [[kv_namespaces]]
