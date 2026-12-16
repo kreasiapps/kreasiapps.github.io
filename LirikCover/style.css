@@ -83,6 +83,19 @@ button { cursor: pointer; }
 }
 .icon-btn:hover { border-color: var(--accent); color: var(--accent-strong); }
 .icon-btn svg { width: 20px; height: 20px; }
+.lang-switch {
+  display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 3px;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
+}
+.lang-btn {
+  width: 38px; height: 36px; border-radius: 9px; border: 1px solid transparent;
+  background: transparent; padding: 0; font-size: 1.15rem; line-height: 1;
+}
+.lang-btn:hover { border-color: var(--accent); color: inherit; }
+.lang-btn[aria-pressed="true"] {
+  background: var(--panel); border-color: var(--accent);
+  box-shadow: var(--shadow);
+}
 .i-sun, .i-moon { display: inline-flex; }
 :root.dark .i-moon { display: none; }
 :root:not(.dark) .i-sun { display: none; }

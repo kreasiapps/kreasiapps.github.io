@@ -25,6 +25,7 @@ python3 -m http.server 8000
 - **Filter lengkap**: kategori (Pop, City Pop, Rock, Metal & Punk, Hip Hop & R&B, Dangdut & Koplo, Jazz & Soul, K-Pop, Reggae & Ska, Latin, Skor Film & Klasik, dll.), negara asal (diisi otomatis dari data, dengan jumlah artis per negara), era mulai, dan urutan tampil — kartu artis juga menampilkan bendera negara asal
 - **Kartu artis**: warna kartu (aksen border atas, tint background, dan lingkaran inisial) mengikuti warna dominan bendera negara asal; di mobile kartu tampil 2 kolom
 - **Tema terang/gelap**: tombol di header menerapkan class `dark` pada `<html>`, tersimpan di `localStorage`, dan saat pertama kali mengikuti `prefers-color-scheme` sistem (diterapkan sebelum render agar tidak berkedip)
+- **Bahasa aplikasi (ID / EN)**: pilihan ikon bendera 🇮🇩 / 🇬🇧 di header untuk mengganti seluruh antarmuka (label, opsi, tombol, toast, hasil export) antara Bahasa Indonesia dan English; pilihan tersimpan di `localStorage` (`prompt-lang`)
 - **Layout simple modern & mobile-friendly**: mobile-first satu kolom dengan bottom navbar (Artis/Prompt/Acak/Tema) di layar kecil, kartu artis 2 kolom, target sentuh minimal 44px, dan panel prompt selalu tampil di bawah panel artis di semua ukuran layar (seperti tampilan mobile)
 - **Panel detail artis**: genre, era aktif, dan deskripsi singkat artis terpilih; rincian alat musik/vokal/chord dasar/mastering tersedia pada hasil export `.txt`
 - **Blend dua artis**: padukan gaya artis utama dengan pengaruh sekunder artis lain
@@ -35,7 +36,7 @@ python3 -m http.server 8000
 - **Opsi vokal**: sesuai artis, Bahasa Indonesia, Bahasa Inggris, atau instrumental murni
 - **Gender penyanyi**: sesuai artis, wanita, pria, duet pria–wanita, atau grup campuran (wanita/pria menimpa gender artis beserta jenis suaranya bila berlawanan)
 - **Tempo**: sesuai artis, atau kategori absolut Lambat (70–90), Sedang (90–115), Cepat (116–140), Sangat cepat (141–180 BPM)
-- **Mood tambahan**: enerjik, melankolis, ceria, intim/akustik, gelap sinematik, epik
+- **Mood tambahan**: enerjik, melankolis, ceria, intim/akustik, gelap sinematik, epik, sedih, marah, bahagia, jatuh cinta, patah hati
 - **Era / dekade rekaman**: otomatis mengikuti tahun mulai artis, atau pilih manual — Sebelum 1950-an (vintage jazz/crooner), 1950-an (doo-wop/rock & roll/keroncong), 1960-an (Motown/psychedelic), 1970-an (disco/funk analog), 1980-an (city pop/synth-pop), 1990-an, 2000-an, 2010-an, 2020-an. Artis Indonesia era 1950-an otomatis memakai varian **Keroncong / Pop Lama 50-an**. Karakter era masuk ke ketiga format prompt dan export `.txt`, serta dibersihkan dari frasa vokal saat mode instrumental
 - **Toggle bagian prompt**: alat musik / vokal / chord dasar / mastering / tempo / era rekaman bisa diaktifkan-dimatiikan
 - **Salin & export**: tombol *Salin Prompt* dan unduh `.txt` (prompt + rincian gaya)

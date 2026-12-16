@@ -5,6 +5,317 @@
   var PRESETS = window.MASTERING_PRESETS || {};
   var ERAS = window.ERA_PRESETS || {};
 
+  /* ---------- Bahasa aplikasi (ID / EN) ---------- */
+  var LANG_KEY = "prompt-lang";
+  var lang = (function () {
+    try {
+      var v = localStorage.getItem(LANG_KEY);
+      return v === "en" ? "en" : "id";
+    } catch (e) { return "id"; }
+  })();
+
+  var I18N = {
+    id: {
+      docTitle: "Prompt Style Generator — Artis & Band Indonesia & Dunia",
+      brandAria: "Prompt Style Generator — ke atas",
+      langSwitchAria: "Pilih bahasa aplikasi",
+      themeToDark: "Beralih ke mode gelap",
+      themeToLight: "Beralih ke mode terang",
+      themeDarkTitle: "Mode gelap",
+      themeLightTitle: "Mode terang",
+      heroEyebrow: "Studio Prompt Musik AI",
+      heroLede: "Pilih artis atau band favoritmu — dari <strong>Indonesia</strong> sampai <strong>dunia</strong> — lalu generate prompt style berisi <strong>alat musik</strong>, <strong>vokalis</strong>, <strong>chord dasar</strong>, dan <strong>mastering audio</strong> yang khas. Prompt bisa langsung <strong>disalin</strong> atau <strong>di-export</strong> ke file.",
+      statArtists: "artis / band",
+      statFromIndo: "dari Indonesia",
+      statFromWorld: "dari dunia",
+      statSections: "4 bagian prompt: alat musik · vokal · chord dasar · mastering",
+      artistTitle: "1 · Pilih Artis / Band",
+      filterCat: "Kategori",
+      catAll: "Semua kategori",
+      filterCountry: "Negara",
+      countryAll: "Semua negara",
+      filterEra: "Era mulai",
+      eraAll: "Semua era",
+      eraClassic: "Sebelum 1970",
+      era1970: "1970-an",
+      era1980: "1980-an",
+      era1990: "1990-an",
+      era2000: "2000-an",
+      era2010: "2010-an ke atas",
+      filterSort: "Urutkan",
+      sortName: "Nama A–Z",
+      sortOldest: "Era terlama",
+      sortNewest: "Era terbaru",
+      sortRegion: "Indonesia dulu",
+      emptyStrong: "Tidak ada artis yang cocok.",
+      emptyText: "Coba ubah filter kategori / negara / era di atas.",
+      resetFilter: "Reset filter",
+      selectAriaPrefix: "Pilih ",
+      showing: "Menampilkan {n} dari {total} artis",
+      detailRegionEmpty: "Pilih artis di panel atas",
+      detailTitleEmpty: "Belum ada artis terpilih",
+      regionIndo: "Indonesia",
+      regionWorld: "Dunia",
+      formTitle: "2 · Atur Prompt",
+      labelBlend: "Blend dengan artis lain (opsional, pengaruh sekunder)",
+      blendNone: "Tanpa blend — satu artis saja",
+      blendGroupIndo: "Indonesia",
+      blendGroupWorld: "Dunia",
+      labelEra: "Era / dekade rekaman (karakter produksi)",
+      eraOptAuto: "Otomatis — sesuai era artis",
+      eraOpt1940: "Sebelum 1950-an — Vintage Jazz / Crooner",
+      eraOpt1950: "1950-an — Doo-Wop / Rock & Roll / Keroncong",
+      eraOpt1960: "1960-an — Motown / British Invasion / Psychedelic",
+      eraOpt1970: "1970-an — Disco / Classic Rock / Funk Analog",
+      eraOpt1980: "1980-an — City Pop / Synth-Pop / New Wave",
+      eraOpt1990: "1990-an — Grunge / Britpop / R&B 90-an",
+      eraOpt2000: "2000-an — Pop Punk / Nu-Metal / R&B Digital",
+      eraOpt2010: "2010-an — EDM / Indie Pop / Era Streaming",
+      eraOpt2020: "2020-an — Hyperpop / Bedroom Pop / Retro Modern",
+      labelFormat: "Format prompt",
+      fmtSuno: "Singkat EN — Suno/Udio",
+      fmtFullEn: "Lengkap EN",
+      fmtFullId: "Lengkap ID",
+      labelVocalLang: "Bahasa vokal",
+      vocalAuto: "Sesuai artis",
+      vocalIndo: "Bahasa Indonesia",
+      vocalEnglish: "Bahasa Inggris",
+      vocalInstrumental: "Instrumental (tanpa vokal)",
+      labelMood: "Mood tambahan (opsional)",
+      moodNone: "Tanpa tambahan",
+      moodEnerjik: "Lebih enerjik",
+      moodMelankolis: "Lebih melankolis",
+      moodCeria: "Lebih ceria",
+      moodIntim: "Intim / akustik",
+      moodGelap: "Gelap sinematik",
+      moodEpik: "Epik megah",
+      moodSedih: "Sedih",
+      moodMarah: "Marah",
+      moodBahagia: "Bahagia",
+      moodJatuhCinta: "Jatuh Cinta",
+      moodPatahHati: "Patah Hati",
+      labelGender: "Gender penyanyi",
+      genderAuto: "Sesuai ciri khas artis",
+      genderWanita: "Penyanyi wanita",
+      genderPria: "Penyanyi pria",
+      genderDuet: "Duet pria & wanita",
+      genderGrup: "Grup campuran",
+      labelTempo: "Tempo",
+      tempoAuto: "Sesuai artis (rentang BPM artis)",
+      tempoLambat: "Lambat — 70–90 BPM",
+      tempoSedang: "Sedang — 90–115 BPM",
+      tempoCepat: "Cepat — 116–140 BPM",
+      tempoSangatCepat: "Sangat cepat — 141–180 BPM",
+      togglesLegend: "Sertakan dalam prompt",
+      toggleInstruments: "Alat musik",
+      toggleVocal: "Vokal",
+      toggleChords: "Chord dasar",
+      toggleMastering: "Mastering audio",
+      toggleTempo: "Tempo (BPM)",
+      toggleEra: "Era rekaman",
+      toggleHint: "Minimal satu bagian (alat musik / vokal / chord dasar / mastering) harus aktif.",
+      outputTitle: "3 · Hasil Prompt",
+      outputAria: "Hasil prompt style",
+      copyBtn: "Salin Prompt",
+      exportBtn: "Unduh .txt",
+      outputHint: "Tempel prompt ke Suno, Udio, atau generator musik AI lain. Format “Singkat EN” paling cocok untuk kolom <em>Style</em> Suno (di bawah 500 karakter).",
+      backToCard: "↑ Kembali ke Kartu Artis Terpilih",
+      suggestTitle: "Punya saran artis?",
+      suggestHint: "Artis favoritmu belum ada di daftar? Tulis namanya di bawah — saranmu akan terkirim ke WhatsApp.",
+      suggestNameLabel: "Nama artis / band",
+      suggestNamePh: "cth: Nama artis atau band",
+      suggestNoteLabel: "Catatan (opsional)",
+      suggestNotePh: "cth: genre / negara asalnya",
+      suggestSubmit: "Kirim via WhatsApp",
+      navAria: "Navigasi utama",
+      navArtists: "Artis",
+      navPrompt: "Prompt",
+      navRandom: "Acak",
+      navRandomAria: "Acak artis",
+      navTheme: "Tema",
+      navThemeAria: "Ganti tema terang atau gelap",
+      eraHintAuto: "Era otomatis: ",
+      eraHintManual: "Era dipilih: ",
+      eraHintIndoVariant: " · varian Indonesia (Keroncong / Pop Lama 50-an)",
+      charCount: "{n} karakter",
+      warnLong: "Jauh di atas batas Suno — potong blend / era / mood tambahan",
+      warnMid: "Di atas 500 karakter — pertimbangkan tanpa blend / era agar muat di Suno",
+      toastCopied: "Prompt berhasil disalin ✓",
+      toastDownloaded: "File {name} berhasil diunduh ✓",
+      toastRandom: "Artis acak: {name}",
+      toastSuggestEmpty: "Isi nama artisnya dulu ya",
+      waMessage: "Halo! Saya ingin menyarankan artis/band untuk ditambahkan ke Prompt Style Generator.\n\nNama artis: ",
+      waNote: "\nCatatan: ",
+      exportBlend: "ya, dengan pengaruh sekunder",
+      exportIndo: "Indonesia",
+      exportWorld: "Dunia",
+      exportDetails: "--- RINCIAN GAYA ---",
+      exportInstruments: "Alat Musik",
+      exportVocals: "Vokal",
+      exportChords: "Chord Dasar",
+      exportEraRec: "Era Rekaman",
+      exportMastering: "Mastering",
+      exportTempoMood: "Tempo & Mood",
+      exportSignature: "Ciri khas",
+      exportGenerated: "Digenerate dengan Prompt Style Generator pada ",
+      locale: "id-ID"
+    },
+    en: {
+      docTitle: "Prompt Style Generator — Indonesian & World Artists & Bands",
+      brandAria: "Prompt Style Generator — back to top",
+      langSwitchAria: "Choose app language",
+      themeToDark: "Switch to dark mode",
+      themeToLight: "Switch to light mode",
+      themeDarkTitle: "Dark mode",
+      themeLightTitle: "Light mode",
+      heroEyebrow: "AI Music Prompt Studio",
+      heroLede: "Pick your favorite artist or band — from <strong>Indonesia</strong> to the <strong>rest of the world</strong> — then generate a style prompt covering <strong>instruments</strong>, <strong>vocals</strong>, <strong>basic chords</strong>, and <strong>audio mastering</strong> that define their sound. The prompt can be <strong>copied</strong> right away or <strong>exported</strong> to a file.",
+      statArtists: "artists / bands",
+      statFromIndo: "from Indonesia",
+      statFromWorld: "from around the world",
+      statSections: "4 prompt sections: instruments · vocals · basic chords · mastering",
+      artistTitle: "1 · Choose an Artist / Band",
+      filterCat: "Category",
+      catAll: "All categories",
+      filterCountry: "Country",
+      countryAll: "All countries",
+      filterEra: "Starting era",
+      eraAll: "All eras",
+      eraClassic: "Before 1970",
+      era1970: "1970s",
+      era1980: "1980s",
+      era1990: "1990s",
+      era2000: "2000s",
+      era2010: "2010s and later",
+      filterSort: "Sort by",
+      sortName: "Name A–Z",
+      sortOldest: "Earliest era",
+      sortNewest: "Latest era",
+      sortRegion: "Indonesia first",
+      emptyStrong: "No matching artists.",
+      emptyText: "Try changing the category / country / era filters above.",
+      resetFilter: "Reset filters",
+      selectAriaPrefix: "Select ",
+      showing: "Showing {n} of {total} artists",
+      detailRegionEmpty: "Choose an artist in the panel above",
+      detailTitleEmpty: "No artist selected yet",
+      regionIndo: "Indonesia",
+      regionWorld: "World",
+      formTitle: "2 · Customize Prompt",
+      labelBlend: "Blend with another artist (optional, secondary influence)",
+      blendNone: "No blend — single artist only",
+      blendGroupIndo: "Indonesia",
+      blendGroupWorld: "World",
+      labelEra: "Recording era / decade (production character)",
+      eraOptAuto: "Automatic — match the artist's era",
+      eraOpt1940: "Before the 1950s — Vintage Jazz / Crooner",
+      eraOpt1950: "1950s — Doo-Wop / Rock & Roll / Keroncong",
+      eraOpt1960: "1960s — Motown / British Invasion / Psychedelic",
+      eraOpt1970: "1970s — Disco / Classic Rock / Analog Funk",
+      eraOpt1980: "1980s — City Pop / Synth-Pop / New Wave",
+      eraOpt1990: "1990s — Grunge / Britpop / '90s R&B",
+      eraOpt2000: "2000s — Pop Punk / Nu-Metal / Digital R&B",
+      eraOpt2010: "2010s — EDM / Indie Pop / Streaming Era",
+      eraOpt2020: "2020s — Hyperpop / Bedroom Pop / Retro Modern",
+      labelFormat: "Prompt format",
+      fmtSuno: "Short EN — Suno/Udio",
+      fmtFullEn: "Full EN",
+      fmtFullId: "Full ID",
+      labelVocalLang: "Vocal language",
+      vocalAuto: "Match the artist",
+      vocalIndo: "Indonesian",
+      vocalEnglish: "English",
+      vocalInstrumental: "Instrumental (no vocals)",
+      labelMood: "Additional mood (optional)",
+      moodNone: "No addition",
+      moodEnerjik: "More energetic",
+      moodMelankolis: "More melancholic",
+      moodCeria: "More cheerful",
+      moodIntim: "Intimate / acoustic",
+      moodGelap: "Dark cinematic",
+      moodEpik: "Epic and grand",
+      moodSedih: "Sad",
+      moodMarah: "Angry",
+      moodBahagia: "Happy",
+      moodJatuhCinta: "In Love",
+      moodPatahHati: "Heartbroken",
+      labelGender: "Singer gender",
+      genderAuto: "Match the artist's signature",
+      genderWanita: "Female singer",
+      genderPria: "Male singer",
+      genderDuet: "Male & female duet",
+      genderGrup: "Mixed group",
+      labelTempo: "Tempo",
+      tempoAuto: "Match the artist (artist's BPM range)",
+      tempoLambat: "Slow — 70–90 BPM",
+      tempoSedang: "Medium — 90–115 BPM",
+      tempoCepat: "Fast — 116–140 BPM",
+      tempoSangatCepat: "Very fast — 141–180 BPM",
+      togglesLegend: "Include in the prompt",
+      toggleInstruments: "Instruments",
+      toggleVocal: "Vocals",
+      toggleChords: "Basic chords",
+      toggleMastering: "Audio mastering",
+      toggleTempo: "Tempo (BPM)",
+      toggleEra: "Recording era",
+      toggleHint: "At least one section (instruments / vocals / basic chords / mastering) must be enabled.",
+      outputTitle: "3 · Prompt Result",
+      outputAria: "Style prompt result",
+      copyBtn: "Copy Prompt",
+      exportBtn: "Download .txt",
+      outputHint: "Paste the prompt into Suno, Udio, or any other AI music generator. The “Short EN” format works best for Suno's <em>Style</em> field (under 500 characters).",
+      backToCard: "↑ Back to the Selected Artist Card",
+      suggestTitle: "Have an artist suggestion?",
+      suggestHint: "Your favorite artist isn't listed yet? Write their name below — your suggestion will be sent via WhatsApp.",
+      suggestNameLabel: "Artist / band name",
+      suggestNamePh: "e.g. Artist or band name",
+      suggestNoteLabel: "Note (optional)",
+      suggestNotePh: "e.g. genre / country of origin",
+      suggestSubmit: "Send via WhatsApp",
+      navAria: "Main navigation",
+      navArtists: "Artists",
+      navPrompt: "Prompt",
+      navRandom: "Random",
+      navRandomAria: "Random artist",
+      navTheme: "Theme",
+      navThemeAria: "Switch light or dark theme",
+      eraHintAuto: "Automatic era: ",
+      eraHintManual: "Selected era: ",
+      eraHintIndoVariant: " · Indonesian variant (Keroncong / Classic 50s Pop)",
+      charCount: "{n} characters",
+      warnLong: "Well over Suno's limit — trim blend / era / extra mood",
+      warnMid: "Over 500 characters — consider dropping blend / era to fit Suno",
+      toastCopied: "Prompt copied ✓",
+      toastDownloaded: "File {name} downloaded ✓",
+      toastRandom: "Random artist: {name}",
+      toastSuggestEmpty: "Please enter the artist's name first",
+      waMessage: "Hello! I'd like to suggest an artist/band to add to Prompt Style Generator.\n\nArtist name: ",
+      waNote: "\nNote: ",
+      exportBlend: "yes, with secondary influence",
+      exportIndo: "Indonesia",
+      exportWorld: "World",
+      exportDetails: "--- STYLE DETAILS ---",
+      exportInstruments: "Instruments",
+      exportVocals: "Vocals",
+      exportChords: "Basic Chords",
+      exportEraRec: "Recording Era",
+      exportMastering: "Mastering",
+      exportTempoMood: "Tempo & Mood",
+      exportSignature: "Signature elements",
+      exportGenerated: "Generated with Prompt Style Generator on ",
+      locale: "en-US"
+    }
+  };
+  function t(key) {
+    var dict = I18N[lang] || I18N.id;
+    return dict[key] != null ? dict[key] : (I18N.id[key] != null ? I18N.id[key] : key);
+  }
+  function tf(key, vars) {
+    return t(key).replace(/\{(\w+)\}/g, function (m, k) {
+      return vars && vars[k] != null ? vars[k] : m;
+    });
+  }
+
   /* ---------- Elemen ---------- */
   var $ = function (id) { return document.getElementById(id); };
   var els = {
@@ -34,7 +345,12 @@
     ceria:      { id: "lebih ceria dan ringan",            en: "more cheerful and light" },
     intim:      { id: "intim dan akustik, dekat dan hangat", en: "intimate and acoustic, close and warm" },
     gelap:      { id: "lebih gelap dan sinematik",         en: "darker and more cinematic" },
-    epik:       { id: "lebih epik dan megah",              en: "more epic and grand" }
+    epik:       { id: "lebih epik dan megah",              en: "more epic and grand" },
+    sedih:      { id: "lebih sedih dan pilu",              en: "sadder and more sorrowful" },
+    marah:      { id: "lebih marah dan agresif",           en: "angrier and more aggressive" },
+    bahagia:    { id: "lebih bahagia dan gembira",         en: "happier and more joyful" },
+    "jatuh-cinta": { id: "bernuansa jatuh cinta, romantis dan manis", en: "romantic and lovestruck" },
+    "patah-hati":  { id: "bernuansa patah hati, kecewa dan getir",   en: "heartbroken, hurt and bittersweet" }
   };
 
   /* Tempo absolut menimpa rentang BPM artis bila dipilih (toggle Tempo tetap berlaku) */
@@ -117,20 +433,26 @@
     var indo = ARTISTS.filter(function (a) { return a.region === "indonesia"; }).length;
     var dunia = ARTISTS.length - indo;
     els.stats.innerHTML =
-      "<li><strong>" + ARTISTS.length + "</strong> artis / band</li>" +
-      "<li><strong>" + indo + "</strong> dari Indonesia</li>" +
-      "<li><strong>" + dunia + "</strong> dari dunia</li>" +
-      "<li>4 bagian prompt: alat musik · vokal · chord dasar · mastering</li>";
+      "<li><strong>" + ARTISTS.length + "</strong> " + t("statArtists") + "</li>" +
+      "<li><strong>" + indo + "</strong> " + t("statFromIndo") + "</li>" +
+      "<li><strong>" + dunia + "</strong> " + t("statFromWorld") + "</li>" +
+      "<li>" + t("statSections") + "</li>";
   }
 
   function populateCategories() {
+    var keep = els.cat.value || "all";
     var cats = Array.from(new Set(ARTISTS.map(function (a) { return a.cat; })))
       .sort(function (a, b) { return a.localeCompare(b, "id"); });
+    els.cat.innerHTML = "";
+    var all = document.createElement("option");
+    all.value = "all"; all.textContent = t("catAll");
+    els.cat.appendChild(all);
     cats.forEach(function (c) {
       var opt = document.createElement("option");
       opt.value = c; opt.textContent = c;
       els.cat.appendChild(opt);
     });
+    els.cat.value = cats.indexOf(keep) >= 0 ? keep : "all";
   }
 
   /* Opsi negara dari semua artis; urut jumlah artis terbanyak dulu */
@@ -145,7 +467,7 @@
     });
     els.country.innerHTML = "";
     var all = document.createElement("option");
-    all.value = "all"; all.textContent = "Semua negara";
+    all.value = "all"; all.textContent = t("countryAll");
     els.country.appendChild(all);
     countries.forEach(function (c) {
       var opt = document.createElement("option");
@@ -159,11 +481,11 @@
     var keep = currentValue || "";
     els.blend.innerHTML = "";
     var none = document.createElement("option");
-    none.value = ""; none.textContent = "Tanpa blend — satu artis saja";
+    none.value = ""; none.textContent = t("blendNone");
     els.blend.appendChild(none);
     ["indonesia", "dunia"].forEach(function (region) {
       var group = document.createElement("optgroup");
-      group.label = region === "indonesia" ? "Indonesia" : "Dunia";
+      group.label = region === "indonesia" ? t("blendGroupIndo") : t("blendGroupWorld");
       ARTISTS.filter(function (a) { return a.region === region && a.id !== state.selectedId; })
         .sort(function (a, b) { return a.name.localeCompare(b.name, "id"); })
         .forEach(function (a) {
@@ -214,7 +536,7 @@
       card.setAttribute("role", "button");
       card.setAttribute("tabindex", "0");
       card.setAttribute("aria-pressed", a.id === state.selectedId ? "true" : "false");
-      card.setAttribute("aria-label", "Pilih " + a.name);
+      card.setAttribute("aria-label", t("selectAriaPrefix") + a.name);
       card.dataset.id = a.id;
       card.style.setProperty("--flag", flagColor(a.country));
 
@@ -247,7 +569,7 @@
       els.grid.appendChild(card);
     });
     els.empty.hidden = list.length > 0;
-    els.count.textContent = "Menampilkan " + list.length + " dari " + ARTISTS.length + " artis";
+    els.count.textContent = tf("showing", { n: list.length, total: ARTISTS.length });
   }
 
   function resetFilters() {
@@ -265,7 +587,7 @@
     if (!a) return;
     els.avatar.textContent = initials(a.name);
     els.avatar.style.background = flagColor(a.country);
-    els.region.textContent = (a.region === "indonesia" ? "Indonesia" : "Dunia") + " · " + a.country + " · " + a.city;
+    els.region.textContent = (a.region === "indonesia" ? t("regionIndo") : t("regionWorld")) + " · " + a.country + " · " + a.city;
     els.title.textContent = a.name;
     els.sub.textContent = a.genre + " — " + a.era;
     els.desc.textContent = a.desc;
@@ -534,23 +856,23 @@
     var ep = eraPreset(a, o);
     if (ep) {
       els.eraHint.hidden = false;
-      els.eraHint.textContent = (o.era === "auto" ? "Era otomatis: " : "Era dipilih: ") + ep.label +
-        (ep.indoVariant ? " · varian Indonesia (Keroncong / Pop Lama 50-an)" : "");
+      els.eraHint.textContent = (o.era === "auto" ? t("eraHintAuto") : t("eraHintManual")) + ep.label +
+        (ep.indoVariant ? t("eraHintIndoVariant") : "");
     } else {
       els.eraHint.hidden = true;
       els.eraHint.textContent = "";
     }
 
     var len = prompt.length;
-    els.charCount.textContent = len + " karakter";
+    els.charCount.textContent = tf("charCount", { n: len });
     els.lenWarn.hidden = true; els.lenWarn.className = "warn-badge";
     if (o.format === "suno" && len > 500) {
       els.lenWarn.hidden = false;
       if (len > 1000) {
         els.lenWarn.classList.add("danger");
-        els.lenWarn.textContent = "Jauh di atas batas Suno — potong blend / era / mood tambahan";
+        els.lenWarn.textContent = t("warnLong");
       } else {
-        els.lenWarn.textContent = "Di atas 500 karakter — pertimbangkan tanpa blend / era agar muat di Suno";
+        els.lenWarn.textContent = t("warnMid");
       }
     }
 
@@ -562,7 +884,7 @@
   /* ---------- Salin & export ---------- */
   function copyPrompt() {
     var text = els.output.value;
-    function done() { toast("Prompt berhasil disalin ✓"); }
+    function done() { toast(t("toastCopied")); }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
     } else { fallbackCopy(text); done(); }
@@ -585,7 +907,7 @@
     document.body.appendChild(a); a.click();
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 500);
-    toast("File " + filename + " berhasil diunduh ✓");
+    toast(tf("toastDownloaded", { name: filename }));
   }
 
   function currentExportData() {
@@ -597,28 +919,31 @@
 
   function exportTxt() {
     var d = currentExportData(); var a = d.artist;
+    var en = lang === "en";
+    function head(label, value) { return label.padEnd(11) + ": " + value; }
+    function row(label, value) { return label.padEnd(15) + ": " + value; }
     var lines = [
       "PROMPT STYLE",
-      "Wilayah    : " + a.country + " · " + a.city + " (" + (a.region === "indonesia" ? "Indonesia" : "Dunia") + ")",
-      "Genre      : " + a.genre,
-      "Era        : " + a.era,
-      "Kategori   : " + a.cat
+      head(en ? "Region" : "Wilayah", a.country + " · " + a.city + " (" + (a.region === "indonesia" ? t("exportIndo") : t("exportWorld")) + ")"),
+      head("Genre", a.genre),
+      head("Era", a.era),
+      head(en ? "Category" : "Kategori", a.cat)
     ];
-    if (d.blend) lines.push("Blend      : ya, dengan pengaruh sekunder");
+    if (d.blend) lines.push(head("Blend", t("exportBlend")));
     lines.push("", "--- PROMPT ---", d.prompt, "",
-      "--- RINCIAN GAYA ---",
-      "Alat Musik     : " + cap(a.instruments) + ".",
-      "Vokal          : " + cap(vocalDesc(a, d.options.vocalLang, false, d.options.vocalGender)) + ".",
-      "Chord Dasar    : " + (a.chords ? a.chords + "." : "-"),
-      "Era Rekaman    : " + (function () {
-        var et = eraText(a, d.options, false);
+      t("exportDetails"),
+      row(t("exportInstruments"), cap(en ? a.instrumentsEn : a.instruments) + "."),
+      row(t("exportVocals"), cap(vocalDesc(a, d.options.vocalLang, en, d.options.vocalGender)) + "."),
+      row(t("exportChords"), a.chords ? a.chords + "." : "-"),
+      row(t("exportEraRec"), (function () {
+        var et = eraText(a, d.options, en);
         return et ? cap(et) + "." : "-";
-      })(),
-      "Mastering      : " + cap(d.preset.id || a.mastering) + ".",
-      "Tempo & Mood   : " + tempoText(a, d.options, false) + " · " + a.mood,
-      "Ciri khas      : " + (a.tags || []).join(", "),
+      })()),
+      row(t("exportMastering"), cap(en ? (d.preset.en || a.mastering) : (d.preset.id || a.mastering)) + "."),
+      row(t("exportTempoMood"), tempoText(a, d.options, en) + " · " + moodText(a, d.options, en)),
+      row(t("exportSignature"), (a.tags || []).join(", ")),
       "",
-      "Digenerate dengan Prompt Style Generator pada " + new Date().toLocaleString("id-ID")
+      t("exportGenerated") + new Date().toLocaleString(t("locale"))
     );
     download("prompt-" + slug(a.name) + ".txt", lines.join("\n"), "text/plain");
   }
@@ -632,7 +957,7 @@
     resetFilters();
     var pick = ARTISTS[Math.floor(Math.random() * ARTISTS.length)];
     selectArtist(pick.id, true);
-    toast("Artis acak: " + pick.name);
+    toast(tf("toastRandom", { name: pick.name }));
   }
 
   [els.blend, els.eraStyle, els.format, els.vocalLang, els.extraMood, els.gender, els.tempo,
@@ -644,20 +969,19 @@
   els.copy.addEventListener("click", copyPrompt);
   els.expTxt.addEventListener("click", exportTxt);
 
-  /* Kotak saran artis -> WhatsApp (nomor tujuan 088224553181 dalam format internasional) */
+  /* Kotak saran artis -> WhatsApp */
   var WA_NUMBER = "6288224553181";
   $("suggestForm").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var nameInput = $("suggestionName");
     var name = nameInput.value.trim();
     if (!name) {
-      toast("Isi nama artisnya dulu ya");
+      toast(t("toastSuggestEmpty"));
       nameInput.focus();
       return;
     }
     var note = $("suggestionNote").value.trim();
-    var message = "Halo! Saya ingin menyarankan artis/band untuk ditambahkan ke Prompt Style Generator.\n\n" +
-      "Nama artis: " + name + (note ? "\nCatatan: " + note : "");
+    var message = t("waMessage") + name + (note ? t("waNote") + note : "");
     window.open("https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(message), "_blank", "noopener");
   });
   els.backToCard.addEventListener("click", scrollToSelectedCard);
@@ -666,8 +990,8 @@
   function syncThemeBtn() {
     var dark = document.documentElement.classList.contains("dark");
     els.themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
-    els.themeBtn.setAttribute("aria-label", dark ? "Beralih ke mode terang" : "Beralih ke mode gelap");
-    els.themeBtn.title = dark ? "Mode terang" : "Mode gelap";
+    els.themeBtn.setAttribute("aria-label", dark ? t("themeToLight") : t("themeToDark"));
+    els.themeBtn.title = dark ? t("themeLightTitle") : t("themeDarkTitle");
   }
   els.themeBtn.addEventListener("click", function () {
     var dark = document.documentElement.classList.toggle("dark");
@@ -679,14 +1003,53 @@
   var randomNavBtn = document.getElementById("randomNavBtn");
   if (randomNavBtn) randomNavBtn.addEventListener("click", randomArtist);
 
+  /* ---------- Bahasa aplikasi: terapkan teks statis + render ulang bagian dinamis ---------- */
+  function applyStaticLang() {
+    document.documentElement.lang = lang;
+    document.title = t("docTitle");
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach(function (el) {
+      el.innerHTML = t(el.getAttribute("data-i18n-html"));
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
+      el.placeholder = t(el.getAttribute("data-i18n-ph"));
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
+      el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
+    });
+  }
+  function syncLangBtns() {
+    document.querySelectorAll(".lang-btn").forEach(function (btn) {
+      var active = btn.getAttribute("data-lang") === lang;
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+      btn.classList.toggle("active", active);
+    });
+  }
+  function applyLanguage() {
+    applyStaticLang();
+    syncLangBtns();
+    syncThemeBtn();
+    renderStats();
+    populateCategories();
+    populateCountries();
+    if (!byId(state.selectedId)) state.selectedId = ARTISTS[0] && ARTISTS[0].id;
+    populateBlend(els.blend.value);
+    renderCards();
+    renderDetail();
+    generate();
+  }
+  document.querySelectorAll(".lang-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var next = btn.getAttribute("data-lang") === "en" ? "en" : "id";
+      if (next === lang) return;
+      lang = next;
+      try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* abaikan */ }
+      applyLanguage();
+    });
+  });
+
   /* ---------- Init ---------- */
-  syncThemeBtn();
-  renderStats();
-  populateCategories();
-  populateCountries();
-  if (!byId(state.selectedId)) state.selectedId = ARTISTS[0] && ARTISTS[0].id;
-  populateBlend("");
-  renderCards();
-  renderDetail();
-  generate();
+  applyLanguage();
 })();
