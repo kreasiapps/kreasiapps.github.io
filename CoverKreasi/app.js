@@ -8,7 +8,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var els = {
     stats: $("statsBar"), grid: $("artistGrid"), empty: $("emptyState"), count: $("resultCount"),
-    cat: $("catSelect"), era: $("eraSelect"), sort: $("sortSelect"),
+    cat: $("catSelect"), country: $("countrySelect"), era: $("eraSelect"), sort: $("sortSelect"),
     resetBtn: $("resetFilterBtn"), randomBtn: $("randomBtn"),
     avatar: $("detailAvatar"), region: $("detailRegion"), title: $("detailTitle"), sub: $("detailSub"),
     desc: $("detailDesc"),
@@ -102,6 +102,32 @@
     });
   }
 
+  /* Opsi negara mengikuti tab wilayah aktif; urut jumlah artis terbanyak dulu */
+  function populateCountries() {
+    var keep = els.country.value || "all";
+    var counts = {};
+    ARTISTS.forEach(function (a) {
+      if (state.region !== "all") {
+        var inRegion = state.region === "indonesia" ? a.region === "indonesia" : a.region !== "indonesia";
+        if (!inRegion) return;
+      }
+      counts[a.country] = (counts[a.country] || 0) + 1;
+    });
+    var countries = Object.keys(counts).sort(function (x, y) {
+      return counts[y] - counts[x] || x.localeCompare(y, "id");
+    });
+    els.country.innerHTML = "";
+    var all = document.createElement("option");
+    all.value = "all"; all.textContent = "Semua negara";
+    els.country.appendChild(all);
+    countries.forEach(function (c) {
+      var opt = document.createElement("option");
+      opt.value = c; opt.textContent = flagFor(c) + " " + c + " (" + counts[c] + ")";
+      els.country.appendChild(opt);
+    });
+    els.country.value = counts[keep] ? keep : "all";
+  }
+
   function populateBlend(currentValue) {
     var keep = currentValue || "";
     els.blend.innerHTML = "";
@@ -136,6 +162,7 @@
     var list = ARTISTS.filter(function (a) {
       if (state.region !== "all" && a.region !== state.region) return false;
       if (els.cat.value !== "all" && a.cat !== els.cat.value) return false;
+      if (els.country.value !== "all" && a.country !== els.country.value) return false;
       if (!eraMatches(a, els.era.value)) return false;
       return true;
     });
@@ -198,9 +225,11 @@
 
   function resetFilters() {
     els.cat.value = "all";
+    els.country.value = "all";
     els.era.value = "all";
     els.sort.value = "name";
     setRegion("all");
+    populateCountries();
     renderCards();
   }
 
@@ -444,10 +473,11 @@
   document.querySelectorAll(".tab").forEach(function (tab) {
     tab.addEventListener("click", function () {
       setRegion(tab.dataset.region);
+      populateCountries();
       renderCards();
     });
   });
-  [els.cat, els.era, els.sort].forEach(function (el) { el.addEventListener("change", renderCards); });
+  [els.cat, els.country, els.era, els.sort].forEach(function (el) { el.addEventListener("change", renderCards); });
   els.resetBtn.addEventListener("click", resetFilters);
 
   els.randomBtn.addEventListener("click", function () {
@@ -487,6 +517,7 @@
   /* ---------- Init ---------- */
   renderStats();
   populateCategories();
+  populateCountries();
   if (!byId(state.selectedId)) state.selectedId = ARTISTS[0] && ARTISTS[0].id;
   populateBlend("");
   renderCards();
