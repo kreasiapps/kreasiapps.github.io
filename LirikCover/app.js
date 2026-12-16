@@ -4,6 +4,7 @@
   var ARTISTS = window.ARTISTS || [];
   var PRESETS = window.MASTERING_PRESETS || {};
   var ERAS = window.ERA_PRESETS || {};
+  var ARTIST_IMAGES = window.ARTIST_IMAGES || {};
 
   /* ---------- Bahasa aplikasi (ID / EN) ---------- */
   var LANG_KEY = "prompt-lang";
@@ -430,6 +431,25 @@
     }
     return lettersOf(words[0] || "?").slice(0, 2).join("").toUpperCase() || "?";
   }
+  /* Isi avatar dengan foto artis/band; fallback ke inisial bila foto tidak tersedia/gagal dimuat */
+  function fillAvatar(el, a) {
+    el.innerHTML = "";
+    el.style.background = flagColor(a.country);
+    var url = ARTIST_IMAGES[a.id];
+    if (!url) { el.textContent = initials(a.name); return; }
+    var img = document.createElement("img");
+    img.src = url;
+    img.alt = "";
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.referrerPolicy = "no-referrer";
+    img.addEventListener("error", function () {
+      img.remove();
+      el.textContent = initials(a.name);
+    });
+    el.appendChild(img);
+  }
+
   var toastTimer = null;
   function toast(msg) {
     els.toast.textContent = msg;
@@ -611,7 +631,7 @@
 
       var top = document.createElement("div"); top.className = "card-top";
       var av = document.createElement("div"); av.className = "avatar";
-      av.style.background = flagColor(a.country); av.textContent = initials(a.name);
+      fillAvatar(av, a);
       var head = document.createElement("div");
       var h = document.createElement("h3"); h.textContent = a.name;
       var origin = document.createElement("p"); origin.className = "origin";
@@ -657,8 +677,7 @@
   function renderDetail() {
     var a = byId(state.selectedId);
     if (!a) return;
-    els.avatar.textContent = initials(a.name);
-    els.avatar.style.background = flagColor(a.country);
+    fillAvatar(els.avatar, a);
     els.region.textContent = (a.region === "indonesia" ? t("regionIndo") : t("regionWorld")) + " · " + a.country + " · " + a.city;
     els.title.textContent = a.name;
     els.sub.textContent = a.genre + " — " + a.era;
