@@ -48,10 +48,12 @@
       sortNewest: "Era terbaru",
       sortRegion: "Indonesia dulu",
       emptyStrong: "Tidak ada artis yang cocok.",
-      emptyText: "Coba ubah kata kunci atau filter kategori / negara / era di atas.",
+      emptyText: "Coba ubah kata kunci atau filter kategori / negara / era / alfabet di atas.",
       resetFilter: "Reset filter",
       searchLabel: "Cari artis / band",
       searchPh: "Ketik nama artis, band, genre, atau negara…",
+      alphaAria: "Filter alfabet",
+      alphaAll: "Semua",
       selectAriaPrefix: "Pilih ",
       showing: "Menampilkan {n} dari {total} artis",
       detailRegionEmpty: "Pilih artis di panel atas",
@@ -195,10 +197,12 @@
       sortNewest: "Latest era",
       sortRegion: "Indonesia first",
       emptyStrong: "No matching artists.",
-      emptyText: "Try changing the keyword or the category / country / era filters above.",
+      emptyText: "Try changing the keyword or the category / country / era / alphabet filters above.",
       resetFilter: "Reset filters",
       searchLabel: "Search artist / band",
       searchPh: "Type an artist, band, genre, or country…",
+      alphaAria: "Alphabet filter",
+      alphaAll: "All",
       selectAriaPrefix: "Select ",
       showing: "Showing {n} of {total} artists",
       detailRegionEmpty: "Choose an artist in the panel above",
@@ -324,7 +328,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var els = {
     stats: $("statsBar"), grid: $("artistGrid"), empty: $("emptyState"), count: $("resultCount"),
-    search: $("searchInput"),
+    search: $("searchInput"), alphaBar: $("alphaBar"),
     cat: $("catSelect"), country: $("countrySelect"), era: $("eraSelect"), sort: $("sortSelect"),
     resetBtn: $("resetFilterBtn"),
     avatar: $("detailAvatar"), region: $("detailRegion"), title: $("detailTitle"), sub: $("detailSub"),
@@ -341,7 +345,8 @@
 
   /* ---------- State ---------- */
   var state = {
-    selectedId: "slank"
+    selectedId: "slank",
+    alpha: "all"
   };
 
   var EXTRA_MOODS = {
@@ -522,6 +527,11 @@
         var hay = norm(a.name + " " + a.country + " " + a.city + " " + a.genre + " " + a.cat + " " + (a.tags || []).join(" "));
         if (hay.indexOf(q) === -1) return false;
       }
+      if (state.alpha !== "all") {
+        var ch = norm(a.name).charAt(0).toUpperCase();
+        var key = /^[A-Z]$/.test(ch) ? ch : "#";
+        if (key !== state.alpha) return false;
+      }
       if (els.cat.value !== "all" && a.cat !== els.cat.value) return false;
       if (els.country.value !== "all" && a.country !== els.country.value) return false;
       if (!eraMatches(a, els.era.value)) return false;
@@ -540,29 +550,56 @@
     return list;
   }
 
+  function letterOf(name) {
+    var ch = norm(name).charAt(0).toUpperCase();
+    return /^[A-Z]$/.test(ch) ? ch : "#";
+  }
+
+  /* Pilihan alfabet di atas daftar artis: Semua, A–Z (huruf tanpa artis dinonaktifkan), # bila ada */
+  function populateAlphaBar() {
+    if (!els.alphaBar) return;
+    var available = {};
+    ARTISTS.forEach(function (a) { available[letterOf(a.name)] = true; });
+    var keys = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+    if (available["#"]) keys.push("#");
+    if (state.alpha !== "all" && !available[state.alpha]) state.alpha = "all";
+    els.alphaBar.innerHTML = "";
+    var allBtn = document.createElement("button");
+    allBtn.type = "button";
+    allBtn.className = "alpha-btn" + (state.alpha === "all" ? " active" : "");
+    allBtn.textContent = t("alphaAll");
+    allBtn.setAttribute("data-alpha", "all");
+    allBtn.setAttribute("aria-pressed", state.alpha === "all" ? "true" : "false");
+    els.alphaBar.appendChild(allBtn);
+    keys.forEach(function (k) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "alpha-btn" + (state.alpha === k ? " active" : "");
+      btn.textContent = k;
+      btn.setAttribute("data-alpha", k);
+      btn.setAttribute("aria-pressed", state.alpha === k ? "true" : "false");
+      if (!available[k]) btn.disabled = true;
+      els.alphaBar.appendChild(btn);
+    });
+    els.alphaBar.querySelectorAll(".alpha-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var val = btn.getAttribute("data-alpha");
+        if (state.alpha === val) return;
+        state.alpha = val;
+        els.alphaBar.querySelectorAll(".alpha-btn").forEach(function (b) {
+          var active = b.getAttribute("data-alpha") === state.alpha;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        renderCards();
+      });
+    });
+  }
+
   function renderCards() {
     var list = filteredArtists();
     els.grid.innerHTML = "";
-    /* Kelompokkan berdasarkan huruf awal nama artis (A–Z, simbol/angka masuk #) */
-    var groups = {};
     list.forEach(function (a) {
-      var ch = norm(a.name).charAt(0).toUpperCase();
-      var key = /^[A-Z]$/.test(ch) ? ch : "#";
-      (groups[key] = groups[key] || []).push(a);
-    });
-    var keys = Object.keys(groups).sort(function (x, y) {
-      if (x === "#") return 1;
-      if (y === "#") return -1;
-      return x < y ? -1 : 1;
-    });
-    keys.forEach(function (key) {
-      var head = document.createElement("div");
-      head.className = "alpha-head";
-      head.setAttribute("role", "heading");
-      head.setAttribute("aria-level", "3");
-      head.textContent = key;
-      els.grid.appendChild(head);
-      groups[key].forEach(function (a) {
       var card = document.createElement("div");
       card.className = "card" + (a.id === state.selectedId ? " selected" : "");
       card.setAttribute("role", "button");
@@ -599,7 +636,6 @@
         if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); selectArtist(a.id, false); scrollToPromptResult(); }
       });
       els.grid.appendChild(card);
-      });
     });
     els.empty.hidden = list.length > 0;
     els.count.textContent = tf("showing", { n: list.length, total: ARTISTS.length });
@@ -607,6 +643,8 @@
 
   function resetFilters() {
     if (els.search) els.search.value = "";
+    state.alpha = "all";
+    populateAlphaBar();
     els.cat.value = "all";
     els.country.value = "all";
     els.era.value = "all";
@@ -1069,6 +1107,7 @@
     renderStats();
     populateCategories();
     populateCountries();
+    populateAlphaBar();
     if (!byId(state.selectedId)) state.selectedId = ARTISTS[0] && ARTISTS[0].id;
     populateBlend(els.blend.value);
     renderCards();
