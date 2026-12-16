@@ -64,51 +64,51 @@ window.MASTERING_PRESETS = {
    "id"/"en" untuk artis umum; "idIndo"/"enIndo" varian khusus artis Indonesia era 1950-an. */
 window.ERA_PRESETS = {
   "1940": {
-    label: "Sebelum 1950-an — Vintage Jazz / Crooner",
-    id: "rekaman jazz vintage dan big band tahun 1940-an, tube mono yang hangat, drum brush, upright bass, vokal crooner, seksi tiup hangat, derak shellac tipis, kehangatan nostalgia",
-    en: "1940s vintage jazz and big band recording, warm tube mono, brushed drums, upright double bass, crooning vocals, warm horn section, subtle shellac crackle, nostalgic old-time warmth"
+    label: "Sebelum 1950-an — Vintage / Big Band / Mono",
+    id: "produksi rekaman vintage era 1940-an, tube mono yang hangat, drum brush, upright bass, seksi tiup hangat, derak shellac tipis, gaya vokal era lama, kehangatan nostalgia",
+    en: "1940s vintage recording production, warm tube mono, brushed drums, upright double bass, warm horn section, subtle shellac crackle, old-era vocal style, nostalgic warmth"
   },
   "1950": {
-    label: "1950-an — Doo-Wop / Rock & Roll / Keroncong",
-    id: "doo-wop tahun 1950-an, derak vinyl lawas, rekaman mono, saturasi tube yang hangat, upright bass, drum snare disapu brush, vokal pria crooner, tape echo slapback, nostalgia",
-    en: "1950s doo-wop, vintage vinyl crackle, mono recording, warm tube saturation, upright double bass, brushed snare drums, crooner male vocals, slapback tape echo, nostalgic",
+    label: "1950-an — Analog Awal / Mono / Rock & Roll",
+    id: "produksi rekaman tahun 1950-an, derak vinyl lawas, rekaman mono, saturasi tube yang hangat, upright bass, drum snare disapu brush, tape echo slapback, vokal retro, nostalgia",
+    en: "1950s recording production, vintage vinyl crackle, mono recording, warm tube saturation, upright double bass, brushed snare drums, slapback tape echo, retro vocals, nostalgic",
     idIndo: "pop lama Indonesia tahun 1950-an, rekaman vinyl tua, audio mono, gitar akustik hangat, suling, vokal wanita retro yang nostalgik, desis pita lo-fi",
     enIndo: "1950s Indonesian vintage pop, old vinyl recording, mono audio, warm acoustic guitar, flute, nostalgic retro female vocals, lo-fi tape hiss"
   },
   "1960": {
-    label: "1960-an — Motown / British Invasion / Psychedelic",
-    id: "soul Motown tahun 1960-an, pita analog vintage, reverb ruangan, tamborin, bassline hangat, seksi brass, vokal retro penuh jiwa, kehangatan vinyl klasik",
-    en: "1960s Motown soul, vintage analog tape, room reverb, tambourine, warm bassline, brass section, soulful retro vocals, classic vinyl warmth"
+    label: "1960-an — Pita Analog / Reverb Ruangan",
+    id: "produksi analog tahun 1960-an, pita reel-to-reel vintage, reverb ruangan alami, drum kering hangat, gitar listrik tube, bassline hangat, organ dan synth awal, vokal retro, kehangatan vinyl klasik",
+    en: "1960s analog production, vintage reel-to-reel tape, natural room reverb, warm dry drums, tube electric guitars, warm bassline, organ and early synths, retro vocals, classic vinyl warmth"
   },
   "1970": {
-    label: "1970-an — Disco / Classic Rock / Funk Analog",
-    id: "funk disco tahun 1970-an, kehangatan pita reel-to-reel analog, drum kering dan rapat, gitar listrik wah-wah, bassline groovy, synth analog vintage, vokal falseto retro",
-    en: "1970s funk disco, analog reel-to-reel tape warmth, dry tight drums, wah-wah electric guitar, groovy bassline, vintage analog synth, retro falsetto vocals"
+    label: "1970-an — Analog Hangat / Groove 70-an",
+    id: "produksi analog tahun 1970-an, kehangatan pita reel-to-reel, drum kering dan rapat, gitar listrik tube dan wah, bassline groovy, synth analog vintage, reverb plat, vokal ekspresif, dinamika hangat",
+    en: "1970s analog production, warm reel-to-reel tape, dry tight drums, tube and wah electric guitars, groovy bassline, vintage analog synth, plate reverb, expressive vocals, warm dynamics"
   },
   "1980": {
-    label: "1980-an — City Pop / Synth-Pop / New Wave",
-    id: "city pop tahun 1980-an, drum gated reverb, synthesizer FM vintage, gitar listrik chorus, bass slap, saturasi kaset, vokal ceria yang nostalgik",
-    en: "1980s city pop, gated reverb drums, vintage FM synthesizer, chorus electric guitar, slap bass, cassette tape saturation, bright nostalgic vocals"
+    label: "1980-an — Synth / Gated Reverb / Kaset",
+    id: "produksi tahun 1980-an, drum gated reverb, synthesizer FM vintage, gitar listrik chorus, bass punchy, saturasi kaset, reverb digital awal, vokal nostalgik",
+    en: "1980s production, gated reverb drums, vintage FM synthesizer, chorus electric guitar, punchy bass, cassette tape saturation, early digital reverb, nostalgic vocals"
   },
   "1990": {
-    label: "1990-an — Grunge / Britpop / R&B 90-an",
-    id: "produksi studio tahun 1990-an, drum akustik punchy, saturasi konsol analog hangat, gitar grunge distorsi, riff Britpop jangly, synth pad R&B mewah, reverb digital awal, mastering era CD yang nyaring",
-    en: "1990s studio production, punchy acoustic drums, warm analog console saturation, distorted grunge guitars, jangly Britpop riffs, lush R&B synth pads, early digital reverb, loud CD-era mastering"
+    label: "1990-an — Studio 90-an / Era CD",
+    id: "produksi studio tahun 1990-an, drum akustik punchy, saturasi konsol analog hangat, gitar elektrik berlapis, reverb digital awal, synth pad, mastering era CD yang nyaring",
+    en: "1990s studio production, punchy acoustic drums, warm analog console saturation, layered electric guitars, early digital reverb, synth pads, loud CD-era mastering"
   },
   "2000": {
-    label: "2000-an — Pop Punk / Nu-Metal / R&B Digital",
-    id: "produksi studio digital tahun 2000-an, drum punchy terkompresi, polesan pop mengilap, gitar pop-punk renyah, riff nu-metal downtuned, beat R&B dan hip-hop licin, synth digital terang, mastering brickwall yang nyaring",
-    en: "2000s digital studio production, punchy compressed drums, polished pop sheen, crunchy pop-punk guitars, downtuned nu-metal riffs, slick R&B and hip-hop beats, bright digital synths, loud brickwall mastering"
+    label: "2000-an — Studio Digital / Brickwall",
+    id: "produksi studio digital tahun 2000-an, drum punchy terkompresi, polesan pop mengilap, gitar elektrik renyah, beat R&B dan hip-hop licin, synth digital terang, mastering brickwall yang nyaring",
+    en: "2000s digital studio production, punchy compressed drums, polished pop sheen, crisp electric guitars, slick R&B and hip-hop beats, bright digital synths, loud brickwall mastering"
   },
   "2010": {
-    label: "2010-an — EDM / Indie Pop / Era Streaming",
-    id: "produksi pop era streaming tahun 2010-an, drum digital tajam, sub-bass dalam, lapisan synth mengilap, kompresi sidechain, reverb lapang, hi-hat trap, kilau indie-pop, mastering bersih dan nyaring",
-    en: "2010s streaming-era pop production, crisp digital drums, deep sub-bass, glossy synth layers, sidechain compression, airy reverb, trap hi-hats, indie-pop shimmer, clean loud mastering"
+    label: "2010-an — Era Streaming / Synth Modern",
+    id: "produksi era streaming tahun 2010-an, drum digital tajam, sub-bass dalam, lapisan synth mengilap, kompresi sidechain, reverb lapang, hi-hat trap, kilau indie-pop, mastering bersih dan nyaring",
+    en: "2010s streaming-era production, crisp digital drums, deep sub-bass, glossy synth layers, sidechain compression, airy reverb, trap hi-hats, indie-pop shimmer, clean loud mastering"
   },
   "2020": {
-    label: "2020-an — Hyperpop / Bedroom Pop / Retro Modern",
-    id: "produksi modern tahun 2020-an, synth hyperpop terang, tekstur bedroom-pop intim, bass 808 punchy, perkusi trap tajam, pad ambient mewah, perpaduan retro-revival, mastering streaming mengilap",
-    en: "2020s modern production, bright hyperpop synths, intimate bedroom-pop texture, punchy 808 bass, crisp trap percussion, lush ambient pads, retro-revival blend, polished streaming mastering"
+    label: "2020-an — Produksi Modern / Retro Revival",
+    id: "produksi modern tahun 2020-an, synth terang, tekstur bedroom-pop intim, bass 808 punchy, perkusi trap tajam, pad ambient mewah, perpaduan retro-revival, mastering streaming mengilap",
+    en: "2020s modern production, bright synths, intimate bedroom-pop texture, punchy 808 bass, crisp trap percussion, lush ambient pads, retro-revival blend, polished streaming mastering"
   }
 };
 
@@ -150,7 +150,7 @@ window.ARTISTS = [
     vocalEn:"soft plain male vocals, casual sincere delivery, honest emotion without excessive technique",
     mastering:"vintageWarm", mood:"polos, tulus, nostalgia remaja", moodEn:"plain, sincere, youthful nostalgia",
     desc:"Pop rock Yogyakarta yang sederhana namun emosional, identik dengan masa remaja pendengarnya.", tags:["polos","akustik","remaja","sederhana","sendu"] },
-  { id:"iwanfals", name:"Iwan Fals", region:"indonesia", country:"Indonesia", city:"Depok / Jakarta", genre:"Folk, Ballad, Dangdut Rock", cat:"Folk & Akustik", start:1975, era:"1975–sekarang",
+  { id:"iwanfals", name:"Iwan Fals", region:"indonesia", country:"Indonesia", city:"Depok / Jakarta", genre:"Folk Rock, Balada, Country Folk", cat:"Folk & Akustik", start:1975, era:"1975–sekarang",
     bpm:"75–115 BPM",
     chords:"G – C – D – Em",
     instruments:"gitar akustik petik dan strumming folk, harmonika, biola dan mandolin sesekali, bass akustik, drum sederhana dan perkusi folk",
@@ -294,7 +294,7 @@ window.ARTISTS = [
     vocalEn:"emotional Malay-flavoured male vocals, light melismatic turns at phrase ends, highly melodic choruses",
     mastering:"modern", mood:"mendayu, romantis, melankolis", moodEn:"lilting, romantic, melancholic",
     desc:"Pop Melayu modern dengan melodi mendayu yang mudah diingat dan dinyanyikan.", tags:["melayu","mendayu","melodis","romantis"] },
-  { id:"kangenband", name:"Kangen Band", region:"indonesia", country:"Indonesia", city:"Lampung", genre:"Pop Melayu, Dangdut Koplo Pop", cat:"Dangdut & Koplo", start:2002, era:"2002–sekarang",
+  { id:"kangenband", name:"Kangen Band", region:"indonesia", country:"Indonesia", city:"Lampung", genre:"Pop Melayu, Pop Rock", cat:"Pop", start:2002, era:"2002–sekarang",
     bpm:"95–130 BPM",
     chords:"Am – G – F – E",
     instruments:"gitar melodi Melayu, kendang dan koplo beat, suling dan biola, bass dangdut, keyboard dan synth sederhana",
@@ -1426,7 +1426,7 @@ window.ARTISTS = [
     vocalEn:"female duo vocals with sweet Norwegian-accented English harmonies, plain highly melodic shared leads",
     mastering:"modern", mood:"manis, ceria, nostalgia 2000an", moodEn:"sweet, cheerful, 2000s nostalgia",
     desc:"Duo pop remaja asal Norwegia dengan lagu-lagu akustik-pop manis yang populer di akhir 90-an.", tags:["duo pop","norwegia","teen pop","2000an"] },
-  { id:"tatu", name:"TATU", region:"dunia", country:"Rusia", city:"Moskow", genre:"Pop Rock, Dance Pop, Elektronik Pop", cat:"Pop", start:1999, era:"1999–2011",
+  { id:"tatu", name:"t.A.T.u.", region:"dunia", country:"Rusia", city:"Moskow", genre:"Pop Rock, Dance Pop, Europop", cat:"Pop", start:1999, era:"1999–2011",
     bpm:"100–135 BPM",
     chords:"Am – F – C – G",
     instruments:"synth dance dan gitar rock yang mengemudi, beat elektronik bertenaga, piano melankolis pada ballad, dan produksi pop-rock yang dramatis",
