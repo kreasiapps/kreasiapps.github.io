@@ -3,12 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f6f4">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121110">
 <title>Prompt Style Generator — Artis &amp; Band Indonesia &amp; Dunia</title>
 <meta name="description" content="Generate prompt style musik (alat musik, vokal, mastering audio) berdasarkan artis atau band dari Indonesia dan dunia. Bisa disalin dan di-export.">
+<script>
+/* Terapkan tema sebelum render pertama (hindari kedip): tersimpan di localStorage, selain itu ikuti sistem */
+(function () {
+  try {
+    var t = localStorage.getItem("prompt-theme");
+    if (t === "dark" || (t !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+      document.documentElement.classList.add("dark");
+    }
+  } catch (e) { /* localStorage tidak tersedia — pakai terang default */ }
+})();
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="hero">
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="Prompt Style Generator — ke atas">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v11.5a2.5 2.5 0 1 1-2-2.24V7L9 8.6V18z" fill="currentColor"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/></svg>
+    <span>Prompt Style Generator</span>
+  </a>
+  <div class="topbar-actions">
+    <button type="button" class="icon-btn" id="randomBtn" aria-label="Acak artis" title="Acak artis">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="icon-btn" id="themeBtn" aria-label="Beralih ke mode gelap" aria-pressed="false" title="Mode gelap">
+      <span class="i-sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+      <span class="i-moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" id="top">
   <div class="hero-inner">
     <p class="eyebrow">Studio Prompt Musik AI</p>
     <h1>Prompt Style Generator</h1>
@@ -18,19 +47,15 @@
       <strong>mastering audio</strong> yang khas. Prompt bisa langsung <strong>disalin</strong> atau <strong>di-export</strong> ke file.
     </p>
     <div class="hero-actions">
-      <button type="button" class="btn btn-primary" id="randomBtn">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Acak Artis
-      </button>
-      <a class="btn btn-ghost" href="#generator">Buat Prompt ↓</a>
+      <a class="btn btn-primary" href="#generator">Buat Prompt ↓</a>
     </div>
     <ul class="stats" id="statsBar" aria-label="Statistik artis"></ul>
   </div>
-</header>
+</section>
 
 <main class="layout" id="generator">
   <!-- KOLOM KIRI: PILIH ARTIS -->
-  <section class="panel" aria-labelledby="pilihArtisTitle">
+  <section class="panel" id="artistPanel" aria-labelledby="pilihArtisTitle">
     <div class="panel-head">
       <h2 id="pilihArtisTitle">1 · Pilih Artis / Band</h2>
     </div>
@@ -74,6 +99,7 @@
     </div>
 
     <p class="result-count" id="resultCount" role="status"></p>
+    <div class="grid-pane">
     <div class="artist-grid" id="artistGrid"></div>
     <div class="empty-state" id="emptyState" hidden>
       <p><strong>Tidak ada artis yang cocok.</strong></p>
@@ -99,10 +125,11 @@
         </button>
       </form>
     </div>
+    </div>
   </section>
 
   <!-- KOLOM KANAN: DETAIL + GENERATE -->
-  <section class="panel detail" aria-labelledby="detailTitle">
+  <section class="panel detail" id="promptPanel" aria-labelledby="detailTitle">
     <div class="detail-head">
       <div class="avatar avatar-lg" id="detailAvatar">—</div>
       <div class="detail-title">
@@ -126,15 +153,15 @@
         <label class="field grow">
           <span>Format prompt</span>
           <select id="formatSelect">
-            <option value="suno" selected>Singkat EN — untuk Suno / Udio style field</option>
-            <option value="lengkap-en">Lengkap EN — prompt detail (Bahasa Inggris)</option>
-            <option value="lengkap-id">Lengkap ID — prompt detail (Bahasa Indonesia)</option>
+            <option value="suno" selected>Singkat EN — Suno/Udio</option>
+            <option value="lengkap-en">Lengkap EN</option>
+            <option value="lengkap-id">Lengkap ID</option>
           </select>
         </label>
         <label class="field grow">
           <span>Bahasa vokal</span>
           <select id="vocalLangSelect">
-            <option value="auto" selected>Sesuai ciri khas artis</option>
+            <option value="auto" selected>Sesuai artis</option>
             <option value="indonesia">Bahasa Indonesia</option>
             <option value="inggris">Bahasa Inggris</option>
             <option value="instrumental">Instrumental (tanpa vokal)</option>
@@ -143,7 +170,7 @@
         <label class="field grow">
           <span>Mood tambahan (opsional)</span>
           <select id="extraMoodSelect">
-            <option value="" selected>Tanpa tambahan — mood artis</option>
+            <option value="" selected>Tanpa tambahan</option>
             <option value="enerjik">Lebih enerjik</option>
             <option value="melankolis">Lebih melankolis</option>
             <option value="ceria">Lebih ceria</option>
@@ -205,6 +232,25 @@
     <button type="button" class="btn btn-ghost btn-back-card" id="backToCardBtn">↑ Kembali ke Kartu Artis Terpilih</button>
   </section>
 </main>
+
+<nav class="bottom-nav" aria-label="Navigasi utama">
+  <a class="bnav-item" href="#artistPanel">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    <span>Artis</span>
+  </a>
+  <a class="bnav-item" href="#promptPanel">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" fill="currentColor"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="currentColor"/></svg>
+    <span>Prompt</span>
+  </a>
+  <button type="button" class="bnav-item" id="randomNavBtn" aria-label="Acak artis">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></svg>
+    <span>Acak</span>
+  </button>
+  <button type="button" class="bnav-item" id="themeNavBtn" aria-label="Ganti tema terang atau gelap">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+    <span>Tema</span>
+  </button>
+</nav>
 
 <footer class="footer">
   <p>By Budijoi © 2026</p>

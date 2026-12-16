@@ -22,6 +22,9 @@ python3 -m http.server 8000
 
 - **171 artis/band**: 48 dari Indonesia (Slank, Dewa 19, NOAH, Sheila On 7, Iwan Fals, Denny Caknan, NIKI, Rich Brian, Raim Laode, JKT48, No Na, Burgerkill, dll.) dan 123 dari dunia — termasuk Jepang (YOASOBI, Ado, King Gnu, RADWIMPS, BAND-MAID, AKB48), pionir City Pop Jepang (Tatsuro Yamashita, Mariya Takeuchi, Miki Matsubara, Anri, Taeko Ohnuki, Junko Ohashi, Kingo Hamada, Tomoko Aran, Junko Yagami, Minako Yoshida), Thailand (Bodyslam, MILLI, 4EVE, BUS), Korea (BTS, BLACKPINK, IU, SEVENTEEN, NewJeans, aespa, DAY6, BIGBANG, BABYMONSTER), Eropa (ABBA, John Lennon, Blur, Måneskin, Rammstein), Amerika (Frank Sinatra, Madonna, Whitney Houston, Tupac, Elvis Presley, Bob Dylan, Evanescence), dan Brasil (Tom Jobim, Astrud Gilberto)
 - **Filter lengkap**: tab wilayah (Semua / Indonesia / Dunia), kategori (Pop, City Pop, Rock, Metal & Punk, Hip Hop & R&B, Dangdut & Koplo, Jazz & Soul, K-Pop, Reggae & Ska, Latin, Skor Film & Klasik, dll.), negara asal (diisi otomatis dari data, dengan jumlah artis per negara dan mengikuti tab wilayah), era mulai, dan urutan tampil — kartu artis juga menampilkan bendera negara asal
+- **Kartu artis**: warna kartu (aksen border atas, tint background, dan lingkaran inisial) mengikuti warna dominan bendera negara asal; di mobile kartu tampil 2 kolom
+- **Tema terang/gelap**: tombol di header menerapkan class `dark` pada `<html>`, tersimpan di `localStorage`, dan saat pertama kali mengikuti `prefers-color-scheme` sistem (diterapkan sebelum render agar tidak berkedip)
+- **Layout simple modern & mobile-friendly**: mobile-first satu kolom dengan bottom navbar (Artis/Prompt/Acak/Tema) di layar kecil, kartu artis 2 kolom, target sentuh minimal 44px, dan di desktop dua kolom dengan panel daftar artis sticky yang bisa di-scroll sendiri
 - **Panel detail artis**: genre, era aktif, dan deskripsi singkat artis terpilih; rincian alat musik/vokal/mastering tersedia pada hasil export `.txt`
 - **Blend dua artis**: padukan gaya artis utama dengan pengaruh sekunder artis lain
 - **3 format prompt**:
@@ -42,7 +45,7 @@ python3 -m http.server 8000
 | File | Isi |
 |---|---|
 | `index.html` | Struktur halaman aplikasi |
-| `style.css` | Tampilan (tema studio gelap, tanpa dependensi eksternal) |
+| `style.css` | Tampilan simple modern terang/gelap (CSS variables, tanpa dependensi eksternal) |
 | `data.js` | Database artis (`window.ARTISTS`) + preset mastering (`window.MASTERING_PRESETS`) |
 | `app.js` | Logika filter, pilihan artis, generator prompt, salin & export |
 

@@ -16,7 +16,7 @@
     gender: $("vocalGenderSelect"), tempo: $("tempoSelect"),
     incI: $("incInstruments"), incV: $("incVocal"), incM: $("incMastering"), incBpm: $("incBpm"),
     toggleHint: $("toggleHint"), output: $("promptOutput"), charCount: $("charCount"), lenWarn: $("lenWarn"),
-    copy: $("copyBtn"), expTxt: $("exportTxtBtn"),
+    copy: $("copyBtn"), expTxt: $("exportTxtBtn"), themeBtn: $("themeBtn"),
     backToCard: $("backToCardBtn"),
     toast: $("toast")
   };
@@ -63,6 +63,18 @@
     "Norwegia": "🇳🇴", "Rusia": "🇷🇺", "Denmark": "🇩🇰", "Brasil": "🇧🇷", "Meksiko": "🇲🇽"
   };
   function flagFor(country) { return FLAG_MAP[country] || "🌐"; }
+
+  /* Warna dominan bendera negara asal (kunci sama dengan FLAG_MAP) — dipakai untuk avatar dan aksen kartu */
+  var FLAG_COLORS = {
+    "Indonesia": "#c1272d", "Amerika Serikat": "#3c3b6e", "Australia": "#00247d", "Belanda": "#21468b",
+    "Filipina": "#0038a8", "India": "#0d7a06", "Inggris": "#012169", "Inggris / Albania": "#012169",
+    "Irlandia": "#0f8a54", "Italia": "#007a3d", "Jamaika": "#008037", "Jepang": "#bc002d", "Jepang / AS": "#bc002d",
+    "Jerman": "#dd0000", "Kanada": "#d52b1e", "Kolombia": "#003893", "Korea Selatan": "#cd2e3a",
+    "Korea Selatan / AS": "#cd2e3a", "Prancis": "#0055a4", "Puerto Riko": "#0050a0", "Singapura": "#d92335",
+    "Swedia": "#006aa7", "Taiwan": "#d90000", "Thailand": "#a51931", "Thailand / AS": "#a51931",
+    "Norwegia": "#ba0c2f", "Rusia": "#0039a6", "Denmark": "#c8102e", "Brasil": "#008a35", "Meksiko": "#006847"
+  };
+  function flagColor(country) { return FLAG_COLORS[country] || colorFor(country); }
 
   /* ---------- Util ---------- */
   function byId(id) {
@@ -204,10 +216,11 @@
       card.setAttribute("aria-pressed", a.id === state.selectedId ? "true" : "false");
       card.setAttribute("aria-label", "Pilih " + a.name);
       card.dataset.id = a.id;
+      card.style.setProperty("--flag", flagColor(a.country));
 
       var top = document.createElement("div"); top.className = "card-top";
       var av = document.createElement("div"); av.className = "avatar";
-      av.style.background = colorFor(a.name); av.textContent = initials(a.name);
+      av.style.background = flagColor(a.country); av.textContent = initials(a.name);
       var head = document.createElement("div");
       var h = document.createElement("h3"); h.textContent = a.name;
       var origin = document.createElement("p"); origin.className = "origin";
@@ -261,7 +274,7 @@
     var a = byId(state.selectedId);
     if (!a) return;
     els.avatar.textContent = initials(a.name);
-    els.avatar.style.background = colorFor(a.name);
+    els.avatar.style.background = flagColor(a.country);
     els.region.textContent = (a.region === "indonesia" ? "Indonesia" : "Dunia") + " · " + a.country + " · " + a.city;
     els.title.textContent = a.name;
     els.sub.textContent = a.genre + " — " + a.era;
@@ -591,7 +604,25 @@
   });
   els.backToCard.addEventListener("click", scrollToSelectedCard);
 
+  /* ---------- Tema terang/gelap (class 'dark' di <html>, diterapkan sebelum render oleh skrip di <head>) ---------- */
+  function syncThemeBtn() {
+    var dark = document.documentElement.classList.contains("dark");
+    els.themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
+    els.themeBtn.setAttribute("aria-label", dark ? "Beralih ke mode terang" : "Beralih ke mode gelap");
+    els.themeBtn.title = dark ? "Mode terang" : "Mode gelap";
+  }
+  els.themeBtn.addEventListener("click", function () {
+    var dark = document.documentElement.classList.toggle("dark");
+    try { localStorage.setItem("prompt-theme", dark ? "dark" : "light"); } catch (e) { /* abaikan */ }
+    syncThemeBtn();
+  });
+  var themeNavBtn = document.getElementById("themeNavBtn");
+  if (themeNavBtn) themeNavBtn.addEventListener("click", function () { els.themeBtn.click(); });
+  var randomNavBtn = document.getElementById("randomNavBtn");
+  if (randomNavBtn) randomNavBtn.addEventListener("click", function () { els.randomBtn.click(); });
+
   /* ---------- Init ---------- */
+  syncThemeBtn();
   renderStats();
   populateCategories();
   populateCountries();
