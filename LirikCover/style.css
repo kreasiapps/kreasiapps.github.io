@@ -156,35 +156,35 @@ button { cursor: pointer; }
 .result-count { color: var(--muted); font-size: .9rem; margin: 14px 0 10px; }
 .grid-pane { min-width: 0; }
 
-/* ---------- Artist list (daftar polos satu kolom, tanpa card; avatar berwarna bendera via --flag) ---------- */
+/* ---------- Artist list (daftar polos 2 kolom, tanpa card; avatar berwarna bendera via --flag) ---------- */
 .artist-grid {
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px;
   border-top: 1px solid var(--border-soft);
 }
 .card {
-  position: relative; text-align: left; width: 100%;
+  position: relative; text-align: left; width: 100%; min-width: 0;
   background: transparent;
   border: 0; border-bottom: 1px solid var(--border-soft);
-  border-radius: 0; padding: 10px 44px 10px 8px; color: var(--text);
+  border-radius: 0; padding: 9px 22px 9px 4px; color: var(--text);
   cursor: pointer; transition: background .15s;
 }
 .card:hover { background: var(--panel-2); }
 .card.selected { background: var(--accent-soft); }
-.card-top { display: flex; align-items: center; gap: 10px; }
+.card-top { display: flex; align-items: center; gap: 7px; }
 .card-top > div { min-width: 0; }
 .avatar {
-  flex: none; width: 38px; height: 38px; border-radius: 50%;
+  flex: none; width: 32px; height: 32px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  font-weight: 800; font-size: .82rem; color: #fff; letter-spacing: .02em;
+  font-weight: 800; font-size: .74rem; color: #fff; letter-spacing: .02em;
 }
 .avatar-lg { width: 60px; height: 60px; font-size: 1.25rem; }
-.card h3 { margin: 0 0 1px; font-size: .95rem; line-height: 1.25; overflow-wrap: break-word; }
-.card .origin { margin: 0; color: var(--muted); font-size: .78rem; }
-.card .card-genre { margin: 6px 0 0 48px; font-size: .8rem; color: var(--text); }
-.card .card-era { margin: 1px 0 0 48px; font-size: .74rem; color: var(--muted); }
+.card h3 { margin: 0 0 1px; font-size: .86rem; line-height: 1.25; overflow-wrap: break-word; }
+.card .origin { margin: 0; color: var(--muted); font-size: .7rem; }
+.card .card-genre { margin: 5px 0 0 39px; font-size: .72rem; color: var(--text); }
+.card .card-era { margin: 1px 0 0 39px; font-size: .67rem; color: var(--muted); }
 .region-badge {
-  position: absolute; top: 50%; right: 12px; transform: translateY(-50%);
-  font-size: 1.15rem; line-height: 1;
+  position: absolute; top: 50%; right: 3px; transform: translateY(-50%);
+  font-size: 1rem; line-height: 1;
 }
 
 .empty-state {
@@ -273,15 +273,15 @@ button { cursor: pointer; }
   .layout { padding: 24px; gap: 20px; }
   .panel { padding: 24px; }
   .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .artist-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .card { padding: 11px 48px 11px 10px; }
-  .card-top { gap: 12px; }
-  .card .avatar { width: 42px; height: 42px; font-size: .92rem; }
-  .card h3 { font-size: 1rem; }
-  .card .origin { font-size: .82rem; }
-  .card .card-genre { margin-left: 54px; font-size: .84rem; }
-  .card .card-era { margin-left: 54px; font-size: .78rem; }
-  .region-badge { font-size: 1.25rem; top: 50%; right: 14px; }
+  .artist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+  .card { padding: 10px 26px 10px 4px; }
+  .card-top { gap: 10px; }
+  .card .avatar { width: 36px; height: 36px; font-size: .8rem; }
+  .card h3 { font-size: .95rem; }
+  .card .origin { font-size: .76rem; }
+  .card .card-genre { margin-left: 46px; font-size: .78rem; }
+  .card .card-era { margin-left: 46px; font-size: .72rem; }
+  .region-badge { font-size: 1.05rem; top: 50%; right: 3px; }
   .form-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .form-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
