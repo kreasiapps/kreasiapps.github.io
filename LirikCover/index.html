@@ -123,29 +123,12 @@
     <form id="genForm" class="gen-form">
       <h3 class="form-title" data-i18n="formTitle">2 · Atur Prompt</h3>
 
-      <div class="form-row two">
+      <div class="form-row">
         <label class="field grow">
           <span data-i18n="labelBlend">Blend dengan artis lain (opsional, pengaruh sekunder)</span>
           <select id="blendSelect"><option value="" data-i18n="blendNone">Tanpa blend — satu artis saja</option></select>
         </label>
-
-        <label class="field grow">
-          <span data-i18n="labelEra">Era / dekade rekaman (karakter produksi)</span>
-          <select id="eraStyleSelect">
-            <option value="auto" selected data-i18n="eraOptAuto">Otomatis — sesuai era artis</option>
-            <option value="1940" data-i18n="eraOpt1940">Sebelum 1950-an — Vintage / Big Band / Mono</option>
-            <option value="1950" data-i18n="eraOpt1950">1950-an — Analog Awal / Mono / Rock &amp; Roll</option>
-            <option value="1960" data-i18n="eraOpt1960">1960-an — Pita Analog / Reverb Ruangan</option>
-            <option value="1970" data-i18n="eraOpt1970">1970-an — Analog Hangat / Groove 70-an</option>
-            <option value="1980" data-i18n="eraOpt1980">1980-an — Synth / Gated Reverb / Kaset</option>
-            <option value="1990" data-i18n="eraOpt1990">1990-an — Studio 90-an / Era CD</option>
-            <option value="2000" data-i18n="eraOpt2000">2000-an — Studio Digital / Brickwall</option>
-            <option value="2010" data-i18n="eraOpt2010">2010-an — Era Streaming / Synth Modern</option>
-            <option value="2020" data-i18n="eraOpt2020">2020-an — Produksi Modern / Retro Revival</option>
-          </select>
-        </label>
       </div>
-      <p class="hint" id="eraHint" hidden></p>
 
       <div class="form-row">
         <label class="field grow">
@@ -214,7 +197,6 @@
         <label><input type="checkbox" id="incChords" checked> <span data-i18n="toggleChords">Chord dasar</span></label>
         <label><input type="checkbox" id="incMastering" checked> <span data-i18n="toggleMastering">Mastering audio</span></label>
         <label><input type="checkbox" id="incBpm" checked> <span data-i18n="toggleTempo">Tempo (BPM)</span></label>
-        <label><input type="checkbox" id="incEra" checked> <span data-i18n="toggleEra">Era rekaman</span></label>
       </fieldset>
       <p class="hint" id="toggleHint" hidden data-i18n="toggleHint">Minimal satu bagian (alat musik / vokal / chord dasar / mastering) harus aktif.</p>
     </form>

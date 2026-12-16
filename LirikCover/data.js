@@ -60,58 +60,6 @@ window.MASTERING_PRESETS = {
   }
 };
 
-/* Preset era / dekade rekaman: karakter produksi khas tiap dekade.
-   "id"/"en" untuk artis umum; "idIndo"/"enIndo" varian khusus artis Indonesia era 1950-an. */
-window.ERA_PRESETS = {
-  "1940": {
-    label: "Sebelum 1950-an — Vintage / Big Band / Mono",
-    id: "produksi rekaman vintage era 1940-an, tube mono yang hangat, drum brush, upright bass, seksi tiup hangat, derak shellac tipis, gaya vokal era lama, kehangatan nostalgia",
-    en: "1940s vintage recording production, warm tube mono, brushed drums, upright double bass, warm horn section, subtle shellac crackle, old-era vocal style, nostalgic warmth"
-  },
-  "1950": {
-    label: "1950-an — Analog Awal / Mono / Rock & Roll",
-    id: "produksi rekaman tahun 1950-an, derak vinyl lawas, rekaman mono, saturasi tube yang hangat, upright bass, drum snare disapu brush, tape echo slapback, vokal retro, nostalgia",
-    en: "1950s recording production, vintage vinyl crackle, mono recording, warm tube saturation, upright double bass, brushed snare drums, slapback tape echo, retro vocals, nostalgic",
-    idIndo: "pop lama Indonesia tahun 1950-an, rekaman vinyl tua, audio mono, gitar akustik hangat, suling, vokal wanita retro yang nostalgik, desis pita lo-fi",
-    enIndo: "1950s Indonesian vintage pop, old vinyl recording, mono audio, warm acoustic guitar, flute, nostalgic retro female vocals, lo-fi tape hiss"
-  },
-  "1960": {
-    label: "1960-an — Pita Analog / Reverb Ruangan",
-    id: "produksi analog tahun 1960-an, pita reel-to-reel vintage, reverb ruangan alami, drum kering hangat, gitar listrik tube, bassline hangat, organ dan synth awal, vokal retro, kehangatan vinyl klasik",
-    en: "1960s analog production, vintage reel-to-reel tape, natural room reverb, warm dry drums, tube electric guitars, warm bassline, organ and early synths, retro vocals, classic vinyl warmth"
-  },
-  "1970": {
-    label: "1970-an — Analog Hangat / Groove 70-an",
-    id: "produksi analog tahun 1970-an, kehangatan pita reel-to-reel, drum kering dan rapat, gitar listrik tube dan wah, bassline groovy, synth analog vintage, reverb plat, vokal ekspresif, dinamika hangat",
-    en: "1970s analog production, warm reel-to-reel tape, dry tight drums, tube and wah electric guitars, groovy bassline, vintage analog synth, plate reverb, expressive vocals, warm dynamics"
-  },
-  "1980": {
-    label: "1980-an — Synth / Gated Reverb / Kaset",
-    id: "produksi tahun 1980-an, drum gated reverb, synthesizer FM vintage, gitar listrik chorus, bass punchy, saturasi kaset, reverb digital awal, vokal nostalgik",
-    en: "1980s production, gated reverb drums, vintage FM synthesizer, chorus electric guitar, punchy bass, cassette tape saturation, early digital reverb, nostalgic vocals"
-  },
-  "1990": {
-    label: "1990-an — Studio 90-an / Era CD",
-    id: "produksi studio tahun 1990-an, drum akustik punchy, saturasi konsol analog hangat, gitar elektrik berlapis, reverb digital awal, synth pad, mastering era CD yang nyaring",
-    en: "1990s studio production, punchy acoustic drums, warm analog console saturation, layered electric guitars, early digital reverb, synth pads, loud CD-era mastering"
-  },
-  "2000": {
-    label: "2000-an — Studio Digital / Brickwall",
-    id: "produksi studio digital tahun 2000-an, drum punchy terkompresi, polesan pop mengilap, gitar elektrik renyah, beat R&B dan hip-hop licin, synth digital terang, mastering brickwall yang nyaring",
-    en: "2000s digital studio production, punchy compressed drums, polished pop sheen, crisp electric guitars, slick R&B and hip-hop beats, bright digital synths, loud brickwall mastering"
-  },
-  "2010": {
-    label: "2010-an — Era Streaming / Synth Modern",
-    id: "produksi era streaming tahun 2010-an, drum digital tajam, sub-bass dalam, lapisan synth mengilap, kompresi sidechain, reverb lapang, hi-hat trap, kilau indie-pop, mastering bersih dan nyaring",
-    en: "2010s streaming-era production, crisp digital drums, deep sub-bass, glossy synth layers, sidechain compression, airy reverb, trap hi-hats, indie-pop shimmer, clean loud mastering"
-  },
-  "2020": {
-    label: "2020-an — Produksi Modern / Retro Revival",
-    id: "produksi modern tahun 2020-an, synth terang, tekstur bedroom-pop intim, bass 808 punchy, perkusi trap tajam, pad ambient mewah, perpaduan retro-revival, mastering streaming mengilap",
-    en: "2020s modern production, bright synths, intimate bedroom-pop texture, punchy 808 bass, crisp trap percussion, lush ambient pads, retro-revival blend, polished streaming mastering"
-  }
-};
-
 window.ARTISTS = [
   /* ================= INDONESIA ================= */
   { id:"slank", name:"Slank", region:"indonesia", country:"Indonesia", city:"Jakarta", genre:"Rock 'n' Roll, Blues Rock", cat:"Rock", start:1983, era:"1983–sekarang",

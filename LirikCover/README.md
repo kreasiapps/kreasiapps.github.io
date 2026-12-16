@@ -38,8 +38,7 @@ python3 -m http.server 8000
 - **Gender penyanyi**: sesuai artis, wanita, pria, duet pria–wanita, atau grup campuran (wanita/pria menimpa gender artis beserta jenis suaranya bila berlawanan)
 - **Tempo**: sesuai artis, atau kategori absolut Lambat (70–90), Sedang (90–115), Cepat (116–140), Sangat cepat (141–180 BPM)
 - **Mood tambahan**: enerjik, melankolis, ceria, intim/akustik, gelap sinematik, epik, sedih, marah, bahagia, jatuh cinta, patah hati
-- **Era / dekade rekaman**: otomatis mengikuti tahun mulai artis, atau pilih manual — Sebelum 1950-an (vintage/big band/mono), 1950-an (analog awal/mono/rock & roll/keroncong), 1960-an (pita analog/reverb ruangan), 1970-an (analog hangat/groove 70-an), 1980-an (synth/gated reverb/kaset), 1990-an (studio 90-an/era CD), 2000-an (studio digital/brickwall), 2010-an (era streaming/synth modern), 2020-an (produksi modern/retro revival). Deskripsi era fokus pada karakter produksi tanpa memaksakan genre tertentu ke artis. Artis Indonesia era 1950-an otomatis memakai varian **Keroncong / Pop Lama 50-an**. Karakter era masuk ke ketiga format prompt dan export `.txt`, serta dibersihkan dari frasa vokal saat mode instrumental
-- **Toggle bagian prompt**: alat musik / vokal / chord dasar / mastering / tempo / era rekaman bisa diaktifkan-dimatiikan
+- **Toggle bagian prompt**: alat musik / vokal / chord dasar / mastering / tempo bisa diaktifkan-dimatiikan
 - **Salin & export**: tombol *Salin Prompt* dan unduh `.txt` (prompt + rincian gaya)
 - **Acak artis** untuk inspirasi spontan
 - **Kotak saran artis**: pengunjung bisa mengirim saran nama artis/band lewat WhatsApp (terbuka di wa.me dengan pesan terisi otomatis); kotak ini tampil sebagai panel tersendiri di bagian bawah, di bawah panel hasil prompt
@@ -50,7 +49,7 @@ python3 -m http.server 8000
 |---|---|
 | `index.html` | Struktur halaman aplikasi |
 | `style.css` | Tampilan simple modern terang/gelap (CSS variables, tanpa dependensi eksternal) |
-| `data.js` | Database artis (`window.ARTISTS`) + preset mastering (`window.MASTERING_PRESETS`) + preset era/dekade rekaman (`window.ERA_PRESETS`) |
+| `data.js` | Database artis (`window.ARTISTS`) + preset mastering (`window.MASTERING_PRESETS`) |
 | `app.js` | Logika filter, pilihan artis, generator prompt, salin & export |
 
 ## Menambah artis baru

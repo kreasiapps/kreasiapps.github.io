@@ -3,7 +3,6 @@
 
   var ARTISTS = window.ARTISTS || [];
   var PRESETS = window.MASTERING_PRESETS || {};
-  var ERAS = window.ERA_PRESETS || {};
   var ARTIST_IMAGES = window.ARTIST_IMAGES || {};
 
   /* ---------- Bahasa aplikasi (ID / EN) ---------- */
@@ -66,17 +65,6 @@
       blendNone: "Tanpa blend — satu artis saja",
       blendGroupIndo: "Indonesia",
       blendGroupWorld: "Dunia",
-      labelEra: "Era / dekade rekaman (karakter produksi)",
-      eraOptAuto: "Otomatis — sesuai era artis",
-      eraOpt1940: "Sebelum 1950-an — Vintage / Big Band / Mono",
-      eraOpt1950: "1950-an — Analog Awal / Mono / Rock & Roll",
-      eraOpt1960: "1960-an — Pita Analog / Reverb Ruangan",
-      eraOpt1970: "1970-an — Analog Hangat / Groove 70-an",
-      eraOpt1980: "1980-an — Synth / Gated Reverb / Kaset",
-      eraOpt1990: "1990-an — Studio 90-an / Era CD",
-      eraOpt2000: "2000-an — Studio Digital / Brickwall",
-      eraOpt2010: "2010-an — Era Streaming / Synth Modern",
-      eraOpt2020: "2020-an — Produksi Modern / Retro Revival",
       labelFormat: "Format prompt",
       fmtSuno: "Singkat EN — Suno/Udio",
       fmtFullEn: "Lengkap EN",
@@ -117,7 +105,6 @@
       toggleChords: "Chord dasar",
       toggleMastering: "Mastering audio",
       toggleTempo: "Tempo (BPM)",
-      toggleEra: "Era rekaman",
       toggleHint: "Minimal satu bagian (alat musik / vokal / chord dasar / mastering) harus aktif.",
       outputTitle: "3 · Hasil Prompt",
       outputAria: "Hasil prompt style",
@@ -139,12 +126,9 @@
       navRandomAria: "Acak artis",
       navTheme: "Tema",
       navThemeAria: "Ganti tema terang atau gelap",
-      eraHintAuto: "Era otomatis: ",
-      eraHintManual: "Era dipilih: ",
-      eraHintIndoVariant: " · varian Indonesia (Keroncong / Pop Lama 50-an)",
       charCount: "{n} karakter",
-      warnLong: "Jauh di atas batas Suno — potong blend / era / mood tambahan",
-      warnMid: "Di atas 500 karakter — pertimbangkan tanpa blend / era agar muat di Suno",
+      warnLong: "Jauh di atas batas Suno — potong blend / mood tambahan",
+      warnMid: "Di atas 500 karakter — pertimbangkan tanpa blend agar muat di Suno",
       toastCopied: "Prompt berhasil disalin ✓",
       toastDownloaded: "File {name} berhasil diunduh ✓",
       toastRandom: "Artis acak: {name}",
@@ -158,7 +142,6 @@
       exportInstruments: "Alat Musik",
       exportVocals: "Vokal",
       exportChords: "Chord Dasar",
-      exportEraRec: "Era Rekaman",
       exportMastering: "Mastering",
       exportTempoMood: "Tempo & Mood",
       exportSignature: "Ciri khas",
@@ -215,17 +198,6 @@
       blendNone: "No blend — single artist only",
       blendGroupIndo: "Indonesia",
       blendGroupWorld: "World",
-      labelEra: "Recording era / decade (production character)",
-      eraOptAuto: "Automatic — match the artist's era",
-      eraOpt1940: "Before the 1950s — Vintage / Big Band / Mono",
-      eraOpt1950: "1950s — Early Analog / Mono / Rock & Roll",
-      eraOpt1960: "1960s — Tape Analog / Room Reverb",
-      eraOpt1970: "1970s — Warm Analog / '70s Groove",
-      eraOpt1980: "1980s — Synth / Gated Reverb / Tape",
-      eraOpt1990: "1990s — '90s Studio / CD Era",
-      eraOpt2000: "2000s — Digital Studio / Brickwall",
-      eraOpt2010: "2010s — Streaming Era / Modern Synth",
-      eraOpt2020: "2020s — Modern Production / Retro Revival",
       labelFormat: "Prompt format",
       fmtSuno: "Short EN — Suno/Udio",
       fmtFullEn: "Full EN",
@@ -266,7 +238,6 @@
       toggleChords: "Basic chords",
       toggleMastering: "Audio mastering",
       toggleTempo: "Tempo (BPM)",
-      toggleEra: "Recording era",
       toggleHint: "At least one section (instruments / vocals / basic chords / mastering) must be enabled.",
       outputTitle: "3 · Prompt Result",
       outputAria: "Style prompt result",
@@ -288,12 +259,9 @@
       navRandomAria: "Random artist",
       navTheme: "Theme",
       navThemeAria: "Switch light or dark theme",
-      eraHintAuto: "Automatic era: ",
-      eraHintManual: "Selected era: ",
-      eraHintIndoVariant: " · Indonesian variant (Keroncong / Classic 50s Pop)",
       charCount: "{n} characters",
-      warnLong: "Well over Suno's limit — trim blend / era / extra mood",
-      warnMid: "Over 500 characters — consider dropping blend / era to fit Suno",
+      warnLong: "Well over Suno's limit — trim blend / extra mood",
+      warnMid: "Over 500 characters — consider dropping blend to fit Suno",
       toastCopied: "Prompt copied ✓",
       toastDownloaded: "File {name} downloaded ✓",
       toastRandom: "Random artist: {name}",
@@ -307,7 +275,6 @@
       exportInstruments: "Instruments",
       exportVocals: "Vocals",
       exportChords: "Basic Chords",
-      exportEraRec: "Recording Era",
       exportMastering: "Mastering",
       exportTempoMood: "Tempo & Mood",
       exportSignature: "Signature elements",
@@ -334,10 +301,10 @@
     resetBtn: $("resetFilterBtn"),
     avatar: $("detailAvatar"), region: $("detailRegion"), title: $("detailTitle"), sub: $("detailSub"),
     desc: $("detailDesc"),
-    blend: $("blendSelect"), eraStyle: $("eraStyleSelect"), eraHint: $("eraHint"),
+    blend: $("blendSelect"),
     format: $("formatSelect"), vocalLang: $("vocalLangSelect"), extraMood: $("extraMoodSelect"),
     gender: $("vocalGenderSelect"), tempo: $("tempoSelect"),
-    incI: $("incInstruments"), incV: $("incVocal"), incChords: $("incChords"), incM: $("incMastering"), incBpm: $("incBpm"), incEra: $("incEra"),
+    incI: $("incInstruments"), incV: $("incVocal"), incChords: $("incChords"), incM: $("incMastering"), incBpm: $("incBpm"),
     toggleHint: $("toggleHint"), output: $("promptOutput"), charCount: $("charCount"), lenWarn: $("lenWarn"),
     copy: $("copyBtn"), expTxt: $("exportTxtBtn"), themeBtn: $("themeBtn"),
     backToCard: $("backToCardBtn"),
@@ -720,50 +687,11 @@
       vocalGender: els.gender.value,
       tempo: els.tempo.value,
       extraMood: els.extraMood.value,
-      era: els.eraStyle.value,
       incI: els.incI.checked, incV: els.incV.checked, incChords: els.incChords.checked,
-      incM: els.incM.checked, incBpm: els.incBpm.checked, incEra: els.incEra.checked
+      incM: els.incM.checked, incBpm: els.incBpm.checked
     };
   }
   function hasSection(o) { return o.incI || o.incV || o.incChords || o.incM; }
-
-  /* Era/dekade otomatis dari tahun mulai artis; sebelum 1950-an masuk preset 1940 */
-  function eraKeyFor(a) {
-    var y = parseInt(a && a.start, 10);
-    if (isNaN(y)) return null;
-    if (y < 1950) return "1940";
-    var dec = Math.floor(y / 10) * 10;
-    if (dec > 2020) dec = 2020;
-    return String(dec);
-  }
-  function eraPreset(a, o) {
-    if (!o.incEra) return null;
-    var key = o.era && o.era !== "auto" ? o.era : eraKeyFor(a);
-    var p = key ? ERAS[key] : null;
-    if (!p) return null;
-    /* Varian Keroncong / Pop Lama 1950-an untuk artis Indonesia */
-    var indoVariant = key === "1950" && a.region === "indonesia" && !!p.enIndo;
-    return {
-      key: key, label: p.label, indoVariant: indoVariant,
-      en: indoVariant ? p.enIndo : p.en,
-      id: indoVariant ? (p.idIndo || p.id) : p.id
-    };
-  }
-  function eraText(a, o, en) {
-    var e = eraPreset(a, o);
-    if (!e) return "";
-    var text = en ? e.en : e.id;
-    if (!text) return "";
-    /* Instrumental murni: buang frasa vokal dari deskripsi era agar tidak bertentangan */
-    if (o.vocalLang === "instrumental") {
-      text = text.split(", ").filter(function (part) {
-        return en
-          ? !/\b(vocal|vocals|crooner|crooning|falsetto|choir|singing|rap)\b/i.test(part)
-          : !/\b(vokal|vokalis|falseto|crooner|rap)\b/i.test(part);
-      }).join(", ");
-    }
-    return text;
-  }
 
   function replaceWord(text, from, to) {
     return text.replace(new RegExp("\\b" + from + "\\b", "gi"), function (m) {
@@ -850,8 +778,6 @@
     if (o.format === "suno") {
       var parts = [];
       parts.push(a.genre + (b ? ", blended with a secondary style influence" : ""));
-      var eraEn = eraText(a, o, true);
-      if (eraEn) parts.push(eraEn);
       if (o.incI) {
         parts.push(a.instrumentsEn);
         if (b) parts.push("secondary influence: " + b.instrumentsEn);
@@ -889,8 +815,6 @@
     if (b) L.push(en
       ? "Blend: primary style blended with a secondary influence"
       : "Blend: gaya utama dipadukan dengan pengaruh sekunder");
-    var eraFull = eraText(a, o, en);
-    if (eraFull) L.push((en ? "Recording Style: " : "Gaya Era Rekaman: ") + cap(eraFull) + ".");
     L.push("");
 
     if (o.incI) {
@@ -942,17 +866,6 @@
     var b = els.blend.value ? byId(els.blend.value) : null;
     var prompt = buildPrompt(a, b, o);
     els.output.value = prompt;
-
-    /* Info era terpilih (otomatis atau manual) */
-    var ep = eraPreset(a, o);
-    if (ep) {
-      els.eraHint.hidden = false;
-      els.eraHint.textContent = (o.era === "auto" ? t("eraHintAuto") : t("eraHintManual")) + ep.label +
-        (ep.indoVariant ? t("eraHintIndoVariant") : "");
-    } else {
-      els.eraHint.hidden = true;
-      els.eraHint.textContent = "";
-    }
 
     var len = prompt.length;
     els.charCount.textContent = tf("charCount", { n: len });
@@ -1026,10 +939,6 @@
       row(t("exportInstruments"), cap(en ? a.instrumentsEn : a.instruments) + "."),
       row(t("exportVocals"), cap(vocalDesc(a, d.options.vocalLang, en, d.options.vocalGender)) + "."),
       row(t("exportChords"), a.chords ? a.chords + "." : "-"),
-      row(t("exportEraRec"), (function () {
-        var et = eraText(a, d.options, en);
-        return et ? cap(et) + "." : "-";
-      })()),
       row(t("exportMastering"), cap(en ? (d.preset.en || a.mastering) : (d.preset.id || a.mastering)) + "."),
       row(t("exportTempoMood"), tempoText(a, d.options, en) + " · " + moodText(a, d.options, en)),
       row(t("exportSignature"), (a.tags || []).join(", ")),
@@ -1052,8 +961,8 @@
     toast(tf("toastRandom", { name: pick.name }));
   }
 
-  [els.blend, els.eraStyle, els.format, els.vocalLang, els.extraMood, els.gender, els.tempo,
-   els.incI, els.incV, els.incChords, els.incM, els.incBpm, els.incEra].forEach(function (el) {
+  [els.blend, els.format, els.vocalLang, els.extraMood, els.gender, els.tempo,
+   els.incI, els.incV, els.incChords, els.incM, els.incBpm].forEach(function (el) {
     el.addEventListener("change", generate);
   });
   $("genForm").addEventListener("submit", function (ev) { ev.preventDefault(); });
