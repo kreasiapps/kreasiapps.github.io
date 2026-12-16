@@ -9,7 +9,7 @@
   var els = {
     stats: $("statsBar"), grid: $("artistGrid"), empty: $("emptyState"), count: $("resultCount"),
     cat: $("catSelect"), country: $("countrySelect"), era: $("eraSelect"), sort: $("sortSelect"),
-    resetBtn: $("resetFilterBtn"), randomBtn: $("randomBtn"),
+    resetBtn: $("resetFilterBtn"),
     avatar: $("detailAvatar"), region: $("detailRegion"), title: $("detailTitle"), sub: $("detailSub"),
     desc: $("detailDesc"),
     blend: $("blendSelect"), format: $("formatSelect"), vocalLang: $("vocalLangSelect"), extraMood: $("extraMoodSelect"),
@@ -23,7 +23,6 @@
 
   /* ---------- State ---------- */
   var state = {
-    region: "all",
     selectedId: "slank"
   };
 
@@ -132,15 +131,11 @@
     });
   }
 
-  /* Opsi negara mengikuti tab wilayah aktif; urut jumlah artis terbanyak dulu */
+  /* Opsi negara dari semua artis; urut jumlah artis terbanyak dulu */
   function populateCountries() {
     var keep = els.country.value || "all";
     var counts = {};
     ARTISTS.forEach(function (a) {
-      if (state.region !== "all") {
-        var inRegion = state.region === "indonesia" ? a.region === "indonesia" : a.region !== "indonesia";
-        if (!inRegion) return;
-      }
       counts[a.country] = (counts[a.country] || 0) + 1;
     });
     var countries = Object.keys(counts).sort(function (x, y) {
@@ -190,7 +185,6 @@
 
   function filteredArtists() {
     var list = ARTISTS.filter(function (a) {
-      if (state.region !== "all" && a.region !== state.region) return false;
       if (els.cat.value !== "all" && a.cat !== els.cat.value) return false;
       if (els.country.value !== "all" && a.country !== els.country.value) return false;
       if (!eraMatches(a, els.era.value)) return false;
@@ -259,18 +253,8 @@
     els.country.value = "all";
     els.era.value = "all";
     els.sort.value = "name";
-    setRegion("all");
     populateCountries();
     renderCards();
-  }
-
-  function setRegion(region) {
-    state.region = region;
-    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (tab) {
-      var active = tab.dataset.region === region;
-      tab.classList.toggle("active", active);
-      tab.setAttribute("aria-selected", active ? "true" : "false");
-    });
   }
 
   /* ---------- Detail artis ---------- */
@@ -580,22 +564,16 @@
   }
 
   /* ---------- Event ---------- */
-  document.querySelectorAll(".tab").forEach(function (tab) {
-    tab.addEventListener("click", function () {
-      setRegion(tab.dataset.region);
-      populateCountries();
-      renderCards();
-    });
-  });
   [els.cat, els.country, els.era, els.sort].forEach(function (el) { el.addEventListener("change", renderCards); });
   els.resetBtn.addEventListener("click", resetFilters);
 
-  els.randomBtn.addEventListener("click", function () {
+  /* Acak artis — tombolnya ada di bottom navbar mobile (#randomNavBtn) */
+  function randomArtist() {
     resetFilters();
     var pick = ARTISTS[Math.floor(Math.random() * ARTISTS.length)];
     selectArtist(pick.id, true);
     toast("Artis acak: " + pick.name);
-  });
+  }
 
   [els.blend, els.format, els.vocalLang, els.extraMood, els.gender, els.tempo,
    els.incI, els.incV, els.incChords, els.incM, els.incBpm].forEach(function (el) {
@@ -639,7 +617,7 @@
   var themeNavBtn = document.getElementById("themeNavBtn");
   if (themeNavBtn) themeNavBtn.addEventListener("click", function () { els.themeBtn.click(); });
   var randomNavBtn = document.getElementById("randomNavBtn");
-  if (randomNavBtn) randomNavBtn.addEventListener("click", function () { els.randomBtn.click(); });
+  if (randomNavBtn) randomNavBtn.addEventListener("click", randomArtist);
 
   /* ---------- Init ---------- */
   syncThemeBtn();

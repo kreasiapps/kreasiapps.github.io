@@ -22,10 +22,10 @@ python3 -m http.server 8000
 ## Fitur
 
 - **284 artis/band**: 48 dari Indonesia (Slank, Dewa 19, NOAH, Sheila On 7, Iwan Fals, Denny Caknan, NIKI, Rich Brian, Raim Laode, JKT48, No Na, Burgerkill, dll.) dan 236 dari dunia — termasuk Jepang (YOASOBI, Ado, King Gnu, RADWIMPS, BAND-MAID, AKB48), pionir City Pop Jepang (Tatsuro Yamashita, Mariya Takeuchi, Miki Matsubara, Anri, Taeko Ohnuki, Junko Ohashi, Kingo Hamada, Tomoko Aran, Junko Yagami, Minako Yoshida), Thailand (Bodyslam, MILLI, 4EVE, BUS), Korea (BTS, BLACKPINK, IU, SEVENTEEN, NewJeans, aespa, DAY6, BIGBANG, BABYMONSTER), Eropa (ABBA, John Lennon, Blur, Måneskin, Rammstein), Amerika (Frank Sinatra, Madonna, Whitney Houston, Tupac, Elvis Presley, Bob Dylan, Evanescence), Brasil (Tom Jobim, Astrud Gilberto), serta tambahan artis terlaris dunia seperti The Rolling Stones, Bee Gees, Eagles, Elton John, Mariah Carey, Aerosmith, Barbra Streisand, Phil Collins, Bon Jovi, Def Leppard, dan Deftones
-- **Filter lengkap**: tab wilayah (Semua / Indonesia / Dunia), kategori (Pop, City Pop, Rock, Metal & Punk, Hip Hop & R&B, Dangdut & Koplo, Jazz & Soul, K-Pop, Reggae & Ska, Latin, Skor Film & Klasik, dll.), negara asal (diisi otomatis dari data, dengan jumlah artis per negara dan mengikuti tab wilayah), era mulai, dan urutan tampil — kartu artis juga menampilkan bendera negara asal
+- **Filter lengkap**: kategori (Pop, City Pop, Rock, Metal & Punk, Hip Hop & R&B, Dangdut & Koplo, Jazz & Soul, K-Pop, Reggae & Ska, Latin, Skor Film & Klasik, dll.), negara asal (diisi otomatis dari data, dengan jumlah artis per negara), era mulai, dan urutan tampil — kartu artis juga menampilkan bendera negara asal
 - **Kartu artis**: warna kartu (aksen border atas, tint background, dan lingkaran inisial) mengikuti warna dominan bendera negara asal; di mobile kartu tampil 2 kolom
 - **Tema terang/gelap**: tombol di header menerapkan class `dark` pada `<html>`, tersimpan di `localStorage`, dan saat pertama kali mengikuti `prefers-color-scheme` sistem (diterapkan sebelum render agar tidak berkedip)
-- **Layout simple modern & mobile-friendly**: mobile-first satu kolom dengan bottom navbar (Artis/Prompt/Acak/Tema) di layar kecil, kartu artis 2 kolom, target sentuh minimal 44px, dan di desktop dua kolom dengan panel daftar artis sticky yang bisa di-scroll sendiri
+- **Layout simple modern & mobile-friendly**: mobile-first satu kolom dengan bottom navbar (Artis/Prompt/Acak/Tema) di layar kecil, kartu artis 2 kolom, target sentuh minimal 44px, dan panel prompt selalu tampil di bawah panel artis di semua ukuran layar (seperti tampilan mobile)
 - **Panel detail artis**: genre, era aktif, dan deskripsi singkat artis terpilih; rincian alat musik/vokal/chord dasar/mastering tersedia pada hasil export `.txt`
 - **Blend dua artis**: padukan gaya artis utama dengan pengaruh sekunder artis lain
 - **3 format prompt**:
@@ -39,7 +39,7 @@ python3 -m http.server 8000
 - **Toggle bagian prompt**: alat musik / vokal / chord dasar / mastering / tempo bisa diaktifkan-dimatiikan
 - **Salin & export**: tombol *Salin Prompt* dan unduh `.txt` (prompt + rincian gaya)
 - **Acak artis** untuk inspirasi spontan
-- **Kotak saran artis**: pengunjung bisa mengirim saran nama artis/band lewat WhatsApp (terbuka di wa.me dengan pesan terisi otomatis)
+- **Kotak saran artis**: pengunjung bisa mengirim saran nama artis/band lewat WhatsApp (terbuka di wa.me dengan pesan terisi otomatis); kotak ini tampil sebagai panel tersendiri di bagian bawah, di bawah panel hasil prompt
 
 ## Struktur file
 

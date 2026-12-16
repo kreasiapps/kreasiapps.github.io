@@ -27,9 +27,6 @@
     <span>Prompt Style Generator</span>
   </a>
   <div class="topbar-actions">
-    <button type="button" class="icon-btn" id="randomBtn" aria-label="Acak artis" title="Acak artis">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
     <button type="button" class="icon-btn" id="themeBtn" aria-label="Beralih ke mode gelap" aria-pressed="false" title="Mode gelap">
       <span class="i-sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
       <span class="i-moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -46,24 +43,15 @@
       lalu generate prompt style berisi <strong>alat musik</strong>, <strong>vokalis</strong>, <strong>chord dasar</strong>, dan
       <strong>mastering audio</strong> yang khas. Prompt bisa langsung <strong>disalin</strong> atau <strong>di-export</strong> ke file.
     </p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="#generator">Buat Prompt ↓</a>
-    </div>
     <ul class="stats" id="statsBar" aria-label="Statistik artis"></ul>
   </div>
 </section>
 
 <main class="layout" id="generator">
-  <!-- KOLOM KIRI: PILIH ARTIS -->
+  <!-- PILIH ARTIS (panel atas) -->
   <section class="panel" id="artistPanel" aria-labelledby="pilihArtisTitle">
     <div class="panel-head">
       <h2 id="pilihArtisTitle">1 · Pilih Artis / Band</h2>
-    </div>
-
-    <div class="region-tabs" role="tablist" aria-label="Wilayah artis">
-      <button type="button" class="tab active" data-region="all" role="tab" aria-selected="true">Semua</button>
-      <button type="button" class="tab" data-region="indonesia" role="tab" aria-selected="false">Indonesia</button>
-      <button type="button" class="tab" data-region="dunia" role="tab" aria-selected="false">Dunia</button>
     </div>
 
     <div class="filters">
@@ -106,34 +94,15 @@
       <p>Coba ubah filter kategori / negara / era di atas.</p>
       <button type="button" class="btn btn-ghost" id="resetFilterBtn">Reset filter</button>
     </div>
-
-    <div class="suggest-box">
-      <h3>Punya saran artis?</h3>
-      <p class="hint">Artis favoritmu belum ada di daftar? Tulis namanya di bawah — saranmu akan terkirim ke WhatsApp <strong>088224553181</strong>.</p>
-      <form id="suggestForm" class="suggest-form">
-        <label class="field">
-          <span>Nama artis / band</span>
-          <input type="text" id="suggestionName" placeholder="cth: Nama artis atau band" required autocomplete="off">
-        </label>
-        <label class="field">
-          <span>Catatan (opsional)</span>
-          <input type="text" id="suggestionNote" placeholder="cth: genre / negara asalnya" autocomplete="off">
-        </label>
-        <button type="submit" class="btn btn-whatsapp">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Kirim via WhatsApp
-        </button>
-      </form>
-    </div>
     </div>
   </section>
 
-  <!-- KOLOM KANAN: DETAIL + GENERATE -->
+  <!-- DETAIL + GENERATE: di bawah panel artis, seperti tampilan mobile -->
   <section class="panel detail" id="promptPanel" aria-labelledby="detailTitle">
     <div class="detail-head">
       <div class="avatar avatar-lg" id="detailAvatar">—</div>
       <div class="detail-title">
-        <p class="eyebrow" id="detailRegion">Pilih artis di sebelah kiri</p>
+        <p class="eyebrow" id="detailRegion">Pilih artis di panel atas</p>
         <h2 id="detailTitle">Belum ada artis terpilih</h2>
         <p class="detail-sub" id="detailSub"></p>
       </div>
@@ -231,6 +200,28 @@
     </div>
     <p class="hint">Tempel prompt ke Suno, Udio, atau generator musik AI lain. Format “Singkat EN” paling cocok untuk kolom <em>Style</em> Suno (di bawah 500 karakter).</p>
     <button type="button" class="btn btn-ghost btn-back-card" id="backToCardBtn">↑ Kembali ke Kartu Artis Terpilih</button>
+  </section>
+
+  <!-- SARAN ARTIS: di bawah hasil prompt -->
+  <section class="panel suggest-panel" id="suggestPanel" aria-labelledby="saranTitle">
+    <div class="suggest-box">
+      <h3 id="saranTitle">Punya saran artis?</h3>
+      <p class="hint">Artis favoritmu belum ada di daftar? Tulis namanya di bawah — saranmu akan terkirim ke WhatsApp <strong>088224553181</strong>.</p>
+      <form id="suggestForm" class="suggest-form">
+        <label class="field">
+          <span>Nama artis / band</span>
+          <input type="text" id="suggestionName" placeholder="cth: Nama artis atau band" required autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Catatan (opsional)</span>
+          <input type="text" id="suggestionNote" placeholder="cth: genre / negara asalnya" autocomplete="off">
+        </label>
+        <button type="submit" class="btn btn-whatsapp">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Kirim via WhatsApp
+        </button>
+      </form>
+    </div>
   </section>
 </main>
 

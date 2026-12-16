@@ -92,7 +92,6 @@ button { cursor: pointer; }
 .hero-inner { max-width: 1120px; margin: 0 auto; padding: 28px 16px 22px; }
 .hero h1 { margin: 0 0 10px; font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.15; letter-spacing: -.01em; }
 .lede { max-width: 720px; margin: 0 0 18px; font-size: 1.02rem; color: var(--muted); }
-.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 .stats { list-style: none; display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 0; padding: 0; }
 .stats li {
   background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px;
@@ -125,20 +124,10 @@ button { cursor: pointer; }
 }
 .panel h2 { margin: 0 0 14px; font-size: 1.25rem; }
 .panel-head h2 { margin-bottom: 0; }
-#artistPanel, #promptPanel { scroll-margin-top: 76px; }
+#artistPanel, #promptPanel, #suggestPanel { scroll-margin-top: 76px; }
 
-/* ---------- Tabs & filters ---------- */
-.region-tabs { display: flex; flex: none; gap: 8px; margin: 16px 0 14px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-.region-tabs::-webkit-scrollbar { display: none; }
-.tab {
-  flex: 0 0 auto; min-height: 44px; padding: 10px 16px; border-radius: 999px;
-  background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
-  font-weight: 600; display: inline-flex; align-items: center;
-}
-.tab:hover { color: var(--text); border-color: var(--accent); }
-.tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-.filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+/* ---------- Filters ---------- */
+.filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 16px; }
 .field {
   display: flex; flex-direction: column; gap: 6px; min-width: 0;
   font-size: .88rem; color: var(--text); font-weight: 600;
@@ -191,6 +180,8 @@ button { cursor: pointer; }
 .empty-state strong { color: var(--text); }
 
 .suggest-box { margin-top: 22px; border-top: 1px solid var(--border-soft); padding-top: 18px; }
+/* Kotak saran kini menjadi panel tersendiri di bawah panel prompt */
+.suggest-panel .suggest-box { margin-top: 0; border-top: none; padding-top: 0; max-width: 720px; }
 .suggest-box h3 { margin: 0 0 4px; font-size: 1.05rem; }
 .suggest-form { display: grid; gap: 12px; margin-top: 12px; min-width: 0; }
 .btn-whatsapp { background: #1d9d57; border-color: #157a43; color: #fff; justify-self: start; }
@@ -281,21 +272,7 @@ button { cursor: pointer; }
   .form-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* ---------- >=960px: dua kolom, panel artis sticky dengan area scroll sendiri ---------- */
-@media (min-width: 960px) {
-  .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); }
-  #artistPanel {
-    position: sticky; top: 76px;
-    display: flex; flex-direction: column;
-    max-height: calc(100dvh - 92px);
-  }
-  #artistPanel > :not(.grid-pane) { flex: none; }
-  .grid-pane {
-    flex: 1 1 auto; min-height: 0; overflow-y: auto;
-    overscroll-behavior: contain; padding-right: 4px;
-  }
-  .artist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+/* Layout satu kolom di semua ukuran: panel artis di atas, panel prompt di bawahnya (seperti tampilan mobile) — tidak ada breakpoint dua kolom lagi */
 
 /* ---------- <720px: bottom navbar + tombol full-width + toast di atas navbar ---------- */
 @media (max-width: 719px) {
@@ -318,7 +295,6 @@ button { cursor: pointer; }
   .bnav-item:active { color: var(--accent-strong); background: var(--accent-soft); }
   .footer { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
   .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
-  .hero-actions .btn { flex: 1 1 100%; min-height: 52px; }
   .actions .btn-primary { flex: 1 1 100%; min-height: 52px; }
   .actions .btn { min-height: 48px; }
   .suggest-form .btn { width: 100%; justify-self: stretch; min-height: 52px; }
