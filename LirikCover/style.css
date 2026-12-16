@@ -155,36 +155,39 @@ button { cursor: pointer; }
 .result-count { color: var(--muted); font-size: .9rem; margin: 14px 0 10px; }
 .grid-pane { min-width: 0; }
 
-/* ---------- Artist cards (2 kolom di mobile; warna dari bendera negara via --flag) ---------- */
-.artist-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+/* ---------- Artist list (satu kolom penuh; warna dari bendera negara via --flag) ---------- */
+.artist-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .card {
   position: relative; text-align: left; width: 100%;
   background: var(--panel-2);
   background: color-mix(in srgb, var(--flag, #5b7c99) 12%, var(--panel-2));
-  border: 1px solid var(--border); border-top: 3px solid var(--flag, var(--border));
-  border-radius: 18px; padding: 12px 10px 32px; color: var(--text);
+  border: 1px solid var(--border); border-left: 4px solid var(--flag, var(--border));
+  border-radius: 14px; padding: 10px 44px 10px 12px; color: var(--text);
   transition: border-color .15s, background .15s;
 }
-.card:hover { border-color: var(--accent); border-top-color: var(--flag, var(--accent)); }
+.card:hover { border-color: var(--accent); border-left-color: var(--flag, var(--accent)); }
 .card.selected {
-  border-color: var(--accent); border-top-color: var(--flag, var(--accent));
+  border-color: var(--accent); border-left-color: var(--flag, var(--accent));
   background: var(--accent-soft);
   background: color-mix(in srgb, var(--flag, #5b7c99) 24%, var(--panel-2));
   box-shadow: inset 0 0 0 1px var(--accent);
 }
-.card-top { display: flex; align-items: flex-start; gap: 8px; }
+.card-top { display: flex; align-items: center; gap: 10px; }
 .card-top > div { min-width: 0; }
 .avatar {
-  flex: none; width: 34px; height: 34px; border-radius: 50%;
+  flex: none; width: 38px; height: 38px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  font-weight: 800; font-size: .8rem; color: #fff; letter-spacing: .02em;
+  font-weight: 800; font-size: .82rem; color: #fff; letter-spacing: .02em;
 }
 .avatar-lg { width: 60px; height: 60px; font-size: 1.25rem; }
-.card h3 { margin: 2px 0; font-size: .9rem; line-height: 1.25; overflow-wrap: break-word; }
-.card .origin { margin: 0; color: var(--muted); font-size: .72rem; }
-.card .card-genre { margin: 10px 0 4px; font-size: .76rem; color: var(--text); }
-.card .card-era { margin: 0; font-size: .7rem; color: var(--muted); }
-.region-badge { position: absolute; bottom: 8px; right: 10px; font-size: 1rem; line-height: 1; }
+.card h3 { margin: 0 0 1px; font-size: .95rem; line-height: 1.25; overflow-wrap: break-word; }
+.card .origin { margin: 0; color: var(--muted); font-size: .78rem; }
+.card .card-genre { margin: 6px 0 0 48px; font-size: .8rem; color: var(--text); }
+.card .card-era { margin: 1px 0 0 48px; font-size: .74rem; color: var(--muted); }
+.region-badge {
+  position: absolute; top: 50%; right: 12px; transform: translateY(-50%);
+  font-size: 1.15rem; line-height: 1;
+}
 
 .empty-state {
   text-align: center; color: var(--muted); border: 1px dashed var(--border);
@@ -272,15 +275,15 @@ button { cursor: pointer; }
   .layout { padding: 24px; gap: 20px; }
   .panel { padding: 24px; }
   .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .artist-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-  .card { padding: 16px 14px 36px; }
-  .card-top { gap: 10px; }
-  .avatar { width: 44px; height: 44px; font-size: .95rem; }
-  .card h3 { font-size: 1.02rem; }
+  .artist-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .card { padding: 11px 48px 11px 14px; }
+  .card-top { gap: 12px; }
+  .card .avatar { width: 42px; height: 42px; font-size: .92rem; }
+  .card h3 { font-size: 1rem; }
   .card .origin { font-size: .82rem; }
-  .card .card-genre { font-size: .85rem; }
-  .card .card-era { font-size: .8rem; }
-  .region-badge { font-size: 1.2rem; bottom: 10px; right: 12px; }
+  .card .card-genre { margin-left: 54px; font-size: .84rem; }
+  .card .card-era { margin-left: 54px; font-size: .78rem; }
+  .region-badge { font-size: 1.25rem; top: 50%; right: 14px; }
   .form-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .form-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

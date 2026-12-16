@@ -26,7 +26,7 @@ python3 -m http.server 8000
 - **Kartu artis**: warna kartu (aksen border atas, tint background, dan lingkaran inisial) mengikuti warna dominan bendera negara asal; di mobile kartu tampil 2 kolom
 - **Tema terang/gelap**: tombol di header menerapkan class `dark` pada `<html>`, tersimpan di `localStorage`, dan saat pertama kali mengikuti `prefers-color-scheme` sistem (diterapkan sebelum render agar tidak berkedip)
 - **Bahasa aplikasi (ID / EN)**: pilihan ikon bendera 🇮🇩 / 🇬🇧 di header untuk mengganti seluruh antarmuka (label, opsi, tombol, toast, hasil export) antara Bahasa Indonesia dan English; pilihan tersimpan di `localStorage` (`prompt-lang`)
-- **Layout simple modern & mobile-friendly**: mobile-first satu kolom dengan bottom navbar (Artis/Prompt/Acak/Tema) di layar kecil, kartu artis 2 kolom, target sentuh minimal 44px, dan panel prompt selalu tampil di bawah panel artis di semua ukuran layar (seperti tampilan mobile)
+- **Layout simple modern & mobile-friendly**: mobile-first satu kolom dengan bottom navbar (Artis/Prompt/Acak/Tema) di layar kecil, daftar artis satu kolom penuh (baris rapi dengan avatar, bendera, genre, era), target sentuh minimal 44px, dan panel prompt selalu tampil di bawah panel artis di semua ukuran layar (seperti tampilan mobile)
 - **Panel detail artis**: genre, era aktif, dan deskripsi singkat artis terpilih; rincian alat musik/vokal/chord dasar/mastering tersedia pada hasil export `.txt`
 - **Blend dua artis**: padukan gaya artis utama dengan pengaruh sekunder artis lain
 - **3 format prompt**:
