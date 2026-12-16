@@ -1,0 +1,71 @@
+# Prompt Style Generator 🎸
+
+Aplikasi web statis untuk men-generate **prompt style musik** berdasarkan artis/band yang dipilih —
+dari **Indonesia** dan **dunia**. Setiap prompt berisi:
+
+1. **Jenis & gaya alat musik** — instrumen yang khas dari gaya artis tersebut
+2. **Jenis & gaya vokalis** — karakter suara, teknik, dan cara bernyanyi
+3. **Chord dasar** — progresi chord dasar yang umum digunakan sesuai gaya artis tersebut
+4. **Jenis & gaya mastering audio** — preset mastering (modern, vintage analog, lo-fi tape, loud metal/rock, dance/club, cinematic, audiophile, raw live) lengkap dengan target LUFS
+
+Prompt yang dihasilkan bisa **disalin** ke clipboard dan **di-export** ke file `.txt`.
+
+## Cara menjalankan
+
+Tidak perlu instalasi / build. Cukup buka `index.html` di browser, atau jalankan server lokal:
+
+```bash
+python3 -m http.server 8000
+# lalu buka http://localhost:8000
+```
+
+## Fitur
+
+- **284 artis/band**: 48 dari Indonesia (Slank, Dewa 19, NOAH, Sheila On 7, Iwan Fals, Denny Caknan, NIKI, Rich Brian, Raim Laode, JKT48, No Na, Burgerkill, dll.) dan 236 dari dunia — termasuk Jepang (YOASOBI, Ado, King Gnu, RADWIMPS, BAND-MAID, AKB48), pionir City Pop Jepang (Tatsuro Yamashita, Mariya Takeuchi, Miki Matsubara, Anri, Taeko Ohnuki, Junko Ohashi, Kingo Hamada, Tomoko Aran, Junko Yagami, Minako Yoshida), Thailand (Bodyslam, MILLI, 4EVE, BUS), Korea (BTS, BLACKPINK, IU, SEVENTEEN, NewJeans, aespa, DAY6, BIGBANG, BABYMONSTER), Eropa (ABBA, John Lennon, Blur, Måneskin, Rammstein), Amerika (Frank Sinatra, Madonna, Whitney Houston, Tupac, Elvis Presley, Bob Dylan, Evanescence), Brasil (Tom Jobim, Astrud Gilberto), serta tambahan artis terlaris dunia seperti The Rolling Stones, Bee Gees, Eagles, Elton John, Mariah Carey, Aerosmith, Barbra Streisand, Phil Collins, Bon Jovi, Def Leppard, dan Deftones
+- **Filter lengkap**: kategori (Pop, City Pop, Rock, Metal & Punk, Hip Hop & R&B, Dangdut & Koplo, Jazz & Soul, K-Pop, Reggae & Ska, Latin, Skor Film & Klasik, dll.), negara asal (diisi otomatis dari data, dengan jumlah artis per negara), era mulai, dan urutan tampil — kartu artis juga menampilkan bendera negara asal
+- **Kartu artis**: warna kartu (aksen border atas, tint background, dan lingkaran inisial) mengikuti warna dominan bendera negara asal; di mobile kartu tampil 2 kolom
+- **Tema terang/gelap**: tombol di header menerapkan class `dark` pada `<html>`, tersimpan di `localStorage`, dan saat pertama kali mengikuti `prefers-color-scheme` sistem (diterapkan sebelum render agar tidak berkedip)
+- **Layout simple modern & mobile-friendly**: mobile-first satu kolom dengan bottom navbar (Artis/Prompt/Acak/Tema) di layar kecil, kartu artis 2 kolom, target sentuh minimal 44px, dan panel prompt selalu tampil di bawah panel artis di semua ukuran layar (seperti tampilan mobile)
+- **Panel detail artis**: genre, era aktif, dan deskripsi singkat artis terpilih; rincian alat musik/vokal/chord dasar/mastering tersedia pada hasil export `.txt`
+- **Blend dua artis**: padukan gaya artis utama dengan pengaruh sekunder artis lain
+- **3 format prompt**:
+  - *Singkat EN* — satu paragraf ringkas Bahasa Inggris untuk kolom Style di Suno/Udio (dengan peringatan jika >500 karakter)
+  - *Lengkap EN* — prompt detail terstruktur Bahasa Inggris
+  - *Lengkap ID* — prompt detail terstruktur Bahasa Indonesia
+- **Opsi vokal**: sesuai artis, Bahasa Indonesia, Bahasa Inggris, atau instrumental murni
+- **Gender penyanyi**: sesuai artis, wanita, pria, duet pria–wanita, atau grup campuran (wanita/pria menimpa gender artis beserta jenis suaranya bila berlawanan)
+- **Tempo**: sesuai artis, atau kategori absolut Lambat (70–90), Sedang (90–115), Cepat (116–140), Sangat cepat (141–180 BPM)
+- **Mood tambahan**: enerjik, melankolis, ceria, intim/akustik, gelap sinematik, epik
+- **Era / dekade rekaman**: otomatis mengikuti tahun mulai artis, atau pilih manual — Sebelum 1950-an (vintage jazz/crooner), 1950-an (doo-wop/rock & roll/keroncong), 1960-an (Motown/psychedelic), 1970-an (disco/funk analog), 1980-an (city pop/synth-pop), 1990-an, 2000-an, 2010-an, 2020-an. Artis Indonesia era 1950-an otomatis memakai varian **Keroncong / Pop Lama 50-an**. Karakter era masuk ke ketiga format prompt dan export `.txt`, serta dibersihkan dari frasa vokal saat mode instrumental
+- **Toggle bagian prompt**: alat musik / vokal / chord dasar / mastering / tempo / era rekaman bisa diaktifkan-dimatiikan
+- **Salin & export**: tombol *Salin Prompt* dan unduh `.txt` (prompt + rincian gaya)
+- **Acak artis** untuk inspirasi spontan
+- **Kotak saran artis**: pengunjung bisa mengirim saran nama artis/band lewat WhatsApp (terbuka di wa.me dengan pesan terisi otomatis); kotak ini tampil sebagai panel tersendiri di bagian bawah, di bawah panel hasil prompt
+
+## Struktur file
+
+| File | Isi |
+|---|---|
+| `index.html` | Struktur halaman aplikasi |
+| `style.css` | Tampilan simple modern terang/gelap (CSS variables, tanpa dependensi eksternal) |
+| `data.js` | Database artis (`window.ARTISTS`) + preset mastering (`window.MASTERING_PRESETS`) + preset era/dekade rekaman (`window.ERA_PRESETS`) |
+| `app.js` | Logika filter, pilihan artis, generator prompt, salin & export |
+
+## Menambah artis baru
+
+Edit `data.js`, tambahkan satu objek ke array `window.ARTISTS` dengan field:
+
+```js
+{ id:"kodalokal", name:"Nama Artis", region:"indonesia", country:"Indonesia", city:"Kota",
+  genre:"Genre utama", cat:"Pop", start:2000, era:"2000–sekarang", bpm:"90–120 BPM",
+  chords:"Am – F – C – G", // progresi chord dasar yang umum digunakan sesuai gaya artis
+  instruments:"... (Bahasa Indonesia)", instrumentsEn:"... (English)",
+  vocal:"... (Bahasa Indonesia)", vocalEn:"... (English)",
+  mastering:"modern", // kunci preset: modern | vintageWarm | audiophile | lofiTape | loudImpact | cinematic | danceClub | rawLive
+  mood:"... (Bahasa Indonesia)", moodEn:"... (English)",
+  desc:"Satu kalimat deskripsi.", tags:["kata","kunci"] }
+```
+
+Artis baru akan otomatis muncul di daftar, filter, dan pilihan blend.
+
+> Catatan: deskripsi gaya bersifat inspirasi umum berdasarkan ciri khas yang dikenal luas dari masing-masing artis — bukan tiruan persis karya tertentu. Tetap hormati hak cipta karya asli.

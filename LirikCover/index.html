@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f6f4">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121110">
+<title>Prompt Style Generator — Artis &amp; Band Indonesia &amp; Dunia</title>
+<meta name="description" content="Generate prompt style musik (alat musik, vokal, mastering audio) berdasarkan artis atau band dari Indonesia dan dunia. Bisa disalin dan di-export.">
+<script>
+/* Terapkan tema sebelum render pertama (hindari kedip): tersimpan di localStorage, selain itu ikuti sistem */
+(function () {
+  try {
+    var t = localStorage.getItem("prompt-theme");
+    if (t === "dark" || (t !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+      document.documentElement.classList.add("dark");
+    }
+  } catch (e) { /* localStorage tidak tersedia — pakai terang default */ }
+})();
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="Prompt Style Generator — ke atas">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v11.5a2.5 2.5 0 1 1-2-2.24V7L9 8.6V18z" fill="currentColor"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/></svg>
+    <span>Prompt Style Generator</span>
+  </a>
+  <div class="topbar-actions">
+    <button type="button" class="icon-btn" id="themeBtn" aria-label="Beralih ke mode gelap" aria-pressed="false" title="Mode gelap">
+      <span class="i-sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+      <span class="i-moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="hero-inner">
+    <p class="eyebrow">Studio Prompt Musik AI</p>
+    <h1>Prompt Style Generator</h1>
+    <p class="lede">
+      Pilih artis atau band favoritmu — dari <strong>Indonesia</strong> sampai <strong>dunia</strong> —
+      lalu generate prompt style berisi <strong>alat musik</strong>, <strong>vokalis</strong>, <strong>chord dasar</strong>, dan
+      <strong>mastering audio</strong> yang khas. Prompt bisa langsung <strong>disalin</strong> atau <strong>di-export</strong> ke file.
+    </p>
+    <ul class="stats" id="statsBar" aria-label="Statistik artis"></ul>
+  </div>
+</section>
+
+<main class="layout" id="generator">
+  <!-- PILIH ARTIS (panel atas) -->
+  <section class="panel" id="artistPanel" aria-labelledby="pilihArtisTitle">
+    <div class="panel-head">
+      <h2 id="pilihArtisTitle">1 · Pilih Artis / Band</h2>
+    </div>
+
+    <div class="filters">
+      <label class="field">
+        <span>Kategori</span>
+        <select id="catSelect"><option value="all">Semua kategori</option></select>
+      </label>
+      <label class="field">
+        <span>Negara</span>
+        <select id="countrySelect"><option value="all">Semua negara</option></select>
+      </label>
+      <label class="field">
+        <span>Era mulai</span>
+        <select id="eraSelect">
+          <option value="all">Semua era</option>
+          <option value="classic">Sebelum 1970</option>
+          <option value="1970">1970-an</option>
+          <option value="1980">1980-an</option>
+          <option value="1990">1990-an</option>
+          <option value="2000">2000-an</option>
+          <option value="2010">2010-an ke atas</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Urutkan</span>
+        <select id="sortSelect">
+          <option value="name">Nama A–Z</option>
+          <option value="oldest">Era terlama</option>
+          <option value="newest">Era terbaru</option>
+          <option value="region">Indonesia dulu</option>
+        </select>
+      </label>
+    </div>
+
+    <p class="result-count" id="resultCount" role="status"></p>
+    <div class="grid-pane">
+    <div class="artist-grid" id="artistGrid"></div>
+    <div class="empty-state" id="emptyState" hidden>
+      <p><strong>Tidak ada artis yang cocok.</strong></p>
+      <p>Coba ubah filter kategori / negara / era di atas.</p>
+      <button type="button" class="btn btn-ghost" id="resetFilterBtn">Reset filter</button>
+    </div>
+    </div>
+  </section>
+
+  <!-- DETAIL + GENERATE: di bawah panel artis, seperti tampilan mobile -->
+  <section class="panel detail" id="promptPanel" aria-labelledby="detailTitle">
+    <div class="detail-head">
+      <div class="avatar avatar-lg" id="detailAvatar">—</div>
+      <div class="detail-title">
+        <p class="eyebrow" id="detailRegion">Pilih artis di panel atas</p>
+        <h2 id="detailTitle">Belum ada artis terpilih</h2>
+        <p class="detail-sub" id="detailSub"></p>
+      </div>
+    </div>
+
+    <p class="desc" id="detailDesc"></p>
+
+    <form id="genForm" class="gen-form">
+      <h3 class="form-title">2 · Atur Prompt</h3>
+
+      <div class="form-row two">
+        <label class="field grow">
+          <span>Blend dengan artis lain (opsional, pengaruh sekunder)</span>
+          <select id="blendSelect"><option value="">Tanpa blend — satu artis saja</option></select>
+        </label>
+
+        <label class="field grow">
+          <span>Era / dekade rekaman (karakter produksi)</span>
+          <select id="eraStyleSelect">
+            <option value="auto" selected>Otomatis — sesuai era artis</option>
+            <option value="1940">Sebelum 1950-an — Vintage Jazz / Crooner</option>
+            <option value="1950">1950-an — Doo-Wop / Rock &amp; Roll / Keroncong</option>
+            <option value="1960">1960-an — Motown / British Invasion / Psychedelic</option>
+            <option value="1970">1970-an — Disco / Classic Rock / Funk Analog</option>
+            <option value="1980">1980-an — City Pop / Synth-Pop / New Wave</option>
+            <option value="1990">1990-an — Grunge / Britpop / R&amp;B 90-an</option>
+            <option value="2000">2000-an — Pop Punk / Nu-Metal / R&amp;B Digital</option>
+            <option value="2010">2010-an — EDM / Indie Pop / Era Streaming</option>
+            <option value="2020">2020-an — Hyperpop / Bedroom Pop / Retro Modern</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint" id="eraHint" hidden></p>
+
+      <div class="form-row">
+        <label class="field grow">
+          <span>Format prompt</span>
+          <select id="formatSelect">
+            <option value="suno" selected>Singkat EN — Suno/Udio</option>
+            <option value="lengkap-en">Lengkap EN</option>
+            <option value="lengkap-id">Lengkap ID</option>
+          </select>
+        </label>
+        <label class="field grow">
+          <span>Bahasa vokal</span>
+          <select id="vocalLangSelect">
+            <option value="auto" selected>Sesuai artis</option>
+            <option value="indonesia">Bahasa Indonesia</option>
+            <option value="inggris">Bahasa Inggris</option>
+            <option value="instrumental">Instrumental (tanpa vokal)</option>
+          </select>
+        </label>
+        <label class="field grow">
+          <span>Mood tambahan (opsional)</span>
+          <select id="extraMoodSelect">
+            <option value="" selected>Tanpa tambahan</option>
+            <option value="enerjik">Lebih enerjik</option>
+            <option value="melankolis">Lebih melankolis</option>
+            <option value="ceria">Lebih ceria</option>
+            <option value="intim">Intim / akustik</option>
+            <option value="gelap">Gelap sinematik</option>
+            <option value="epik">Epik megah</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="form-row two">
+        <label class="field grow">
+          <span>Gender penyanyi</span>
+          <select id="vocalGenderSelect">
+            <option value="auto" selected>Sesuai ciri khas artis</option>
+            <option value="wanita">Penyanyi wanita</option>
+            <option value="pria">Penyanyi pria</option>
+            <option value="duet">Duet pria &amp; wanita</option>
+            <option value="grup">Grup campuran</option>
+          </select>
+        </label>
+        <label class="field grow">
+          <span>Tempo</span>
+          <select id="tempoSelect">
+            <option value="auto" selected>Sesuai artis (rentang BPM artis)</option>
+            <option value="lambat">Lambat — 70–90 BPM</option>
+            <option value="sedang">Sedang — 90–115 BPM</option>
+            <option value="cepat">Cepat — 116–140 BPM</option>
+            <option value="sangat-cepat">Sangat cepat — 141–180 BPM</option>
+          </select>
+        </label>
+      </div>
+
+      <fieldset class="toggles">
+        <legend>Sertakan dalam prompt</legend>
+        <label><input type="checkbox" id="incInstruments" checked> Alat musik</label>
+        <label><input type="checkbox" id="incVocal" checked> Vokal</label>
+        <label><input type="checkbox" id="incChords" checked> Chord dasar</label>
+        <label><input type="checkbox" id="incMastering" checked> Mastering audio</label>
+        <label><input type="checkbox" id="incBpm" checked> Tempo (BPM)</label>
+        <label><input type="checkbox" id="incEra" checked> Era rekaman</label>
+      </fieldset>
+      <p class="hint" id="toggleHint" hidden>Minimal satu bagian (alat musik / vokal / chord dasar / mastering) harus aktif.</p>
+    </form>
+
+    <div class="output-head">
+      <h3>3 · Hasil Prompt</h3>
+      <span class="char-count" id="charCount"></span>
+      <span class="warn-badge" id="lenWarn" hidden></span>
+    </div>
+    <textarea id="promptOutput" rows="9" readonly aria-label="Hasil prompt style" spellcheck="false"></textarea>
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="copyBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        Salin Prompt
+      </button>
+      <button type="button" class="btn" id="exportTxtBtn">Unduh .txt</button>
+    </div>
+    <p class="hint">Tempel prompt ke Suno, Udio, atau generator musik AI lain. Format “Singkat EN” paling cocok untuk kolom <em>Style</em> Suno (di bawah 500 karakter).</p>
+    <button type="button" class="btn btn-ghost btn-back-card" id="backToCardBtn">↑ Kembali ke Kartu Artis Terpilih</button>
+  </section>
+
+  <!-- SARAN ARTIS: di bawah hasil prompt -->
+  <section class="panel suggest-panel" id="suggestPanel" aria-labelledby="saranTitle">
+    <div class="suggest-box">
+      <h3 id="saranTitle">Punya saran artis?</h3>
+      <p class="hint">Artis favoritmu belum ada di daftar? Tulis namanya di bawah — saranmu akan terkirim ke WhatsApp <strong>088224553181</strong>.</p>
+      <form id="suggestForm" class="suggest-form">
+        <label class="field">
+          <span>Nama artis / band</span>
+          <input type="text" id="suggestionName" placeholder="cth: Nama artis atau band" required autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Catatan (opsional)</span>
+          <input type="text" id="suggestionNote" placeholder="cth: genre / negara asalnya" autocomplete="off">
+        </label>
+        <button type="submit" class="btn btn-whatsapp">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Kirim via WhatsApp
+        </button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav" aria-label="Navigasi utama">
+  <a class="bnav-item" href="#artistPanel">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    <span>Artis</span>
+  </a>
+  <a class="bnav-item" href="#promptPanel">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" fill="currentColor"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="currentColor"/></svg>
+    <span>Prompt</span>
+  </a>
+  <button type="button" class="bnav-item" id="randomNavBtn" aria-label="Acak artis">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></svg>
+    <span>Acak</span>
+  </button>
+  <button type="button" class="bnav-item" id="themeNavBtn" aria-label="Ganti tema terang atau gelap">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+    <span>Tema</span>
+  </button>
+</nav>
+
+<footer class="footer">
+  <p>By Budijoi © 2026</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

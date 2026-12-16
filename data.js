@@ -25,6 +25,16 @@ window.DEFAULT_REPOS = [
     "id": "repo-mxfa0afc"
   },
   {
+    "title": "Lirik Cover",
+    "url": "https://kreasiapps.github.io/LirikCover",
+    "description": "Prompt Style Generator — prompt gaya musik dari 284 artis Indonesia & dunia",
+    "language": "JavaScript",
+    "tags": [],
+    "featured": false,
+    "visible": true,
+    "id": "repo-lirikcover"
+  },
+  {
     "title": "Narasi Kreasi",
     "url": "https://kreasiapps.github.io/NarasiKreasi",
     "description": "Membantu Membuat Narasi",
