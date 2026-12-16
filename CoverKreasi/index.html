@@ -154,6 +154,29 @@
         </label>
       </div>
 
+      <div class="form-row two">
+        <label class="field grow">
+          <span>Gender penyanyi</span>
+          <select id="vocalGenderSelect">
+            <option value="auto" selected>Sesuai ciri khas artis</option>
+            <option value="wanita">Penyanyi wanita</option>
+            <option value="pria">Penyanyi pria</option>
+            <option value="duet">Duet pria &amp; wanita</option>
+            <option value="grup">Grup campuran</option>
+          </select>
+        </label>
+        <label class="field grow">
+          <span>Tempo</span>
+          <select id="tempoSelect">
+            <option value="auto" selected>Sesuai artis (rentang BPM artis)</option>
+            <option value="lambat">Lambat — 70–90 BPM</option>
+            <option value="sedang">Sedang — 90–115 BPM</option>
+            <option value="cepat">Cepat — 116–140 BPM</option>
+            <option value="sangat-cepat">Sangat cepat — 141–180 BPM</option>
+          </select>
+        </label>
+      </div>
+
       <fieldset class="toggles">
         <legend>Sertakan dalam prompt</legend>
         <label><input type="checkbox" id="incInstruments" checked> Alat musik</label>

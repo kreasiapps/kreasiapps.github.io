@@ -13,6 +13,7 @@
     avatar: $("detailAvatar"), region: $("detailRegion"), title: $("detailTitle"), sub: $("detailSub"),
     desc: $("detailDesc"),
     blend: $("blendSelect"), format: $("formatSelect"), vocalLang: $("vocalLangSelect"), extraMood: $("extraMoodSelect"),
+    gender: $("vocalGenderSelect"), tempo: $("tempoSelect"),
     incI: $("incInstruments"), incV: $("incVocal"), incM: $("incMastering"), incBpm: $("incBpm"),
     toggleHint: $("toggleHint"), output: $("promptOutput"), charCount: $("charCount"), lenWarn: $("lenWarn"),
     copy: $("copyBtn"), expTxt: $("exportTxtBtn"),
@@ -34,6 +35,19 @@
     gelap:      { id: "lebih gelap dan sinematik",         en: "darker and more cinematic" },
     epik:       { id: "lebih epik dan megah",              en: "more epic and grand" }
   };
+
+  /* Tempo absolut menimpa rentang BPM artis bila dipilih (toggle Tempo tetap berlaku) */
+  var TEMPOS = {
+    lambat:        { range: "70–90 BPM",   id: "tempo lambat",        en: "slow tempo" },
+    sedang:        { range: "90–115 BPM",  id: "tempo sedang",        en: "medium tempo" },
+    cepat:         { range: "116–140 BPM", id: "tempo cepat",         en: "fast tempo" },
+    "sangat-cepat": { range: "141–180 BPM", id: "tempo sangat cepat", en: "very fast tempo" }
+  };
+  function tempoText(a, o, en) {
+    var t = TEMPOS[o.tempo];
+    if (!t) return a.bpm;
+    return en ? t.en + " (" + t.range + ")" : t.id + " (" + t.range + ")";
+  }
 
   var PALETTE = ["#c8502e", "#207567", "#a67c1b", "#38618c", "#8c4a6e",
                  "#4e7a3a", "#9c3848", "#2f6f6a", "#b5651d", "#5b7c99"];
@@ -287,6 +301,8 @@
     return {
       format: els.format.value,
       vocalLang: els.vocalLang.value,
+      vocalGender: els.gender.value,
+      tempo: els.tempo.value,
       extraMood: els.extraMood.value,
       incI: els.incI.checked, incV: els.incV.checked,
       incM: els.incM.checked, incBpm: els.incBpm.checked
@@ -294,11 +310,72 @@
   }
   function hasSection(o) { return o.incI || o.incV || o.incM; }
 
-  function vocalDesc(a, lang, en) {
+  function replaceWord(text, from, to) {
+    return text.replace(new RegExp("\\b" + from + "\\b", "gi"), function (m) {
+      if (m === m.toUpperCase() && m !== m.toLowerCase()) return to.toUpperCase();
+      return m.charAt(0) === m.charAt(0).toUpperCase() ? cap(to) : to;
+    });
+  }
+  function swapWords(text, a, b) {
+    var tmp = "swaptmpword";
+    return replaceWord(replaceWord(replaceWord(text, a, tmp), b, a), tmp, b);
+  }
+  function artistGender(a) {
+    var text = (a.vocal + " " + a.vocalEn).toLowerCase();
+    var female = (text.match(/\bwanita\b/g) || []).length + (text.match(/\bfemale\b/g) || []).length;
+    var male = (text.match(/\bpria\b/g) || []).length + (text.match(/\bmale\b/g) || []).length;
+    if (female > male) return "wanita";
+    if (male > female) return "pria";
+    return null;
+  }
+  /* Gender pilihan pengguna: wanita/pria menimpa gender artis (termasuk jenis suara tenor/soprano/alto/bariton bila berlawanan) */
+  function applyGender(a, gender, en) {
+    var base = en ? a.vocalEn : a.vocal;
+    if (!gender || gender === "auto") return base;
+    if (gender === "duet") return en
+      ? "male and female duet vocals taking turns, " + base
+      : "vokal duet pria dan wanita bergantian, " + base;
+    if (gender === "grup") return en
+      ? "mixed male and female group vocals singing together, " + base
+      : "vokal grup campuran pria dan wanita berpadu, " + base;
+    var primary = artistGender(a);
+    if (primary === gender) return base;
+    if (!primary) return (en
+      ? (gender === "wanita" ? "female lead vocals, " : "male lead vocals, ")
+      : (gender === "wanita" ? "vokal wanita, " : "vokal pria, ")) + base;
+    var out = base;
+    if (en) {
+      out = swapWords(out, "male", "female");
+      if (gender === "wanita") {
+        out = replaceWord(out, "tenor", "soprano");
+        out = replaceWord(out, "baritone", "alto");
+      } else {
+        out = replaceWord(out, "mezzo-soprano", "tenor");
+        out = replaceWord(out, "soprano", "tenor");
+        out = replaceWord(out, "alto", "tenor");
+      }
+      /* Rapikan urutan khas Inggris: "soprano female vocals" -> "female soprano vocals" */
+      out = out.replace(/\b(tenor|alto|soprano|baritone) (male|female) vocals\b/gi, "$2 $1 vocals");
+    } else {
+      out = swapWords(out, "pria", "wanita");
+      if (gender === "wanita") {
+        out = replaceWord(out, "tenor", "soprano");
+        out = replaceWord(out, "bariton", "alto");
+      } else {
+        out = replaceWord(out, "mezzo-sopran", "tenor");
+        out = replaceWord(out, "mezzosopran", "tenor");
+        out = replaceWord(out, "soprano", "tenor");
+        out = replaceWord(out, "alto", "tenor");
+      }
+    }
+    return out;
+  }
+
+  function vocalDesc(a, lang, en, gender) {
     if (lang === "instrumental") {
       return en ? "no vocals, instrumental only" : "instrumental murni, tanpa vokal sama sekali";
     }
-    var base = en ? a.vocalEn : a.vocal;
+    var base = applyGender(a, gender, en);
     if (lang === "indonesia") return en ? "Indonesian-language vocals, " + base : "vokal dalam Bahasa Indonesia, " + base;
     if (lang === "inggris") return en ? "English-language vocals, " + base : "vokal dalam Bahasa Inggris, " + base;
     return base;
@@ -323,11 +400,11 @@
         if (b) parts.push("secondary influence: " + b.instrumentsEn);
       }
       if (o.incV) {
-        parts.push(vocalDesc(a, o.vocalLang, true));
+        parts.push(vocalDesc(a, o.vocalLang, true, o.vocalGender));
         if (b) parts.push("secondary vocal colour: " + vocalDesc(b, o.vocalLang, true));
       }
       parts.push(moodText(a, o, true) + " mood");
-      if (o.incBpm) parts.push(a.bpm);
+      if (o.incBpm) parts.push(tempoText(a, o, true));
       if (o.incM) {
         parts.push(preset.shortEn || preset.en || a.mastering);
         if (b && b.mastering !== a.mastering && bPreset) {
@@ -359,7 +436,7 @@
     }
     if (o.incV) {
       L.push(en ? "Vocals:" : "Vokal:");
-      L.push("  " + cap(vocalDesc(a, o.vocalLang, en)) + ".");
+      L.push("  " + cap(vocalDesc(a, o.vocalLang, en, o.vocalGender)) + ".");
       if (b && o.vocalLang !== "instrumental") L.push("  " +
         (en ? "Blend influence: " : "Pengaruh blend: ") +
         cap(vocalDesc(b, o.vocalLang, en)) + ".");
@@ -372,7 +449,7 @@
         cap(en ? (bPreset.en || b.mastering) : (bPreset.id || b.mastering)) + ".");
     }
     L.push(en ? "Tempo & Mood:" : "Tempo & Mood:");
-    L.push("  " + moodText(a, o, en) + (o.incBpm ? " · " + a.bpm : "") + ".");
+    L.push("  " + moodText(a, o, en) + (o.incBpm ? " · " + tempoText(a, o, en) : "") + ".");
     L.push(en
       ? "Signature elements: " + (a.tags || []).join(", ") + "."
       : "Ciri khas: " + (a.tags || []).join(", ") + ".");
@@ -459,9 +536,9 @@
     lines.push("", "--- PROMPT ---", d.prompt, "",
       "--- RINCIAN GAYA ---",
       "Alat Musik     : " + cap(a.instruments) + ".",
-      "Vokal          : " + cap(a.vocal) + ".",
+      "Vokal          : " + cap(vocalDesc(a, d.options.vocalLang, false, d.options.vocalGender)) + ".",
       "Mastering      : " + cap(d.preset.id || a.mastering) + ".",
-      "Tempo & Mood   : " + a.bpm + " · " + a.mood,
+      "Tempo & Mood   : " + tempoText(a, d.options, false) + " · " + a.mood,
       "Ciri khas      : " + (a.tags || []).join(", "),
       "",
       "Digenerate dengan Prompt Style Generator pada " + new Date().toLocaleString("id-ID")
@@ -487,7 +564,7 @@
     toast("Artis acak: " + pick.name);
   });
 
-  [els.blend, els.format, els.vocalLang, els.extraMood,
+  [els.blend, els.format, els.vocalLang, els.extraMood, els.gender, els.tempo,
    els.incI, els.incV, els.incM, els.incBpm].forEach(function (el) {
     el.addEventListener("change", generate);
   });

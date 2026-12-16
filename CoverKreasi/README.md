@@ -29,6 +29,8 @@ python3 -m http.server 8000
   - *Lengkap EN* — prompt detail terstruktur Bahasa Inggris
   - *Lengkap ID* — prompt detail terstruktur Bahasa Indonesia
 - **Opsi vokal**: sesuai artis, Bahasa Indonesia, Bahasa Inggris, atau instrumental murni
+- **Gender penyanyi**: sesuai artis, wanita, pria, duet pria–wanita, atau grup campuran (wanita/pria menimpa gender artis beserta jenis suaranya bila berlawanan)
+- **Tempo**: sesuai artis, atau kategori absolut Lambat (70–90), Sedang (90–115), Cepat (116–140), Sangat cepat (141–180 BPM)
 - **Mood tambahan**: enerjik, melankolis, ceria, intim/akustik, gelap sinematik, epik
 - **Toggle bagian prompt**: alat musik / vokal / mastering / tempo bisa diaktifkan-dimatiikan
 - **Salin & export**: tombol *Salin Prompt* dan unduh `.txt` (prompt + rincian gaya)
