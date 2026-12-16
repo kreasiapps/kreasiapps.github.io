@@ -189,19 +189,19 @@ button { cursor: pointer; }
 }
 .alpha-btn:disabled { opacity: .35; cursor: not-allowed; }
 .alpha-btn:disabled:hover { border-color: var(--border); color: var(--text); }
-.card-top { display: flex; align-items: center; gap: 7px; }
+.card-top { display: flex; align-items: center; gap: 8px; }
 .card-top > div { min-width: 0; }
 .avatar {
-  flex: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden;
+  flex: none; width: 42px; height: 42px; border-radius: 11px; overflow: hidden;
   display: flex; align-items: center; justify-content: center;
-  font-weight: 800; font-size: .74rem; color: #fff; letter-spacing: .02em;
+  font-weight: 800; font-size: .8rem; color: #fff; letter-spacing: .02em;
 }
 .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.avatar-lg { width: 60px; height: 60px; font-size: 1.25rem; }
+.avatar-lg { width: 72px; height: 72px; border-radius: 16px; font-size: 1.35rem; }
 .card h3 { margin: 0 0 1px; font-size: .86rem; line-height: 1.25; overflow-wrap: break-word; }
 .card .origin { margin: 0; color: var(--muted); font-size: .7rem; }
-.card .card-genre { margin: 5px 0 0 39px; font-size: .72rem; color: var(--text); }
-.card .card-era { margin: 1px 0 0 39px; font-size: .67rem; color: var(--muted); }
+.card .card-genre { margin: 5px 0 0 50px; font-size: .72rem; color: var(--text); }
+.card .card-era { margin: 1px 0 0 50px; font-size: .67rem; color: var(--muted); }
 .region-badge {
   position: absolute; top: 50%; right: 3px; transform: translateY(-50%);
   font-size: 1rem; line-height: 1;
@@ -296,11 +296,11 @@ button { cursor: pointer; }
   .artist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
   .card { padding: 10px 26px 10px 4px; }
   .card-top { gap: 10px; }
-  .card .avatar { width: 36px; height: 36px; font-size: .8rem; }
+  .card .avatar { width: 48px; height: 48px; border-radius: 12px; font-size: .86rem; }
   .card h3 { font-size: .95rem; }
   .card .origin { font-size: .76rem; }
-  .card .card-genre { margin-left: 46px; font-size: .78rem; }
-  .card .card-era { margin-left: 46px; font-size: .72rem; }
+  .card .card-genre { margin-left: 58px; font-size: .78rem; }
+  .card .card-era { margin-left: 58px; font-size: .72rem; }
   .region-badge { font-size: 1.05rem; top: 50%; right: 3px; }
   .form-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .form-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
