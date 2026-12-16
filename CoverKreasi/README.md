@@ -5,7 +5,8 @@ dari **Indonesia** dan **dunia**. Setiap prompt berisi:
 
 1. **Jenis & gaya alat musik** — instrumen yang khas dari gaya artis tersebut
 2. **Jenis & gaya vokalis** — karakter suara, teknik, dan cara bernyanyi
-3. **Jenis & gaya mastering audio** — preset mastering (modern, vintage analog, lo-fi tape, loud metal/rock, dance/club, cinematic, audiophile, raw live) lengkap dengan target LUFS
+3. **Chord dasar** — progresi chord dasar yang umum digunakan sesuai gaya artis tersebut
+4. **Jenis & gaya mastering audio** — preset mastering (modern, vintage analog, lo-fi tape, loud metal/rock, dance/club, cinematic, audiophile, raw live) lengkap dengan target LUFS
 
 Prompt yang dihasilkan bisa **disalin** ke clipboard dan **di-export** ke file `.txt`.
 
@@ -25,7 +26,7 @@ python3 -m http.server 8000
 - **Kartu artis**: warna kartu (aksen border atas, tint background, dan lingkaran inisial) mengikuti warna dominan bendera negara asal; di mobile kartu tampil 2 kolom
 - **Tema terang/gelap**: tombol di header menerapkan class `dark` pada `<html>`, tersimpan di `localStorage`, dan saat pertama kali mengikuti `prefers-color-scheme` sistem (diterapkan sebelum render agar tidak berkedip)
 - **Layout simple modern & mobile-friendly**: mobile-first satu kolom dengan bottom navbar (Artis/Prompt/Acak/Tema) di layar kecil, kartu artis 2 kolom, target sentuh minimal 44px, dan di desktop dua kolom dengan panel daftar artis sticky yang bisa di-scroll sendiri
-- **Panel detail artis**: genre, era aktif, dan deskripsi singkat artis terpilih; rincian alat musik/vokal/mastering tersedia pada hasil export `.txt`
+- **Panel detail artis**: genre, era aktif, dan deskripsi singkat artis terpilih; rincian alat musik/vokal/chord dasar/mastering tersedia pada hasil export `.txt`
 - **Blend dua artis**: padukan gaya artis utama dengan pengaruh sekunder artis lain
 - **3 format prompt**:
   - *Singkat EN* — satu paragraf ringkas Bahasa Inggris untuk kolom Style di Suno/Udio (dengan peringatan jika >500 karakter)
@@ -35,7 +36,7 @@ python3 -m http.server 8000
 - **Gender penyanyi**: sesuai artis, wanita, pria, duet pria–wanita, atau grup campuran (wanita/pria menimpa gender artis beserta jenis suaranya bila berlawanan)
 - **Tempo**: sesuai artis, atau kategori absolut Lambat (70–90), Sedang (90–115), Cepat (116–140), Sangat cepat (141–180 BPM)
 - **Mood tambahan**: enerjik, melankolis, ceria, intim/akustik, gelap sinematik, epik
-- **Toggle bagian prompt**: alat musik / vokal / mastering / tempo bisa diaktifkan-dimatiikan
+- **Toggle bagian prompt**: alat musik / vokal / chord dasar / mastering / tempo bisa diaktifkan-dimatiikan
 - **Salin & export**: tombol *Salin Prompt* dan unduh `.txt` (prompt + rincian gaya)
 - **Acak artis** untuk inspirasi spontan
 - **Kotak saran artis**: pengunjung bisa mengirim saran nama artis/band lewat WhatsApp (terbuka di wa.me dengan pesan terisi otomatis)
@@ -56,6 +57,7 @@ Edit `data.js`, tambahkan satu objek ke array `window.ARTISTS` dengan field:
 ```js
 { id:"kodalokal", name:"Nama Artis", region:"indonesia", country:"Indonesia", city:"Kota",
   genre:"Genre utama", cat:"Pop", start:2000, era:"2000–sekarang", bpm:"90–120 BPM",
+  chords:"Am – F – C – G", // progresi chord dasar yang umum digunakan sesuai gaya artis
   instruments:"... (Bahasa Indonesia)", instrumentsEn:"... (English)",
   vocal:"... (Bahasa Indonesia)", vocalEn:"... (English)",
   mastering:"modern", // kunci preset: modern | vintageWarm | audiophile | lofiTape | loudImpact | cinematic | danceClub | rawLive

@@ -14,7 +14,7 @@
     desc: $("detailDesc"),
     blend: $("blendSelect"), format: $("formatSelect"), vocalLang: $("vocalLangSelect"), extraMood: $("extraMoodSelect"),
     gender: $("vocalGenderSelect"), tempo: $("tempoSelect"),
-    incI: $("incInstruments"), incV: $("incVocal"), incM: $("incMastering"), incBpm: $("incBpm"),
+    incI: $("incInstruments"), incV: $("incVocal"), incChords: $("incChords"), incM: $("incMastering"), incBpm: $("incBpm"),
     toggleHint: $("toggleHint"), output: $("promptOutput"), charCount: $("charCount"), lenWarn: $("lenWarn"),
     copy: $("copyBtn"), expTxt: $("exportTxtBtn"), themeBtn: $("themeBtn"),
     backToCard: $("backToCardBtn"),
@@ -119,7 +119,7 @@
       "<li><strong>" + ARTISTS.length + "</strong> artis / band</li>" +
       "<li><strong>" + indo + "</strong> dari Indonesia</li>" +
       "<li><strong>" + dunia + "</strong> dari dunia</li>" +
-      "<li>3 bagian prompt: alat musik · vokal · mastering</li>";
+      "<li>4 bagian prompt: alat musik · vokal · chord dasar · mastering</li>";
   }
 
   function populateCategories() {
@@ -321,11 +321,11 @@
       vocalGender: els.gender.value,
       tempo: els.tempo.value,
       extraMood: els.extraMood.value,
-      incI: els.incI.checked, incV: els.incV.checked,
+      incI: els.incI.checked, incV: els.incV.checked, incChords: els.incChords.checked,
       incM: els.incM.checked, incBpm: els.incBpm.checked
     };
   }
-  function hasSection(o) { return o.incI || o.incV || o.incM; }
+  function hasSection(o) { return o.incI || o.incV || o.incChords || o.incM; }
 
   function replaceWord(text, from, to) {
     return text.replace(new RegExp("\\b" + from + "\\b", "gi"), function (m) {
@@ -420,6 +420,12 @@
         parts.push(vocalDesc(a, o.vocalLang, true, o.vocalGender));
         if (b) parts.push("secondary vocal colour: " + vocalDesc(b, o.vocalLang, true));
       }
+      if (o.incChords && a.chords) {
+        parts.push("basic chord progression " + a.chords);
+        if (b && b.chords && b.chords !== a.chords) {
+          parts.push("secondary basic chords: " + b.chords);
+        }
+      }
       parts.push(moodText(a, o, true) + " mood");
       if (o.incBpm) parts.push(tempoText(a, o, true));
       if (o.incM) {
@@ -457,6 +463,15 @@
       if (b && o.vocalLang !== "instrumental") L.push("  " +
         (en ? "Blend influence: " : "Pengaruh blend: ") +
         cap(vocalDesc(b, o.vocalLang, en)) + ".");
+    }
+    if (o.incChords && a.chords) {
+      L.push(en ? "Basic Chords:" : "Chord Dasar:");
+      L.push("  " + (en
+        ? "Basic chord progression commonly used in this style: " + a.chords + "."
+        : "Progresi chord dasar yang umum digunakan dalam gaya ini: " + a.chords + "."));
+      if (b && b.chords && b.chords !== a.chords) L.push("  " +
+        (en ? "Blend influence (basic chords): " : "Pengaruh blend (chord dasar): ") +
+        b.chords + ".");
     }
     if (o.incM) {
       L.push(en ? "Audio Mastering:" : "Mastering Audio:");
@@ -554,6 +569,7 @@
       "--- RINCIAN GAYA ---",
       "Alat Musik     : " + cap(a.instruments) + ".",
       "Vokal          : " + cap(vocalDesc(a, d.options.vocalLang, false, d.options.vocalGender)) + ".",
+      "Chord Dasar    : " + (a.chords ? a.chords + "." : "-"),
       "Mastering      : " + cap(d.preset.id || a.mastering) + ".",
       "Tempo & Mood   : " + tempoText(a, d.options, false) + " · " + a.mood,
       "Ciri khas      : " + (a.tags || []).join(", "),
@@ -582,7 +598,7 @@
   });
 
   [els.blend, els.format, els.vocalLang, els.extraMood, els.gender, els.tempo,
-   els.incI, els.incV, els.incM, els.incBpm].forEach(function (el) {
+   els.incI, els.incV, els.incChords, els.incM, els.incBpm].forEach(function (el) {
     el.addEventListener("change", generate);
   });
   $("genForm").addEventListener("submit", function (ev) { ev.preventDefault(); });
