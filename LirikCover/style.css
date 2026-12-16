@@ -145,12 +145,13 @@ button { cursor: pointer; }
   display: flex; flex-direction: column; gap: 6px; min-width: 0;
   font-size: .88rem; color: var(--text); font-weight: 600;
 }
-.field select, .field input[type="text"] {
+.field select, .field input[type="text"], .field input[type="search"] {
   background: var(--bg); border: 1px solid var(--border); border-radius: 13px;
   padding: 10px 12px; color: var(--text); font-weight: 400; width: 100%;
   min-height: 48px; font-size: 16px;
 }
-.field select:focus, .field input[type="text"]:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.field select:focus, .field input[type="text"]:focus, .field input[type="search"]:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.filters .search-field { grid-column: 1 / -1; }
 
 .result-count { color: var(--muted); font-size: .9rem; margin: 14px 0 10px; }
 .grid-pane { min-width: 0; }
@@ -267,7 +268,7 @@ button { cursor: pointer; }
 
 /* ---------- >=720px: font input 14px, grid & form membentang ---------- */
 @media (min-width: 720px) {
-  .field select, .field input[type="text"], #promptOutput { font-size: 14px; }
+  .field select, .field input[type="text"], .field input[type="search"], #promptOutput { font-size: 14px; }
   .hero-inner { padding: 36px 24px 26px; }
   .layout { padding: 24px; gap: 20px; }
   .panel { padding: 24px; }

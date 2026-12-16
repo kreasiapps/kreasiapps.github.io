@@ -48,8 +48,10 @@
       sortNewest: "Era terbaru",
       sortRegion: "Indonesia dulu",
       emptyStrong: "Tidak ada artis yang cocok.",
-      emptyText: "Coba ubah filter kategori / negara / era di atas.",
+      emptyText: "Coba ubah kata kunci atau filter kategori / negara / era di atas.",
       resetFilter: "Reset filter",
+      searchLabel: "Cari artis / band",
+      searchPh: "Ketik nama artis, band, genre, atau negara…",
       selectAriaPrefix: "Pilih ",
       showing: "Menampilkan {n} dari {total} artis",
       detailRegionEmpty: "Pilih artis di panel atas",
@@ -193,8 +195,10 @@
       sortNewest: "Latest era",
       sortRegion: "Indonesia first",
       emptyStrong: "No matching artists.",
-      emptyText: "Try changing the category / country / era filters above.",
+      emptyText: "Try changing the keyword or the category / country / era filters above.",
       resetFilter: "Reset filters",
+      searchLabel: "Search artist / band",
+      searchPh: "Type an artist, band, genre, or country…",
       selectAriaPrefix: "Select ",
       showing: "Showing {n} of {total} artists",
       detailRegionEmpty: "Choose an artist in the panel above",
@@ -320,6 +324,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var els = {
     stats: $("statsBar"), grid: $("artistGrid"), empty: $("emptyState"), count: $("resultCount"),
+    search: $("searchInput"),
     cat: $("catSelect"), country: $("countrySelect"), era: $("eraSelect"), sort: $("sortSelect"),
     resetBtn: $("resetFilterBtn"),
     avatar: $("detailAvatar"), region: $("detailRegion"), title: $("detailTitle"), sub: $("detailSub"),
@@ -499,6 +504,9 @@
   }
 
   /* ---------- Filter & daftar artis ---------- */
+  function norm(s) {
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
   function eraMatches(a, val) {
     if (val === "all") return true;
     if (val === "classic") return a.start < 1970;
@@ -508,7 +516,12 @@
   }
 
   function filteredArtists() {
+    var q = norm(els.search ? els.search.value.trim() : "");
     var list = ARTISTS.filter(function (a) {
+      if (q) {
+        var hay = norm(a.name + " " + a.country + " " + a.city + " " + a.genre + " " + a.cat + " " + (a.tags || []).join(" "));
+        if (hay.indexOf(q) === -1) return false;
+      }
       if (els.cat.value !== "all" && a.cat !== els.cat.value) return false;
       if (els.country.value !== "all" && a.country !== els.country.value) return false;
       if (!eraMatches(a, els.era.value)) return false;
@@ -573,6 +586,7 @@
   }
 
   function resetFilters() {
+    if (els.search) els.search.value = "";
     els.cat.value = "all";
     els.country.value = "all";
     els.era.value = "all";
@@ -950,6 +964,7 @@
 
   /* ---------- Event ---------- */
   [els.cat, els.country, els.era, els.sort].forEach(function (el) { el.addEventListener("change", renderCards); });
+  if (els.search) els.search.addEventListener("input", renderCards);
   els.resetBtn.addEventListener("click", resetFilters);
 
   /* Acak artis — tombolnya ada di bottom navbar mobile (#randomNavBtn) */
