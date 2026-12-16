@@ -543,7 +543,26 @@
   function renderCards() {
     var list = filteredArtists();
     els.grid.innerHTML = "";
+    /* Kelompokkan berdasarkan huruf awal nama artis (A–Z, simbol/angka masuk #) */
+    var groups = {};
     list.forEach(function (a) {
+      var ch = norm(a.name).charAt(0).toUpperCase();
+      var key = /^[A-Z]$/.test(ch) ? ch : "#";
+      (groups[key] = groups[key] || []).push(a);
+    });
+    var keys = Object.keys(groups).sort(function (x, y) {
+      if (x === "#") return 1;
+      if (y === "#") return -1;
+      return x < y ? -1 : 1;
+    });
+    keys.forEach(function (key) {
+      var head = document.createElement("div");
+      head.className = "alpha-head";
+      head.setAttribute("role", "heading");
+      head.setAttribute("aria-level", "3");
+      head.textContent = key;
+      els.grid.appendChild(head);
+      groups[key].forEach(function (a) {
       var card = document.createElement("div");
       card.className = "card" + (a.id === state.selectedId ? " selected" : "");
       card.setAttribute("role", "button");
@@ -580,6 +599,7 @@
         if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); selectArtist(a.id, false); scrollToPromptResult(); }
       });
       els.grid.appendChild(card);
+      });
     });
     els.empty.hidden = list.length > 0;
     els.count.textContent = tf("showing", { n: list.length, total: ARTISTS.length });
