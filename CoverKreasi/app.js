@@ -60,7 +60,9 @@
     "Jerman": "🇩🇪", "Kanada": "🇨🇦", "Kolombia": "🇨🇴", "Korea Selatan": "🇰🇷",
     "Korea Selatan / AS": "🇰🇷🇺🇸", "Prancis": "🇫🇷", "Puerto Riko": "🇵🇷", "Singapura": "🇸🇬",
     "Swedia": "🇸🇪", "Taiwan": "🇹🇼", "Thailand": "🇹🇭", "Thailand / AS": "🇹🇭🇺🇸",
-    "Norwegia": "🇳🇴", "Rusia": "🇷🇺", "Denmark": "🇩🇰", "Brasil": "🇧🇷", "Meksiko": "🇲🇽"
+    "Norwegia": "🇳🇴", "Rusia": "🇷🇺", "Denmark": "🇩🇰", "Brasil": "🇧🇷", "Meksiko": "🇲🇽",
+    "Spanyol": "🇪🇸", "Austria": "🇦🇹", "Turki": "🇹🇷", "Barbados": "🇧🇧",
+    "Inggris / Amerika Serikat": "🇬🇧🇺🇸"
   };
   function flagFor(country) { return FLAG_MAP[country] || "🌐"; }
 
@@ -72,7 +74,9 @@
     "Jerman": "#dd0000", "Kanada": "#d52b1e", "Kolombia": "#003893", "Korea Selatan": "#cd2e3a",
     "Korea Selatan / AS": "#cd2e3a", "Prancis": "#0055a4", "Puerto Riko": "#0050a0", "Singapura": "#d92335",
     "Swedia": "#006aa7", "Taiwan": "#d90000", "Thailand": "#a51931", "Thailand / AS": "#a51931",
-    "Norwegia": "#ba0c2f", "Rusia": "#0039a6", "Denmark": "#c8102e", "Brasil": "#008a35", "Meksiko": "#006847"
+    "Norwegia": "#ba0c2f", "Rusia": "#0039a6", "Denmark": "#c8102e", "Brasil": "#008a35", "Meksiko": "#006847",
+    "Spanyol": "#aa151b", "Austria": "#ed2939", "Turki": "#e30a17", "Barbados": "#00267f",
+    "Inggris / Amerika Serikat": "#012169"
   };
   function flagColor(country) { return FLAG_COLORS[country] || colorFor(country); }
 
