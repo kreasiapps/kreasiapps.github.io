@@ -36,6 +36,7 @@ const MasteringChainApp = (() => {
   let sourceNode = null;
   let playStartTime = 0;
   let playOffset = 0;
+  let bypassAB = false; // true = dengarkan audio asli (B), volume disamakan
 
   // ============================================================
   // Initialization
@@ -49,6 +50,7 @@ const MasteringChainApp = (() => {
     applySlidersToChain();
     renderChainUI();
     renderMeters(null);
+    updateEmptyState();
     observeCanvasResize();
     drawWaveform(null);
     drawFFT(null);
@@ -133,6 +135,9 @@ const MasteringChainApp = (() => {
     els.complianceSummary = document.getElementById('complianceSummary');
     els.fftPhase = document.getElementById('fftPhase');
     els.btnFixRemaster = document.getElementById('btnFixRemaster');
+    els.btnAB = document.getElementById('btnAB');
+    els.dropZone = document.getElementById('dropZone');
+    els.waveformContainer = document.getElementById('waveformContainer');
     els.mpSearch = document.getElementById('mpSearch');
     els.mpGrid = document.getElementById('mpGrid');
     els.navTabs = document.querySelectorAll('.nav-tab');
@@ -215,6 +220,25 @@ const MasteringChainApp = (() => {
     // Playback
     els.btnPlay.addEventListener('click', togglePlay);
     els.btnStop.addEventListener('click', stopPlayback);
+    if (els.btnAB) els.btnAB.addEventListener('click', toggleAB);
+
+    // Drag & drop file audio ke waveform
+    if (els.dropZone) els.dropZone.addEventListener('click', () => els.fileInput.click());
+    const dropTarget = els.waveformContainer || document.body;
+    ['dragenter', 'dragover'].forEach(ev => dropTarget.addEventListener(ev, (e) => {
+      e.preventDefault();
+      if (els.dropZone) els.dropZone.classList.add('is-dragover');
+    }));
+    ['dragleave', 'drop'].forEach(ev => dropTarget.addEventListener(ev, (e) => {
+      e.preventDefault();
+      if (els.dropZone) els.dropZone.classList.remove('is-dragover');
+    }));
+    dropTarget.addEventListener('drop', (e) => {
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) loadFile(file);
+    });
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('drop', (e) => e.preventDefault());
 
     // Genre
     els.btnScan.addEventListener('click', runAnalysis);
@@ -337,12 +361,40 @@ const MasteringChainApp = (() => {
     });
   }
 
+  // Nonaktifkan aksi yang butuh track sampai ada audio dimuat.
+  function updateEmptyState() {
+    const has = !!audioBuffer;
+    document.body.classList.toggle('has-track', has);
+    [els.btnPlay, els.btnStop, els.btnScan, els.btnFixRemaster, els.btnExport, els.btnAB]
+      .forEach(btn => { if (btn) btn.disabled = !has; });
+  }
+
+  function rmsOfInterleaved(samples) {
+    if (!samples || !samples.length) return 0;
+    let sum = 0;
+    const step = Math.max(1, Math.floor(samples.length / 200000));
+    let n = 0;
+    for (let i = 0; i < samples.length; i += step) { sum += samples[i] * samples[i]; n++; }
+    return n ? Math.sqrt(sum / n) : 0;
+  }
+
+  // Gain penyeimbang agar A (mastered) dan B (asli) sama kerasnya.
+  function levelMatchGain() {
+    if (!processedBuffer || !originalBuffer) return 1;
+    const proc = rmsOfInterleaved(processedBuffer);
+    const orig = rmsOfInterleaved(interleave(originalBuffer));
+    if (!proc || !orig) return 1;
+    return Math.min(4, Math.max(0.25, orig / proc));
+  }
+
   function handleNav(name) {
+    if (name === 'bulk') {
+      toast('Bulk Mastering segera hadir. Untuk sekarang, mastering satu per satu dulu ya.', 'info');
+      return;
+    }
     els.navTabs.forEach(t => t.classList.toggle('active', t.dataset.nav === name));
     if (name === 'marketplace') {
       openMarketplace();
-    } else if (name === 'bulk') {
-      toast('Bulk Mastering (4 track) segera hadir. Untuk sekarang, mastering satu per satu dulu ya.', 'info');
     } else {
       closeModuleModal();
       closeMarketplace();
@@ -381,6 +433,7 @@ const MasteringChainApp = (() => {
       const ch = audioBuffer.numberOfChannels === 2 ? 'Stereo' : 'Mono';
       els.trackMeta.textContent = `00:00 / ${duration} · ${sr} · ${ch} · 24-Bit`;
       showStatusPills(false);
+      updateEmptyState();
       renderMeters(null);
       renderCompliance(null);
       lastDrawnBuffer = interleave(audioBuffer);
@@ -447,6 +500,7 @@ const MasteringChainApp = (() => {
       els.trackName.title = 'Suno_Synthwave_Demo_v4.wav';
       els.trackMeta.textContent = `00:00 / 00:16 · ${sampleRate} Hz · Stereo · 24-Bit`;
       showStatusPills(false);
+      updateEmptyState();
       renderMeters(null);
       renderCompliance(null);
       lastDrawnBuffer = interleave(audioBuffer);
@@ -725,8 +779,9 @@ const MasteringChainApp = (() => {
 
   function renderMeters(metrics) {
     if (!metrics) {
-      els.meterLufs.textContent = '-∞ LUFS';
-      els.meterTruePeak.textContent = '-∞ dBTP';
+      els.meterLufs.textContent = '— LUFS';
+      els.meterTruePeak.textContent = '— dBTP';
+      if (els.fftPhase) els.fftPhase.textContent = '—';
       return;
     }
     const lufs = metrics.integratedLufs;
@@ -1094,12 +1149,29 @@ const MasteringChainApp = (() => {
     if (processTimer) processOfflineNow();
 
     try {
+      startPlayback(playOffset);
+    } catch (err) {
+      console.error(err);
+      isPlaying = false;
+      sourceNode = null;
+      if (els.btnPlay) els.btnPlay.innerHTML = PLAY_ICON;
+      toast('Gagal memutar audio', 'error');
+    }
+  }
+
+  function startPlayback(offset) {
       const node = audioContext.createBufferSource();
-      node.buffer = processedBuffer ? processedAudioBuffer() : audioBuffer;
-      node.connect(audioContext.destination);
+      const useOriginal = bypassAB || !processedBuffer;
+      node.buffer = useOriginal ? originalBuffer : processedAudioBuffer();
+      const gain = audioContext.createGain();
+      gain.gain.value = useOriginal ? 1 : levelMatchGain();
+      node.connect(gain);
+      gain.connect(audioContext.destination);
 
       sourceNode = node;
       isPlaying = true;
+      playOffset = offset || 0;
+      playStartTime = audioContext.currentTime;
       if (els.btnPlay) els.btnPlay.innerHTML = STOP_ICON;
 
       node.onended = () => {
@@ -1110,12 +1182,20 @@ const MasteringChainApp = (() => {
         if (els.btnPlay) els.btnPlay.innerHTML = PLAY_ICON;
       };
       node.start(0, playOffset);
-    } catch (err) {
-      console.error(err);
-      isPlaying = false;
+  }
+
+  function toggleAB() {
+    if (!audioBuffer) return;
+    bypassAB = !bypassAB;
+    if (els.btnAB) els.btnAB.setAttribute('aria-pressed', String(bypassAB));
+    toast(bypassAB ? 'B: audio asli (bypass, volume disamakan)' : 'A: hasil mastering', 'info');
+    if (isPlaying && audioContext) {
+      const offset = playOffset + (audioContext.currentTime - playStartTime);
+      const old = sourceNode;
       sourceNode = null;
-      if (els.btnPlay) els.btnPlay.innerHTML = PLAY_ICON;
-      toast('Gagal memutar audio', 'error');
+      if (old) { try { old.stop(); } catch (e) { /* abaikan */ } old.disconnect(); }
+      if (processTimer) processOfflineNow();
+      startPlayback(Math.min(offset, Math.max(0, audioBuffer.duration - 0.05)));
     }
   }
 
