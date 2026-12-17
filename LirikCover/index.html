@@ -8,17 +8,10 @@
 <title>Prompt Style Generator — Artis &amp; Band Indonesia &amp; Dunia</title>
 <meta name="description" content="Generate prompt style musik (alat musik, vokal, mastering audio) berdasarkan artis atau band dari Indonesia dan dunia. Bisa disalin dan di-export.">
 <script>
-/* Terapkan tema sebelum render pertama (hindari kedip): mode Natal gelap secara default,
-   tetapi preferensi terang yang sudah tersimpan tetap dihormati */
+/* Mode Natal: latar gelap selalu diterapkan sebelum render pertama agar tidak berkedip.
+   Tombol tema tetap dapat mengganti terang/gelap selama sesi. */
 (function () {
-  var root = document.documentElement;
-  root.classList.add("christmas");
-  try {
-    var t = localStorage.getItem("prompt-theme");
-    if (t !== "light") root.classList.add("dark");
-  } catch (e) {
-    root.classList.add("dark");
-  }
+  document.documentElement.classList.add("christmas", "dark");
 })();
 </script>
 <link rel="stylesheet" href="style.css">
