@@ -33,7 +33,7 @@
             --surface-2: #f3f1ec;
             --border: #e4e1da;
             --text: #1c1917;
-            --muted: #6f6a63;
+            --muted: #5c564d;
             --accent: #ea580c;
             --accent-strong: #c2410c;
             --accent-soft: #fff2e8;
@@ -135,7 +135,7 @@
         }
         .header-inner {
             width: 100%;
-            max-width: 1120px;
+            max-width: 1680px;
             height: 100%;
             margin: 0 auto;
             padding: 0 16px;
@@ -250,7 +250,7 @@
         /* ---------- Layout ---------- */
         .studio {
             width: 100%;
-            max-width: 1120px;
+            max-width: 1680px;
             margin: 0 auto;
             padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px));
             flex: 1;
@@ -346,6 +346,32 @@
             border-radius: 12px;
             box-shadow: var(--shadow-lg);
         }
+        .preview-toolbar {
+            flex: none;
+            display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+            padding: 10px 14px;
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+        }
+        .preview-meta { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--font-mono); }
+        .preview-toolbar .btn { min-height: 40px; padding: 0 12px; font-size: 13px; border-radius: 10px; }
+        .preview-toolbar .btn[aria-pressed="true"] { color: var(--accent-text); background: var(--accent-soft); border-color: var(--accent); }
+        .stage-canvas-wrap { position: relative; }
+        .safe-guide {
+            position: absolute; inset: 5%;
+            border: 1.5px dashed color-mix(in srgb, var(--accent) 75%, transparent);
+            border-radius: 8px; pointer-events: none; z-index: 5;
+        }
+        .safe-guide::after {
+            content: ""; position: absolute; inset: 0;
+            background:
+                linear-gradient(to right, transparent calc(33.333% - .5px), color-mix(in srgb, var(--accent) 45%, transparent) calc(33.333% - .5px), color-mix(in srgb, var(--accent) 45%, transparent) calc(33.333% + .5px), transparent calc(33.333% + .5px)),
+                linear-gradient(to right, transparent calc(66.666% - .5px), color-mix(in srgb, var(--accent) 45%, transparent) calc(66.666% - .5px), color-mix(in srgb, var(--accent) 45%, transparent) calc(66.666% + .5px), transparent calc(66.666% + .5px)),
+                linear-gradient(to bottom, transparent calc(33.333% - .5px), color-mix(in srgb, var(--accent) 45%, transparent) calc(33.333% - .5px), color-mix(in srgb, var(--accent) 45%, transparent) calc(33.333% + .5px), transparent calc(33.333% + .5px)),
+                linear-gradient(to bottom, transparent calc(66.666% - .5px), color-mix(in srgb, var(--accent) 45%, transparent) calc(66.666% - .5px), color-mix(in srgb, var(--accent) 45%, transparent) calc(66.666% + .5px), transparent calc(66.666% + .5px));
+        }
+        .stage-panel:fullscreen .preview-toolbar,
+        .stage-panel.is-focus-mode .preview-toolbar { display: none; }
         .app-footer {
             flex: none;
             display: flex; flex-direction: column; align-items: center;
@@ -551,7 +577,10 @@
             line-height: 18px;
         }
         .tab-btn.is-active .tab-count { background: var(--surface); border-color: var(--accent); }
-        .tab-scroll { padding: 16px; display: flex; flex-direction: column; }
+        .tab-scroll { padding: 16px; display: flex; flex-direction: column; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+        .tab-scroll::-webkit-scrollbar, .transport::-webkit-scrollbar { width: 10px; }
+        .tab-scroll::-webkit-scrollbar-thumb, .transport::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; border: 2px solid var(--surface); }
+        .transport { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
         .tab-content { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
         .panel {
             border: 1px solid var(--border);
@@ -576,7 +605,7 @@
         .hint { color: var(--muted); font-size: 13px; line-height: 1.55; margin: 0; }
         .hint a { color: var(--accent-text); text-decoration: none; font-weight: 600; }
         .hint a:hover { text-decoration: underline; }
-        .form-hint { color: var(--muted); font-size: 12px; line-height: 1.5; }
+        .form-hint { color: var(--muted); font-size: 13px; line-height: 1.5; }
         .section-label {
             font-size: 11px; font-weight: 600;
             letter-spacing: .09em; text-transform: uppercase;
@@ -593,7 +622,7 @@
             font-size: 13px; font-weight: 600; color: var(--muted);
             display: flex; align-items: center; justify-content: space-between; gap: 6px;
         }
-        .field-value { font-size: 12px; color: var(--muted); font-weight: 500; }
+        .field-value { font-size: 13px; color: var(--muted); font-weight: 500; }
         input:not([type="range"]):not([type="color"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]),
         select,
         textarea {
@@ -681,7 +710,7 @@
         .range-field { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
         .range-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .range-head label { font-size: 13px; font-weight: 600; color: var(--muted); }
-        .range-head output { font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
+        .range-head output { font-size: 13px; color: var(--muted); font-family: var(--font-mono); }
 
         /* Segmented & pilihan aktif */
         .segmented {
@@ -970,7 +999,7 @@
         }
         .preset-card.is-active .preset-card-icon { background: var(--surface); border-color: var(--accent); }
         .preset-card-name { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
-        .preset-card-desc { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+        .preset-card-desc { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
         .preset-card .feature-tags { margin-top: 8px; }
         .template-row.is-active { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
         .preset-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -1136,7 +1165,7 @@
         @media (min-width: 960px) {
             .studio {
                 display: grid;
-                grid-template-columns: 384px minmax(0, 1fr);
+                grid-template-columns: 440px minmax(0, 1fr);
                 gap: 20px;
                 align-items: start;
             }
@@ -1160,12 +1189,16 @@
             }
             .stage-panel { flex: none; }
             .stage-canvas-wrap { min-height: 0; }
-            #visualizer-canvas { max-height: 46dvh; }
+            #visualizer-canvas { max-height: 58dvh; }
             .transport { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
             .tab-scroll { flex: 1; min-height: 0; overflow-y: auto; }
-            /* Tab menu muat semua di lebar sidebar: grid 3x2, tanpa geser horizontal */
-            .tabbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
-            .tab-btn { justify-content: center; text-align: center; padding: 0 8px; min-width: 0; }
+            /* Tab menu satu baris di PC agar kontrol langsung terlihat */
+            .sidebar-head { display: none; }
+            .tabbar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: visible; gap: 6px; padding: 12px 12px 12px; }
+            .tab-btn { justify-content: center; text-align: center; padding: 0 4px; min-width: 0; font-size: 13px; gap: 4px; }
+            .tab-count { display: none; }
+            /* FAB render hanya untuk mobile/tablet; di PC ada tombol berlabel di header */
+            .btn-render-fab { display: none; }
         }
         @media (max-width: 959px) {
             /* Preview dikunci di atas (sticky) selama halaman di-scroll.
@@ -1309,8 +1342,9 @@
                     <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                     <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
                 </button>
-                <button type="button" id="btn-open-settings" class="btn btn-ghost btn-icon" aria-label="Buka pengaturan render">
+                <button type="button" id="btn-open-settings" class="btn btn-ghost" aria-label="Buka pengaturan render" title="Pengaturan render: rasio, resolusi, bitrate">
                     <i class="fa-solid fa-gear"></i>
+                    <span class="btn-label">Pengaturan render</span>
                 </button>
                 <button type="button" id="btn-open-presets" class="btn btn-ghost" aria-label="Buka preset instan">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
@@ -1325,6 +1359,10 @@
                     <i class="fa-solid fa-arrow-right-arrow-left"></i>
                     <span class="btn-label">Konverter</span>
                 </button>
+                <button type="button" id="btn-render-header" class="btn btn-primary" aria-label="Render video">
+                    <i class="fa-solid fa-clapperboard"></i>
+                    <span class="btn-label">Render video</span>
+                </button>
             </div>
         </div>
     </header>
@@ -1335,6 +1373,15 @@
                 <button type="button" id="btn-toggle-preview-fullscreen" class="btn-preview-fullscreen" aria-label="Layar penuh pratinjau" aria-pressed="false" title="Layar penuh pratinjau"><i class="fa-solid fa-expand"></i></button>
                 <div class="stage-canvas-wrap">
                     <canvas id="visualizer-canvas" width="1280" height="720" aria-label="Pratinjau visualizer"></canvas>
+                    <div id="safe-guide" class="safe-guide hidden" aria-hidden="true"></div>
+                </div>
+                <div class="preview-toolbar">
+                    <span id="preview-meta" class="preview-meta">1280 × 720 · 16:9</span>
+                    <span class="flex-spacer"></span>
+                    <button type="button" id="btn-toggle-guide" class="btn btn-ghost" aria-pressed="false" title="Tampilkan garis bantu safe-area dan sepertiga">
+                        <i class="fa-solid fa-border-all"></i>
+                        <span>Guide</span>
+                    </button>
                 </div>
             </div>
 
@@ -5938,6 +5985,27 @@
         }
 
         document.getElementById('btn-render').addEventListener('click', startRender);
+        const btnRenderHeader = document.getElementById('btn-render-header');
+        if (btnRenderHeader) btnRenderHeader.addEventListener('click', startRender);
+        // Toolbar pratinjau: info resolusi/rasio + garis bantu
+        function syncPreviewMeta() {
+            const meta = document.getElementById('preview-meta');
+            if (!meta || !canvas) return;
+            const ratio = document.getElementById('aspect-ratio')?.value || '16:9';
+            meta.textContent = `${canvas.width} × ${canvas.height} · ${ratio}`;
+        }
+        ['aspect-ratio', 'render-res'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('change', () => requestAnimationFrame(syncPreviewMeta));
+        });
+        syncPreviewMeta();
+        const btnToggleGuide = document.getElementById('btn-toggle-guide');
+        if (btnToggleGuide) btnToggleGuide.addEventListener('click', () => {
+            const guide = document.getElementById('safe-guide');
+            const show = guide.classList.contains('hidden');
+            guide.classList.toggle('hidden', !show);
+            btnToggleGuide.setAttribute('aria-pressed', String(show));
+        });
         document.getElementById('btn-stop-render').addEventListener('click', stopRender);
         document.getElementById('btn-download-mp4').addEventListener('click', () => {
             if (!lastRenderedBlob) {
