@@ -580,3 +580,329 @@ button { cursor: pointer; }
   from { opacity: .16; transform: scale(.95); }
   to { opacity: .28; transform: scale(1.05); }
 }
+
+/* ============================================================
+   PENINGKATAN TEMA NATAL v2
+   Lapisan visual di atas style asli: layout, breakpoint,
+   dan perilaku aplikasi tidak diubah — hanya dipercantik.
+   ============================================================ */
+:root.christmas{
+  --gold:#f4c95d; --gold-soft:#ffe3a3; --holly:#e63946; --holly-dark:#a31625;
+  --pine:#1d6a45;
+  --serif:"Fraunces","Playfair Display",Georgia,"Times New Roman",serif;
+  --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+:root.christmas.dark{
+  --bg:#050f0a; --panel:#0c2117; --panel-2:#12301f;
+  --border:#2e5a42; --border-soft:#214635;
+  --text:#fff8ea; --muted:#b7cfbc;
+  --shadow:0 22px 48px rgb(0 0 0/.42),0 4px 16px rgb(0 0 0/.3);
+}
+:root.christmas:not(.dark){
+  color-scheme:light;
+  --bg:#f7f0dd; --panel:#fffdf6; --panel-2:#fbf3df;
+  --border:#e2d3ae; --border-soft:#eee2c6;
+  --text:#17301f; --muted:#55665a;
+  --amber:#a86e0a; --rose:#be123c;
+  --shadow:0 22px 44px rgb(92 64 16/.14),0 4px 14px rgb(92 64 16/.08);
+}
+:root.christmas body{font-family:var(--sans);-webkit-font-smoothing:antialiased}
+:root.christmas ::selection{background:var(--holly);color:#fff}
+:root.christmas :focus-visible{outline:3px solid rgb(244 201 93/.8);outline-offset:2px}
+
+/* Latar terang: salju krem, bukan lagi gelap */
+:root.christmas:not(.dark) .xmas-scene{
+  background:
+    radial-gradient(ellipse 80% 55% at 50% -12%,#dcefd9 0%,transparent 62%),
+    radial-gradient(ellipse 55% 45% at 105% 8%,rgb(230 57 70/.16) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 45% at -10% 38%,rgb(244 201 93/.3) 0%,transparent 60%),
+    linear-gradient(180deg,#fffaf0 0%,#f7f0dd 52%,#eee2c6 100%);
+}
+:root.christmas .xmas-glow{opacity:.3}
+:root.christmas:not(.dark) .xmas-glow{opacity:.22}
+
+/* ---------- Topbar kaca + garland holly ---------- */
+:root.christmas .topbar{
+  height:auto;min-height:64px;padding:10px clamp(16px,4vw,32px);
+  -webkit-backdrop-filter:blur(16px) saturate(1.35);backdrop-filter:blur(16px) saturate(1.35);
+  border-bottom:1px solid color-mix(in srgb,var(--gold) 34%,var(--border));
+}
+:root.christmas .topbar::after{
+  content:"";position:absolute;left:0;right:0;bottom:-7px;height:14px;pointer-events:none;
+  background:
+    radial-gradient(circle at 8px 7px,var(--holly) 4px,transparent 5px),
+    radial-gradient(circle at 30px 7px,var(--gold) 3px,transparent 4px),
+    radial-gradient(circle at 52px 7px,var(--pine) 4px,transparent 5px);
+  background-size:66px 14px;background-repeat:repeat-x;
+}
+:root.christmas .brand{font-family:var(--serif);font-size:1.06rem;letter-spacing:.01em}
+:root.christmas .brand svg{
+  width:38px;height:38px;padding:8px;border-radius:12px;color:#fff;
+  background:linear-gradient(145deg,var(--holly),var(--holly-dark));
+  box-shadow:0 8px 20px rgb(230 57 70/.42),inset 0 1px 0 rgb(255 255 255/.35);
+}
+:root.christmas .icon-btn,:root.christmas .lang-switch{border-radius:999px}
+:root.christmas .lang-btn{border-radius:999px}
+:root.christmas .icon-btn{transition:transform .18s,border-color .18s,color .18s}
+:root.christmas .icon-btn:hover{transform:translateY(-1px)}
+:root.christmas .lang-btn[aria-pressed="true"]{
+  background:linear-gradient(145deg,var(--gold),#d99a26);border-color:transparent;
+  box-shadow:0 6px 16px rgb(244 201 93/.4);
+}
+
+/* ---------- Hero: panggung Natal ---------- */
+:root.christmas .hero{
+  text-align:center;border-bottom:1px solid color-mix(in srgb,var(--gold) 30%,var(--border));
+  background:
+    radial-gradient(900px 300px at 85% -20%,rgb(230 57 70/.24),transparent 70%),
+    radial-gradient(760px 300px at 10% -30%,rgb(29 150 90/.22),transparent 70%),
+    radial-gradient(620px 260px at 50% -10%,rgb(244 201 93/.16),transparent 70%),
+    var(--panel);
+}
+:root.christmas .hero::before,:root.christmas .hero::after{
+  content:"";position:absolute;bottom:-10px;width:170px;height:250px;opacity:.2;pointer-events:none;
+  background:linear-gradient(180deg,var(--pine),#0a2a1c);
+  clip-path:polygon(50% 0,62% 18%,56% 18%,70% 38%,62% 38%,78% 60%,68% 60%,86% 84%,58% 84%,58% 100%,42% 100%,42% 84%,14% 84%,32% 60%,22% 60%,38% 38%,30% 38%,44% 18%,38% 18%);
+}
+:root.christmas .hero::before{left:-42px}
+:root.christmas .hero::after{right:-42px;transform:scaleX(-1)}
+:root.christmas .hero-inner{position:relative;z-index:1;padding:clamp(52px,8vw,84px) 20px clamp(40px,6vw,60px)}
+.xmas-badge{
+  display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:7px 16px;border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);
+  background:color-mix(in srgb,var(--holly) 16%,transparent);
+  color:var(--gold-soft);font-size:.8rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+}
+:root.christmas:not(.dark) .xmas-badge{color:var(--holly-dark)}
+:root.christmas .hero h1{
+  font-family:var(--serif);font-weight:800;line-height:1.05;
+  font-size:clamp(2.3rem,6.4vw,4.3rem);text-wrap:balance;
+  background:linear-gradient(100deg,var(--text) 10%,var(--gold-soft) 42%,var(--gold) 58%,#fff6df 90%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 10px 28px rgb(244 201 93/.2));
+}
+:root.christmas:not(.dark) .hero h1{
+  background:linear-gradient(100deg,#11402b,#a31625 55%,#a86e0a);
+  -webkit-background-clip:text;background-clip:text;
+}
+:root.christmas .lede{margin-inline:auto;font-size:clamp(1rem,2vw,1.12rem)}
+:root.christmas .lede strong{color:var(--text)}
+:root.christmas .stats{justify-content:center}
+:root.christmas .stats li{
+  padding:9px 18px;border-color:color-mix(in srgb,var(--gold) 42%,var(--border));
+  background:color-mix(in srgb,var(--panel-2) 82%,transparent);
+  box-shadow:0 10px 24px rgb(0 0 0/.2);
+}
+:root.christmas .stats strong{color:var(--gold-soft);font-size:1.04rem}
+:root.christmas:not(.dark) .stats strong{color:var(--holly-dark)}
+:root.christmas .hero-links{margin-top:24px}
+
+/* Lampu & ornamen lebih besar dan menyala */
+:root.christmas .xmas-lights{height:34px;padding:0 14px}
+:root.christmas .xmas-lights span{width:11px;height:14px;margin-top:17px;box-shadow:0 0 16px 4px currentColor}
+:root.christmas .xmas-ornaments{top:34px;right:44px;gap:26px}
+:root.christmas .xmas-ornament{width:30px;height:37px}
+:root.christmas .xmas-ornament--gold{width:24px;height:31px}
+:root.christmas .xmas-ornament--green{width:34px;height:41px}
+
+/* ---------- Panel kaca dengan garland ---------- */
+:root.christmas .panel{
+  position:relative;border-radius:24px;
+  border-color:color-mix(in srgb,var(--gold) 26%,var(--border));
+  background:linear-gradient(165deg,color-mix(in srgb,var(--panel-2) 88%,transparent),var(--panel));
+}
+:root.christmas .panel::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:5px;pointer-events:none;
+  border-radius:24px 24px 0 0;
+  background:repeating-linear-gradient(90deg,var(--holly) 0 26px,var(--gold) 26px 52px,var(--pine) 52px 78px);
+}
+:root.christmas .panel h2,:root.christmas .detail-title h2{font-family:var(--serif);line-height:1.15}
+:root.christmas .panel h2{font-size:clamp(1.35rem,3vw,1.7rem)}
+:root.christmas .holiday-panel{
+  border-color:color-mix(in srgb,var(--gold) 52%,var(--border));
+  background:
+    radial-gradient(640px 300px at 100% 0%,rgb(230 57 70/.2),transparent 62%),
+    radial-gradient(560px 300px at 0% 100%,rgb(29 150 90/.18),transparent 62%),
+    linear-gradient(165deg,var(--panel-2),var(--panel));
+}
+:root.christmas .holiday-subtitle{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-size:1.12rem}
+:root.christmas .holiday-subtitle::after{
+  content:"";flex:1;height:1px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 55%,transparent),transparent);
+}
+
+/* ---------- Tombol ---------- */
+:root.christmas .btn{border-radius:999px;font-weight:700;transition:transform .18s,box-shadow .18s,background .18s,border-color .18s}
+:root.christmas .btn:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 14px 28px rgb(0 0 0/.26)}
+:root.christmas .btn:active{transform:translateY(0)}
+:root.christmas .btn-primary{
+  border-color:transparent;
+  background:linear-gradient(120deg,var(--holly),#ef4760 55%,#c91830);
+  box-shadow:0 14px 32px rgb(230 57 70/.4),inset 0 1px 0 rgb(255 255 255/.4);
+}
+:root.christmas .btn-primary:hover{background:linear-gradient(120deg,#f04455,#f5566e 55%,var(--holly))}
+:root.christmas .hero-holiday-link{
+  padding:12px 22px;font-size:.95rem;color:var(--gold-soft);
+  border-color:color-mix(in srgb,var(--gold) 58%,transparent);
+  background:linear-gradient(120deg,rgb(230 57 70/.22),rgb(244 201 93/.16));
+}
+:root.christmas:not(.dark) .hero-holiday-link{color:var(--holly-dark)}
+:root.christmas .btn-whatsapp{background:linear-gradient(120deg,#1fa855,#128c4a);box-shadow:0 14px 30px rgb(18 140 74/.36)}
+
+/* ---------- Form ---------- */
+:root.christmas .field select,:root.christmas .field input[type="text"],:root.christmas .field input[type="search"]{
+  border-radius:14px;background:color-mix(in srgb,var(--bg) 82%,transparent);
+  transition:border-color .18s,box-shadow .18s;
+}
+:root.christmas .field select:focus,:root.christmas .field input[type="text"]:focus,:root.christmas .field input[type="search"]:focus{
+  outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgb(244 201 93/.2);
+}
+:root.christmas .alpha-bar{scrollbar-width:thin;scrollbar-color:var(--pine) transparent}
+:root.christmas .alpha-btn{transition:transform .16s,background .16s,border-color .16s,color .16s}
+:root.christmas .alpha-btn:hover:not(:disabled){transform:translateY(-1px);border-color:var(--gold);color:var(--gold-soft)}
+:root.christmas:not(.dark) .alpha-btn:hover:not(:disabled){color:var(--holly-dark)}
+:root.christmas .alpha-btn.active{
+  background:linear-gradient(130deg,var(--holly),var(--holly-dark));border-color:transparent;
+  box-shadow:0 8px 18px rgb(230 57 70/.4);
+}
+:root.christmas .toggles{border-radius:18px}
+:root.christmas .toggles label:has(input:checked){
+  border-color:color-mix(in srgb,var(--gold) 65%,transparent);
+  background:color-mix(in srgb,var(--gold) 14%,transparent);
+}
+:root.christmas .toggles input{accent-color:var(--holly)}
+
+/* ---------- Daftar artis: kartu lembut, tetap ringkas ---------- */
+:root.christmas .artist-grid{gap:10px;border-top:0}
+:root.christmas .card{
+  border:1px solid var(--border-soft);border-radius:16px;padding:10px 28px 10px 10px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--panel-2) 78%,transparent),transparent);
+  transition:transform .18s,border-color .18s,box-shadow .18s,background .18s;
+}
+:root.christmas .card:hover{
+  transform:translateY(-2px);border-color:color-mix(in srgb,var(--gold) 62%,transparent);
+  background:var(--panel-2);box-shadow:0 14px 28px rgb(0 0 0/.26);
+}
+:root.christmas .card.selected{
+  border-color:var(--gold);
+  background:linear-gradient(150deg,color-mix(in srgb,var(--gold) 18%,transparent),color-mix(in srgb,var(--holly) 15%,transparent));
+  box-shadow:inset 3px 0 var(--holly),0 14px 30px rgb(0 0 0/.28),0 0 22px rgb(244 201 93/.22);
+}
+:root.christmas .avatar{border-radius:50%;box-shadow:0 0 0 2px var(--panel),0 0 0 4px color-mix(in srgb,var(--gold) 62%,transparent),0 10px 20px rgb(0 0 0/.28)}
+:root.christmas .avatar-lg{border-radius:50%}
+:root.christmas .empty-state{border-radius:18px;border-color:color-mix(in srgb,var(--gold) 45%,var(--border))}
+:root.christmas .empty-state::before{content:"🎄";display:block;font-size:2.2rem;margin-bottom:8px}
+
+/* ---------- Kartu Natal & prompt ---------- */
+:root.christmas .holiday-artists,:root.christmas .holiday-prompts{scrollbar-width:thin;scrollbar-color:var(--pine) transparent;padding-bottom:14px}
+:root.christmas .holiday-artist,:root.christmas .holiday-prompt{
+  border-radius:18px;border-color:color-mix(in srgb,var(--gold) 30%,var(--border));
+  background:linear-gradient(160deg,color-mix(in srgb,var(--panel-2) 90%,transparent),color-mix(in srgb,var(--panel) 92%,transparent));
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+:root.christmas .holiday-artist:hover,:root.christmas .holiday-prompt:hover{
+  transform:translateY(-3px);border-color:color-mix(in srgb,var(--gold) 66%,transparent);
+  box-shadow:0 18px 36px rgb(0 0 0/.3);
+}
+:root.christmas .holiday-tag{background:color-mix(in srgb,var(--holly) 18%,transparent);border-color:color-mix(in srgb,var(--holly) 48%,transparent)}
+:root.christmas .holiday-tag--newyear{background:color-mix(in srgb,var(--gold) 18%,transparent);border-color:color-mix(in srgb,var(--gold) 52%,transparent);color:var(--gold-soft)}
+:root.christmas:not(.dark) .holiday-tag--newyear{color:var(--amber)}
+:root.christmas .holiday-prompt-text{border-radius:12px;border-color:color-mix(in srgb,var(--gold) 28%,var(--border-soft))}
+
+/* ---------- Output prompt ---------- */
+:root.christmas #promptOutput{
+  border-radius:18px;border-color:color-mix(in srgb,var(--gold) 48%,var(--border));
+  background:linear-gradient(170deg,#04120c,#0a2a1c);color:#fdf3d8;
+  box-shadow:inset 0 2px 18px rgb(0 0 0/.45),0 14px 34px rgb(0 0 0/.26);
+}
+:root.christmas:not(.dark) #promptOutput{background:linear-gradient(170deg,#fffdf6,#fdf3d8);color:#2c2412}
+:root.christmas #promptOutput:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgb(244 201 93/.22)}
+
+/* ---------- Footer & toast ---------- */
+:root.christmas .footer p::before{content:"✦ ";color:var(--gold)}
+:root.christmas .footer p::after{content:" ✦";color:var(--gold)}
+:root.christmas .toast{
+  background:rgb(6 26 18/.95);color:#fff8ea;
+  border:1px solid color-mix(in srgb,var(--gold) 58%,transparent);
+  box-shadow:0 20px 44px rgb(0 0 0/.48);padding:12px 22px;
+}
+
+/* ---------- Penyesuaian responsif lapisan v2 ---------- */
+@media (min-width:720px){
+  :root.christmas .card{padding:11px 30px 11px 11px}
+}
+@media (max-width:719px){
+  :root.christmas .hero::before,:root.christmas .hero::after{width:104px;height:158px;opacity:.15}
+  :root.christmas .bottom-nav{
+    left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));
+    border:1px solid color-mix(in srgb,var(--gold) 42%,var(--border));border-radius:999px;
+    padding:6px;box-shadow:0 22px 48px rgb(0 0 0/.48);
+    -webkit-backdrop-filter:blur(18px) saturate(1.35);backdrop-filter:blur(18px) saturate(1.35);
+  }
+  :root.christmas .bnav-item{border-radius:999px;min-height:52px}
+  :root.christmas .bnav-item:active{color:var(--gold-soft);background:rgb(244 201 93/.16)}
+  :root.christmas:not(.dark) .bnav-item:active{color:var(--holly-dark)}
+  :root.christmas .toast{bottom:calc(88px + env(safe-area-inset-bottom))}
+}
+@media (max-width:479px){
+  :root.christmas .card{padding-right:32px}
+}
+
+/* ---------- Pilihan prompt tambahan tema Natal (switch + gaya) ---------- */
+.xmas-prompt-box{
+  margin-top:16px;padding:16px 18px;border-radius:18px;
+  border:1px solid var(--border);
+  background:linear-gradient(150deg,var(--panel-2),transparent);
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+:root.christmas .xmas-prompt-box{border-color:color-mix(in srgb,var(--gold) 34%,var(--border))}
+.xmas-prompt-box.is-on{
+  border-color:var(--gold,#f4c95d);
+  background:
+    radial-gradient(420px 180px at 100% 0%,rgb(230 57 70/.18),transparent 65%),
+    radial-gradient(380px 180px at 0% 100%,rgb(29 150 90/.16),transparent 65%),
+    linear-gradient(150deg,var(--panel-2),transparent);
+  box-shadow:0 14px 32px rgb(0 0 0/.24),0 0 22px rgb(244 201 93/.18);
+}
+.xmas-switch-row{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;
+}
+.xmas-switch-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.xmas-switch-text strong{font-size:.98rem}
+.xmas-switch-text small{color:var(--muted);font-size:.84rem;line-height:1.45}
+.xmas-switch{position:relative;flex:none;display:inline-flex}
+.xmas-switch input{
+  position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;
+}
+.xmas-switch-track{
+  width:56px;height:32px;border-radius:999px;pointer-events:none;
+  border:1px solid var(--border);background:var(--bg);
+  transition:background .2s,border-color .2s,box-shadow .2s;position:relative;
+}
+.xmas-switch-track::after{
+  content:"🎄";position:absolute;top:50%;left:3px;transform:translateY(-50%);
+  width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+  font-size:13px;line-height:1;background:var(--panel-2);
+  border:1px solid var(--border);filter:grayscale(1);opacity:.75;
+  transition:left .22s ease,filter .22s,opacity .22s,background .22s;
+}
+.xmas-switch input:checked + .xmas-switch-track{
+  background:linear-gradient(120deg,#a31625,#e63946 55%,#1d6a45);
+  border-color:transparent;box-shadow:0 8px 20px rgb(230 57 70/.38);
+}
+.xmas-switch input:checked + .xmas-switch-track::after{
+  left:27px;filter:none;opacity:1;background:#fff8ea;border-color:transparent;
+}
+.xmas-switch input:focus-visible + .xmas-switch-track{
+  outline:3px solid rgb(244 201 93/.85);outline-offset:2px;
+}
+.xmas-style-field{margin-top:14px}
+.xmas-style-field select:disabled{opacity:.45;cursor:not-allowed}
+.xmas-prompt-box.is-on .xmas-style-field select{border-color:color-mix(in srgb,var(--gold,#f4c95d) 55%,var(--border))}
+.xmas-prompt-status{margin-top:10px}
+.xmas-prompt-box.is-on .xmas-prompt-status{color:var(--text);font-weight:600}
+@media (max-width:479px){
+  .xmas-prompt-box{padding:14px}
+  .xmas-switch-track{width:52px;height:30px}
+  .xmas-switch input:checked + .xmas-switch-track::after{left:24px}
+}

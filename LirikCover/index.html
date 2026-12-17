@@ -14,6 +14,9 @@
   document.documentElement.classList.add("christmas", "dark");
 })();
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -52,6 +55,7 @@
     <span class="xmas-ornament xmas-ornament--green"></span>
   </div>
   <div class="hero-inner">
+    <p class="xmas-badge" aria-hidden="true">🎄 Edisi Natal &amp; Tahun Baru ✦</p>
     <p class="eyebrow" data-i18n="heroEyebrow">Studio Prompt Musik AI</p>
     <h1>Prompt Style Generator</h1>
     <p class="lede" data-i18n-html="heroLede">
@@ -226,6 +230,31 @@
             <option value="sangat-cepat" data-i18n="tempoSangatCepat">Sangat cepat — 141–180 BPM</option>
           </select>
         </label>
+      </div>
+
+      <div class="xmas-prompt-box" id="xmasPromptBox">
+        <label class="xmas-switch-row" for="xmasPromptToggle">
+          <span class="xmas-switch-text">
+            <strong data-i18n="xmasPromptTitle">🎄 Prompt tambahan tema Natal</strong>
+            <small data-i18n="xmasPromptHint">Aktifkan untuk menambahkan nuansa Natal ke hasil akhir prompt.</small>
+          </span>
+          <span class="xmas-switch">
+            <input type="checkbox" id="xmasPromptToggle" role="switch" aria-checked="false">
+            <span class="xmas-switch-track" aria-hidden="true"></span>
+          </span>
+        </label>
+        <label class="field xmas-style-field">
+          <span data-i18n="labelXmasStyle">Gaya Natal</span>
+          <select id="xmasStyleSelect" disabled>
+            <option value="hangat" selected data-i18n="xmasStyleHangat">Natal hangat — lonceng, piano &amp; string</option>
+            <option value="akustik" data-i18n="xmasStyleAkustik">Natal akustik — gitar &amp; perapian</option>
+            <option value="pop" data-i18n="xmasStylePop">Natal pop ceria — jingle bells &amp; tepuk tangan</option>
+            <option value="jazz" data-i18n="xmasStyleJazz">Natal jazz lounge — Rhodes &amp; trumpet lembut</option>
+            <option value="choir" data-i18n="xmasStyleChoir">Natal megah — orkestra &amp; paduan suara</option>
+            <option value="tahun-baru" data-i18n="xmasStyleNewYear">Tahun Baru — hitung mundur &amp; kembang api</option>
+          </select>
+        </label>
+        <p class="hint xmas-prompt-status" id="xmasPromptStatus" role="status">Nonaktif — hasil prompt tanpa tambahan tema Natal.</p>
       </div>
 
       <fieldset class="toggles">

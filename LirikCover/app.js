@@ -106,6 +106,18 @@
       toggleMastering: "Mastering audio",
       toggleTempo: "Tempo (BPM)",
       toggleHint: "Minimal satu bagian (alat musik / vokal / chord dasar / mastering) harus aktif.",
+      xmasPromptTitle: "🎄 Prompt tambahan tema Natal",
+      xmasPromptHint: "Aktifkan untuk menambahkan nuansa Natal ke hasil akhir prompt.",
+      labelXmasStyle: "Gaya Natal",
+      xmasStyleHangat: "Natal hangat — lonceng, piano & string",
+      xmasStyleAkustik: "Natal akustik — gitar & perapian",
+      xmasStylePop: "Natal pop ceria — jingle bells & tepuk tangan",
+      xmasStyleJazz: "Natal jazz lounge — Rhodes & trumpet lembut",
+      xmasStyleChoir: "Natal megah — orkestra & paduan suara",
+      xmasStyleNewYear: "Tahun Baru — hitung mundur & kembang api",
+      xmasPromptOff: "Nonaktif — hasil prompt tanpa tambahan tema Natal.",
+      xmasPromptOn: "Aktif — tambahan tema Natal dimasukkan ke hasil akhir prompt.",
+      exportXmas: "Tema Natal",
       outputTitle: "3 · Hasil Prompt",
       outputAria: "Hasil prompt style",
       copyBtn: "Salin Prompt",
@@ -254,6 +266,18 @@
       toggleMastering: "Audio mastering",
       toggleTempo: "Tempo (BPM)",
       toggleHint: "At least one section (instruments / vocals / basic chords / mastering) must be enabled.",
+      xmasPromptTitle: "🎄 Additional Christmas prompt",
+      xmasPromptHint: "Turn on to add a Christmas feel to the final prompt.",
+      labelXmasStyle: "Christmas style",
+      xmasStyleHangat: "Warm Christmas — bells, piano & strings",
+      xmasStyleAkustik: "Acoustic Christmas — guitar & fireplace",
+      xmasStylePop: "Joyful Christmas pop — jingle bells & handclaps",
+      xmasStyleJazz: "Christmas jazz lounge — Rhodes & soft trumpet",
+      xmasStyleChoir: "Grand Christmas — orchestra & choir",
+      xmasStyleNewYear: "New Year — countdown & fireworks",
+      xmasPromptOff: "Off — the prompt has no additional Christmas theme.",
+      xmasPromptOn: "On — the Christmas addition is included in the final prompt.",
+      exportXmas: "Christmas theme",
       outputTitle: "3 · Prompt Result",
       outputAria: "Style prompt result",
       copyBtn: "Copy Prompt",
@@ -335,6 +359,8 @@
     format: $("formatSelect"), vocalLang: $("vocalLangSelect"), extraMood: $("extraMoodSelect"),
     gender: $("vocalGenderSelect"), tempo: $("tempoSelect"),
     incI: $("incInstruments"), incV: $("incVocal"), incChords: $("incChords"), incM: $("incMastering"), incBpm: $("incBpm"),
+    xmasToggle: $("xmasPromptToggle"), xmasStyle: $("xmasStyleSelect"),
+    xmasBox: $("xmasPromptBox"), xmasStatus: $("xmasPromptStatus"),
     toggleHint: $("toggleHint"), output: $("promptOutput"), charCount: $("charCount"), lenWarn: $("lenWarn"),
     copy: $("copyBtn"), expTxt: $("exportTxtBtn"), themeBtn: $("themeBtn"),
     backToCard: $("backToCardBtn"),
@@ -803,7 +829,9 @@
       tempo: els.tempo.value,
       extraMood: els.extraMood.value,
       incI: els.incI.checked, incV: els.incV.checked, incChords: els.incChords.checked,
-      incM: els.incM.checked, incBpm: els.incBpm.checked
+      incM: els.incM.checked, incBpm: els.incBpm.checked,
+      xmasPrompt: !!(els.xmasToggle && els.xmasToggle.checked),
+      xmasStyle: els.xmasStyle ? els.xmasStyle.value : "hangat"
     };
   }
   function hasSection(o) { return o.incI || o.incV || o.incChords || o.incM; }
@@ -885,6 +913,53 @@
     return base;
   }
 
+  /* Prompt tambahan tema Natal/Tahun Baru (opsional, diaktifkan lewat switch).
+     shortEn untuk format Suno, en/id untuk format lengkap. */
+  var CHRISTMAS_PROMPTS = {
+    "hangat": {
+      shortEn: "Christmas theme, sleigh bells, warm piano, lush strings, cozy festive glow",
+      en: "Christmas theme with sleigh bells, warm piano, lush strings, and a cozy festive glow, like a snowy Christmas Eve at home with family",
+      id: "tema Natal dengan lonceng kereta salju, piano hangat, string megah, dan suasana meriah yang hangat, seperti malam Natal bersalju di rumah bersama keluarga"
+    },
+    "akustik": {
+      shortEn: "acoustic Christmas theme, fingerpicked guitar, soft felt piano, gentle sleigh bells, fireplace warmth",
+      en: "intimate acoustic Christmas theme with fingerpicked guitar, soft felt piano, gentle sleigh bells, and fireplace warmth",
+      id: "tema Natal akustik yang intim dengan gitar fingerpicking, piano felt lembut, lonceng salju halus, dan kehangatan perapian"
+    },
+    "pop": {
+      shortEn: "joyful Christmas pop theme, jingle bells, bright piano, handclaps, sparkling festive energy",
+      en: "joyful Christmas pop theme with jingle bells, bright piano, handclaps, shimmering synth bells, and sparkling festive energy",
+      id: "tema Natal pop yang ceria dengan jingle bells, piano cerah, tepuk tangan, lonceng synth berkilau, dan energi perayaan yang meriah"
+    },
+    "jazz": {
+      shortEn: "Christmas jazz lounge theme, Rhodes piano, upright bass, brushed drums, muted trumpet, soft sleigh bells",
+      en: "vintage Christmas jazz lounge theme with Rhodes piano, upright bass, brushed drums, muted trumpet, warm saxophone fills, and soft sleigh bells",
+      id: "tema Natal jazz lounge vintage dengan piano Rhodes, bass betot, drum brush, trumpet lembut, isian saksofon hangat, dan lonceng salju halus"
+    },
+    "choir": {
+      shortEn: "grand Christmas theme, orchestral strings, majestic choir harmonies, church bells, cinematic festive climax",
+      en: "grand cinematic Christmas theme with orchestral strings, majestic choir harmonies, church bells, and a triumphant festive climax",
+      id: "tema Natal megah yang sinematik dengan string orkestra, harmoni paduan suara agung, lonceng gereja, dan klimaks perayaan yang triumfal"
+    },
+    "tahun-baru": {
+      shortEn: "New Year celebration theme, countdown energy, fireworks sparkle, crowd claps, triumphant festive chorus",
+      en: "New Year celebration theme with countdown energy, fireworks sparkle, crowd claps, and a triumphant festive chorus for the midnight moment",
+      id: "tema perayaan Tahun Baru dengan energi hitung mundur, kilau kembang api, tepuk tangan kerumunan, dan chorus perayaan yang triumfal untuk momen tengah malam"
+    }
+  };
+  function christmasText(o, kind) {
+    var item = CHRISTMAS_PROMPTS[o.xmasStyle] || CHRISTMAS_PROMPTS.hangat;
+    return item[kind] || item.en;
+  }
+  function syncXmasPromptUI(o) {
+    if (!els.xmasToggle) return;
+    var on = !!o.xmasPrompt;
+    els.xmasToggle.setAttribute("aria-checked", on ? "true" : "false");
+    if (els.xmasStyle) els.xmasStyle.disabled = !on;
+    if (els.xmasBox) els.xmasBox.classList.toggle("is-on", on);
+    if (els.xmasStatus) els.xmasStatus.textContent = t(on ? "xmasPromptOn" : "xmasPromptOff");
+  }
+
   function buildPrompt(a, b, o) {
     var preset = PRESETS[a.mastering] || {};
     var bPreset = b ? (PRESETS[b.mastering] || {}) : null;
@@ -908,6 +983,7 @@
         }
       }
       parts.push(moodText(a, o, true) + " mood");
+      if (o.xmasPrompt) parts.push(christmasText(o, "shortEn"));
       if (o.incBpm) parts.push(tempoText(a, o, true));
       if (o.incM) {
         parts.push(preset.shortEn || preset.en || a.mastering);
@@ -963,6 +1039,12 @@
     }
     L.push(en ? "Tempo & Mood:" : "Tempo & Mood:");
     L.push("  " + moodText(a, o, en) + (o.incBpm ? " · " + tempoText(a, o, en) : "") + ".");
+    if (o.xmasPrompt) {
+      L.push(o.xmasStyle === "tahun-baru"
+        ? (en ? "New Year Theme Addition:" : "Tambahan Tema Tahun Baru:")
+        : (en ? "Christmas Theme Addition:" : "Tambahan Tema Natal:"));
+      L.push("  " + cap(christmasText(o, en ? "en" : "id")) + ".");
+    }
     L.push(en
       ? "Signature elements: " + (a.tags || []).join(", ") + "."
       : "Ciri khas: " + (a.tags || []).join(", ") + ".");
@@ -978,6 +1060,7 @@
     var a = byId(state.selectedId);
     if (!a) return;
     var o = getOptions();
+    syncXmasPromptUI(o);
     var b = els.blend.value ? byId(els.blend.value) : null;
     var prompt = buildPrompt(a, b, o);
     els.output.value = prompt;
@@ -1058,6 +1141,9 @@
       row(t("exportChords"), a.chords ? a.chords + "." : "-"),
       row(t("exportMastering"), cap(en ? (d.preset.en || a.mastering) : (d.preset.id || a.mastering)) + "."),
       row(t("exportTempoMood"), tempoText(a, d.options, en) + " · " + moodText(a, d.options, en)),
+      ...(d.options.xmasPrompt
+        ? [row(t("exportXmas"), cap(christmasText(d.options, en ? "en" : "id")) + ".")]
+        : []),
       row(t("exportSignature"), (a.tags || []).join(", ")),
       "",
       t("exportGenerated") + new Date().toLocaleString(t("locale"))
@@ -1079,7 +1165,9 @@
   }
 
   [els.blend, els.format, els.vocalLang, els.extraMood, els.gender, els.tempo,
-   els.incI, els.incV, els.incChords, els.incM, els.incBpm].forEach(function (el) {
+   els.incI, els.incV, els.incChords, els.incM, els.incBpm,
+   els.xmasToggle, els.xmasStyle].forEach(function (el) {
+    if (!el) return;
     el.addEventListener("change", generate);
   });
   $("genForm").addEventListener("submit", function (ev) { ev.preventDefault(); });
