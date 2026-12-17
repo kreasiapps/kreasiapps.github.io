@@ -38,12 +38,9 @@ const Compliance = (() => {
         tpStatus = 'no-data';
       } else if (tp > p.truePeak) {
         tpStatus = 'bad';
-      } else if (tp > p.truePeak - 0.3) {
-        // Hanya peringatan bila nyaris menyentuh ceiling (risiko overshoot
-        // codec). Ambang lama (1 dB di bawah ceiling) membuat hasil
-        // mastering yang benar di -1 dBTP tidak pernah berstatus pass.
-        tpStatus = 'warn';
       }
+      // Tepat di batas -1 dBTP adalah lolos, bukan peringatan: master yang
+      // dinormalisasi ke target memang berakhir di ceiling itu.
 
       const overall = lufsStatus === 'bad' || tpStatus === 'bad' ? 'fail' :
                       lufsStatus === 'warn' || tpStatus === 'warn' ? 'notice' : 'pass';
