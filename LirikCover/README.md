@@ -29,19 +29,20 @@ python3 -m http.server 8000
 - **Hiasan Natal**: latar gelap hijau malam dengan glow merah/emas, untaian lampu dan ornamen bauble di hero, serta animasi salju turun perlahan (16–30 detik per butir, 76 butir desktop / 44 butir mobile). Animasi otomatis dimatikan saat `prefers-reduced-motion`
 - **Rekomendasi artis & prompt Natal/Tahun Baru**: panel khusus berisi 21 artis/band katalog yang sering merilis lagu Natal (Mariah Carey, Michael Bublé, Ariana Grande, Taylor Swift, Celine Dion, Coldplay, Nat King Cole, Frank Sinatra, Elvis Presley, John Lennon, The Jackson 5, ABBA, Wham!, Pentatonix, Trans-Siberian Orchestra, José Feliciano, Brenda Lee, Andy Williams, Bing Crosby, Dean Martin, Band Aid) dengan tombol *Pilih artis* yang langsung memilih artis di katalog, plus 6 prompt orisinal siap salin (3 Natal, 3 Tahun Baru) dan tautan cepat dari hero
 - **Bahasa aplikasi (ID / EN)**: pilihan ikon bendera 🇮🇩 / 🇬🇧 di header untuk mengganti seluruh antarmuka (label, opsi, tombol, toast, hasil export) antara Bahasa Indonesia dan English; pilihan tersimpan di `localStorage` (`prompt-lang`)
-- **Layout simple modern & mobile-friendly**: mobile-first satu kolom dengan bottom navbar (Artis/Prompt/Acak/Tema) di layar kecil, daftar list artis polos 2 kolom tanpa card dengan pilihan filter alfabet A–Z di atas daftar (baris rapi dengan avatar, bendera, genre, era), target sentuh minimal 44px. Di desktop ≥1024px katalog dan panel prompt tampil berdampingan dengan panel prompt sticky
+- **Layout simple modern & mobile-friendly**: mobile-first satu kolom dengan bottom navbar (Artis/Prompt/Acak/Tema) di layar kecil, daftar artis 2 kolom berbentuk kartu lembut membulat dengan pilihan filter alfabet A–Z di atas daftar (avatar bercincin emas, bendera, genre, era; kartu terpilih menyala emas-merah), target sentuh minimal 44px. Di desktop ≥1024px katalog dan panel prompt tampil berdampingan dengan panel prompt sticky
 - **Panel detail artis**: genre, era aktif, dan deskripsi singkat artis terpilih; rincian alat musik/vokal/chord dasar/mastering tersedia pada hasil export `.txt`
 - **Blend dua artis**: padukan gaya artis utama dengan pengaruh sekunder artis lain
 - **3 format prompt**:
-  - *Singkat EN* — satu paragraf ringkas Bahasa Inggris untuk kolom Style di Suno/Udio (dengan peringatan jika >500 karakter)
-  - *Lengkap EN* — prompt detail terstruktur Bahasa Inggris
-  - *Lengkap ID* — prompt detail terstruktur Bahasa Indonesia
+  - *Singkat EN* — satu paragraf ringkas Bahasa Inggris untuk kolom Style di Suno/Udio, dipadatkan otomatis agar tidak melewati 500 karakter (info terpenting di depan: genre → mood → tempo → instrumen → vokal → tema Natal → chord → mastering; kata berulang dibuang dan pengaruh blend diringkas)
+  - *Lengkap EN* — prompt detail terstruktur Bahasa Inggris, terbagi per bagian (Instruments, Vocals, Basic Chords, Tempo & Mood, Christmas Theme Addition, Audio Mastering, Signature, Avoid); nama negara, era, dan tag umum diterjemahkan ke Bahasa Inggris
+  - *Lengkap ID* — prompt detail terstruktur Bahasa Indonesia dengan pembagian bagian yang sama
 - **Opsi vokal**: sesuai artis, Bahasa Indonesia, Bahasa Inggris, atau instrumental murni
 - **Gender penyanyi**: sesuai artis, wanita, pria, duet pria–wanita, atau grup campuran (wanita/pria menimpa gender artis beserta jenis suaranya bila berlawanan)
-- **Tempo**: sesuai artis, atau kategori absolut Lambat (70–90), Sedang (90–115), Cepat (116–140), Sangat cepat (141–180 BPM)
+- **Tempo**: selalu satu angka BPM — titik tengah rentang BPM artis (mis. ABBA 100–130 menjadi 115 BPM) agar hasil Suno lebih fokus, atau kategori absolut Lambat (80), Sedang (103), Cepat (128), Sangat cepat (161 BPM)
 - **Mood tambahan**: enerjik, melankolis, ceria, intim/akustik, gelap sinematik, epik, sedih, marah, bahagia, jatuh cinta, patah hati
 - **Toggle bagian prompt**: alat musik / vokal / chord dasar / mastering / tempo bisa diaktifkan-dimatiikan
-- **Salin & export**: tombol *Salin Prompt* dan unduh `.txt` (prompt + rincian gaya)
+- **Prompt tambahan tema Natal**: switch on/off di bagian *Atur Prompt* (nonaktif secara default) dengan enam pilihan gaya — Natal hangat, akustik, pop ceria, jazz lounge, megah, dan Tahun Baru; bila aktif, tambahan tema Natal dimasukkan ke hasil akhir prompt di semua format, ikut tersalin dan ter-export
+- **Salin & export**: tombol *Salin Prompt* dan unduh `.txt` (prompt + rincian gaya, termasuk format yang dipilih dan gaya Natal bila aktif)
 - **Acak artis** untuk inspirasi spontan
 - **Kotak saran artis**: pengunjung bisa mengirim saran nama artis/band lewat WhatsApp (terbuka di wa.me dengan pesan terisi otomatis); kotak ini tampil sebagai panel tersendiri di bagian bawah, di bawah panel hasil prompt
 
@@ -50,8 +51,8 @@ python3 -m http.server 8000
 | File | Isi |
 |---|---|
 | `index.html` | Struktur halaman aplikasi |
-| `style.css` | Tampilan simple modern terang/gelap (CSS variables, tanpa dependensi eksternal) |
-| `data.js` | Database artis (`window.ARTISTS`) + preset mastering (`window.MASTERING_PRESETS`) |
+| `style.css` | Tampilan tema Natal terang/gelap (CSS variables; font Fraunces + Plus Jakarta Sans via Google Fonts dengan fallback font sistem) |
+| `data.js` | Database artis (`window.ARTISTS`) + preset mastering (`window.MASTERING_PRESETS`) + foto artis (`window.ARTIST_IMAGES`) |
 | `app.js` | Logika filter, pilihan artis, generator prompt, salin & export |
 
 ## Menambah artis baru
@@ -69,6 +70,6 @@ Edit `data.js`, tambahkan satu objek ke array `window.ARTISTS` dengan field:
   desc:"Satu kalimat deskripsi.", tags:["kata","kunci"] }
 ```
 
-Artis baru akan otomatis muncul di daftar, filter, dan pilihan blend.
+Artis baru akan otomatis muncul di daftar, filter, dan pilihan blend. Tambahkan juga URL fotonya ke `window.ARTIST_IMAGES` dengan kunci `id` yang sama (opsional — tanpa foto, avatar memakai inisial). Untuk memasukkannya ke panel rekomendasi Natal, tambahkan entri ke `HOLIDAY_ARTISTS` di `app.js`.
 
 > Catatan: deskripsi gaya bersifat inspirasi umum berdasarkan ciri khas yang dikenal luas dari masing-masing artis — bukan tiruan persis karya tertentu. Tetap hormati hak cipta karya asli.
