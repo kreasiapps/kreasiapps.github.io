@@ -3246,7 +3246,16 @@ window.ARTISTS = [
     vocal:"paduan suara puluhan vokalis pop-rock Inggris, lead bergantian pria dan wanita, chorus kolektif besar dengan seruan 'feed the world'",
     vocalEn:"large choir of British pop-rock singers, alternating male and female leads, huge collective chorus with 'feed the world' calls",
     mastering:"vintageWarm", mood:"megah, peduli, meriah", moodEn:"grand, compassionate, festive",
-    desc:"Supergrup amal Inggris yang dibentuk Bob Geldof dan Midge Ure untuk lagu Natal 'Do They Know It's Christmas?'.", tags:["charity","supergroup","natal","80an","do they know its christmas"] }
+    desc:"Supergrup amal Inggris yang dibentuk Bob Geldof dan Midge Ure untuk lagu Natal 'Do They Know It's Christmas?'.", tags:["charity","supergroup","natal","80an","do they know its christmas"] },
+  { id:"silbermond", name:"Silbermond", region:"dunia", country:"Jerman", city:"Bautzen / Berlin", genre:"Pop Rock, Alternative Rock, Deutschrock", cat:"Pop", start:1998, era:"1998–sekarang",
+    bpm:"80–140 BPM",
+    chords:"Em – C – G – D",
+    instruments:"gitar listrik bersih ber-arpeggio dan distorsi terkendali, piano dan keyboard pad, bass melodi, drum rock live yang solid, string dan synth halus di bagian emosional",
+    instrumentsEn:"clean arpeggiated electric guitars and controlled distortion, piano and keyboard pads, melodic bass, solid live rock drums, subtle strings and synths in emotional sections",
+    vocal:"vokal wanita Jerman yang jernih dan bertenaga, emosi tulus dengan kontrol dinamis dari bagian lembut hingga chorus besar",
+    vocalEn:"clear powerful German female vocals, sincere emotion with dynamic control from soft verses to big choruses",
+    mastering:"modern", mood:"emosional, penuh harapan, megah", moodEn:"emotional, hopeful, anthemic",
+    desc:"Band pop-rock Jerman dari Bautzen yang dikenal lewat ballad emosional seperti 'Das Beste' dan 'Symphonie'.", tags:["pop rock","deutschrock","jerman","female vocal","anthemik"] }
 ];
 
 /* Foto/artwork artis (sumber: Deezer CDN) — dipetakan berdasarkan id artis */
@@ -3602,5 +3611,6 @@ window.ARTIST_IMAGES = {
   "andywilliams": "https://cdn-images.dzcdn.net/images/artist/92787707c06754fce5ee371d26ffaaab/250x250-000000-80-0-0.jpg",
   "bingcrosby": "https://cdn-images.dzcdn.net/images/artist/4f21e96d1edae0a8a664abbf795d4432/250x250-000000-80-0-0.jpg",
   "deanmartin": "https://cdn-images.dzcdn.net/images/artist/5c50b1ba65b4ef6ced2cfbc37c0eccfd/250x250-000000-80-0-0.jpg",
-  "bandaid": "https://cdn-images.dzcdn.net/images/artist/d620509551fd1c73a8f965675dc8dbb4/250x250-000000-80-0-0.jpg"
+  "bandaid": "https://cdn-images.dzcdn.net/images/artist/d620509551fd1c73a8f965675dc8dbb4/250x250-000000-80-0-0.jpg",
+  "silbermond": "https://cdn-images.dzcdn.net/images/artist/f16691fb03e50d16060202a6299930dc/250x250-000000-80-0-0.jpg"
 };
