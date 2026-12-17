@@ -9,6 +9,7 @@ const GenreDetector = (() => {
     // Pop & Mainstream
     { id: 'pop', name: 'Pop', family: 'Pop', descriptors: ['catchy', 'mainstream', 'vocal'] },
     { id: 'electropop', name: 'Electropop', family: 'Electronic', descriptors: ['synth', 'danceable', 'polished'] },
+    { id: 'synthwave', name: 'Synthwave', family: 'Electronic', descriptors: ['retro-synth', 'gated-bass', 'arp'] },
     { id: 'kpop', name: 'K-Pop', family: 'Pop', descriptors: ['idol', 'high-energy', 'produced'] },
     { id: 'hiphop', name: 'Hip Hop / Rap', family: 'Hip Hop', descriptors: ['beats', 'bass', 'vocal'] },
     { id: 'trap', name: 'Trap', family: 'Hip Hop', descriptors: ['808', 'hi-hats', 'dark'] },
@@ -54,6 +55,7 @@ const GenreDetector = (() => {
   const GENRE_PROFILES = {
     pop: { lufs: -14, truePeak: -1, dr: 8, bass: 2, presence: 3, air: 2, width: 70 },
     electropop: { lufs: -12, truePeak: -1, dr: 6, bass: 3, presence: 4, air: 3, width: 80 },
+    synthwave: { lufs: -12, truePeak: -1, dr: 7, bass: 4, presence: 2, air: 3, width: 85 },
     hiphop: { lufs: -11, truePeak: -1, dr: 5, bass: 5, presence: 2, air: 1, width: 60 },
     trap: { lufs: -10, truePeak: -1, dr: 4, bass: 6, presence: 1, air: 0, width: 50 },
     rnb: { lufs: -14, truePeak: -1, dr: 9, bass: 2, presence: 3, air: 3, width: 70 },
@@ -139,7 +141,9 @@ const GenreDetector = (() => {
               const d = mag[i] - prevMag[i];
               if (d > 0) flux += d;
             }
-            fluxSum += flux;
+            let magTotal = 0;
+            for (let i = 0; i < fftSize / 2; i++) magTotal += mag[i];
+            fluxSum += magTotal > 0 ? flux / magTotal : 0;
             fluxCount++;
           }
           prevMag = mag;
@@ -298,9 +302,17 @@ const GenreDetector = (() => {
         onsetEnv.push(Math.sqrt(energy / hop));
       }
 
+      // Pakai kenaikan energi (onset), bukan energi mentah: envelope mentah
+      // berkorelasi tinggi di semua lag sehingga tempo mudah melompat.
+      for (let i = onsetEnv.length - 1; i > 0; i--) {
+        onsetEnv[i] = Math.max(0, onsetEnv[i] - onsetEnv[i - 1]);
+      }
+      if (onsetEnv.length) onsetEnv[0] = 0;
+
       // Autocorrelation to find tempo
       let bestLag = 0;
       let bestCorr = 0;
+      const corrs = [];
       const minLag = Math.floor(sampleRate * 0.4 / hop);   // ~150 BPM max
       const maxLag = Math.floor(sampleRate * 2.0 / hop);   // ~30 BPM min
 
@@ -312,6 +324,7 @@ const GenreDetector = (() => {
           norm += onsetEnv[i] * onsetEnv[i] + onsetEnv[i+lag] * onsetEnv[i+lag];
         }
         corr = norm > 0 ? corr / norm : 0;
+        corrs.push([lag, corr]);
         if (corr > bestCorr) {
           bestCorr = corr;
           bestLag = lag;
@@ -319,6 +332,17 @@ const GenreDetector = (() => {
       }
 
       if (bestLag === 0) return 120;
+      // Half-time adalah kesalahan klasik estimator ini (112 BPM terbaca
+      // 56). Bila ada lag di rentang musikal 85–150 BPM dengan korelasi
+      // sebanding (>=65% terbaik), pilih itu.
+      const musical = corrs.filter(([lag]) => {
+        const bpm = 60 / ((lag * hop) / sampleRate);
+        return bpm >= 85 && bpm <= 150;
+      });
+      if (musical.length) {
+        const [mLag, mCorr] = musical.reduce((a, b) => (b[1] > a[1] ? b : a));
+        if (mCorr >= 0.65 * bestCorr) bestLag = mLag;
+      }
       const secondsPerBeat = (bestLag * hop) / sampleRate;
       return Math.round(60 / secondsPerBeat);
     }
@@ -371,7 +395,7 @@ const GenreDetector = (() => {
           score += f.spectralCentroid > 3000 ? 2 : 0;
           score += f.trebleRatio > 0.15 ? 2 : 0;
           score += f.bpm > 110 && f.bpm < 135 ? 2 : 0;
-          score += f.spectralFlux > 0.5 ? 1 : 0;
+          score += f.spectralFlux > 0.22 ? 1 : 0;
         }
         // --- Hip Hop: heavy bass, low-mid, slower ---
         else if (g.id === 'hiphop') {
@@ -413,7 +437,7 @@ const GenreDetector = (() => {
           score += f.spectralCentroid > 3500 ? 2 : 0;
           score += f.trebleRatio > 0.18 ? 2 : 0;
           score += f.bpm > 120 && f.bpm < 132 ? 2 : 0;
-          score += f.spectralFlux > 0.6 ? 1 : 0;
+          score += f.spectralFlux > 0.28 ? 1 : 0;
         }
         // --- House: 4x4, 120-128, piano/chords ---
         else if (g.id === 'house') {
@@ -426,13 +450,13 @@ const GenreDetector = (() => {
           score += f.subBassRatio > 0.1 ? 3 : 0;
           score += f.bpm > 120 && f.bpm < 135 ? 2 : 0;
           score += f.spectralCentroid < 2500 ? 2 : 0;
-          score += f.spectralFlux < 0.4 ? 1 : 0;
+          score += f.spectralFlux < 0.16 ? 1 : 0;
         }
         // --- Trance: melodic, build-ups, 130-145 ---
         else if (g.id === 'trance') {
           score += f.bpm > 130 && f.bpm < 148 ? 3 : 0;
           score += f.trebleRatio > 0.12 ? 2 : 0;
-          score += f.spectralFlux > 0.5 ? 2 : 0;
+          score += f.spectralFlux > 0.22 ? 2 : 0;
         }
         // --- Dubstep: wobble, sub-bass, 140 half-time ---
         else if (g.id === 'dubstep') {
@@ -466,7 +490,7 @@ const GenreDetector = (() => {
           score += f.dynamicRange > 12 ? 3 : 0;
           score += f.bpm < 80 ? 2 : 0;
           score += f.spectralCentroid < 2500 ? 2 : 0;
-          score += f.spectralFlux < 0.3 ? 1 : 0;
+          score += f.spectralFlux < 0.12 ? 1 : 0;
         }
         // --- Country: acoustic, vocal, mid ---
         else if (g.id === 'country') {
@@ -483,7 +507,7 @@ const GenreDetector = (() => {
         }
         // --- Latin: percussion, rhythmic ---
         else if (g.id === 'latin') {
-          score += f.spectralFlux > 0.5 ? 3 : 0;
+          score += f.spectralFlux > 0.22 ? 3 : 0;
           score += f.zeroCrossingRate > 0.12 ? 2 : 0;
           score += f.bpm > 90 && f.bpm < 160 ? 2 : 0;
         }
@@ -495,7 +519,7 @@ const GenreDetector = (() => {
         }
         // --- Afrobeats: rhythmic, percussion ---
         else if (g.id === 'afrobeats') {
-          score += f.spectralFlux > 0.5 ? 3 : 0;
+          score += f.spectralFlux > 0.22 ? 3 : 0;
           score += f.bpm > 95 && f.bpm < 115 ? 2 : 0;
           score += f.bassRatio > 0.1 ? 2 : 0;
         }
@@ -510,7 +534,7 @@ const GenreDetector = (() => {
           score += f.spectralCentroid > 3000 ? 2 : 0;
           score += f.trebleRatio > 0.15 ? 2 : 0;
           score += f.bpm > 100 && f.bpm < 140 ? 2 : 0;
-          score += f.spectralFlux > 0.5 ? 1 : 0;
+          score += f.spectralFlux > 0.22 ? 1 : 0;
         }
         // --- Disco: four-on-floor, strings, 110-120 ---
         else if (g.id === 'disco') {
@@ -540,11 +564,11 @@ const GenreDetector = (() => {
         else if (g.id === 'reggaeton') {
           score += f.bpm > 85 && f.bpm < 100 ? 3 : 0;
           score += f.bassRatio > 0.15 ? 2 : 0;
-          score += f.spectralFlux > 0.4 ? 2 : 0;
+          score += f.spectralFlux > 0.18 ? 2 : 0;
         }
         // --- Salsa: brass, percussion ---
         else if (g.id === 'salsa') {
-          score += f.spectralFlux > 0.6 ? 3 : 0;
+          score += f.spectralFlux > 0.28 ? 3 : 0;
           score += f.bpm > 150 ? 2 : 0;
           score += f.trebleRatio > 0.1 ? 2 : 0;
         }
@@ -558,12 +582,12 @@ const GenreDetector = (() => {
         else if (g.id === 'drumandbass') {
           score += f.bpm > 160 ? 3 : 0;
           score += f.subBassRatio > 0.1 ? 2 : 0;
-          score += f.spectralFlux > 0.6 ? 2 : 0;
+          score += f.spectralFlux > 0.28 ? 2 : 0;
         }
         // --- UK Garage: 2-step, shuffled ---
         else if (g.id === 'garage') {
           score += f.bpm > 125 && f.bpm < 140 ? 3 : 0;
-          score += f.spectralFlux > 0.5 ? 2 : 0;
+          score += f.spectralFlux > 0.22 ? 2 : 0;
           score += f.bassRatio > 0.1 ? 2 : 0;
         }
         // --- Alternative / Indie ---
@@ -609,6 +633,22 @@ const GenreDetector = (() => {
           score += f.trebleRatio < 0.1 ? 2 : 0;
         }
 
+        else if (g.id === 'synthwave') {
+          score += (f.bpm > 100 && f.bpm < 128) || (f.bpm > 50 && f.bpm < 64) ? 3 : 0;
+          score += f.bassRatio > 0.18 ? 2 : 0;
+          score += f.spectralCentroid > 1200 && f.spectralCentroid < 6000 ? 2 : 0;
+          score += f.trebleRatio > 0.03 ? 1 : 0;
+          score += f.spectralFlux > 0.15 ? 1 : 0;
+        }
+
+        // Energi sub-bass/bass elektronik yang dominan bukan ciri akustik
+        // klasik/ambient — cegah demo synth terbaca Classical hanya karena
+        // dynamic range lebar dan zero-crossing rendah.
+        if (['classical','orchestral','ambient','newage','chillout','folk','acoustic','jazz','country','bluegrass','blues'].includes(g.id) &&
+            (f.subBassRatio > 0.12 || f.bassRatio > 0.35)) {
+          score = Math.max(0, score - 4);
+        }
+
         scores[g.id] = score;
       });
 
@@ -617,14 +657,22 @@ const GenreDetector = (() => {
         .filter(([_, s]) => s > 0)
         .sort((a, b) => b[1] - a[1]);
 
-      const results = sorted.map(([id, score]) => {
+      const topScore = sorted.length ? sorted[0][1] : 0;
+      const secondScore = sorted.length > 1 ? sorted[1][1] : 0;
+      const results = sorted.map(([id, score], idx) => {
         const genre = GENRES.find(g => g.id === id);
+        // Confidence jujur: pangsa skor terhadap pesaing terdekat, bukan
+        // 40 + skor*12 yang membuat skor 5 saja tampil sebagai 95%.
+        const rival = idx === 0 ? secondScore : topScore;
+        const confidence = Math.round(Math.min(88, 30 + 58 * (score / (score + rival + 2))));
         return {
           id,
           name: genre ? genre.name : id,
           family: genre ? genre.family : 'Other',
           score,
-          confidence: Math.min(95, 40 + score * 12),
+          confidence,
+          margin: idx === 0 ? score - secondScore : score - topScore,
+          uncertain: idx === 0 && (score - secondScore) <= 1,
         };
       });
 

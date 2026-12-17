@@ -622,23 +622,70 @@ const MasteringChainApp = (() => {
       const numChannels = 2;
       const buffer = audioContext.createBuffer(numChannels, numFrames, sampleRate);
 
+      // Demo synthwave sungguhan: 112 BPM, progresi Am–F–C–G, kick tiap
+      // ketukan, bass gated 1/8, arp 1/16, pad, dan hat offbeat. Demo lama
+      // hanya nada konstan 55/110/220 Hz tanpa beat sehingga wajar terbaca
+      // Classical oleh detektor genre.
+      const bpm = 112;
+      const beat = 60 / bpm;
+      const chords = [
+        { root: 55.00, tones: [220.00, 261.63, 329.63, 440.00] },  // Am
+        { root: 43.65, tones: [174.61, 220.00, 261.63, 349.23] },  // F
+        { root: 65.41, tones: [196.00, 261.63, 329.63, 392.00] },  // C
+        { root: 49.00, tones: [196.00, 246.94, 293.66, 392.00] },  // G
+      ];
+      const mono = new Float32Array(numFrames);
+      let prevNoise = 0;
+      for (let i = 0; i < numFrames; i++) {
+        const t = i / sampleRate;
+        const bar = Math.floor(t / (beat * 4)) % 4;
+        const chord = chords[bar];
+        const beatPos = (t % beat) / beat;
+        const eighthPos = (t % (beat / 2)) / (beat / 2);
+        const sixteenth = Math.floor(t / (beat / 4));
+        const sixteenthPos = (t % (beat / 4)) / (beat / 4);
+
+        // Kick: sine pitch-drop tiap ketukan
+        const kickFreq = 45 + 75 * Math.exp(-beatPos * 18);
+        const kick = Math.sin(2 * Math.PI * kickFreq * (t % beat)) * 0.42 * Math.exp(-beatPos * 7);
+
+        // Bass gated 1/8, oktaf bergantian, harmonik saw lembut
+        const bassFreq = chord.root * (Math.floor(t / (beat / 2)) % 2 ? 2 : 1);
+        const bassPhase = 2 * Math.PI * bassFreq * t;
+        const bass = (Math.sin(bassPhase) + 0.4 * Math.sin(2 * bassPhase) + 0.18 * Math.sin(3 * bassPhase))
+          * 0.18 * Math.exp(-eighthPos * 1.2);
+
+        // Arp 1/16 naik-turun akor
+        const arpIndex = [0, 1, 2, 3, 2, 1][sixteenth % 6];
+        const arpFreq = chord.tones[arpIndex];
+        const arpPhase = 2 * Math.PI * arpFreq * t;
+        const arp = (Math.sin(arpPhase) + 0.5 * Math.sin(2 * arpPhase) + 0.3 * Math.sin(3 * arpPhase))
+          * 0.14 * Math.exp(-sixteenthPos * 2);
+
+        // Pad akor
+        let pad = 0;
+        for (const f of chord.tones) pad += Math.sin(2 * Math.PI * (f / 2) * t);
+        pad *= 0.035;
+
+        // Hat offbeat (noise high-pass sederhana)
+        const noise = Math.random() * 2 - 1;
+        const hp = noise - prevNoise;
+        prevNoise = noise;
+        const hat = hp * 0.07 * Math.exp(-eighthPos * 6);
+        // Snare noise di ketukan 2 & 4
+        const beatInBar = Math.floor(t / beat) % 4;
+        const snare = (beatInBar === 1 || beatInBar === 3)
+          ? hp * 0.16 * Math.exp(-beatPos * 9) : 0;
+
+        mono[i] = kick + bass + arp + pad + hat + snare;
+      }
+      // Normalisasi puncak ke -1 dBFS, tanpa clipping buatan
+      let peak = 0;
+      for (let i = 0; i < numFrames; i++) peak = Math.max(peak, Math.abs(mono[i]));
+      const gain = peak > 0 ? 0.89 / peak : 1;
       for (let c = 0; c < numChannels; c++) {
         const ch = buffer.getChannelData(c);
-        for (let i = 0; i < numFrames; i++) {
-          const t = i / sampleRate;
-          // Synthwave demo: bass + arp + noise
-          const bass = Math.sin(2 * Math.PI * 55 * t) * 0.3;
-          const arp = Math.sin(2 * Math.PI * 220 * t) * 0.2;
-          const pad = Math.sin(2 * Math.PI * 110 * t) * 0.15;
-          const noise = (Math.random() * 2 - 1) * 0.05;
-          let sample = bass + arp + pad + noise;
-
-          // Add some clipping to simulate Suno
-          if (i % sampleRate < 1000) sample = Math.sign(sample) * 1.0; // hard clip
-          sample = Math.max(-1, Math.min(1, sample));
-
-          ch[i] = sample;
-        }
+        for (let i = 0; i < numFrames; i++) ch[i] = mono[i] * gain;
       }
 
       audioBuffer = buffer;
@@ -696,17 +743,28 @@ const MasteringChainApp = (() => {
 
       // Update UI (dropdown hanya punya 7 genre umum — jangan kosongkan jika
       // genre terdeteksi tidak ada di daftar pilihan manual)
-      els.genreResult.textContent = `${currentGenre.name.toUpperCase()} · ${Math.round(currentGenre.confidence)}% MATCH`;
+      const top3 = result.top5.slice(0, 3).map(g => g.name).join(' / ');
+      els.genreResult.textContent = currentGenre.uncertain
+        ? `${currentGenre.name.toUpperCase()}? · ${Math.round(currentGenre.confidence)}% · ${top3}`
+        : `${currentGenre.name.toUpperCase()} · ${Math.round(currentGenre.confidence)}% MATCH`;
+      els.genreResult.title = `Kandidat teratas: ${top3}`;
       if (els.genreSelect.querySelector(`option[value="${currentGenre.id}"]`)) {
         els.genreSelect.value = currentGenre.id;
       }
 
-      applyGenreMastering(currentGenre.id, currentProfile);
+      // Skor mepet = tebakan; jangan timpa slider pengguna dengan preset
+      // yang belum tentu benar. Biarkan ia memilih manual.
+      if (!currentGenre.uncertain) {
+        applyGenreMastering(currentGenre.id, currentProfile);
+      }
 
       els.btnScan.disabled = false;
       setStatus('Analisis selesai', false);
 
-      toast(`Genre terdeteksi: ${currentGenre.name} (${Math.round(currentGenre.confidence)}%)`, 'success');
+      toast(currentGenre.uncertain
+        ? `Genre belum pasti (${top3}) — preset tidak diterapkan otomatis`
+        : `Genre terdeteksi: ${currentGenre.name} (${Math.round(currentGenre.confidence)}%)`,
+        currentGenre.uncertain ? 'warning' : 'success');
       log(`Analisis: ${currentGenre.name} - BPM ${features.bpm}`);
 
     } catch (err) {
