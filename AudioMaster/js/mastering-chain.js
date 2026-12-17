@@ -685,7 +685,10 @@ const MasteringChainApp = (() => {
       const gain = peak > 0 ? 0.89 / peak : 1;
       for (let c = 0; c < numChannels; c++) {
         const ch = buffer.getChannelData(c);
-        for (let i = 0; i < numFrames; i++) ch[i] = mono[i] * gain;
+        const delay = c === 1 ? Math.round(sampleRate * 0.00035) : 0;
+        for (let i = 0; i < numFrames; i++) {
+          ch[i] = mono[Math.max(0, i - delay)] * gain * (c === 1 ? 0.98 : 1);
+        }
       }
 
       audioBuffer = buffer;
@@ -756,6 +759,11 @@ const MasteringChainApp = (() => {
       // yang belum tentu benar. Biarkan ia memilih manual.
       if (!currentGenre.uncertain) {
         applyGenreMastering(currentGenre.id, currentProfile);
+        // Hasil mastering langsung dibawa ke target loudness terpilih;
+        // tombol Normalize terlihat aktif dan bisa dimatikan pengguna.
+        normalizeOn = true;
+        if (els.btnNormalize) els.btnNormalize.setAttribute('aria-pressed', 'true');
+        processOfflineNow();
       }
 
       els.btnScan.disabled = false;
