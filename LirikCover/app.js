@@ -1052,6 +1052,30 @@
     });
   });
 
+  /* ---------- Hiasan Natal: salju turun perlahan ---------- */
+  function initSnowfall() {
+    var box = document.getElementById("snowfall");
+    if (!box) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var count = window.matchMedia && window.matchMedia("(max-width: 719px)").matches ? 44 : 76;
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < count; i++) {
+      var flake = document.createElement("span");
+      flake.className = "snowflake";
+      var dur = (Math.random() * 14 + 16).toFixed(1); /* 16–30 detik: turun perlahan */
+      flake.style.setProperty("--x", (Math.random() * 100).toFixed(2) + "%");
+      flake.style.setProperty("--size", (Math.random() * 3.2 + 1.8).toFixed(2) + "px");
+      flake.style.setProperty("--dur", dur + "s");
+      flake.style.setProperty("--delay", (-Math.random() * dur).toFixed(1) + "s");
+      flake.style.setProperty("--drift", (Math.random() * 90 - 45).toFixed(0) + "px");
+      flake.style.setProperty("--o", (Math.random() * 0.45 + 0.35).toFixed(2));
+      flake.style.setProperty("--blur", (Math.random() < 0.3 ? 1 : 0) + "px");
+      frag.appendChild(flake);
+    }
+    box.appendChild(frag);
+  }
+
   /* ---------- Init ---------- */
+  initSnowfall();
   applyLanguage();
 })();

@@ -3,24 +3,34 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f6f4">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121110">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#06110d">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#06110d">
 <title>Prompt Style Generator — Artis &amp; Band Indonesia &amp; Dunia</title>
 <meta name="description" content="Generate prompt style musik (alat musik, vokal, mastering audio) berdasarkan artis atau band dari Indonesia dan dunia. Bisa disalin dan di-export.">
 <script>
-/* Terapkan tema sebelum render pertama (hindari kedip): tersimpan di localStorage, selain itu ikuti sistem */
+/* Terapkan tema sebelum render pertama (hindari kedip): mode Natal gelap secara default,
+   tetapi preferensi terang yang sudah tersimpan tetap dihormati */
 (function () {
+  var root = document.documentElement;
+  root.classList.add("christmas");
   try {
     var t = localStorage.getItem("prompt-theme");
-    if (t === "dark" || (t !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
-      document.documentElement.classList.add("dark");
-    }
-  } catch (e) { /* localStorage tidak tersedia — pakai terang default */ }
+    if (t !== "light") root.classList.add("dark");
+  } catch (e) {
+    root.classList.add("dark");
+  }
 })();
 </script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="xmas-scene" aria-hidden="true">
+  <span class="xmas-glow xmas-glow--red"></span>
+  <span class="xmas-glow xmas-glow--green"></span>
+  <span class="xmas-glow xmas-glow--gold"></span>
+</div>
+<div class="snowfall" id="snowfall" aria-hidden="true"></div>
+
 <header class="topbar">
   <a class="brand" href="#top" aria-label="Prompt Style Generator — ke atas" data-i18n-aria="brandAria">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v11.5a2.5 2.5 0 1 1-2-2.24V7L9 8.6V18z" fill="currentColor"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/></svg>
@@ -39,6 +49,15 @@
 </header>
 
 <section class="hero" id="top">
+  <div class="xmas-lights" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="xmas-ornaments" aria-hidden="true">
+    <span class="xmas-ornament xmas-ornament--red"></span>
+    <span class="xmas-ornament xmas-ornament--gold"></span>
+    <span class="xmas-ornament xmas-ornament--green"></span>
+  </div>
   <div class="hero-inner">
     <p class="eyebrow" data-i18n="heroEyebrow">Studio Prompt Musik AI</p>
     <h1>Prompt Style Generator</h1>
