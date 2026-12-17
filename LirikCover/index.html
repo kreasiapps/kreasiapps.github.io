@@ -82,7 +82,7 @@
     <div class="holiday-block">
       <h3 class="holiday-subtitle" data-i18n="holidayArtistHeading">Artis / band yang sering merilis lagu Natal</h3>
       <div class="holiday-artists" id="holidayArtists"></div>
-      <p class="hint" data-i18n="holidayMore">Ikon Natal lain yang belum ada di katalog: Wham!, Pentatonix, Trans-Siberian Orchestra, José Feliciano, Brenda Lee, Andy Williams, Bing Crosby, Dean Martin, dan Band Aid.</p>
+      <p class="hint" data-i18n="holidayMore">Semua 21 artis di atas kini tersedia di katalog dan bisa langsung dipilih lewat tombol Pilih artis.</p>
     </div>
 
     <div class="holiday-block">
@@ -223,11 +223,11 @@
         <label class="field grow">
           <span data-i18n="labelTempo">Tempo</span>
           <select id="tempoSelect">
-            <option value="auto" selected data-i18n="tempoAuto">Sesuai artis (rentang BPM artis)</option>
-            <option value="lambat" data-i18n="tempoLambat">Lambat — 70–90 BPM</option>
-            <option value="sedang" data-i18n="tempoSedang">Sedang — 90–115 BPM</option>
-            <option value="cepat" data-i18n="tempoCepat">Cepat — 116–140 BPM</option>
-            <option value="sangat-cepat" data-i18n="tempoSangatCepat">Sangat cepat — 141–180 BPM</option>
+            <option value="auto" selected data-i18n="tempoAuto">Sesuai artis (satu BPM dari rentang artis)</option>
+            <option value="lambat" data-i18n="tempoLambat">Lambat — 80 BPM</option>
+            <option value="sedang" data-i18n="tempoSedang">Sedang — 103 BPM</option>
+            <option value="cepat" data-i18n="tempoCepat">Cepat — 128 BPM</option>
+            <option value="sangat-cepat" data-i18n="tempoSangatCepat">Sangat cepat — 161 BPM</option>
           </select>
         </label>
       </div>
@@ -282,7 +282,7 @@
       </button>
       <button type="button" class="btn" id="exportTxtBtn" data-i18n="exportBtn">Unduh .txt</button>
     </div>
-    <p class="hint" data-i18n-html="outputHint">Tempel prompt ke Suno, Udio, atau generator musik AI lain. Format “Singkat EN” paling cocok untuk kolom <em>Style</em> Suno (di bawah 500 karakter).</p>
+    <p class="hint" data-i18n-html="outputHint">Tempel prompt ke Suno, Udio, atau generator musik AI lain. Format “Singkat EN” dipadatkan otomatis agar muat di kolom <em>Style</em> Suno (target di bawah 500 karakter).</p>
     <button type="button" class="btn btn-ghost btn-back-card" id="backToCardBtn" data-i18n="backToCard">↑ Kembali ke Kartu Artis Terpilih</button>
   </section>
 

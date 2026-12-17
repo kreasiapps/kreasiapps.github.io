@@ -94,11 +94,11 @@
       genderDuet: "Duet pria & wanita",
       genderGrup: "Grup campuran",
       labelTempo: "Tempo",
-      tempoAuto: "Sesuai artis (rentang BPM artis)",
-      tempoLambat: "Lambat — 70–90 BPM",
-      tempoSedang: "Sedang — 90–115 BPM",
-      tempoCepat: "Cepat — 116–140 BPM",
-      tempoSangatCepat: "Sangat cepat — 141–180 BPM",
+      tempoAuto: "Sesuai artis (satu BPM dari rentang artis)",
+      tempoLambat: "Lambat — 80 BPM",
+      tempoSedang: "Sedang — 103 BPM",
+      tempoCepat: "Cepat — 128 BPM",
+      tempoSangatCepat: "Sangat cepat — 161 BPM",
       togglesLegend: "Sertakan dalam prompt",
       toggleInstruments: "Alat musik",
       toggleVocal: "Vokal",
@@ -122,7 +122,7 @@
       outputAria: "Hasil prompt style",
       copyBtn: "Salin Prompt",
       exportBtn: "Unduh .txt",
-      outputHint: "Tempel prompt ke Suno, Udio, atau generator musik AI lain. Format “Singkat EN” paling cocok untuk kolom <em>Style</em> Suno (di bawah 500 karakter).",
+      outputHint: "Tempel prompt ke Suno, Udio, atau generator musik AI lain. Format “Singkat EN” dipadatkan otomatis agar muat di kolom <em>Style</em> Suno (target di bawah 500 karakter).",
       backToCard: "↑ Kembali ke Kartu Artis Terpilih",
       holidayEyebrow: "Edisi Natal & Tahun Baru",
       holidayTitle: "Rekomendasi Artis & Prompt Natal/Tahun Baru",
@@ -131,7 +131,7 @@
       holidayArtistHeading: "Artis / band yang sering merilis lagu Natal",
       holidayPromptHeading: "Prompt khusus Natal & Tahun Baru",
       holidayPromptHint: "Semua prompt ditulis dalam bahasa Inggris agar cocok untuk Suno/Udio. Lirik dibuat orisinal — tidak menyalin melodi atau lirik lagu yang sudah ada.",
-      holidayMore: "Ikon Natal lain yang belum ada di katalog: Wham!, Pentatonix, Trans-Siberian Orchestra, José Feliciano, Brenda Lee, Andy Williams, Bing Crosby, Dean Martin, dan Band Aid.",
+      holidayMore: "Semua 21 artis di atas kini tersedia di katalog dan bisa langsung dipilih lewat tombol Pilih artis.",
       holidayThemeNatal: "Natal",
       holidayThemeNewYear: "Tahun Baru",
       holidayPick: "Pilih artis",
@@ -254,11 +254,11 @@
       genderDuet: "Male & female duet",
       genderGrup: "Mixed group",
       labelTempo: "Tempo",
-      tempoAuto: "Match the artist (artist's BPM range)",
-      tempoLambat: "Slow — 70–90 BPM",
-      tempoSedang: "Medium — 90–115 BPM",
-      tempoCepat: "Fast — 116–140 BPM",
-      tempoSangatCepat: "Very fast — 141–180 BPM",
+      tempoAuto: "Match the artist (single BPM from artist range)",
+      tempoLambat: "Slow — 80 BPM",
+      tempoSedang: "Medium — 103 BPM",
+      tempoCepat: "Fast — 128 BPM",
+      tempoSangatCepat: "Very fast — 161 BPM",
       togglesLegend: "Include in the prompt",
       toggleInstruments: "Instruments",
       toggleVocal: "Vocals",
@@ -282,7 +282,7 @@
       outputAria: "Style prompt result",
       copyBtn: "Copy Prompt",
       exportBtn: "Download .txt",
-      outputHint: "Paste the prompt into Suno, Udio, or any other AI music generator. The “Short EN” format works best for Suno's <em>Style</em> field (under 500 characters).",
+      outputHint: "Paste the prompt into Suno, Udio, or any other AI music generator. The “Short EN” format is auto-compacted to fit Suno's <em>Style</em> field (target under 500 characters).",
       backToCard: "↑ Back to the Selected Artist Card",
       holidayEyebrow: "Christmas & New Year Edition",
       holidayTitle: "Christmas/New Year Artist Picks & Prompts",
@@ -291,7 +291,7 @@
       holidayArtistHeading: "Artists / bands who often release Christmas songs",
       holidayPromptHeading: "Special Christmas & New Year prompts",
       holidayPromptHint: "All prompts are written in English for Suno/Udio. The lyrics are original — no copied melodies or existing lyrics.",
-      holidayMore: "More holiday icons not in the catalog yet: Wham!, Pentatonix, Trans-Siberian Orchestra, José Feliciano, Brenda Lee, Andy Williams, Bing Crosby, Dean Martin, and Band Aid.",
+      holidayMore: "All 21 artists above are now in the catalog and can be picked directly with the Pick artist button.",
       holidayThemeNatal: "Christmas",
       holidayThemeNewYear: "New Year",
       holidayPick: "Pick artist",
@@ -387,17 +387,26 @@
     "patah-hati":  { id: "bernuansa patah hati, kecewa dan getir",   en: "heartbroken, hurt and bittersweet" }
   };
 
-  /* Tempo absolut menimpa rentang BPM artis bila dipilih (toggle Tempo tetap berlaku) */
+  /* Tempo absolut menimpa BPM artis bila dipilih (toggle Tempo tetap berlaku).
+     Hasil prompt selalu memakai SATU angka BPM (titik tengah rentang), bukan
+     rentang lebar — Suno menafsirkan rentang seperti 100–130 BPM terlalu bebas,
+     sehingga tempo hasil generate bisa meleset jauh dari bayangan. */
   var TEMPOS = {
-    lambat:        { range: "70–90 BPM",   id: "tempo lambat",        en: "slow tempo" },
-    sedang:        { range: "90–115 BPM",  id: "tempo sedang",        en: "medium tempo" },
-    cepat:         { range: "116–140 BPM", id: "tempo cepat",         en: "fast tempo" },
-    "sangat-cepat": { range: "141–180 BPM", id: "tempo sangat cepat", en: "very fast tempo" }
+    lambat:        { bpm: 80,  id: "tempo lambat",        en: "slow tempo" },
+    sedang:        { bpm: 103, id: "tempo sedang",        en: "medium tempo" },
+    cepat:         { bpm: 128, id: "tempo cepat",         en: "fast tempo" },
+    "sangat-cepat": { bpm: 161, id: "tempo sangat cepat", en: "very fast tempo" }
   };
+  function singleBpm(rangeText) {
+    var nums = String(rangeText || "").match(/\d+/g);
+    if (!nums || !nums.length) return rangeText;
+    if (nums.length === 1) return nums[0] + " BPM";
+    return Math.round((Number(nums[0]) + Number(nums[1])) / 2) + " BPM";
+  }
   function tempoText(a, o, en) {
     var t = TEMPOS[o.tempo];
-    if (!t) return a.bpm;
-    return en ? t.en + " (" + t.range + ")" : t.id + " (" + t.range + ")";
+    if (!t) return singleBpm(a.bpm);
+    return en ? t.en + " (" + t.bpm + " BPM)" : t.id + " (" + t.bpm + " BPM)";
   }
 
   var PALETTE = ["#c8502e", "#207567", "#a67c1b", "#38618c", "#8c4a6e",
@@ -428,7 +437,25 @@
     { id: "thejackson5", themes: ["natal"], songs: "Santa Claus Is Coming to Town · I Saw Mommy Kissing Santa Claus",
       note: { id: "Motown ceria dari album Jackson 5 Christmas Album (1970).", en: "Joyful Motown from the Jackson 5 Christmas Album (1970)." } },
     { id: "abba", themes: ["tahun-baru", "natal"], songs: "Happy New Year · Little Things",
-      note: { id: "Europop ikonik untuk malam pergantian tahun.", en: "Iconic Europop for New Year's Eve." } }
+      note: { id: "Europop ikonik untuk malam pergantian tahun.", en: "Iconic Europop for New Year's Eve." } },
+    { id: "wham", themes: ["natal"], songs: "Last Christmas",
+      note: { id: "Duo pop 80-an dengan lagu Natal abadi Last Christmas.", en: "80s pop duo behind the timeless holiday classic Last Christmas." } },
+    { id: "pentatonix", themes: ["natal"], songs: "That's Christmas to Me · Hallelujah · Little Drummer Boy",
+      note: { id: "Grup a cappella dengan album-album Natal berlapis dan beatbox presisi.", en: "A cappella group with layered holiday albums and precise beatboxing." } },
+    { id: "transsiberianorchestra", themes: ["natal"], songs: "Christmas Eve/Sarajevo 12/24 · Carol of the Bells",
+      note: { id: "Rock simfoni yang mengubah lagu Natal menjadi kisah orkestra megah.", en: "Symphonic rock that turns Christmas songs into grand orchestral stories." } },
+    { id: "josefeliciano", themes: ["natal"], songs: "Feliz Navidad · The Little Drummer Boy",
+      note: { id: "Gitaris fingerstyle Puerto Riko dan pencipta Feliz Navidad.", en: "Puerto Rican fingerstyle guitarist and creator of Feliz Navidad." } },
+    { id: "brendalee", themes: ["natal"], songs: "Rockin' Around the Christmas Tree",
+      note: { id: "Ikon rock and roll Nashville dengan lagu Natal paling sering diputar.", en: "Nashville rock-and-roll icon behind a perennial holiday favourite." } },
+    { id: "andywilliams", themes: ["natal"], songs: "It's the Most Wonderful Time of the Year · White Christmas",
+      note: { id: "Crooner tenor jernih dengan album-album Natal klasik.", en: "Clear-voiced tenor crooner with classic holiday albums." } },
+    { id: "bingcrosby", themes: ["natal"], songs: "White Christmas · Silent Night",
+      note: { id: "Legenda crooner di balik White Christmas, salah satu singel terlaris sepanjang masa.", en: "Crooner legend behind White Christmas, one of the best-selling singles ever." } },
+    { id: "deanmartin", themes: ["natal"], songs: "Let It Snow! Let It Snow! Let It Snow! · Winter Wonderland",
+      note: { id: "Anggota Rat Pack dengan swing santai dan lagu Natal klasik.", en: "Rat Pack member with laid-back swing and classic holiday songs." } },
+    { id: "bandaid", themes: ["natal"], songs: "Do They Know It's Christmas?",
+      note: { id: "Supergrup amal Inggris yang menghadirkan puluhan bintang pop 80-an.", en: "British charity supergroup bringing together dozens of 80s pop stars." } }
   ];
 
   var HOLIDAY_PROMPTS = [
@@ -917,32 +944,32 @@
      shortEn untuk format Suno, en/id untuk format lengkap. */
   var CHRISTMAS_PROMPTS = {
     "hangat": {
-      shortEn: "Christmas theme, sleigh bells, warm piano, lush strings, cozy festive glow",
+      shortEn: "Christmas, sleigh bells, warm piano, lush strings, cozy festive glow",
       en: "Christmas theme with sleigh bells, warm piano, lush strings, and a cozy festive glow, like a snowy Christmas Eve at home with family",
       id: "tema Natal dengan lonceng kereta salju, piano hangat, string megah, dan suasana meriah yang hangat, seperti malam Natal bersalju di rumah bersama keluarga"
     },
     "akustik": {
-      shortEn: "acoustic Christmas theme, fingerpicked guitar, soft felt piano, gentle sleigh bells, fireplace warmth",
+      shortEn: "acoustic Christmas, fingerpicked guitar, felt piano, gentle sleigh bells, fireplace warmth",
       en: "intimate acoustic Christmas theme with fingerpicked guitar, soft felt piano, gentle sleigh bells, and fireplace warmth",
       id: "tema Natal akustik yang intim dengan gitar fingerpicking, piano felt lembut, lonceng salju halus, dan kehangatan perapian"
     },
     "pop": {
-      shortEn: "joyful Christmas pop theme, jingle bells, bright piano, handclaps, sparkling festive energy",
+      shortEn: "joyful Christmas pop, jingle bells, bright piano, handclaps, sparkling festive energy",
       en: "joyful Christmas pop theme with jingle bells, bright piano, handclaps, shimmering synth bells, and sparkling festive energy",
       id: "tema Natal pop yang ceria dengan jingle bells, piano cerah, tepuk tangan, lonceng synth berkilau, dan energi perayaan yang meriah"
     },
     "jazz": {
-      shortEn: "Christmas jazz lounge theme, Rhodes piano, upright bass, brushed drums, muted trumpet, soft sleigh bells",
+      shortEn: "Christmas jazz lounge, Rhodes piano, upright bass, brushed drums, muted trumpet, soft sleigh bells",
       en: "vintage Christmas jazz lounge theme with Rhodes piano, upright bass, brushed drums, muted trumpet, warm saxophone fills, and soft sleigh bells",
       id: "tema Natal jazz lounge vintage dengan piano Rhodes, bass betot, drum brush, trumpet lembut, isian saksofon hangat, dan lonceng salju halus"
     },
     "choir": {
-      shortEn: "grand Christmas theme, orchestral strings, majestic choir harmonies, church bells, cinematic festive climax",
+      shortEn: "grand Christmas, orchestral strings, majestic choir harmonies, church bells, cinematic climax",
       en: "grand cinematic Christmas theme with orchestral strings, majestic choir harmonies, church bells, and a triumphant festive climax",
       id: "tema Natal megah yang sinematik dengan string orkestra, harmoni paduan suara agung, lonceng gereja, dan klimaks perayaan yang triumfal"
     },
     "tahun-baru": {
-      shortEn: "New Year celebration theme, countdown energy, fireworks sparkle, crowd claps, triumphant festive chorus",
+      shortEn: "New Year celebration, countdown energy, fireworks sparkle, crowd claps, triumphant chorus",
       en: "New Year celebration theme with countdown energy, fireworks sparkle, crowd claps, and a triumphant festive chorus for the midnight moment",
       id: "tema perayaan Tahun Baru dengan energi hitung mundur, kilau kembang api, tepuk tangan kerumunan, dan chorus perayaan yang triumfal untuk momen tengah malam"
     }
@@ -960,100 +987,185 @@
     if (els.xmasStatus) els.xmasStatus.textContent = t(on ? "xmasPromptOn" : "xmasPromptOff");
   }
 
+
+  /* ---------- Pemformatan prompt (v5) ---------- */
+  var COUNTRY_EN = {
+    "Inggris": "England", "Amerika Serikat": "United States", "Irlandia": "Ireland",
+    "Prancis": "France", "Kanada": "Canada", "Inggris / Albania": "England / Albania",
+    "Jamaika": "Jamaica", "Kolombia": "Colombia", "Puerto Riko": "Puerto Rico",
+    "Korea Selatan": "South Korea", "Jerman": "Germany", "Italia": "Italy",
+    "Swedia": "Sweden", "Jepang": "Japan", "Singapura": "Singapore", "Filipina": "Philippines",
+    "Korea Selatan / AS": "South Korea / US", "Belanda": "Netherlands",
+    "Jepang / AS": "Japan / US", "Thailand / AS": "Thailand / US",
+    "Norwegia": "Norway", "Rusia": "Russia", "Meksiko": "Mexico", "Brasil": "Brazil",
+    "Spanyol": "Spain", "Inggris / Amerika Serikat": "England / United States",
+    "Austria": "Austria", "Turki": "Turkey"
+  };
+  function countryName(a, en) { return en ? (COUNTRY_EN[a.country] || a.country) : a.country; }
+  function eraText(a, en) {
+    var era = a.era.split("(")[0].trim().replace(/;\s*$/, "");
+    if (!en) return era;
+    return era.replace(/sekarang/g, "present").replace(/sejak/g, "since");
+  }
+  var TAG_EN = {
+    "legenda": "legendary", "puitis": "poetic", "romantis": "romantic", "glamor": "glamorous",
+    "teatrikal": "theatrical", "orkestra": "orchestral", "sinematik": "cinematic",
+    "emosional": "emotional", "epik": "epic", "sendu": "melancholic", "enerjik": "energetic",
+    "eksperimental": "experimental", "harmoni": "harmonies", "gelap": "dark", "klasik": "classic",
+    "hangat": "warm", "dramatis": "dramatic", "atmosferik": "atmospheric", "melankolis": "melancholic",
+    "jalanan": "streetwise", "harmonika": "harmonica", "ceria": "cheerful", "intim": "intimate",
+    "megah": "grand", "lembut": "gentle", "keras": "hard-hitting", "cepat": "fast",
+    "swedia": "Swedish", "jepang": "Japanese", "kanada": "Canadian", "thailand": "Thai",
+    "inggris": "English", "amerika": "American", "pop legendaris": "legendary pop",
+    "vokal grup": "group vocals", "paduan suara": "choir", "alat musik tiup": "wind instruments"
+  };
+  function tagsText(a, en) {
+    var tags = (a.tags || []).slice();
+    if (!en) return tags.join(", ");
+    return tags.map(function (tag) {
+      var low = String(tag).toLowerCase();
+      if (TAG_EN[low]) return TAG_EN[low];
+      var m = low.match(/^(\d{2})an$/);
+      if (m) return "'" + m[1] + "s";
+      return tag;
+    }).join(", ");
+  }
+  function phrases(text) {
+    return String(text || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+  function cleanPhrase(text) {
+    return String(text || "")
+      .replace(/\s+that (?:are|is) instantly memorable/gi, "")
+      .replace(/\s+/g, " ").trim();
+  }
+  function compactChords(chords) {
+    return "chords: " + String(chords).replace(/\s*[–—-]\s*/g, "-");
+  }
+  function compactMastering(preset, fallback) {
+    var text = preset.shortEn || preset.en || fallback || "";
+    return phrases(text).filter(function (x) { return !/LUFS/i.test(x); }).slice(0, 2).join(", ");
+  }
+
   function buildPrompt(a, b, o) {
     var preset = PRESETS[a.mastering] || {};
     var bPreset = b ? (PRESETS[b.mastering] || {}) : null;
     var en = o.format !== "lengkap-id";
 
     if (o.format === "suno") {
-      var parts = [];
-      parts.push(a.genre + (b ? ", blended with a secondary style influence" : ""));
-      if (o.incI) {
-        parts.push(a.instrumentsEn);
-        if (b) parts.push("secondary influence: " + b.instrumentsEn);
-      }
-      if (o.incV) {
-        parts.push(vocalDesc(a, o.vocalLang, true, o.vocalGender));
-        if (b) parts.push("secondary vocal colour: " + vocalDesc(b, o.vocalLang, true));
-      }
-      if (o.incChords && a.chords) {
-        parts.push("basic chord progression " + a.chords);
-        if (b && b.chords && b.chords !== a.chords) {
-          parts.push("secondary basic chords: " + b.chords);
+      /* Format Suno: tag ringkas, info terpenting di depan, target <=500 karakter.
+         Urutan: genre -> mood -> tempo -> instrumen -> vokal -> Natal -> chord -> mastering. */
+      var genre = phrases(a.genre).slice(0, 4);
+      var mood = phrases(moodText(a, o, true)).filter(function (piece) {
+        return genre.join(" ").toLowerCase().indexOf(piece.toLowerCase()) === -1;
+      });
+      var instruments = o.incI ? phrases(a.instrumentsEn).map(cleanPhrase) : [];
+      var vocals = o.incV ? phrases(vocalDesc(a, o.vocalLang, true, o.vocalGender)).map(cleanPhrase) : [];
+      var blend = [];
+      if (b) {
+        if (o.incI) blend = blend.concat(phrases(b.instrumentsEn).map(cleanPhrase).slice(0, 3));
+        if (o.incV && o.vocalLang !== "instrumental") {
+          blend = blend.concat(phrases(vocalDesc(b, o.vocalLang, true)).map(cleanPhrase).slice(0, 1));
         }
       }
-      parts.push(moodText(a, o, true) + " mood");
-      if (o.xmasPrompt) parts.push(christmasText(o, "shortEn"));
-      if (o.incBpm) parts.push(tempoText(a, o, true));
-      if (o.incM) {
-        parts.push(preset.shortEn || preset.en || a.mastering);
-        if (b && b.mastering !== a.mastering && bPreset) {
-          parts.push("mastering blended toward " + (bPreset.shortEn || bPreset.en));
-        }
+      var christmas = o.xmasPrompt ? phrases(christmasText(o, "shortEn")) : [];
+      var chords = (o.incChords && a.chords) ? [compactChords(a.chords)] : [];
+      var mastering = o.incM ? phrases(compactMastering(preset, a.mastering)) : [];
+      if (b && o.incM && b.mastering !== a.mastering && bPreset) {
+        mastering = mastering.concat(["blend mastering: " + phrases(compactMastering(bPreset, b.mastering))[0]]);
       }
-      var txt = parts.join(", ");
-      return cap(txt) + (txt.endsWith(".") ? "" : ".");
+      var tempo = o.incBpm ? [tempoText(a, o, true).replace(/^.*?(\d+ BPM)$/, "$1")] : [];
+
+      function assemble() {
+        var seen = {}, out = [];
+        [genre, mood, tempo, instruments, vocals,
+         blend.length ? [{ keep: "secondary influence: " + blend.join(", ") }] : [],
+         christmas, chords, mastering].forEach(function (group) {
+          group.forEach(function (item) {
+            (item && item.keep ? [item.keep] : phrases(item)).forEach(function (piece) {
+              var key = piece.toLowerCase();
+              if (!seen[key]) { seen[key] = true; out.push(piece); }
+            });
+          });
+        });
+        return cap(out.join(", ")) + ".";
+      }
+      var txt = assemble();
+      /* Pangkas bertahap dari yang paling tidak penting sampai muat 500 karakter:
+         pengaruh blend -> ekor instrumen -> ekor vokal -> genre ketiga -> mastering blend.
+         Bagian yang diaktifkan pengguna (termasuk Natal) tidak dihapus habis. */
+      var guard = 0;
+      while (txt.length > 500 && guard++ < 40) {
+        if (mastering.length > 1) mastering.pop();
+        else if (blend.length > 2) blend.pop();
+        else if (instruments.length > 3) instruments.pop();
+        else if (vocals.length > 2) vocals.pop();
+        else if (blend.length) blend.pop();
+        else if (genre.length > 2) genre.pop();
+        else if (mood.length > 2) mood.pop();
+        else break;
+        txt = assemble();
+      }
+      return txt;
     }
 
-    /* Format lengkap (EN / ID) */
-    var L = [];
-    L.push(en
-      ? "STYLE PROMPT (" + a.country + ")"
-      : "PROMPT STYLE (" + a.country + ")");
-    /* Era tanpa keterangan dalam kurung — menghindari nama artis lama/grup pada field era. */
-    var eraClean = a.era.split("(")[0].trim();
-    L.push((en ? "Genre: " : "Genre: ") + a.genre + " · " + eraClean);
-    if (b) L.push(en
-      ? "Blend: primary style blended with a secondary influence"
-      : "Blend: gaya utama dipadukan dengan pengaruh sekunder");
-    L.push("");
+    /* Format lengkap (EN / ID): bagian-bagian terpisah baris kosong, mudah dibaca
+       manusia maupun generator musik AI. Mastering di akhir sebagai sentuhan produksi. */
+    var sections = [];
+    var head = [(en ? "STYLE PROMPT — " : "PROMPT STYLE — ") + countryName(a, en),
+      "Genre: " + a.genre,
+      "Era: " + eraText(a, en)];
+    if (b) head.push(en
+      ? "Blend: primary style with a secondary influence"
+      : "Blend: gaya utama dengan pengaruh sekunder");
+    sections.push(head.join("\n"));
 
+    function section(title, lines) {
+      if (lines.length) sections.push(title + "\n" + lines.join("\n"));
+    }
     if (o.incI) {
-      L.push(en ? "Instruments:" : "Alat Musik:");
-      L.push("  " + cap(en ? a.instrumentsEn : a.instruments) + ".");
-      if (b) L.push("  " + (en ? "Blend influence: " : "Pengaruh blend: ") +
+      var inst = [cap(en ? a.instrumentsEn : a.instruments) + "."];
+      if (b) inst.push((en ? "Blend influence: " : "Pengaruh blend: ") +
         cap(en ? b.instrumentsEn : b.instruments) + ".");
+      section(en ? "Instruments" : "Alat Musik", inst);
     }
     if (o.incV) {
-      L.push(en ? "Vocals:" : "Vokal:");
-      L.push("  " + cap(vocalDesc(a, o.vocalLang, en, o.vocalGender)) + ".");
-      if (b && o.vocalLang !== "instrumental") L.push("  " +
+      var voc = [cap(vocalDesc(a, o.vocalLang, en, o.vocalGender)) + "."];
+      if (b && o.vocalLang !== "instrumental") voc.push(
         (en ? "Blend influence: " : "Pengaruh blend: ") +
         cap(vocalDesc(b, o.vocalLang, en)) + ".");
+      section(en ? "Vocals" : "Vokal", voc);
     }
     if (o.incChords && a.chords) {
-      L.push(en ? "Basic Chords:" : "Chord Dasar:");
-      L.push("  " + (en
-        ? "Basic chord progression commonly used in this style: " + a.chords + "."
-        : "Progresi chord dasar yang umum digunakan dalam gaya ini: " + a.chords + "."));
-      if (b && b.chords && b.chords !== a.chords) L.push("  " +
-        (en ? "Blend influence (basic chords): " : "Pengaruh blend (chord dasar): ") +
-        b.chords + ".");
+      var ch = [a.chords + (en ? " — basic progression in this style." : " — progresi dasar dalam gaya ini.")];
+      if (b && b.chords && b.chords !== a.chords) ch.push(
+        (en ? "Blend influence: " : "Pengaruh blend: ") + b.chords + ".");
+      section(en ? "Basic Chords" : "Chord Dasar", ch);
+    }
+    section(en ? "Tempo & Mood" : "Tempo & Mood", [
+      cap(moodText(a, o, en)) + (o.incBpm ? " · " + tempoText(a, o, en) : "") + "."
+    ]);
+    if (o.xmasPrompt) {
+      section(o.xmasStyle === "tahun-baru"
+        ? (en ? "New Year Theme Addition" : "Tambahan Tema Tahun Baru")
+        : (en ? "Christmas Theme Addition" : "Tambahan Tema Natal"),
+        [cap(christmasText(o, en ? "en" : "id")) + "."]);
     }
     if (o.incM) {
-      L.push(en ? "Audio Mastering:" : "Mastering Audio:");
-      L.push("  " + cap(en ? (preset.en || a.mastering) : (preset.id || a.mastering)) + ".");
-      if (b && b.mastering !== a.mastering && bPreset) L.push("  " +
+      var mast = [cap(en ? (preset.en || a.mastering) : (preset.id || a.mastering)) + "."];
+      if (b && b.mastering !== a.mastering && bPreset) mast.push(
         (en ? "Blend influence: " : "Pengaruh blend: ") +
         cap(en ? (bPreset.en || b.mastering) : (bPreset.id || b.mastering)) + ".");
+      section(en ? "Audio Mastering" : "Mastering Audio", mast);
     }
-    L.push(en ? "Tempo & Mood:" : "Tempo & Mood:");
-    L.push("  " + moodText(a, o, en) + (o.incBpm ? " · " + tempoText(a, o, en) : "") + ".");
-    if (o.xmasPrompt) {
-      L.push(o.xmasStyle === "tahun-baru"
-        ? (en ? "New Year Theme Addition:" : "Tambahan Tema Tahun Baru:")
-        : (en ? "Christmas Theme Addition:" : "Tambahan Tema Natal:"));
-      L.push("  " + cap(christmasText(o, en ? "en" : "id")) + ".");
+    if ((a.tags || []).length) {
+      section(en ? "Signature" : "Ciri Khas", [cap(tagsText(a, en)) + "."]);
     }
-    L.push(en
-      ? "Signature elements: " + (a.tags || []).join(", ") + "."
-      : "Ciri khas: " + (a.tags || []).join(", ") + ".");
-    L.push(en
-      ? "Avoid: generic stock production; do not copy the melody or lyrics of the original song — create an original track inspired by this style" +
+    section(en ? "Avoid" : "Hindari", [en
+      ? "Generic stock production; do not copy the melody or lyrics of the original song — create an original track inspired by this style" +
         (o.vocalLang === "instrumental" ? "; strictly no vocals or lyrics" : "") + "."
-      : "Hindari: produksi generik tanpa karakter; jangan meniru melodi atau lirik lagu asli secara persis — buat karya orisinal yang terinspirasi gaya ini" +
-        (o.vocalLang === "instrumental" ? "; tanpa vokal dan tanpa lirik sama sekali" : "") + ".");
-    return L.join("\n");
+      : "Produksi generik tanpa karakter; jangan meniru melodi atau lirik lagu asli secara persis — buat karya orisinal yang terinspirasi gaya ini" +
+        (o.vocalLang === "instrumental" ? "; tanpa vokal dan tanpa lirik sama sekali" : "") + "."]);
+    return sections.join("\n\n");
   }
 
   function generate() {
@@ -1124,27 +1236,38 @@
   function exportTxt() {
     var d = currentExportData(); var a = d.artist;
     var en = lang === "en";
-    function head(label, value) { return label.padEnd(11) + ": " + value; }
-    function row(label, value) { return label.padEnd(15) + ": " + value; }
+    function row(label, value) { return (label + ":").padEnd(18) + value; }
+    var formatLabel = d.options.format === "suno"
+      ? (en ? "Short EN — Suno/Udio" : "Singkat EN — Suno/Udio")
+      : (d.options.format === "lengkap-en" ? (en ? "Full EN" : "Lengkap EN")
+                                           : (en ? "Full ID" : "Lengkap ID"));
     var lines = [
       "PROMPT STYLE",
-      head(en ? "Region" : "Wilayah", a.country + " · " + a.city + " (" + (a.region === "indonesia" ? t("exportIndo") : t("exportWorld")) + ")"),
-      head("Genre", a.genre),
-      head("Era", a.era),
-      head(en ? "Category" : "Kategori", a.cat)
+      "============",
+      row(en ? "Region" : "Wilayah", countryName(a, en) + " · " + a.city +
+        " (" + (a.region === "indonesia" ? t("exportIndo") : t("exportWorld")) + ")"),
+      row("Genre", a.genre),
+      row("Era", eraText(a, en)),
+      row(en ? "Category" : "Kategori", a.cat),
+      row(en ? "Format" : "Format", formatLabel)
     ];
-    if (d.blend) lines.push(head("Blend", t("exportBlend")));
+    if (d.blend) lines.push(row("Blend", t("exportBlend")));
+    if (d.options.xmasPrompt) {
+      lines.push(row(t("exportXmas"),
+        els.xmasStyle && els.xmasStyle.selectedOptions && els.xmasStyle.selectedOptions[0]
+          ? els.xmasStyle.selectedOptions[0].textContent : d.options.xmasStyle));
+    }
     lines.push("", "--- PROMPT ---", d.prompt, "",
       t("exportDetails"),
       row(t("exportInstruments"), cap(en ? a.instrumentsEn : a.instruments) + "."),
       row(t("exportVocals"), cap(vocalDesc(a, d.options.vocalLang, en, d.options.vocalGender)) + "."),
       row(t("exportChords"), a.chords ? a.chords + "." : "-"),
-      row(t("exportMastering"), cap(en ? (d.preset.en || a.mastering) : (d.preset.id || a.mastering)) + "."),
-      row(t("exportTempoMood"), tempoText(a, d.options, en) + " · " + moodText(a, d.options, en)),
+      row(t("exportTempoMood"), cap(moodText(a, d.options, en)) + " · " + tempoText(a, d.options, en)),
       ...(d.options.xmasPrompt
         ? [row(t("exportXmas"), cap(christmasText(d.options, en ? "en" : "id")) + ".")]
         : []),
-      row(t("exportSignature"), (a.tags || []).join(", ")),
+      row(t("exportMastering"), cap(en ? (d.preset.en || a.mastering) : (d.preset.id || a.mastering)) + "."),
+      row(t("exportSignature"), cap(tagsText(a, en))),
       "",
       t("exportGenerated") + new Date().toLocaleString(t("locale"))
     );
