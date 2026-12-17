@@ -256,7 +256,12 @@ const MasteringChainApp = (() => {
       normalizeOn = !normalizeOn;
       els.btnNormalize.setAttribute('aria-pressed', String(normalizeOn));
       pushUndo();
-      processOffline();
+      if (audioBuffer) {
+        processOfflineNow();
+        if (normalizeOn && lastMetrics) {
+          toast(`Normalize ${lastGainDb >= 0 ? '+' : ''}${lastGainDb.toFixed(1)} dB → ${lastMetrics.integratedLufs.toFixed(1)} LUFS`, 'success');
+        } else if (!normalizeOn) toast('Normalize mati', 'info');
+      }
     });
     if (els.targetSelect) els.targetSelect.addEventListener('change', () => { pushUndo(); if (normalizeOn) processOffline(); });
     if (els.complianceSummary) els.complianceSummary.addEventListener('click', () => {
@@ -273,7 +278,7 @@ const MasteringChainApp = (() => {
       seekTo(ratio * audioBuffer.duration);
     });
     // Undo snapshot saat slider selesai digeser / toggle diklik
-    document.querySelectorAll('.param-slider').forEach(s => s.addEventListener('change', () => pushUndo()));
+    document.querySelectorAll('.param-slider').forEach(s => s.addEventListener('change', () => pushUndo(false, s.id)));
     document.querySelectorAll('.toggle-switch').forEach(t => t.addEventListener('click', () => setTimeout(() => pushUndo(), 0)));
 
     // Drag & drop file audio ke waveform
@@ -422,7 +427,7 @@ const MasteringChainApp = (() => {
   function updateEmptyState() {
     const has = !!audioBuffer;
     document.body.classList.toggle('has-track', has);
-    [els.btnPlay, els.btnStop, els.btnScan, els.btnFixRemaster, els.btnExport, els.btnAB]
+    [els.btnPlay, els.btnStop, els.btnScan, els.btnFixRemaster, els.btnExport, els.btnAB, els.btnNormalize, els.targetSelect]
       .forEach(btn => { if (btn) btn.disabled = !has; });
   }
 
@@ -452,8 +457,20 @@ const MasteringChainApp = (() => {
     return { sliders, toggles, normalizeOn, target: els.targetSelect ? els.targetSelect.value : '-14' };
   }
 
-  function pushUndo(initial) {
+  let lastUndoKey = null;
+  let lastUndoAt = 0;
+  function pushUndo(initial, key) {
     if (restoring) return;
+    const now = Date.now();
+    // Gabungkan geseran slider yang sama dalam 1 detik jadi satu langkah undo.
+    if (key && key === lastUndoKey && now - lastUndoAt < 1000 && undoStack.length) {
+      undoStack[undoStack.length - 1] = JSON.stringify(snapshotState());
+      lastUndoAt = now;
+      updateUndoButtons();
+      return;
+    }
+    lastUndoKey = key || null;
+    lastUndoAt = now;
     undoStack.push(JSON.stringify(snapshotState()));
     if (undoStack.length > 60) undoStack.shift();
     if (!initial) redoStack = [];
@@ -903,14 +920,22 @@ const MasteringChainApp = (() => {
       if (normalizeOn && isFinite(metrics.integratedLufs)) {
         const target = parseFloat(els.targetSelect ? els.targetSelect.value : -14);
         const ceiling = parseFloat(els.paramLimCeiling.value);
-        let gainDb = target - metrics.integratedLufs;
-        if (isFinite(metrics.truePeakDb)) gainDb = Math.min(gainDb, ceiling - metrics.truePeakDb);
-        gainDb = Math.max(-24, Math.min(24, gainDb));
+        // Gain menuju target; peak yang melewati ceiling ditangkap limiter
+        // (bukan gain-nya yang dibatalkan, supaya target tetap tercapai).
+        let gainDb = Math.max(-24, Math.min(24, target - metrics.integratedLufs));
         if (Math.abs(gainDb) > 0.01) {
           const g = Math.pow(10, gainDb / 20);
-          for (let i = 0; i < processedBuffer.length; i++) processedBuffer[i] *= g;
+          const lim = new DSP.TruePeakLimiter(audioBuffer.sampleRate);
+          lim.setCeiling(ceiling);
+          for (let i = 0; i < processedBuffer.length; i += 2) {
+            const [l, r] = lim.process(processedBuffer[i] * g, processedBuffer[i + 1] * g);
+            processedBuffer[i] = l;
+            processedBuffer[i + 1] = r;
+          }
           lastGainDb = gainDb;
-          metrics = { ...metrics, integratedLufs: metrics.integratedLufs + gainDb, truePeakDb: metrics.truePeakDb + gainDb };
+          metrics = { ...metrics,
+            integratedLufs: metrics.integratedLufs + gainDb,
+            truePeakDb: Math.min(metrics.truePeakDb + gainDb, ceiling) };
         }
       }
       lastMetrics = metrics;

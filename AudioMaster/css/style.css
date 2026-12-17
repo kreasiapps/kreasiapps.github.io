@@ -1710,7 +1710,8 @@ body.has-track .playhead { opacity: .9; }
 .waveform-container { cursor: pointer; }
 .target-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; padding-top: 12px; border-top: 1px solid var(--border); }
 .target-row label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-.target-select { flex: 1 1 180px; min-height: 42px; font-size: 14px; }
+.target-select { flex: 1 1 150px; min-height: 42px; font-size: 13px; }
+.player-controls { flex-wrap: wrap; }
 #btnNormalize[aria-pressed="true"], #btnLoop[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .compliance-detail { width: 100%; font-size: 13px; }
 .compliance-detail table { width: 100%; border-collapse: collapse; }
