@@ -2192,6 +2192,11 @@
         function escapeHtml(value) {
             return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
         }
+        function formatLyricTime(sec) {
+            const m = Math.floor(sec / 60);
+            const s = (sec % 60).toFixed(1).padStart(4, '0');
+            return `${m}:${s}`;
+        }
         function formatTime(sec) {
             if (!isFinite(sec) || sec < 0) return '0:00';
             const m = Math.floor(sec / 60);
@@ -3447,12 +3452,12 @@
                     row.className = 'lyrics-row';
                     row.innerHTML = `
                         <button type="button" class="btn btn-small" data-act="minus">−0.5s</button>
-                        <span class="lyrics-time">${formatTime(item.time)}</span>
+                        <span class="lyrics-time">${formatLyricTime(item.time)}</span>
                         <button type="button" class="btn btn-small" data-act="plus">+0.5s</button>
                         <input type="text" value="${escapeHtml(item.text)}" aria-label="Teks lirik">
                     `;
-                    row.querySelector('[data-act="minus"]').onclick = () => { item.time = Math.max(0, item.time - 0.5); row.querySelector('.lyrics-time').textContent = formatTime(item.time); };
-                    row.querySelector('[data-act="plus"]').onclick = () => { item.time += 0.5; row.querySelector('.lyrics-time').textContent = formatTime(item.time); };
+                    row.querySelector('[data-act="minus"]').onclick = () => { item.time = Math.max(0, item.time - 0.5); row.querySelector('.lyrics-time').textContent = formatLyricTime(item.time); };
+                    row.querySelector('[data-act="plus"]').onclick = () => { item.time += 0.5; row.querySelector('.lyrics-time').textContent = formatLyricTime(item.time); };
                     row.querySelector('input').oninput = (e) => { item.text = e.target.value; };
                     list.appendChild(row);
                 });
@@ -3471,7 +3476,7 @@
         }
         function refreshLyricRows() {
             document.querySelectorAll('#lyrics-modal-list .lyrics-row').forEach((row, i) => {
-                if (parsedLyrics[i]) row.querySelector('.lyrics-time').textContent = formatTime(parsedLyrics[i].time);
+                if (parsedLyrics[i]) row.querySelector('.lyrics-time').textContent = formatLyricTime(parsedLyrics[i].time);
             });
         }
         function tapStamp() {
