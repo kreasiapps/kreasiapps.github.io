@@ -23,7 +23,7 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=20261217c">
+  <link rel="stylesheet" href="css/style.css?v=20261217d">
 </head>
 <body>
 
@@ -85,6 +85,9 @@
             <button type="button" class="btn-icon stop" id="btnStop" title="Stop" aria-label="Berhenti">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" ry="2"/></svg>
             </button>
+            <button type="button" class="btn btn-sm" id="btnLoop" aria-pressed="false" title="Putar berulang">Loop</button>
+            <button type="button" class="btn btn-sm" id="btnUndo" title="Urungkan perubahan (Ctrl+Z)">↩</button>
+            <button type="button" class="btn btn-sm" id="btnRedo" title="Ulangi perubahan (Ctrl+Y)">↪</button>
             <button type="button" class="btn btn-sm btn-ab" id="btnAB" aria-pressed="false" title="Bandingkan hasil mastering (A) dengan audio asli (B), volume disamakan">A/B Bypass</button>
             <div class="track-status">
               <span class="status-pill mastered" id="statusPill" style="display:none;">MASTERED</span>
@@ -125,7 +128,19 @@
             <div class="meter-label">8× True Peak</div>
             <div class="meter-value" id="meterTruePeak">-∞ dBTP</div>
           </div>
-          <div class="compliance-summary" id="complianceSummary" title="Kepatuhan loudness platform streaming">Streaming: —</div>
+          <button type="button" class="compliance-summary" id="complianceSummary" title="Klik untuk rincian per platform">Streaming: —</button>
+          <div class="target-row">
+            <label for="targetSelect">Target loudness</label>
+            <select id="targetSelect" class="genre-select target-select" aria-label="Target loudness platform">
+              <option value="-14" selected>Spotify / Tidal · −14 LUFS</option>
+              <option value="-16">Apple Music · −16 LUFS</option>
+              <option value="-13">YouTube / SoundCloud · −13 LUFS</option>
+              <option value="-12">TikTok · −12 LUFS</option>
+              <option value="-9">Klub / DJ · −9 LUFS</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="btnNormalize" aria-pressed="false" title="Sesuaikan volume akhir ke target, dibatasi ceiling true peak">Normalize</button>
+          </div>
+          <div class="compliance-detail" id="complianceDetail" hidden></div>
         </div>
       </aside>
 
@@ -147,6 +162,7 @@
             <div class="waveform-container" id="waveformContainer">
               <canvas id="waveformCanvas" role="img" aria-label="Visualisasi waveform audio"></canvas>
               <div class="waveform-overlay" aria-hidden="true"></div>
+              <div class="playhead" id="playhead" aria-hidden="true"></div>
               <button type="button" class="drop-zone" id="dropZone">
                 <span class="drop-zone-title">Tarik file audio ke sini</span>
                 <span class="drop-zone-sub">atau klik untuk memilih WAV / MP3 / FLAC — diproses lokal di browser, tidak di-upload</span>
@@ -301,7 +317,7 @@
             </div>
             <div class="module-params">
               <div class="param-row">
-                <label class="param-label" for="param-lim-ceiling">Maximizer Gain</label>
+                <label class="param-label" for="param-lim-ceiling">Ceiling</label>
                 <input type="range" class="param-slider" id="param-lim-ceiling" aria-label="Ceiling limiter" min="-6" max="-0.1" step="0.1" value="-1">
                 <span class="param-value" id="val-lim-ceiling">-1.0 dBTP</span>
               </div>
@@ -416,6 +432,39 @@
       </div>
     </div>
 
+    <!-- Export -->
+    <div class="modal" id="exportModal" style="display:none;" role="dialog" aria-modal="true" aria-label="Export hasil mastering">
+      <div class="modal-backdrop" id="exportBackdrop"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Export Hasil Mastering</h3>
+          <button type="button" class="btn-icon close" id="btnCloseExport" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="export-summary" id="exportSummary">—</div>
+          <label class="export-field">Format
+            <select id="exportFormat" class="genre-select">
+              <option value="24" selected>WAV 24-bit (distribusi)</option>
+              <option value="16">WAV 16-bit (CD)</option>
+              <option value="32f">WAV 32-bit float (arsip/edit)</option>
+            </select>
+          </label>
+          <label class="export-field">Sample rate
+            <select id="exportRate" class="genre-select">
+              <option value="0" selected>Sama seperti file asli</option>
+              <option value="44100">44.100 Hz</option>
+              <option value="48000">48.000 Hz</option>
+            </select>
+          </label>
+          <label class="export-check"><input type="checkbox" id="exportDither" checked> Dither TPDF (untuk 16/24-bit)</label>
+          <label class="export-field">Nama file
+            <input type="text" id="exportName" class="genre-select" aria-label="Nama file export">
+          </label>
+          <button type="button" class="btn btn-primary btn-full" id="btnDoExport">Export</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Toast -->
     <div class="toast" id="toast" style="display:none;" role="status" aria-live="polite"></div>
 
@@ -426,7 +475,7 @@
 
   <script src="js/dsp.js"></script>
   <script src="js/genre-detector.js"></script>
-  <script src="js/mastering-chain.js?v=20261217c"></script>
+  <script src="js/mastering-chain.js?v=20261217d"></script>
   <script src="js/presets.js"></script>
   <script src="js/compliance.js"></script>
   <script src="js/ui.js"></script>

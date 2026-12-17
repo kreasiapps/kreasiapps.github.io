@@ -37,6 +37,14 @@ const MasteringChainApp = (() => {
   let playStartTime = 0;
   let playOffset = 0;
   let bypassAB = false; // true = dengarkan audio asli (B), volume disamakan
+  let loopPlay = false;
+  let normalizeOn = false;
+  let lastGainDb = 0;
+  let lastMetrics = null;
+  let undoStack = [];
+  let redoStack = [];
+  let restoring = false;
+  let rafId = null;
 
   // ============================================================
   // Initialization
@@ -51,6 +59,7 @@ const MasteringChainApp = (() => {
     renderChainUI();
     renderMeters(null);
     updateEmptyState();
+    pushUndo(true);
     observeCanvasResize();
     drawWaveform(null);
     drawFFT(null);
@@ -138,6 +147,22 @@ const MasteringChainApp = (() => {
     els.btnAB = document.getElementById('btnAB');
     els.dropZone = document.getElementById('dropZone');
     els.waveformContainer = document.getElementById('waveformContainer');
+    els.btnLoop = document.getElementById('btnLoop');
+    els.btnUndo = document.getElementById('btnUndo');
+    els.btnRedo = document.getElementById('btnRedo');
+    els.playhead = document.getElementById('playhead');
+    els.targetSelect = document.getElementById('targetSelect');
+    els.btnNormalize = document.getElementById('btnNormalize');
+    els.complianceDetail = document.getElementById('complianceDetail');
+    els.exportModal = document.getElementById('exportModal');
+    els.exportBackdrop = document.getElementById('exportBackdrop');
+    els.btnCloseExport = document.getElementById('btnCloseExport');
+    els.btnDoExport = document.getElementById('btnDoExport');
+    els.exportFormat = document.getElementById('exportFormat');
+    els.exportRate = document.getElementById('exportRate');
+    els.exportDither = document.getElementById('exportDither');
+    els.exportName = document.getElementById('exportName');
+    els.exportSummary = document.getElementById('exportSummary');
     els.mpSearch = document.getElementById('mpSearch');
     els.mpGrid = document.getElementById('mpGrid');
     els.navTabs = document.querySelectorAll('.nav-tab');
@@ -215,12 +240,41 @@ const MasteringChainApp = (() => {
     });
 
     els.btnDemoTrack.addEventListener('click', loadDemoTrack);
-    els.btnExport.addEventListener('click', exportMaster);
+    els.btnExport.addEventListener('click', openExportModal);
 
     // Playback
     els.btnPlay.addEventListener('click', togglePlay);
     els.btnStop.addEventListener('click', stopPlayback);
     if (els.btnAB) els.btnAB.addEventListener('click', toggleAB);
+    if (els.btnLoop) els.btnLoop.addEventListener('click', () => {
+      loopPlay = !loopPlay;
+      els.btnLoop.setAttribute('aria-pressed', String(loopPlay));
+    });
+    if (els.btnUndo) els.btnUndo.addEventListener('click', undo);
+    if (els.btnRedo) els.btnRedo.addEventListener('click', redo);
+    if (els.btnNormalize) els.btnNormalize.addEventListener('click', () => {
+      normalizeOn = !normalizeOn;
+      els.btnNormalize.setAttribute('aria-pressed', String(normalizeOn));
+      pushUndo();
+      processOffline();
+    });
+    if (els.targetSelect) els.targetSelect.addEventListener('change', () => { pushUndo(); if (normalizeOn) processOffline(); });
+    if (els.complianceSummary) els.complianceSummary.addEventListener('click', () => {
+      if (els.complianceDetail) els.complianceDetail.hidden = !els.complianceDetail.hidden;
+    });
+    if (els.btnCloseExport) els.btnCloseExport.addEventListener('click', closeExportModal);
+    if (els.exportBackdrop) els.exportBackdrop.addEventListener('click', closeExportModal);
+    if (els.btnDoExport) els.btnDoExport.addEventListener('click', doExport);
+    // Seek: klik waveform
+    if (els.waveformContainer) els.waveformContainer.addEventListener('click', (e) => {
+      if (!audioBuffer || e.target.closest('.drop-zone')) return;
+      const rect = els.waveformContainer.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      seekTo(ratio * audioBuffer.duration);
+    });
+    // Undo snapshot saat slider selesai digeser / toggle diklik
+    document.querySelectorAll('.param-slider').forEach(s => s.addEventListener('change', () => pushUndo()));
+    document.querySelectorAll('.toggle-switch').forEach(t => t.addEventListener('click', () => setTimeout(() => pushUndo(), 0)));
 
     // Drag & drop file audio ke waveform
     if (els.dropZone) els.dropZone.addEventListener('click', () => els.fileInput.click());
@@ -354,10 +408,13 @@ const MasteringChainApp = (() => {
 
     // Escape menutup modal yang terbuka
     document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
       if (e.key !== 'Escape') return;
       closeModuleModal();
       closeMarketplace();
       closeFixModal();
+      closeExportModal();
     });
   }
 
@@ -385,6 +442,86 @@ const MasteringChainApp = (() => {
     const orig = rmsOfInterleaved(interleave(originalBuffer));
     if (!proc || !orig) return 1;
     return Math.min(4, Math.max(0.25, orig / proc));
+  }
+
+  function snapshotState() {
+    const sliders = {};
+    document.querySelectorAll('.param-slider').forEach(s => { sliders[s.id] = s.value; });
+    const toggles = {};
+    document.querySelectorAll('.toggle-switch').forEach(t => { toggles[t.id] = t.getAttribute('aria-checked') === 'true'; });
+    return { sliders, toggles, normalizeOn, target: els.targetSelect ? els.targetSelect.value : '-14' };
+  }
+
+  function pushUndo(initial) {
+    if (restoring) return;
+    undoStack.push(JSON.stringify(snapshotState()));
+    if (undoStack.length > 60) undoStack.shift();
+    if (!initial) redoStack = [];
+    updateUndoButtons();
+  }
+
+  function updateUndoButtons() {
+    if (els.btnUndo) els.btnUndo.disabled = undoStack.length < 2;
+    if (els.btnRedo) els.btnRedo.disabled = redoStack.length === 0;
+  }
+
+  function restoreState(json) {
+    const st = JSON.parse(json);
+    restoring = true;
+    Object.entries(st.sliders).forEach(([id, v]) => {
+      const el = document.getElementById(id);
+      if (el && el.value !== v) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }
+    });
+    Object.entries(st.toggles).forEach(([id, on]) => {
+      const el = document.getElementById(id);
+      if (el && (el.getAttribute('aria-checked') === 'true') !== on) el.click();
+    });
+    normalizeOn = !!st.normalizeOn;
+    if (els.btnNormalize) els.btnNormalize.setAttribute('aria-pressed', String(normalizeOn));
+    if (els.targetSelect) els.targetSelect.value = st.target;
+    restoring = false;
+    processOffline();
+  }
+
+  function undo() {
+    if (undoStack.length < 2) return;
+    redoStack.push(undoStack.pop());
+    restoreState(undoStack[undoStack.length - 1]);
+    updateUndoButtons();
+    toast('Diurungkan', 'info');
+  }
+
+  function redo() {
+    if (!redoStack.length) return;
+    const next = redoStack.pop();
+    undoStack.push(next);
+    restoreState(next);
+    updateUndoButtons();
+    toast('Diulangi', 'info');
+  }
+
+  function seekTo(sec) {
+    playOffset = Math.min(Math.max(0, sec), Math.max(0, audioBuffer.duration - 0.05));
+    updatePlayhead(playOffset);
+    if (isPlaying && audioContext) {
+      const old = sourceNode; sourceNode = null;
+      if (old) { try { old.stop(); } catch (e) { /* abaikan */ } old.disconnect(); }
+      startPlayback(playOffset);
+    }
+  }
+
+  function updatePlayhead(sec) {
+    if (!audioBuffer) return;
+    if (els.playhead) els.playhead.style.left = (100 * sec / audioBuffer.duration) + '%';
+    const sr = audioBuffer.sampleRate + ' Hz';
+    const ch = audioBuffer.numberOfChannels === 2 ? 'Stereo' : 'Mono';
+    els.trackMeta.textContent = `${formatDuration(sec)} / ${formatDuration(audioBuffer.duration)} · ${sr} · ${ch}`;
+  }
+
+  function tickPlayhead() {
+    if (!isPlaying || !audioContext) return;
+    updatePlayhead(Math.min(audioBuffer.duration, playOffset + (audioContext.currentTime - playStartTime)));
+    rafId = requestAnimationFrame(tickPlayhead);
   }
 
   function handleNav(name) {
@@ -761,7 +898,22 @@ const MasteringChainApp = (() => {
       processedBuffer = chain.processBuffer(interleave(audioBuffer), audioBuffer.sampleRate);
       chain.computeMetrics();
 
-      const metrics = chain.getMetrics();
+      let metrics = chain.getMetrics();
+      lastGainDb = 0;
+      if (normalizeOn && isFinite(metrics.integratedLufs)) {
+        const target = parseFloat(els.targetSelect ? els.targetSelect.value : -14);
+        const ceiling = parseFloat(els.paramLimCeiling.value);
+        let gainDb = target - metrics.integratedLufs;
+        if (isFinite(metrics.truePeakDb)) gainDb = Math.min(gainDb, ceiling - metrics.truePeakDb);
+        gainDb = Math.max(-24, Math.min(24, gainDb));
+        if (Math.abs(gainDb) > 0.01) {
+          const g = Math.pow(10, gainDb / 20);
+          for (let i = 0; i < processedBuffer.length; i++) processedBuffer[i] *= g;
+          lastGainDb = gainDb;
+          metrics = { ...metrics, integratedLufs: metrics.integratedLufs + gainDb, truePeakDb: metrics.truePeakDb + gainDb };
+        }
+      }
+      lastMetrics = metrics;
       renderMeters(metrics);
       renderCompliance(metrics);
       if (els.fftPhase && isFinite(metrics.correlation)) {
@@ -808,6 +960,12 @@ const MasteringChainApp = (() => {
       `. ${Compliance.getRecommendation(results, metrics)}`;
     els.complianceSummary.className = 'compliance-summary ' +
       (summary.fail > 0 ? 'fail' : (summary.notice > 0 || !spotifyOk ? 'warn' : 'ok'));
+    if (els.complianceDetail) {
+      const label = { pass: 'Lolos', notice: 'Perhatian', fail: 'Gagal' };
+      els.complianceDetail.innerHTML = '<table><tr><th>Platform</th><th>Target</th><th>Selisih</th><th>Status</th></tr>' +
+        results.map(r => `<tr><td>${escapeHTML(r.name)}</td><td>${r.target} LUFS</td><td>${r.diff >= 0 ? '+' : ''}${r.diff.toFixed(1)} dB</td><td class="st-${r.overall}">${label[r.overall]}</td></tr>`).join('') +
+        '</table>';
+    }
   }
 
   // ============================================================
@@ -1028,6 +1186,30 @@ const MasteringChainApp = (() => {
   // ============================================================
   // Export
   // ============================================================
+  function openExportModal() {
+    if (!audioBuffer) { toast('Muat file audio atau klik Demo dulu untuk diexport', 'warning'); return; }
+    processOfflineNow();
+    const m = lastMetrics || {};
+    const lufs = isFinite(m.integratedLufs) ? m.integratedLufs.toFixed(1) + ' LUFS' : '—';
+    const tp = isFinite(m.truePeakDb) ? m.truePeakDb.toFixed(1) + ' dBTP' : '—';
+    const target = els.targetSelect ? els.targetSelect.value : '-14';
+    let text = `Loudness: ${lufs} (target ${target} LUFS)\nTrue peak: ${tp}`;
+    if (normalizeOn) text += `\nNormalize: ${lastGainDb >= 0 ? '+' : ''}${lastGainDb.toFixed(1)} dB`;
+    if (isFinite(m.truePeakDb) && m.truePeakDb > -1) text += '\n⚠ True peak di atas −1 dBTP: berisiko clipping di streaming.';
+    if (els.exportSummary) els.exportSummary.textContent = text;
+    const base = (els.trackName.title || 'audio').replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_');
+    const genre = currentGenre ? currentGenre.id : 'mastered';
+    if (els.exportName) els.exportName.value = `mastered_${genre}_${base}`;
+    setModalVisible(els.exportModal, true);
+  }
+
+  function closeExportModal() { if (els.exportModal) setModalVisible(els.exportModal, false); }
+
+  async function doExport() {
+    closeExportModal();
+    await exportMaster();
+  }
+
   async function exportMaster() {
     if (!audioBuffer) {
       toast('Muat file audio atau klik Demo dulu untuk diexport', 'warning');
@@ -1042,23 +1224,31 @@ const MasteringChainApp = (() => {
       processOfflineNow();
       if (!processedBuffer) throw new Error('Belum ada audio hasil proses');
 
-      const wav = encodeWAV(processedBuffer, 2, audioBuffer.sampleRate);
+      const fmt = els.exportFormat ? els.exportFormat.value : '24';
+      const bits = fmt === '32f' ? 32 : parseInt(fmt, 10);
+      const dither = !!(els.exportDither && els.exportDither.checked) && bits < 32;
+      let samples = processedBuffer;
+      let rate = audioBuffer.sampleRate;
+      const wantRate = els.exportRate ? parseInt(els.exportRate.value, 10) : 0;
+      if (wantRate && wantRate !== rate) {
+        samples = await resampleInterleaved(processedBuffer, rate, wantRate);
+        rate = wantRate;
+      }
+      const wav = encodeWAV(samples, 2, rate, bits, dither);
       const blob = new Blob([wav], { type: 'audio/wav' });
       const url = URL.createObjectURL(blob);
 
-      // Nama file dari track asal (tanpa ekstensi), disanitasi
-      const base = (els.trackName.title || 'audio').replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_');
-      const genre = currentGenre ? currentGenre.id : 'mastered';
+      const name = ((els.exportName && els.exportName.value) || 'mastered').replace(/[^\w-]+/g, '_');
 
       const a = document.createElement('a');
       a.href = url;
-      a.download = `mastered_${genre}_${base}.wav`;
+      a.download = `${name}.wav`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-      toast('Export berhasil! File WAV 24-bit siap distribusi.', 'success');
+      toast(`Export berhasil! WAV ${bits === 32 ? '32-bit float' : bits + '-bit'} · ${rate} Hz siap distribusi.`, 'success');
       setStatus('Siap', false);
     } catch (err) {
       console.error(err);
@@ -1069,10 +1259,24 @@ const MasteringChainApp = (() => {
     }
   }
 
-  // WAV PCM 24-bit (sesuai label tombol "Export 24-Bit WAV").
-  // Versi lama menulis PCM 16-bit namun dilabeli 24-bit.
-  function encodeWAV(samples, numChannels, sampleRate) {
-    const bytesPerSample = 3;
+  async function resampleInterleaved(samples, fromRate, toRate) {
+    const frames = Math.floor(samples.length / 2);
+    const offline = new OfflineAudioContext(2, Math.ceil(frames * toRate / fromRate), toRate);
+    const buf = offline.createBuffer(2, frames, fromRate);
+    const l = buf.getChannelData(0), r = buf.getChannelData(1);
+    for (let i = 0; i < frames; i++) { l[i] = samples[i * 2]; r[i] = samples[i * 2 + 1]; }
+    const src = offline.createBufferSource();
+    src.buffer = buf;
+    src.connect(offline.destination);
+    src.start();
+    const rendered = await offline.startRendering();
+    return interleave(rendered);
+  }
+
+  // WAV PCM 16/24-bit atau 32-bit float, dither TPDF opsional.
+  function encodeWAV(samples, numChannels, sampleRate, bits = 24, dither = false) {
+    const isFloat = bits === 32;
+    const bytesPerSample = bits / 8;
     const blockAlign = numChannels * bytesPerSample;
     const dataSize = samples.length * bytesPerSample;
     const buffer = new ArrayBuffer(44 + dataSize);
@@ -1087,23 +1291,29 @@ const MasteringChainApp = (() => {
     writeString(8, 'WAVE');
     writeString(12, 'fmt ');
     view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true); // PCM
+    view.setUint16(20, isFloat ? 3 : 1, true); // 3=float, 1=PCM
     view.setUint16(22, numChannels, true);
     view.setUint32(24, sampleRate, true);
     view.setUint32(28, sampleRate * blockAlign, true);
     view.setUint16(32, blockAlign, true);
-    view.setUint16(34, 24, true); // bits per sample
+    view.setUint16(34, bits, true); // bits per sample
     writeString(36, 'data');
     view.setUint32(40, dataSize, true);
 
     let offset = 44;
+    const maxInt = Math.pow(2, bits - 1) - 1;
     for (let i = 0; i < samples.length; i++) {
-      const s = Math.max(-1, Math.min(1, samples[i]));
-      const v = Math.round(s < 0 ? s * 0x800000 : s * 0x7FFFFF); // int24
-      view.setUint8(offset, v & 0xFF);
-      view.setUint8(offset + 1, (v >> 8) & 0xFF);
-      view.setUint8(offset + 2, (v >> 16) & 0xFF);
-      offset += 3;
+      let s = samples[i];
+      if (isFloat) {
+        view.setFloat32(offset, s, true);
+        offset += 4;
+        continue;
+      }
+      if (dither) s += (Math.random() + Math.random() - 1) / maxInt; // TPDF
+      s = Math.max(-1, Math.min(1, s));
+      const v = Math.round(s < 0 ? s * (maxInt + 1) : s * maxInt);
+      for (let b = 0; b < bytesPerSample; b++) view.setUint8(offset + b, (v >> (8 * b)) & 0xFF);
+      offset += bytesPerSample;
     }
     return buffer;
   }
@@ -1174,8 +1384,12 @@ const MasteringChainApp = (() => {
         isPlaying = false;
         playOffset = 0;
         if (els.btnPlay) els.btnPlay.innerHTML = PLAY_ICON;
+        if (loopPlay) { startPlayback(0); return; }
+        updatePlayhead(0);
       };
       node.start(0, playOffset);
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(tickPlayhead);
   }
 
   function toggleAB() {
@@ -1201,6 +1415,8 @@ const MasteringChainApp = (() => {
     }
     isPlaying = false;
     playOffset = 0;
+    cancelAnimationFrame(rafId);
+    if (audioBuffer) updatePlayhead(0);
     if (els.btnPlay) els.btnPlay.innerHTML = PLAY_ICON;
   }
 

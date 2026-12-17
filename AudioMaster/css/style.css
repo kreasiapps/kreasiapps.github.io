@@ -1701,6 +1701,27 @@ body.has-track .drop-zone { display: none; }
 }
 .btn-icon:disabled, .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
+.playhead {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 2px;
+  background: #fff; box-shadow: 0 0 6px rgba(0,0,0,.6);
+  pointer-events: none; opacity: 0;
+}
+body.has-track .playhead { opacity: .9; }
+.waveform-container { cursor: pointer; }
+.target-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; padding-top: 12px; border-top: 1px solid var(--border); }
+.target-row label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.target-select { flex: 1 1 180px; min-height: 42px; font-size: 14px; }
+#btnNormalize[aria-pressed="true"], #btnLoop[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.compliance-detail { width: 100%; font-size: 13px; }
+.compliance-detail table { width: 100%; border-collapse: collapse; }
+.compliance-detail td, .compliance-detail th { padding: 5px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+.compliance-detail .st-pass { color: var(--success); font-weight: 700; }
+.compliance-detail .st-notice { color: var(--warning); font-weight: 700; }
+.compliance-detail .st-fail { color: var(--danger); font-weight: 700; }
+.export-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; margin-bottom: 14px; }
+.export-check { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-bottom: 14px; }
+.export-summary { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; font-family: var(--font-mono); font-size: 13px; margin-bottom: 16px; white-space: pre-line; }
+
 /* ==========================================================================
    Reduced motion
    ========================================================================== */
