@@ -862,13 +862,7 @@ const MasteringChainApp = (() => {
     ctx.lineTo(w, centerY);
     ctx.stroke();
 
-    if (!buffer || buffer.length < 2) {
-      ctx.fillStyle = 'rgba(168,162,158,0.9)';
-      ctx.font = '13px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('Belum ada audio — muat file atau klik Demo', w / 2, centerY + 34);
-      return;
-    }
+    if (!buffer || buffer.length < 2) return; // drop zone HTML yang memberi petunjuk
 
     // Hitung puncak per piksel sekali saja (versi lama: 3x loop penuh buffer)
     const numFrames = Math.floor(buffer.length / 2);
