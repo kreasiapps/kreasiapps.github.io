@@ -60,8 +60,34 @@
       <strong>mastering audio</strong> yang khas. Prompt bisa langsung <strong>disalin</strong> atau <strong>di-export</strong> ke file.
     </p>
     <ul class="stats" id="statsBar" aria-label="Statistik artis"></ul>
+    <p class="hero-links">
+      <a class="btn btn-ghost hero-holiday-link" href="#holidayPanel" data-i18n="holidayJump">🎄 Rekomendasi Artis &amp; Prompt Natal/Tahun Baru</a>
+    </p>
   </div>
 </section>
+
+<!-- REKOMENDASI & PROMPT NATAL / TAHUN BARU -->
+<div class="holiday-wrap">
+  <section class="panel holiday-panel" id="holidayPanel" aria-labelledby="holidayTitle">
+    <div class="panel-head holiday-head">
+      <p class="eyebrow" data-i18n="holidayEyebrow">Edisi Natal &amp; Tahun Baru</p>
+      <h2 id="holidayTitle" data-i18n="holidayTitle">Rekomendasi Artis &amp; Prompt Natal/Tahun Baru</h2>
+      <p class="hint holiday-intro" data-i18n-html="holidayIntro">Artis yang sering merilis lagu bertema Natal dan Tahun Baru — klik <strong>Pilih artis</strong> untuk langsung memakai gayanya di katalog. Di bawahnya ada beberapa prompt orisinal siap tempel untuk lagu Natal dan pergantian tahun.</p>
+    </div>
+
+    <div class="holiday-block">
+      <h3 class="holiday-subtitle" data-i18n="holidayArtistHeading">Artis / band yang sering merilis lagu Natal</h3>
+      <div class="holiday-artists" id="holidayArtists"></div>
+      <p class="hint" data-i18n="holidayMore">Ikon Natal lain yang belum ada di katalog: Wham!, Pentatonix, Trans-Siberian Orchestra, José Feliciano, Brenda Lee, Andy Williams, Bing Crosby, Dean Martin, dan Band Aid.</p>
+    </div>
+
+    <div class="holiday-block">
+      <h3 class="holiday-subtitle" data-i18n="holidayPromptHeading">Prompt khusus Natal &amp; Tahun Baru</h3>
+      <p class="hint holiday-prompt-hint" data-i18n="holidayPromptHint">Semua prompt ditulis dalam bahasa Inggris agar cocok untuk Suno/Udio. Lirik dibuat orisinal — tidak menyalin melodi atau lirik lagu yang sudah ada.</p>
+      <div class="holiday-prompts" id="holidayPrompts"></div>
+    </div>
+  </section>
+</div>
 
 <main class="layout" id="generator">
   <!-- PILIH ARTIS (panel atas) -->

@@ -112,6 +112,21 @@
       exportBtn: "Unduh .txt",
       outputHint: "Tempel prompt ke Suno, Udio, atau generator musik AI lain. Format “Singkat EN” paling cocok untuk kolom <em>Style</em> Suno (di bawah 500 karakter).",
       backToCard: "↑ Kembali ke Kartu Artis Terpilih",
+      holidayEyebrow: "Edisi Natal & Tahun Baru",
+      holidayTitle: "Rekomendasi Artis & Prompt Natal/Tahun Baru",
+      holidayJump: "🎄 Rekomendasi Artis & Prompt Natal/Tahun Baru",
+      holidayIntro: "Artis yang sering merilis lagu bertema Natal dan Tahun Baru — klik <strong>Pilih artis</strong> untuk langsung memakai gayanya di katalog. Di bawahnya ada beberapa prompt orisinal siap tempel untuk lagu Natal dan pergantian tahun.",
+      holidayArtistHeading: "Artis / band yang sering merilis lagu Natal",
+      holidayPromptHeading: "Prompt khusus Natal & Tahun Baru",
+      holidayPromptHint: "Semua prompt ditulis dalam bahasa Inggris agar cocok untuk Suno/Udio. Lirik dibuat orisinal — tidak menyalin melodi atau lirik lagu yang sudah ada.",
+      holidayMore: "Ikon Natal lain yang belum ada di katalog: Wham!, Pentatonix, Trans-Siberian Orchestra, José Feliciano, Brenda Lee, Andy Williams, Bing Crosby, Dean Martin, dan Band Aid.",
+      holidayThemeNatal: "Natal",
+      holidayThemeNewYear: "Tahun Baru",
+      holidayPick: "Pilih artis",
+      holidayPickAria: "Pilih {name} di katalog",
+      holidayCopy: "Salin prompt",
+      holidayCopyAria: "Salin prompt: {title}",
+      toastHolidayPick: "Artis dipilih: {name}",
       suggestTitle: "Punya saran artis?",
       suggestHint: "Artis favoritmu belum ada di daftar? Tulis namanya di bawah — saranmu akan terkirim ke WhatsApp.",
       suggestNameLabel: "Nama artis / band",
@@ -245,6 +260,21 @@
       exportBtn: "Download .txt",
       outputHint: "Paste the prompt into Suno, Udio, or any other AI music generator. The “Short EN” format works best for Suno's <em>Style</em> field (under 500 characters).",
       backToCard: "↑ Back to the Selected Artist Card",
+      holidayEyebrow: "Christmas & New Year Edition",
+      holidayTitle: "Christmas/New Year Artist Picks & Prompts",
+      holidayJump: "🎄 Christmas Artist Picks & Prompts",
+      holidayIntro: "Artists who frequently release Christmas and New Year songs — hit <strong>Pick artist</strong> to use their style in the catalog right away. Below are original ready-to-paste prompts for Christmas and New Year tracks.",
+      holidayArtistHeading: "Artists / bands who often release Christmas songs",
+      holidayPromptHeading: "Special Christmas & New Year prompts",
+      holidayPromptHint: "All prompts are written in English for Suno/Udio. The lyrics are original — no copied melodies or existing lyrics.",
+      holidayMore: "More holiday icons not in the catalog yet: Wham!, Pentatonix, Trans-Siberian Orchestra, José Feliciano, Brenda Lee, Andy Williams, Bing Crosby, Dean Martin, and Band Aid.",
+      holidayThemeNatal: "Christmas",
+      holidayThemeNewYear: "New Year",
+      holidayPick: "Pick artist",
+      holidayPickAria: "Pick {name} in the catalog",
+      holidayCopy: "Copy prompt",
+      holidayCopyAria: "Copy prompt: {title}",
+      toastHolidayPick: "Artist selected: {name}",
       suggestTitle: "Have an artist suggestion?",
       suggestHint: "Your favorite artist isn't listed yet? Write their name below — your suggestion will be sent via WhatsApp.",
       suggestNameLabel: "Artist / band name",
@@ -346,6 +376,91 @@
 
   var PALETTE = ["#c8502e", "#207567", "#a67c1b", "#38618c", "#8c4a6e",
                  "#4e7a3a", "#9c3848", "#2f6f6a", "#b5651d", "#5b7c99"];
+
+  /* ---------- Rekomendasi artis & prompt Natal / Tahun Baru ---------- */
+  var HOLIDAY_ARTISTS = [
+    { id: "mariahcarey", themes: ["natal", "tahun-baru"], songs: "All I Want for Christmas Is You · O Holy Night",
+      note: { id: "Ratu Natal modern; album Merry Christmas dan lagu Natal paling ikonik.", en: "Modern Queen of Christmas; the Merry Christmas album and the most iconic holiday song." } },
+    { id: "michaelbuble", themes: ["natal"], songs: "It's Beginning to Look a Lot Like Christmas · Holly Jolly Christmas",
+      note: { id: "Spesialis big-band Natal lewat album Christmas (2011).", en: "Big-band Christmas specialist behind the album Christmas (2011)." } },
+    { id: "arianagrande", themes: ["natal"], songs: "Santa Tell Me · Last Christmas",
+      note: { id: "Pop R&B Natal yang manis dan kekinian lewat EP Christmas & Chill.", en: "Sweet, modern pop-R&B holiday songs via the Christmas & Chill EP." } },
+    { id: "taylorswift", themes: ["natal", "tahun-baru"], songs: "Christmas Tree Farm · New Year's Day",
+      note: { id: "Dari lagu Natal orisinal hingga New Year's Day untuk malam pergantian tahun.", en: "From original holiday tune Christmas Tree Farm to New Year's Day." } },
+    { id: "celinedion", themes: ["natal"], songs: "O Holy Night · Happy Xmas (War Is Over)",
+      note: { id: "Ballad megah dari album Natal These Are Special Times.", en: "Powerhouse ballads from the holiday album These Are Special Times." } },
+    { id: "coldplay", themes: ["natal"], songs: "Christmas Lights",
+      note: { id: "Rock alternatif lembut dengan nuansa Natal yang melankolis.", en: "Gentle alternative rock with a bittersweet Christmas glow." } },
+    { id: "natkingcole", themes: ["natal"], songs: "The Christmas Song (Chestnuts Roasting on an Open Fire)",
+      note: { id: "Suara jazz klasik di balik standar lagu Natal abadi.", en: "Classic jazz voice behind an enduring holiday standard." } },
+    { id: "franksinatra", themes: ["natal"], songs: "Have Yourself a Merry Little Christmas · Let It Snow!",
+      note: { id: "Crooner klasik dengan album A Jolly Christmas from Frank Sinatra.", en: "Classic crooner behind A Jolly Christmas from Frank Sinatra." } },
+    { id: "elvispresley", themes: ["natal"], songs: "Blue Christmas · Here Comes Santa Claus",
+      note: { id: "Rock and roll Natal dari album Elvis' Christmas Album.", en: "Rock-and-roll holiday classics from Elvis' Christmas Album." } },
+    { id: "johnlennon", themes: ["natal"], songs: "Happy Xmas (War Is Over)",
+      note: { id: "Himne Natal damai dengan paduan suara dan pesan kemanusiaan.", en: "Peaceful Christmas anthem with choir and a humanitarian message." } },
+    { id: "thejackson5", themes: ["natal"], songs: "Santa Claus Is Coming to Town · I Saw Mommy Kissing Santa Claus",
+      note: { id: "Motown ceria dari album Jackson 5 Christmas Album (1970).", en: "Joyful Motown from the Jackson 5 Christmas Album (1970)." } },
+    { id: "abba", themes: ["tahun-baru", "natal"], songs: "Happy New Year · Little Things",
+      note: { id: "Europop ikonik untuk malam pergantian tahun.", en: "Iconic Europop for New Year's Eve." } }
+  ];
+
+  var HOLIDAY_PROMPTS = [
+    {
+      id: "natal-akustik", theme: "natal",
+      title: { id: "Natal Hangat Akustik", en: "Warm Acoustic Christmas" },
+      desc: {
+        id: "Ballad gitar akustik intim dengan lirik bahasa Indonesia tentang pulang ke keluarga saat malam Natal.",
+        en: "Intimate acoustic-guitar ballad with Indonesian lyrics about coming home to family on Christmas Eve."
+      },
+      prompt: "Warm acoustic Christmas ballad, fingerpicked acoustic guitar, soft felt piano, sleigh bells, gentle string pad, intimate male and female harmonies, original Indonesian-language lyrics about coming home to family on Christmas Eve, candlelight and old photos. Slow 72 BPM, 4/4, cozy nostalgic mood, dynamic chorus, organic warm mastering. No samples or famous melody quotes."
+    },
+    {
+      id: "natal-pop", theme: "natal",
+      title: { id: "Natal Pop Ceria", en: "Sparkling Pop Christmas" },
+      desc: {
+        id: "Pop Natal modern yang cerah dengan lonceng, handclap, dan hook paduan suara yang mudah diingat.",
+        en: "Bright modern Christmas pop with bells, handclaps, and a singalong group-vocal hook."
+      },
+      prompt: "Uplifting modern Christmas pop, bright piano, jingle bells, groovy bass, punchy drums, handclaps, shimmering synth bells, female lead with layered group vocals, original English lyrics about city lights, snow and togetherness. 118 BPM, 4/4, verse-prechorus-chorus with a big festive hook, radio-ready glossy mastering, joyful mood. No samples or famous melody quotes."
+    },
+    {
+      id: "natal-jazz", theme: "natal",
+      title: { id: "Natal Jazz Lounge", en: "Vintage Jazz Lounge Christmas" },
+      desc: {
+        id: "Suasana kafe lilin dengan vokal crooner, piano Rhodes, dan saksofon yang hangat.",
+        en: "Candlelit lounge mood with crooner vocals, Rhodes piano, and warm saxophone."
+      },
+      prompt: "Vintage jazz lounge Christmas, upright bass, brushed drums, Rhodes piano, muted trumpet, warm tenor sax fills, smoky female crooner vocals, original English lyrics about a snowy evening and a quiet toast to loved ones. Slow swing 94 BPM, 4/4, candlelit cabaret mood, analog tape warmth, soft dynamics, intimate mastering. No samples or famous melody quotes."
+    },
+    {
+      id: "tahun-baru-disko", theme: "tahun-baru",
+      title: { id: "Tahun Baru Pesta Disko", en: "New Year Disco Party" },
+      desc: {
+        id: "Disko pop empat ketukan dengan kibaran string, brass stab, dan seruan hitung mundur.",
+        en: "Four-on-the-floor disco pop with synth strings, brass stabs, and countdown chants."
+      },
+      prompt: "Festive New Year's Eve disco pop, four-on-the-floor drums, funky rhythm guitar, bright synth strings, brass stabs, shimmering arpeggios, energetic female and male vocals, group countdown chants, original lyrics about fireworks, dancing and fresh starts. 122 BPM, 4/4, verse-build-chorus structure, shiny modern mastering, euphoric party mood. No samples or famous melody quotes."
+    },
+    {
+      id: "tahun-baru-reflektif", theme: "tahun-baru",
+      title: { id: "Tahun Baru Reflektif", en: "New Year's Reflection" },
+      desc: {
+        id: "Indie-pop sinematik yang tenang untuk mengenang tahun lalu dan menyambut tahun baru.",
+        en: "Quiet cinematic indie-pop for looking back on the past year and welcoming the next."
+      },
+      prompt: "Cinematic indie-pop New Year's ballad, ambient felt piano, warm synth pads, soft drum machine, electric guitar swells, breathy female vocals, original lyrics reflecting on the past year and quietly hoping for the next. 84 BPM, 4/4, midnight fireworks atmosphere, slow build to a wide chorus, spacious atmospheric mastering. No samples or famous melody quotes."
+    },
+    {
+      id: "tahun-baru-rock", theme: "tahun-baru",
+      title: { id: "Tahun Baru Anthem Rock", en: "New Year Rock Anthem" },
+      desc: {
+        id: "Rock stadion bertempo cepat dengan gang vocal besar untuk merayakan tahun baru.",
+        en: "Fast stadium rock with big gang vocals to celebrate the new year."
+      },
+      prompt: "Anthemic rock New Year's Eve countdown song, driving live drums, overdriven rhythm guitars, soaring lead guitar, heavy bass, passionate male lead with stadium gang vocals on the chorus, original lyrics about letting go of the old year and running into the new one. 140 BPM, 4/4, huge chorus, stadium-sized mix, powerful mastering. No samples or famous melody quotes."
+    }
+  ];
 
   /* Bendera negara asal artis (kunci sesuai field country di data.js) */
   var FLAG_MAP = {
@@ -886,12 +1001,14 @@
   }
 
   /* ---------- Salin & export ---------- */
-  function copyPrompt() {
-    var text = els.output.value;
+  function copyText(text) {
     function done() { toast(t("toastCopied")); }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
     } else { fallbackCopy(text); done(); }
+  }
+  function copyPrompt() {
+    copyText(els.output.value);
   }
   function fallbackCopy(text) {
     var ta = document.createElement("textarea");
@@ -1004,6 +1121,106 @@
   var randomNavBtn = document.getElementById("randomNavBtn");
   if (randomNavBtn) randomNavBtn.addEventListener("click", randomArtist);
 
+  /* ---------- Panel rekomendasi & prompt Natal / Tahun Baru ---------- */
+  function renderHolidayContent() {
+    var artistsBox = $("holidayArtists");
+    if (artistsBox) {
+      artistsBox.innerHTML = "";
+      HOLIDAY_ARTISTS.forEach(function (item) {
+        var a = byId(item.id);
+        if (!a) return;
+        var card = document.createElement("article");
+        card.className = "holiday-artist";
+
+        var av = document.createElement("div");
+        av.className = "avatar holiday-avatar";
+        fillAvatar(av, a);
+
+        var body = document.createElement("div");
+        body.className = "holiday-artist-body";
+
+        var head = document.createElement("div");
+        head.className = "holiday-artist-head";
+        var name = document.createElement("h4");
+        name.textContent = a.name;
+        head.appendChild(name);
+        item.themes.forEach(function (theme) {
+          var tag = document.createElement("span");
+          tag.className = "holiday-tag" + (theme === "tahun-baru" ? " holiday-tag--newyear" : "");
+          tag.textContent = theme === "tahun-baru" ? t("holidayThemeNewYear") : t("holidayThemeNatal");
+          head.appendChild(tag);
+        });
+
+        var songs = document.createElement("p");
+        songs.className = "holiday-songs";
+        songs.textContent = item.songs;
+        var note = document.createElement("p");
+        note.className = "holiday-note";
+        note.textContent = item.note[lang] || item.note.id;
+
+        var pick = document.createElement("button");
+        pick.type = "button";
+        pick.className = "btn btn-ghost holiday-pick";
+        pick.textContent = t("holidayPick");
+        pick.setAttribute("aria-label", tf("holidayPickAria", { name: a.name }));
+        pick.addEventListener("click", function () {
+          resetFilters();
+          selectArtist(a.id, false);
+          toast(tf("toastHolidayPick", { name: a.name }));
+          scrollToPromptResult();
+        });
+
+        body.appendChild(head);
+        body.appendChild(songs);
+        body.appendChild(note);
+        body.appendChild(pick);
+        card.appendChild(av);
+        card.appendChild(body);
+        artistsBox.appendChild(card);
+      });
+    }
+
+    var promptsBox = $("holidayPrompts");
+    if (promptsBox) {
+      promptsBox.innerHTML = "";
+      HOLIDAY_PROMPTS.forEach(function (item) {
+        var card = document.createElement("article");
+        card.className = "holiday-prompt";
+
+        var head = document.createElement("div");
+        head.className = "holiday-prompt-head";
+        var title = document.createElement("h4");
+        title.textContent = item.title[lang] || item.title.id;
+        var tag = document.createElement("span");
+        tag.className = "holiday-tag" + (item.theme === "tahun-baru" ? " holiday-tag--newyear" : "");
+        tag.textContent = item.theme === "tahun-baru" ? t("holidayThemeNewYear") : t("holidayThemeNatal");
+        head.appendChild(title);
+        head.appendChild(tag);
+
+        var desc = document.createElement("p");
+        desc.className = "holiday-prompt-desc";
+        desc.textContent = item.desc[lang] || item.desc.id;
+
+        var text = document.createElement("p");
+        text.className = "holiday-prompt-text";
+        text.textContent = item.prompt;
+
+        var copy = document.createElement("button");
+        copy.type = "button";
+        copy.className = "btn btn-ghost holiday-copy";
+        copy.textContent = t("holidayCopy");
+        copy.setAttribute("aria-label", tf("holidayCopyAria", { title: title.textContent }));
+        copy.addEventListener("click", function () { copyText(item.prompt); });
+
+        card.appendChild(head);
+        card.appendChild(desc);
+        card.appendChild(text);
+        card.appendChild(copy);
+        promptsBox.appendChild(card);
+      });
+    }
+  }
+
   /* ---------- Bahasa aplikasi: terapkan teks statis + render ulang bagian dinamis ---------- */
   function applyStaticLang() {
     document.documentElement.lang = lang;
@@ -1040,6 +1257,7 @@
     populateBlend(els.blend.value);
     renderCards();
     renderDetail();
+    renderHolidayContent();
     generate();
   }
   document.querySelectorAll(".lang-btn").forEach(function (btn) {
