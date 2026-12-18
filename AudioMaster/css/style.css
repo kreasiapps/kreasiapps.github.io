@@ -84,6 +84,9 @@ html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   background: var(--bg);
+  /* Ruang scrollbar selalu disiapkan agar layout tidak bergeser saat
+     pop-up proses mengunci scroll halaman. */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -1820,21 +1823,141 @@ html.dark .param-value { color: #fb923c; }
 }
 
 /* ==========================================================================
-   Process info panel — langkah pemrosesan audio (upload/scan/fix/export)
+   Process info pop-up — langkah pemrosesan audio (upload/scan/fix/export)
+   Tampil terpusat di atas aplikasi dengan latar blur (backdrop-filter),
+   di atas modal Fix/Export (z-index 1000) tetapi di bawah toast (2000).
    ========================================================================== */
 
-.process-panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--accent);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  padding: 16px;
-  min-width: 0;
+body.process-modal-open {
+  overflow: hidden;
 }
 
-.process-panel.is-error { border-left-color: var(--danger); }
-.process-panel.is-done { border-left-color: var(--success); }
+.process-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    calc(16px + env(safe-area-inset-top))
+    calc(16px + env(safe-area-inset-right))
+    calc(16px + env(safe-area-inset-bottom))
+    calc(16px + env(safe-area-inset-left));
+}
+
+.process-backdrop {
+  position: absolute;
+  inset: 0;
+  /* Fallback semi-transparan bila backdrop-filter tidak didukung;
+     di browser modern lapisan ini sekaligus mengaburkan aplikasi. */
+  background: rgba(18, 17, 16, 0.48);
+  -webkit-backdrop-filter: blur(14px) saturate(130%) brightness(0.92);
+  backdrop-filter: blur(14px) saturate(130%) brightness(0.92);
+  animation: process-backdrop-in 180ms ease-out;
+}
+
+html.dark .process-backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .process-backdrop { background: rgba(18, 17, 16, 0.72); }
+  html.dark .process-backdrop { background: rgba(0, 0, 0, 0.78); }
+}
+
+@keyframes process-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.process-panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  max-height: min(90vh, 760px);
+  max-height: min(90dvh, 760px);
+  /* Kartu kaca: permukaan tema yang sedikit tembus di atas latar blur. */
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--accent);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  padding: 20px;
+  min-width: 0;
+  animation: process-pop-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+.process-panel:focus {
+  outline: none;
+}
+
+@keyframes process-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.process-panel.is-error { border-top-color: var(--danger); }
+.process-panel.is-done { border-top-color: var(--success); }
+
+.process-header,
+.process-progress,
+.process-actions {
+  flex: 0 0 auto;
+}
+
+/* Daftar langkah + ringkasan scroll internal bila pop-up kepanjangan;
+   header, progress bar, dan tombol Selesai/Tutup tetap terlihat. */
+.process-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+
+.process-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.process-done-btn {
+  min-width: 144px;
+  min-height: 44px;
+  justify-content: center;
+}
+
+@media (max-width: 560px) {
+  .process-modal {
+    padding:
+      calc(12px + env(safe-area-inset-top))
+      calc(12px + env(safe-area-inset-right))
+      calc(12px + env(safe-area-inset-bottom))
+      calc(12px + env(safe-area-inset-left));
+  }
+
+  .process-panel {
+    padding: 16px;
+    border-radius: var(--radius-lg);
+  }
+
+  .process-done-btn {
+    width: 100%;
+  }
+}
 
 .process-header {
   display: flex;
@@ -1941,12 +2064,9 @@ html.dark .process-percent { color: #fb923c; }
   list-style: none;
   margin-top: 14px;
   display: grid;
+  /* Satu kolom: lebar pop-up maks 560px, detail langkah perlu ruang. */
   grid-template-columns: minmax(0, 1fr);
-  gap: 10px 22px;
-}
-
-@media (min-width: 720px) {
-  .process-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  gap: 10px;
 }
 
 .process-step {

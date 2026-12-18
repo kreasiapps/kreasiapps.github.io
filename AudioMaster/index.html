@@ -23,7 +23,7 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=20261219a">
+  <link rel="stylesheet" href="css/style.css?v=20261219b">
 </head>
 <body>
 
@@ -147,24 +147,6 @@
 
       <!-- ===== MAIN CONTENT ===== -->
       <main class="main-content">
-
-        <!-- ===== PROCESS INFO PANEL ===== -->
-        <section class="process-panel" id="processPanel" hidden aria-label="Info proses audio">
-          <div class="process-header">
-            <span class="process-spinner" id="processSpinner" aria-hidden="true"></span>
-            <div class="process-heading">
-              <h3 id="processTitle">Memproses audio</h3>
-              <p class="process-subtitle" id="processSubtitle" role="status" aria-live="polite">Menyiapkan…</p>
-            </div>
-            <span class="process-percent" id="processPercent" aria-hidden="true">0%</span>
-            <button type="button" class="process-close" id="btnCloseProcess" aria-label="Tutup panel info proses">&times;</button>
-          </div>
-          <div class="process-progress" id="processProgress" role="progressbar" aria-label="Kemajuan proses" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <div class="process-progress-fill" id="processBarFill"></div>
-          </div>
-          <ol class="process-steps" id="processSteps"></ol>
-          <div class="process-summary" id="processSummary" hidden></div>
-        </section>
 
         <!-- ===== WAVEFORM + FFT ROW ===== -->
         <div class="waveform-fft-row">
@@ -484,6 +466,34 @@
       </div>
     </div>
 
+    <!-- Process info pop-up: tampil terpusat dengan latar blur selama
+         audio diproses (upload/scan genre/fix/export) -->
+    <div class="process-modal" id="processModal" hidden>
+      <div class="process-backdrop" id="processBackdrop" aria-hidden="true"></div>
+      <section class="process-panel" id="processPanel" role="dialog" aria-modal="true"
+               aria-labelledby="processTitle" aria-describedby="processSubtitle" tabindex="-1">
+        <div class="process-header">
+          <span class="process-spinner" id="processSpinner" aria-hidden="true"></span>
+          <div class="process-heading">
+            <h3 id="processTitle">Memproses audio</h3>
+            <p class="process-subtitle" id="processSubtitle" role="status" aria-live="polite">Menyiapkan…</p>
+          </div>
+          <span class="process-percent" id="processPercent" aria-hidden="true">0%</span>
+          <button type="button" class="process-close" id="btnCloseProcess" aria-label="Tutup pop-up info proses">&times;</button>
+        </div>
+        <div class="process-progress" id="processProgress" role="progressbar" aria-label="Kemajuan proses" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="process-progress-fill" id="processBarFill"></div>
+        </div>
+        <div class="process-body">
+          <ol class="process-steps" id="processSteps"></ol>
+          <div class="process-summary" id="processSummary" hidden></div>
+        </div>
+        <div class="process-actions" id="processActions" hidden>
+          <button type="button" class="btn btn-primary process-done-btn" id="btnProcessDone">Selesai</button>
+        </div>
+      </section>
+    </div>
+
     <!-- Toast -->
     <div class="toast" id="toast" style="display:none;" role="status" aria-live="polite"></div>
 
@@ -494,7 +504,7 @@
 
   <script src="js/dsp.js"></script>
   <script src="js/genre-detector.js?v=20261217k"></script>
-  <script src="js/mastering-chain.js?v=20261219a"></script>
+  <script src="js/mastering-chain.js?v=20261219b"></script>
   <script src="js/presets.js"></script>
   <script src="js/compliance.js?v=20261217k"></script>
   <script src="js/ui.js"></script>

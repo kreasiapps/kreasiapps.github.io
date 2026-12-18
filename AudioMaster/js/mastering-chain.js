@@ -41,7 +41,7 @@ const MasteringChainApp = (() => {
   let normalizeOn = false;
   let lastGainDb = 0;
   let lastMetrics = null;
-  // Panel info proses (langkah + progress bar + persentase)
+  // Pop-up info proses (langkah + progress bar + persentase)
   let processState = null;
   let processSeq = 0;
   let processHideTimer = null;
@@ -168,6 +168,8 @@ const MasteringChainApp = (() => {
     els.exportDither = document.getElementById('exportDither');
     els.exportName = document.getElementById('exportName');
     els.exportSummary = document.getElementById('exportSummary');
+    els.processModal = document.getElementById('processModal');
+    els.processBackdrop = document.getElementById('processBackdrop');
     els.processPanel = document.getElementById('processPanel');
     els.processTitle = document.getElementById('processTitle');
     els.processSubtitle = document.getElementById('processSubtitle');
@@ -176,6 +178,8 @@ const MasteringChainApp = (() => {
     els.processBarFill = document.getElementById('processBarFill');
     els.processSteps = document.getElementById('processSteps');
     els.processSummary = document.getElementById('processSummary');
+    els.processActions = document.getElementById('processActions');
+    els.btnProcessDone = document.getElementById('btnProcessDone');
     els.btnCloseProcess = document.getElementById('btnCloseProcess');
     els.mpSearch = document.getElementById('mpSearch');
     els.mpGrid = document.getElementById('mpGrid');
@@ -245,13 +249,49 @@ const MasteringChainApp = (() => {
   }
 
   function bindEvents() {
-    if (els.btnCloseProcess) els.btnCloseProcess.addEventListener('click', closeProcessPanel);
+    if (els.btnCloseProcess) els.btnCloseProcess.addEventListener('click', () => closeProcessPanel());
+    if (els.btnProcessDone) els.btnProcessDone.addEventListener('click', () => closeProcessPanel());
+    if (els.processBackdrop) {
+      // Klik latar blur hanya menutup setelah proses selesai/gagal,
+      // agar pop-up tidak tertutup tidak sengaja saat proses berjalan.
+      els.processBackdrop.addEventListener('click', () => {
+        if (processState && processState.finished) closeProcessPanel();
+      });
+    }
+    if (els.processModal) {
+      // Jaga fokus keyboard tetap di dalam pop-up selama ia tampil.
+      els.processModal.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab' || !isProcessModalVisible()) return;
+        const focusable = [els.btnCloseProcess, els.btnProcessDone]
+          .filter(btn => btn && !(els.processActions && btn === els.btnProcessDone && els.processActions.hidden));
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === els.processPanel)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      });
+    }
     if (els.processPanel) {
-      // Jangan sembunyikan ringkasan selagi pengguna membacanya.
+      // Jangan auto-tutup ringkasan selagi pengguna membacanya (hover
+      // atau fokus keyboard di dalam pop-up); jadwalkan lagi saat pergi.
       els.processPanel.addEventListener('mouseenter', () => clearTimeout(processHideTimer));
       els.processPanel.addEventListener('focusin', () => clearTimeout(processHideTimer));
       els.processPanel.addEventListener('mouseleave', () => {
-        if (processState && processState.finished && !processState.failed) scheduleProcessHide(6000);
+        if (processState && processState.finished && !processState.failed && isProcessModalVisible()) {
+          scheduleProcessHide(PROCESS_AUTOHIDE_MS);
+        }
+      });
+      els.processPanel.addEventListener('focusout', (e) => {
+        const next = e.relatedTarget;
+        if (processState && processState.finished && !processState.failed && isProcessModalVisible()
+            && next && !els.processPanel.contains(next)) {
+          scheduleProcessHide(PROCESS_AUTOHIDE_MS);
+        }
       });
     }
 
@@ -440,11 +480,22 @@ const MasteringChainApp = (() => {
       });
     });
 
-    // Escape menutup modal yang terbuka
+    // Escape menutup modal yang terbuka. Pop-up proses paling atas:
+    // Escape hanya menutupnya setelah selesai/gagal (bukan saat berjalan)
+    // dan tidak ikut menutup modal Fix/Export di belakangnya.
     document.addEventListener('keydown', (e) => {
+      if (isProcessModalVisible() && (e.ctrlKey || e.metaKey)
+          && ['z', 'y'].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
       if (e.key !== 'Escape') return;
+      if (isProcessModalVisible()) {
+        if (processState && processState.finished) closeProcessPanel();
+        return;
+      }
       closeModuleModal();
       closeMarketplace();
       closeFixModal();
@@ -642,7 +693,7 @@ const MasteringChainApp = (() => {
       stepDone(proc, 'waveform', 'Waveform & spektrum (FFT) siap');
       log(`File dimuat: ${file.name} (${duration})`);
 
-      // Scanning genre otomatis, melanjutkan panel yang sama
+      // Scanning genre otomatis, melanjutkan pop-up yang sama
       await runAnalysis(proc);
 
     } catch (err) {
@@ -767,7 +818,7 @@ const MasteringChainApp = (() => {
       drawFFT(lastDrawnBuffer);
       stepDone(proc, 'waveform', 'Waveform & spektrum (FFT) siap');
 
-      // Scanning genre otomatis, melanjutkan panel yang sama
+      // Scanning genre otomatis, melanjutkan pop-up yang sama
       await runAnalysis(proc);
 
     } catch (err) {
@@ -791,8 +842,8 @@ const MasteringChainApp = (() => {
     ];
   }
 
-  // proc: token panel yang sudah berjalan (upload/demo) atau null untuk
-  // Scan manual yang membuka panelnya sendiri.
+  // proc: token pop-up yang sudah berjalan (upload/demo) atau null untuk
+  // Scan manual yang membuka pop-up-nya sendiri.
   async function runAnalysis(proc) {
     if (!audioBuffer) {
       toast('Muat file audio atau klik Demo dulu, baru Scan.', 'warning');
@@ -890,7 +941,7 @@ const MasteringChainApp = (() => {
     }
   }
 
-  // Panel untuk tombol Normalize & perubahan target loudness.
+  // Pop-up untuk tombol Normalize & perubahan target loudness.
   async function runNormalizeProcess(title) {
     const proc = startProcess(title, [
       { id: 'process', label: normalizeOn ? 'Mastering ulang + normalize' : 'Mastering ulang tanpa normalize' },
@@ -1434,11 +1485,13 @@ const MasteringChainApp = (() => {
       </div>
     `).join('');
 
-    // Panel tetap tampil di belakang modal; digantikan panel perbaikan
-    // saat tombol Terapkan ditekan.
+    // Pop-up analisis ditutup dulu agar tidak menutupi modal Fix;
+    // daftar masalahnya tampil di modal itu. Fokus pindah ke modal Fix.
     finishProcess(proc, issues.map(i => [i.name, i.desc]),
       'Tekan "Terapkan Perbaikan & Remaster" untuk memperbaiki masalah di atas.', 0);
+    closeProcessPanel({ restoreFocus: false });
     setModalVisible(els.fixModal, true);
+    if (els.btnCloseFix) els.btnCloseFix.focus();
   }
 
   async function applyFix() {
@@ -1877,13 +1930,53 @@ const MasteringChainApp = (() => {
   }
 
   // ============================================================
-  // Panel Info Proses — langkah, progress bar & persentase
+  // Pop-up Info Proses — langkah, progress bar & persentase
+  // Tampil terpusat dengan latar blur selama proses berjalan.
   // Persentase mengikuti langkah yang selesai + kemajuan langkah yang
   // sedang berjalan (termasuk sub-progress scanning fitur), dianimasikan
   // halus menuju targetnya, tidak pernah 100% sebelum proses selesai,
-  // dan berhenti di angka terakhir bila proses gagal.
+  // dan berhenti di angka terakhir bila proses gagal. Setelah selesai
+  // pop-up auto-tutup singkat (tombol Selesai tetap tersedia); error
+  // tidak auto-tutup (tombol Tutup).
   // ============================================================
-  const PROCESS_AUTOHIDE_MS = 14000;
+  const PROCESS_AUTOHIDE_MS = 6000;
+
+  function isProcessModalVisible() {
+    return !!(els.processModal && !els.processModal.hidden);
+  }
+
+  // Elemen pemicu untuk mengembalikan fokus setelah pop-up ditutup.
+  // Tombol di dalam modal Fix/Export dipetakan ke tombol header-nya,
+  // karena modal itu sudah tertutup saat pop-up proses tampil.
+  function captureProcessTrigger() {
+    const active = document.activeElement;
+    if (!active || active === document.body) return null;
+    if (active.id === 'btnApplyFix') return els.btnFixRemaster || null;
+    if (active.id === 'btnDoExport') return els.btnExport || null;
+    if (els.processPanel && els.processPanel.contains(active)) {
+      return processState ? processState.trigger : null;
+    }
+    if (active.id === 'fileInput') return els.btnLoadFile || null;
+    return active;
+  }
+
+  function showProcessModal() {
+    if (els.processModal) els.processModal.hidden = false;
+    document.body.classList.add('process-modal-open');
+  }
+
+  function hideProcessModal() {
+    if (els.processModal) els.processModal.hidden = true;
+    document.body.classList.remove('process-modal-open');
+  }
+
+  function processPanelHovered() {
+    try {
+      return !!(els.processPanel && els.processPanel.matches(':hover'));
+    } catch (err) {
+      return false;
+    }
+  }
 
   function stepPause(ms = 110) {
     // Beri kesempatan browser menggambar status langkah sebelum tahap
@@ -1955,9 +2048,11 @@ const MasteringChainApp = (() => {
   function startProcess(title, stepDefs, subtitle) {
     const token = ++processSeq;
     clearTimeout(processHideTimer);
+    const trigger = captureProcessTrigger();
     processState = {
       token,
       title,
+      trigger,
       steps: stepDefs.map(d => ({ id: d.id, label: d.label, status: 'waiting', detail: '' })),
       currentId: null,
       subProgress: 0,
@@ -1969,20 +2064,17 @@ const MasteringChainApp = (() => {
       dismissed: false,
     };
     if (els.processPanel) {
-      els.processPanel.hidden = false;
       els.processPanel.classList.remove('is-done', 'is-error');
       if (els.processTitle) els.processTitle.textContent = title;
       if (els.processSubtitle) els.processSubtitle.textContent = subtitle || 'Menyiapkan…';
       if (els.processSummary) { els.processSummary.hidden = true; els.processSummary.innerHTML = ''; }
+      if (els.processActions) els.processActions.hidden = true;
       renderProcessSteps();
       renderProcessPercent();
-      // Pastikan panel terlihat (mis. di HP panel ada di bawah info bar),
-      // tanpa menggeser halaman bila panel sudah tampak.
-      const rect = els.processPanel.getBoundingClientRect();
-      if (rect.bottom < 0 || rect.top > window.innerHeight) {
-        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        els.processPanel.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
-      }
+      showProcessModal();
+      // Fokus masuk ke pop-up (kontainer dialog, bukan tombol × agar
+      // Enter/Space tidak tidak sengaja menutupnya).
+      els.processPanel.focus({ preventScroll: true });
     }
     return token;
   }
@@ -2090,8 +2182,18 @@ const MasteringChainApp = (() => {
     if (els.processPanel) els.processPanel.classList.add('is-done');
     if (els.processSubtitle) els.processSubtitle.textContent = 'Selesai';
     renderProcessSummary('Ringkasan hasil', summaryPairs, note);
+    if (els.btnProcessDone) els.btnProcessDone.textContent = 'Selesai';
+    if (els.processActions) els.processActions.hidden = false;
     updateProcessProgress();
-    if (autoHideMs > 0) scheduleProcessHide(autoHideMs);
+    // Pop-up memblokir layar, jadi auto-tutup singkat — kecuali
+    // pengguna sedang hover / fokus keyboard di tombol dalam pop-up
+    // (mouseleave/focusout akan menjadwalkannya lagi nanti).
+    const focusOnButton = els.processPanel
+      && els.processPanel.contains(document.activeElement)
+      && document.activeElement !== els.processPanel;
+    if (autoHideMs > 0 && !processPanelHovered() && !focusOnButton) {
+      scheduleProcessHide(autoHideMs);
+    }
   }
 
   function failProcess(token, message, detail) {
@@ -2109,15 +2211,19 @@ const MasteringChainApp = (() => {
       current.detail = message;
     }
     processState.currentId = null;
-    if (els.processPanel) {
-      els.processPanel.hidden = false;
-      els.processPanel.classList.add('is-error');
-    }
+    if (els.processPanel) els.processPanel.classList.add('is-error');
     if (els.processSubtitle) els.processSubtitle.textContent = `Gagal: ${message}`;
     renderProcessSteps();
     renderProcessPercent();
     renderProcessSummary('Proses gagal', [], detail || message);
-    // Panel error tidak hilang sendiri; pengguna menutupnya manual.
+    if (els.btnProcessDone) els.btnProcessDone.textContent = 'Tutup';
+    if (els.processActions) els.processActions.hidden = false;
+    // Pop-up error tidak hilang sendiri; pengguna menutupnya manual.
+    // Bila sudah ditutup saat proses berjalan, jangan muncul lagi.
+    if (!processState.dismissed) {
+      showProcessModal();
+      if (els.btnProcessDone) els.btnProcessDone.focus({ preventScroll: true });
+    }
   }
 
   function renderProcessSummary(title, pairs, note) {
@@ -2144,17 +2250,27 @@ const MasteringChainApp = (() => {
     }, ms);
   }
 
-  function closeProcessPanel() {
+  // Menutup pop-up tidak menghentikan proses yang berjalan; pop-up
+  // tidak muncul lagi untuk proses itu (dismissed). Fokus dikembalikan
+  // ke elemen pemicu bila pop-up memang sedang tampil.
+  function closeProcessPanel(options = {}) {
     clearTimeout(processHideTimer);
     if (processState) processState.dismissed = true;
-    if (els.processPanel) els.processPanel.hidden = true;
+    const wasVisible = isProcessModalVisible();
+    hideProcessModal();
+    if (!wasVisible || options.restoreFocus === false) return;
+    const trigger = processState ? processState.trigger : null;
+    if (trigger && trigger.isConnected && !trigger.disabled
+        && trigger.getClientRects && trigger.getClientRects().length > 0) {
+      trigger.focus({ preventScroll: true });
+    }
   }
 
   // ============================================================
   // UI Helpers
   // ============================================================
   function setStatus(text, loading) {
-    // Status proses kini ditampilkan panel info proses (langkah, progress
+    // Status proses kini ditampilkan pop-up info proses (langkah, progress
     // bar & persentase); fungsi ini dipertahankan untuk pemanggil lama.
     if (loading && processState && !processState.finished && els.processSubtitle) {
       els.processSubtitle.textContent = text;
