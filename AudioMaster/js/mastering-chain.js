@@ -41,6 +41,11 @@ const MasteringChainApp = (() => {
   let normalizeOn = false;
   let lastGainDb = 0;
   let lastMetrics = null;
+  // Panel info proses (langkah + progress bar + persentase)
+  let processState = null;
+  let processSeq = 0;
+  let processHideTimer = null;
+
   let undoStack = [];
   let redoStack = [];
   let restoring = false;
@@ -163,6 +168,15 @@ const MasteringChainApp = (() => {
     els.exportDither = document.getElementById('exportDither');
     els.exportName = document.getElementById('exportName');
     els.exportSummary = document.getElementById('exportSummary');
+    els.processPanel = document.getElementById('processPanel');
+    els.processTitle = document.getElementById('processTitle');
+    els.processSubtitle = document.getElementById('processSubtitle');
+    els.processPercent = document.getElementById('processPercent');
+    els.processProgress = document.getElementById('processProgress');
+    els.processBarFill = document.getElementById('processBarFill');
+    els.processSteps = document.getElementById('processSteps');
+    els.processSummary = document.getElementById('processSummary');
+    els.btnCloseProcess = document.getElementById('btnCloseProcess');
     els.mpSearch = document.getElementById('mpSearch');
     els.mpGrid = document.getElementById('mpGrid');
     els.navTabs = document.querySelectorAll('.nav-tab');
@@ -231,6 +245,16 @@ const MasteringChainApp = (() => {
   }
 
   function bindEvents() {
+    if (els.btnCloseProcess) els.btnCloseProcess.addEventListener('click', closeProcessPanel);
+    if (els.processPanel) {
+      // Jangan sembunyikan ringkasan selagi pengguna membacanya.
+      els.processPanel.addEventListener('mouseenter', () => clearTimeout(processHideTimer));
+      els.processPanel.addEventListener('focusin', () => clearTimeout(processHideTimer));
+      els.processPanel.addEventListener('mouseleave', () => {
+        if (processState && processState.finished && !processState.failed) scheduleProcessHide(6000);
+      });
+    }
+
     // File load
     els.btnLoadFile.addEventListener('click', () => els.fileInput.click());
     els.fileInput.addEventListener('change', (e) => {
@@ -257,13 +281,17 @@ const MasteringChainApp = (() => {
       els.btnNormalize.setAttribute('aria-pressed', String(normalizeOn));
       pushUndo();
       if (audioBuffer) {
-        processOfflineNow();
-        if (normalizeOn && lastMetrics) {
-          toast(`Normalize ${lastGainDb >= 0 ? '+' : ''}${lastGainDb.toFixed(1)} dB → ${lastMetrics.integratedLufs.toFixed(1)} LUFS`, 'success');
-        } else if (!normalizeOn) toast('Normalize mati', 'info');
+        runNormalizeProcess(normalizeOn ? 'Normalize ke Target Platform' : 'Normalize Dimatikan');
+      } else {
+        toast(normalizeOn
+          ? 'Normalize aktif — akan diterapkan setelah audio dimuat & di-scan.'
+          : 'Normalize mati', 'info');
       }
     });
-    if (els.targetSelect) els.targetSelect.addEventListener('change', () => { pushUndo(); if (normalizeOn) processOffline(); });
+    if (els.targetSelect) els.targetSelect.addEventListener('change', () => {
+      pushUndo();
+      if (normalizeOn && audioBuffer) runNormalizeProcess('Mengubah Target Loudness');
+    });
     if (els.complianceSummary) els.complianceSummary.addEventListener('click', () => {
       if (els.complianceDetail) els.complianceDetail.hidden = !els.complianceDetail.hidden;
     });
@@ -300,7 +328,8 @@ const MasteringChainApp = (() => {
     window.addEventListener('drop', (e) => e.preventDefault());
 
     // Genre
-    els.btnScan.addEventListener('click', runAnalysis);
+    // Bungkus agar objek event klik tidak terkirim sebagai token panel.
+    els.btnScan.addEventListener('click', () => runAnalysis());
     els.genreSelect.addEventListener('change', (e) => {
       applyGenrePreset(e.target.value);
     });
@@ -561,16 +590,30 @@ const MasteringChainApp = (() => {
   // File Loading
   // ============================================================
   async function loadFile(file) {
+    const proc = startProcess('Memproses Audio', [
+      { id: 'read', label: 'Membaca file' },
+      { id: 'decode', label: 'Decode audio' },
+      { id: 'waveform', label: 'Menggambar waveform & spektrum' },
+      ...analysisStepDefs(),
+    ], file.name);
     try {
-      setStatus('Memuat file...', true);
+      stepStart(proc, 'read', `${file.name} · ${formatBytes(file.size)}`);
+      await stepPause();
       const arrayBuffer = await file.arrayBuffer();
+      stepDone(proc, 'read', `${file.name} · ${formatBytes(file.size)}`);
 
+      stepStart(proc, 'decode', 'Mengubah file menjadi sampel audio…');
+      await stepPause();
       if (!audioContext) {
         audioContext = new (window.AudioContext || window.webkitAudioContext)();
       }
-
       audioBuffer = await audioContext.decodeAudioData(arrayBuffer.slice(0));
       originalBuffer = audioBuffer;
+      const chLabel = audioBuffer.numberOfChannels === 2 ? 'Stereo'
+        : audioBuffer.numberOfChannels === 1 ? 'Mono'
+        : audioBuffer.numberOfChannels + ' channel';
+      stepDone(proc, 'decode',
+        `Durasi ${formatDuration(audioBuffer.duration)} · ${audioBuffer.sampleRate} Hz · ${chLabel}`);
 
       stopPlayback();
       ensureChain(audioBuffer.sampleRate);
@@ -590,28 +633,36 @@ const MasteringChainApp = (() => {
       updateEmptyState();
       renderMeters(null);
       renderCompliance(null);
+
+      stepStart(proc, 'waveform');
+      await stepPause();
       lastDrawnBuffer = interleave(audioBuffer);
       drawWaveform(lastDrawnBuffer);
       drawFFT(lastDrawnBuffer);
-
-      setStatus('Siap', false);
-      toast(`File dimuat: ${file.name}`, 'success');
+      stepDone(proc, 'waveform', 'Waveform & spektrum (FFT) siap');
       log(`File dimuat: ${file.name} (${duration})`);
 
-      // Auto analysis after short delay
-      setTimeout(() => runAnalysis(), 500);
+      // Scanning genre otomatis, melanjutkan panel yang sama
+      await runAnalysis(proc);
 
     } catch (err) {
       console.error(err);
+      failProcess(proc, 'Gagal memuat file audio. Pastikan formatnya WAV/MP3/FLAC yang valid.',
+        err && err.message ? err.message : '');
       toast('Gagal memuat file audio', 'error');
-      setStatus('Siap', false);
     }
   }
 
   async function loadDemoTrack() {
     // Generate a demo synthwave-like track
+    const proc = startProcess('Memproses Demo Track', [
+      { id: 'generate', label: 'Membuat demo track synthwave' },
+      { id: 'waveform', label: 'Menggambar waveform & spektrum' },
+      ...analysisStepDefs(),
+    ], 'Suno_Synthwave_Demo_v4.wav');
     try {
-      setStatus('Membuat demo track...', true);
+      stepStart(proc, 'generate', '16 detik · 112 BPM · progresi Am–F–C–G');
+      await stepPause();
       if (!audioContext) {
         audioContext = new (window.AudioContext || window.webkitAudioContext)();
       }
@@ -693,6 +744,7 @@ const MasteringChainApp = (() => {
 
       audioBuffer = buffer;
       originalBuffer = buffer;
+      stepDone(proc, 'generate', `Durasi 0:16 · ${sampleRate} Hz · Stereo`);
       stopPlayback();
       ensureChain(sampleRate);
       chain.setSampleRate(sampleRate);
@@ -707,44 +759,69 @@ const MasteringChainApp = (() => {
       updateEmptyState();
       renderMeters(null);
       renderCompliance(null);
+
+      stepStart(proc, 'waveform');
+      await stepPause();
       lastDrawnBuffer = interleave(audioBuffer);
       drawWaveform(lastDrawnBuffer);
       drawFFT(lastDrawnBuffer);
+      stepDone(proc, 'waveform', 'Waveform & spektrum (FFT) siap');
 
-      setStatus('Siap', false);
-      toast('Demo track dimuat', 'success');
-
-      setTimeout(() => runAnalysis(), 500);
+      // Scanning genre otomatis, melanjutkan panel yang sama
+      await runAnalysis(proc);
 
     } catch (err) {
       console.error(err);
+      failProcess(proc, 'Gagal membuat demo track.',
+        err && err.message ? err.message : '');
       toast('Gagal membuat demo track', 'error');
-      setStatus('Siap', false);
     }
   }
 
   // ============================================================
   // Analysis
   // ============================================================
-  async function runAnalysis() {
+  // Langkah scan -> preset -> mastering+normalize (dipakai upload, demo,
+  // dan tombol Scan manual agar panelnya konsisten).
+  function analysisStepDefs() {
+    return [
+      { id: 'scan', label: 'Scanning genre otomatis' },
+      { id: 'preset', label: 'Menerapkan preset genre' },
+      { id: 'master', label: 'Mastering & normalize ke target' },
+    ];
+  }
+
+  // proc: token panel yang sudah berjalan (upload/demo) atau null untuk
+  // Scan manual yang membuka panelnya sendiri.
+  async function runAnalysis(proc) {
     if (!audioBuffer) {
       toast('Muat file audio atau klik Demo dulu, baru Scan.', 'warning');
       return;
     }
+    if (!proc) {
+      proc = startProcess('Scan Genre & Mastering Otomatis', analysisStepDefs(),
+        els.trackName ? els.trackName.title : '');
+    }
 
     try {
-      setStatus('Menganalisis genre...', true);
       els.btnScan.disabled = true;
+      stepStart(proc, 'scan', 'Menganalisis fitur audio… 0%');
+      await stepPause();
 
+      let lastScanPct = -1;
       const features = await GenreDetector.FeatureExtractor.analyze(audioBuffer, (p) => {
-        // Progress could be shown here
+        const pct = Math.min(99, Math.round(p * 100));
+        if (pct !== lastScanPct && pct % 2 === 0) {
+          lastScanPct = pct;
+          stepDetail(proc, 'scan', `Menganalisis fitur audio… ${pct}%`, p);
+        }
       });
       const result = GenreDetector.Classifier.classify(features);
 
       currentGenre = result.primary;
       currentProfile = GenreDetector.Classifier.getProfile(currentGenre.id);
 
-      // Update UI (dropdown hanya punya 7 genre umum — jangan kosongkan jika
+      // Update UI (dropdown hanya punya genre umum — jangan kosongkan jika
       // genre terdeteksi tidak ada di daftar pilihan manual)
       const top3 = result.top5.slice(0, 3).map(g => g.name).join(' / ');
       els.genreResult.textContent = currentGenre.uncertain
@@ -755,19 +832,48 @@ const MasteringChainApp = (() => {
         els.genreSelect.value = currentGenre.id;
       }
 
-      // Skor mepet = tebakan; jangan timpa slider pengguna dengan preset
-      // yang belum tentu benar. Biarkan ia memilih manual.
-      if (!currentGenre.uncertain) {
+      const candidates = result.top5.slice(1, 3)
+        .map(g => `${g.name} ${Math.round(g.confidence)}%`).join(' · ');
+      const bpmText = isFinite(features.bpm) && features.bpm > 0
+        ? ` · estimasi tempo ${Math.round(features.bpm)} BPM` : '';
+
+      if (currentGenre.uncertain) {
+        // Skor mepet = tebakan; jangan timpa slider pengguna dengan preset
+        // yang belum tentu benar. Biarkan ia memilih manual.
+        stepWarn(proc, 'scan',
+          `Genre belum pasti: ${currentGenre.name} ${Math.round(currentGenre.confidence)}%` +
+          (candidates ? ` · kandidat lain ${candidates}` : '') + bpmText);
+        stepSkip(proc, 'preset', 'Preset tidak diterapkan otomatis karena genre belum pasti');
+        stepSkip(proc, 'master', 'Pilih genre manual atau klik Scan lagi untuk mastering');
+        finishProcess(proc, [
+          ['Genre', `${currentGenre.name}? (${Math.round(currentGenre.confidence)}%)`],
+          ['Kandidat lain', candidates || '—'],
+        ], 'Genre belum pasti, jadi preset & normalize tidak diterapkan otomatis. Pilih genre di dropdown untuk menerapkan preset manual.');
+      } else {
+        stepDone(proc, 'scan',
+          `${currentGenre.name} · keyakinan ${Math.round(currentGenre.confidence)}%` +
+          (candidates ? ` · kandidat lain ${candidates}` : '') + bpmText);
+
+        stepStart(proc, 'preset', `Preset ${currentGenre.name}…`);
+        await stepPause();
         applyGenreMastering(currentGenre.id, currentProfile);
+        stepDone(proc, 'preset',
+          `Preset ${currentGenre.name} · target profil ${currentProfile.lufs} LUFS · ceiling ${currentProfile.truePeak} dBTP`);
+
         // Hasil mastering langsung dibawa ke target loudness terpilih;
         // tombol Normalize terlihat aktif dan bisa dimatikan pengguna.
         normalizeOn = true;
         if (els.btnNormalize) els.btnNormalize.setAttribute('aria-pressed', 'true');
+        stepStart(proc, 'master', `Target ${targetLabel()}…`);
+        await stepPause();
         processOfflineNow();
-      }
+        stepDone(proc, 'master', masterStepDetail(true));
 
-      els.btnScan.disabled = false;
-      setStatus('Analisis selesai', false);
+        finishProcess(proc, [
+          ['Genre', `${currentGenre.name} (${Math.round(currentGenre.confidence)}%)`],
+          ...metricsSummaryPairs(),
+        ], complianceNote());
+      }
 
       toast(currentGenre.uncertain
         ? `Genre belum pasti (${top3}) — preset tidak diterapkan otomatis`
@@ -777,25 +883,83 @@ const MasteringChainApp = (() => {
 
     } catch (err) {
       console.error(err);
+      failProcess(proc, 'Analisis genre gagal.', err && err.message ? err.message : '');
       toast('Analisis gagal', 'error');
-      setStatus('Siap', false);
+    } finally {
       els.btnScan.disabled = false;
     }
   }
 
-  function applyGenrePreset(genreId) {
+  // Panel untuk tombol Normalize & perubahan target loudness.
+  async function runNormalizeProcess(title) {
+    const proc = startProcess(title, [
+      { id: 'process', label: normalizeOn ? 'Mastering ulang + normalize' : 'Mastering ulang tanpa normalize' },
+      { id: 'compliance', label: 'Memeriksa compliance streaming' },
+    ], els.trackName ? els.trackName.title : '');
+    try {
+      stepStart(proc, 'process', normalizeOn ? `Target ${targetLabel()}…` : 'Menghitung ulang hasil mastering…');
+      await stepPause();
+      processOfflineNow();
+      stepDone(proc, 'process', masterStepDetail(normalizeOn));
+
+      stepStart(proc, 'compliance');
+      await stepPause();
+      stepDone(proc, 'compliance', complianceDetailText() || 'Data compliance belum tersedia');
+
+      finishProcess(proc, metricsSummaryPairs(), complianceNote());
+      if (normalizeOn && lastMetrics && isFinite(lastMetrics.integratedLufs)) {
+        toast(`Normalize ${lastGainDb >= 0 ? '+' : ''}${lastGainDb.toFixed(1)} dB → ${lastMetrics.integratedLufs.toFixed(1)} LUFS`, 'success');
+      } else if (!normalizeOn) {
+        toast('Normalize mati', 'info');
+      }
+    } catch (err) {
+      console.error(err);
+      failProcess(proc, 'Proses normalize gagal.', err && err.message ? err.message : '');
+      toast('Normalize gagal', 'error');
+    }
+  }
+
+  async function applyGenrePreset(genreId) {
     const profile = GenreDetector.Classifier.getProfile(genreId);
     const genre = GenreDetector.Classifier.getAllGenres().find(g => g.id === genreId);
     currentGenre = { id: genreId, name: genre ? genre.name : genreId, family: genre ? genre.family : '', confidence: 100 };
     currentProfile = profile;
     els.genreResult.textContent = `${currentGenre.name.toUpperCase()} · MANUAL`;
 
-    // Terapkan profil genre secara penuh (EQ, exciter, M/S, comp, limiter)
-    // agar konsisten dengan hasil auto-scan, bukan hanya sebagian slider.
-    ensureChain(audioBuffer ? audioBuffer.sampleRate : 44100);
-    applyGenreMastering(genreId, profile);
+    const proc = startProcess('Menerapkan Preset Genre Manual', [
+      { id: 'preset', label: 'Menerapkan preset genre' },
+      { id: 'master', label: 'Mastering ulang & pengukuran' },
+    ], els.trackName ? els.trackName.title : '');
+    try {
+      stepStart(proc, 'preset', `Preset ${currentGenre.name}…`);
+      await stepPause();
+      // Terapkan profil genre secara penuh (EQ, exciter, M/S, comp, limiter)
+      // agar konsisten dengan hasil auto-scan, bukan hanya sebagian slider.
+      ensureChain(audioBuffer ? audioBuffer.sampleRate : 44100);
+      applyGenreMastering(genreId, profile);
+      stepDone(proc, 'preset',
+        `Preset ${currentGenre.name} · target profil ${profile.lufs} LUFS · ceiling ${profile.truePeak} dBTP`);
 
-    toast(`Preset diterapkan: ${currentGenre.name}`, 'success');
+      if (audioBuffer) {
+        stepStart(proc, 'master');
+        await stepPause();
+        processOfflineNow();
+        stepDone(proc, 'master', masterStepDetail(normalizeOn));
+        finishProcess(proc, [
+          ['Genre', `${currentGenre.name} (manual)`],
+          ...metricsSummaryPairs(),
+        ], complianceNote());
+      } else {
+        stepSkip(proc, 'master', 'Belum ada audio — preset siap dipakai saat file dimuat');
+        finishProcess(proc, [['Genre', `${currentGenre.name} (manual)`]],
+          'Muat file audio atau klik Demo untuk mendengar hasil preset ini.');
+      }
+      toast(`Preset diterapkan: ${currentGenre.name}`, 'success');
+    } catch (err) {
+      console.error(err);
+      failProcess(proc, 'Gagal menerapkan preset genre.', err && err.message ? err.message : '');
+      toast('Gagal menerapkan preset', 'error');
+    }
   }
 
   // ============================================================
@@ -1213,9 +1377,18 @@ const MasteringChainApp = (() => {
       toast('Muat file audio atau klik Demo dulu.', 'warning');
       return;
     }
+    const proc = startProcess('Fix & Remaster — Analisis Masalah', [
+      { id: 'prepare', label: 'Menyiapkan hasil mastering' },
+      { id: 'analyze', label: 'Menganalisis masalah audio' },
+    ], els.trackName ? els.trackName.title : '');
     ensureChain(audioBuffer.sampleRate);
+    stepStart(proc, 'prepare', processedBuffer ? 'Memakai hasil mastering saat ini…' : 'Memproses mastering terlebih dulu…');
+    await stepPause();
     if (!processedBuffer) processOfflineNow();
+    stepDone(proc, 'prepare', masterStepDetail(normalizeOn));
 
+    stepStart(proc, 'analyze', 'Memeriksa clipping, true peak, dynamic range & loudness…');
+    await stepPause();
     const metrics = chain.getMetrics() || {};
     const issues = [];
 
@@ -1232,10 +1405,24 @@ const MasteringChainApp = (() => {
       issues.push({ name: 'Loudness Rendah', desc: `Di bawah target ${currentProfile.lufs} LUFS`, severity: 'low' });
     }
 
+    const metricBits = [];
+    if (isFinite(metrics.integratedLufs)) metricBits.push(`${metrics.integratedLufs.toFixed(1)} LUFS`);
+    if (isFinite(metrics.truePeakDb)) metricBits.push(`true peak ${metrics.truePeakDb.toFixed(1)} dBTP`);
+    if (isFinite(metrics.dynamicRangeDb)) metricBits.push(`DR ${metrics.dynamicRangeDb.toFixed(1)} dB`);
+    if (isFinite(metrics.clipPercent)) metricBits.push(`clipping ${metrics.clipPercent.toFixed(1)}%`);
+
     if (issues.length === 0) {
+      stepDone(proc, 'analyze',
+        'Tidak ada masalah terdeteksi' + (metricBits.length ? ` · ${metricBits.join(' · ')}` : ''));
+      finishProcess(proc, metricsSummaryPairs(),
+        'Tidak ada masalah yang perlu diperbaiki. Hasil mastering saat ini sudah sehat.');
       toast('Tidak ada masalah yang terdeteksi', 'info');
       return;
     }
+
+    stepWarn(proc, 'analyze',
+      `${issues.length} masalah ditemukan: ${issues.map(i => i.name).join(', ')}` +
+      (metricBits.length ? ` · ${metricBits.join(' · ')}` : ''));
 
     els.fixIssues.innerHTML = issues.map(iss => `
       <div class="fix-issue">
@@ -1247,31 +1434,62 @@ const MasteringChainApp = (() => {
       </div>
     `).join('');
 
+    // Panel tetap tampil di belakang modal; digantikan panel perbaikan
+    // saat tombol Terapkan ditekan.
+    finishProcess(proc, issues.map(i => [i.name, i.desc]),
+      'Tekan "Terapkan Perbaikan & Remaster" untuk memperbaiki masalah di atas.', 0);
     setModalVisible(els.fixModal, true);
   }
 
-  function applyFix() {
+  async function applyFix() {
+    closeFixModal();
     ensureChain(audioBuffer ? audioBuffer.sampleRate : 44100);
     if (!currentProfile) currentProfile = { truePeak: -1 };
 
-    chain.setModuleEnabled('declipper', true);
-    chain.modules.declipper.setThreshold(0.90);
-    els.paramDeclipThresh.value = 0.90;
-    els.valDeclipThresh.textContent = '0.90';
+    const proc = startProcess('Fix & Remaster', [
+      { id: 'apply', label: 'Menerapkan perbaikan' },
+      { id: 'remaster', label: 'Remaster & pengukuran loudness' },
+      { id: 'compliance', label: 'Memeriksa compliance streaming' },
+    ], els.trackName ? els.trackName.title : '');
+    try {
+      stepStart(proc, 'apply',
+        `De-clipper 0.90 · limiter ceiling ${currentProfile.truePeak} dBTP · makeup +3.0 dB…`);
+      await stepPause();
 
-    chain.setModuleEnabled('limiter', true);
-    chain.modules.limiter.setCeiling(currentProfile.truePeak);
-    els.paramLimCeiling.value = currentProfile.truePeak;
-    els.valLimCeiling.textContent = formatDb(currentProfile.truePeak, 'dBTP');
+      chain.setModuleEnabled('declipper', true);
+      chain.modules.declipper.setThreshold(0.90);
+      els.paramDeclipThresh.value = 0.90;
+      els.valDeclipThresh.textContent = '0.90';
 
-    chain.modules.comp.makeup = 3;
-    els.paramCompMakeup.value = 3;
-    els.valCompMakeup.textContent = formatDb(3);
+      chain.setModuleEnabled('limiter', true);
+      chain.modules.limiter.setCeiling(currentProfile.truePeak);
+      els.paramLimCeiling.value = currentProfile.truePeak;
+      els.valLimCeiling.textContent = formatDb(currentProfile.truePeak, 'dBTP');
 
-    renderChainUI();
-    processOfflineNow();
-    closeFixModal();
-    toast('Perbaikan diterapkan dan remaster selesai', 'success');
+      chain.modules.comp.makeup = 3;
+      els.paramCompMakeup.value = 3;
+      els.valCompMakeup.textContent = formatDb(3);
+
+      renderChainUI();
+      stepDone(proc, 'apply',
+        `De-clipper 0.90 · limiter ceiling ${currentProfile.truePeak} dBTP · makeup +3.0 dB`);
+
+      stepStart(proc, 'remaster');
+      await stepPause();
+      processOfflineNow();
+      stepDone(proc, 'remaster', masterStepDetail(normalizeOn));
+
+      stepStart(proc, 'compliance');
+      await stepPause();
+      stepDone(proc, 'compliance', complianceDetailText() || 'Data compliance belum tersedia');
+
+      finishProcess(proc, metricsSummaryPairs(), complianceNote());
+      toast('Perbaikan diterapkan dan remaster selesai', 'success');
+    } catch (err) {
+      console.error(err);
+      failProcess(proc, 'Fix & Remaster gagal.', err && err.message ? err.message : '');
+      toast('Fix & Remaster gagal', 'error');
+    }
   }
 
   // ============================================================
@@ -1307,44 +1525,71 @@ const MasteringChainApp = (() => {
       return;
     }
 
+    const fmt = els.exportFormat ? els.exportFormat.value : '24';
+    const bits = fmt === '32f' ? 32 : parseInt(fmt, 10);
+    const bitsLabel = bits === 32 ? '32-bit float' : bits + '-bit';
+    const dither = !!(els.exportDither && els.exportDither.checked) && bits < 32;
+    const wantRate = els.exportRate ? parseInt(els.exportRate.value, 10) : 0;
+    const needResample = !!(wantRate && wantRate !== audioBuffer.sampleRate);
+    const name = ((els.exportName && els.exportName.value) || 'mastered').replace(/[^\w-]+/g, '_');
+    const fileName = `${name}.wav`;
+
+    const steps = [{ id: 'master', label: 'Memproses hasil mastering terbaru' }];
+    if (needResample) steps.push({ id: 'resample', label: `Resample ke ${wantRate} Hz` });
+    steps.push({ id: 'encode', label: `Encode WAV ${bitsLabel}` });
+    steps.push({ id: 'download', label: 'Mengunduh file' });
+
+    const proc = startProcess('Export WAV', steps, fileName);
     try {
-      setStatus('Mengexport...', true);
       if (els.btnExport) els.btnExport.disabled = true;
 
       // Pastikan hasil proses terbaru (termasuk perubahan slider terakhir)
+      stepStart(proc, 'master');
+      await stepPause();
       processOfflineNow();
       if (!processedBuffer) throw new Error('Belum ada audio hasil proses');
+      stepDone(proc, 'master', masterStepDetail(normalizeOn));
 
-      const fmt = els.exportFormat ? els.exportFormat.value : '24';
-      const bits = fmt === '32f' ? 32 : parseInt(fmt, 10);
-      const dither = !!(els.exportDither && els.exportDither.checked) && bits < 32;
       let samples = processedBuffer;
       let rate = audioBuffer.sampleRate;
-      const wantRate = els.exportRate ? parseInt(els.exportRate.value, 10) : 0;
-      if (wantRate && wantRate !== rate) {
+      if (needResample) {
+        stepStart(proc, 'resample', `${rate} Hz → ${wantRate} Hz…`);
+        await stepPause();
         samples = await resampleInterleaved(processedBuffer, rate, wantRate);
         rate = wantRate;
+        stepDone(proc, 'resample', `Sample rate akhir ${rate} Hz`);
       }
+
+      stepStart(proc, 'encode',
+        `WAV ${bitsLabel} · ${rate} Hz · stereo${dither ? ' · dither TPDF' : ''}…`);
+      await stepPause();
       const wav = encodeWAV(samples, 2, rate, bits, dither);
       const blob = new Blob([wav], { type: 'audio/wav' });
+      stepDone(proc, 'encode',
+        `WAV ${bitsLabel} · ${rate} Hz · stereo${dither ? ' · dither TPDF' : ''} · ${formatBytes(blob.size)}`);
+
+      stepStart(proc, 'download', fileName);
+      await stepPause();
       const url = URL.createObjectURL(blob);
-
-      const name = ((els.exportName && els.exportName.value) || 'mastered').replace(/[^\w-]+/g, '_');
-
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${name}.wav`;
+      a.download = fileName;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+      stepDone(proc, 'download', `${fileName} · ${formatBytes(blob.size)}`);
 
-      toast(`Export berhasil! WAV ${bits === 32 ? '32-bit float' : bits + '-bit'} · ${rate} Hz siap distribusi.`, 'success');
-      setStatus('Siap', false);
+      finishProcess(proc, [
+        ['File', fileName],
+        ['Format', `WAV ${bitsLabel} · ${rate} Hz`],
+        ...metricsSummaryPairs(),
+      ], complianceNote());
+      toast(`Export berhasil! WAV ${bitsLabel} · ${rate} Hz siap distribusi.`, 'success');
     } catch (err) {
       console.error(err);
+      failProcess(proc, 'Export gagal.', err && err.message ? err.message : '');
       toast('Export gagal', 'error');
-      setStatus('Siap', false);
     } finally {
       if (els.btnExport) els.btnExport.disabled = false;
     }
@@ -1632,10 +1877,288 @@ const MasteringChainApp = (() => {
   }
 
   // ============================================================
+  // Panel Info Proses — langkah, progress bar & persentase
+  // Persentase mengikuti langkah yang selesai + kemajuan langkah yang
+  // sedang berjalan (termasuk sub-progress scanning fitur), dianimasikan
+  // halus menuju targetnya, tidak pernah 100% sebelum proses selesai,
+  // dan berhenti di angka terakhir bila proses gagal.
+  // ============================================================
+  const PROCESS_AUTOHIDE_MS = 14000;
+
+  function stepPause(ms = 110) {
+    // Beri kesempatan browser menggambar status langkah sebelum tahap
+    // sinkron berikutnya, supaya pengguna sempat melihat tiap tahap.
+    return new Promise(resolve => {
+      requestAnimationFrame(() => setTimeout(resolve, ms));
+    });
+  }
+
+  function formatBytes(bytes) {
+    if (!isFinite(bytes) || bytes < 0) return '—';
+    if (bytes < 1024) return bytes + ' B';
+    const units = ['KB', 'MB', 'GB'];
+    let v = bytes / 1024;
+    let i = 0;
+    while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+    return v.toFixed(v >= 100 ? 0 : 1) + ' ' + units[i];
+  }
+
+  function targetLabel() {
+    const sel = els.targetSelect;
+    if (sel && sel.selectedOptions && sel.selectedOptions[0]) {
+      return sel.selectedOptions[0].textContent.trim();
+    }
+    return (sel ? sel.value : '-14') + ' LUFS';
+  }
+
+  function masterStepDetail(withNormalize) {
+    const m = lastMetrics || {};
+    const bits = [];
+    if (withNormalize) {
+      bits.push(Math.abs(lastGainDb) > 0.01
+        ? `Normalize ${lastGainDb >= 0 ? '+' : ''}${lastGainDb.toFixed(1)} dB`
+        : 'Normalize: sudah di target (gain 0.0 dB)');
+    }
+    if (isFinite(m.integratedLufs)) bits.push(`hasil ${m.integratedLufs.toFixed(1)} LUFS`);
+    if (isFinite(m.truePeakDb)) bits.push(`true peak ${m.truePeakDb.toFixed(1)} dBTP`);
+    if (isFinite(m.correlation)) {
+      bits.push(`korelasi fase ${m.correlation >= 0 ? '+' : ''}${m.correlation.toFixed(2)}`);
+    }
+    return bits.length ? bits.join(' · ') : 'Mastering selesai';
+  }
+
+  function complianceDetailText() {
+    if (!lastMetrics || typeof Compliance === 'undefined') return '';
+    const summary = Compliance.getSummary(Compliance.check(lastMetrics));
+    return `Lolos ${summary.pass} dari ${summary.total} platform streaming` +
+      (summary.notice ? ` · ${summary.notice} perlu perhatian` : '') +
+      (summary.fail ? ` · ${summary.fail} gagal` : '');
+  }
+
+  function complianceNote() {
+    const text = complianceDetailText();
+    return text ? `Streaming: ${text.charAt(0).toLowerCase()}${text.slice(1)}.` : '';
+  }
+
+  function metricsSummaryPairs() {
+    const m = lastMetrics || {};
+    const pairs = [];
+    if (isFinite(m.integratedLufs)) pairs.push(['LUFS akhir', m.integratedLufs.toFixed(1) + ' LUFS']);
+    if (isFinite(m.truePeakDb)) pairs.push(['True peak', m.truePeakDb.toFixed(1) + ' dBTP']);
+    if (lastMetrics && typeof Compliance !== 'undefined') {
+      const summary = Compliance.getSummary(Compliance.check(lastMetrics));
+      pairs.push(['Streaming', `lolos ${summary.pass}/${summary.total} platform`]);
+    }
+    return pairs;
+  }
+
+  function startProcess(title, stepDefs, subtitle) {
+    const token = ++processSeq;
+    clearTimeout(processHideTimer);
+    processState = {
+      token,
+      title,
+      steps: stepDefs.map(d => ({ id: d.id, label: d.label, status: 'waiting', detail: '' })),
+      currentId: null,
+      subProgress: 0,
+      targetPct: 0,
+      shownPct: 0,
+      raf: null,
+      finished: false,
+      failed: false,
+      dismissed: false,
+    };
+    if (els.processPanel) {
+      els.processPanel.hidden = false;
+      els.processPanel.classList.remove('is-done', 'is-error');
+      if (els.processTitle) els.processTitle.textContent = title;
+      if (els.processSubtitle) els.processSubtitle.textContent = subtitle || 'Menyiapkan…';
+      if (els.processSummary) { els.processSummary.hidden = true; els.processSummary.innerHTML = ''; }
+      renderProcessSteps();
+      renderProcessPercent();
+      // Pastikan panel terlihat (mis. di HP panel ada di bawah info bar),
+      // tanpa menggeser halaman bila panel sudah tampak.
+      const rect = els.processPanel.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > window.innerHeight) {
+        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        els.processPanel.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+      }
+    }
+    return token;
+  }
+
+  function processStep(token, id) {
+    if (!processState || processState.token !== token) return null;
+    return processState.steps.find(st => st.id === id) || null;
+  }
+
+  function setStep(token, id, status, detail) {
+    const st = processStep(token, id);
+    if (!st) return;
+    st.status = status;
+    if (detail !== undefined) st.detail = detail;
+    if (status === 'running') {
+      processState.currentId = id;
+      processState.subProgress = 0;
+      if (els.processSubtitle) els.processSubtitle.textContent = `Sedang berjalan: ${st.label}`;
+    }
+    renderProcessSteps();
+    updateProcessProgress();
+  }
+
+  function stepStart(token, id, detail) { setStep(token, id, 'running', detail || ''); }
+  function stepDone(token, id, detail) { setStep(token, id, 'done', detail || ''); }
+  function stepWarn(token, id, detail) { setStep(token, id, 'warn', detail || ''); }
+  function stepSkip(token, id, detail) { setStep(token, id, 'skip', detail || ''); }
+
+  function stepDetail(token, id, detail, subProgress) {
+    const st = processStep(token, id);
+    if (!st) return;
+    st.detail = detail;
+    if (isFinite(subProgress)) processState.subProgress = Math.max(0, Math.min(1, subProgress));
+    renderProcessSteps();
+    updateProcessProgress();
+  }
+
+  function renderProcessSteps() {
+    if (!els.processSteps || !processState) return;
+    const icons = { waiting: '·', running: '', done: '✓', warn: '!', skip: '–', fail: '×' };
+    const statusWords = {
+      waiting: 'menunggu', running: 'sedang berjalan', done: 'selesai',
+      warn: 'selesai dengan catatan', skip: 'dilewati', fail: 'gagal',
+    };
+    els.processSteps.innerHTML = processState.steps.map(st => `
+      <li class="process-step is-${st.status}">
+        <span class="process-step-icon" aria-hidden="true">${icons[st.status] || ''}</span>
+        <span class="process-step-body">
+          <span class="process-step-label">${escapeHTML(st.label)}<span class="sr-only"> (${statusWords[st.status]})</span></span>
+          ${st.detail ? `<span class="process-step-detail" style="display:block">${escapeHTML(st.detail)}</span>` : ''}
+        </span>
+      </li>`).join('');
+  }
+
+  function updateProcessProgress() {
+    if (!processState || processState.failed) return;
+    const total = processState.steps.length || 1;
+    const completed = processState.steps
+      .filter(st => ['done', 'warn', 'skip'].includes(st.status)).length;
+    const running = processState.steps.some(st => st.status === 'running');
+    let pct;
+    if (processState.finished) {
+      pct = 100;
+    } else {
+      // Langkah berjalan menyumbang sebagian (minimal 35% langkah itu,
+      // atau sub-progress nyata seperti scanning fitur), tetapi total
+      // dibatasi 97% sampai proses benar-benar selesai.
+      const partial = running ? Math.max(0.35, processState.subProgress) : 0;
+      pct = Math.min(97, ((completed + partial) / total) * 100);
+    }
+    processState.targetPct = pct;
+    animateProcessPercent();
+  }
+
+  function animateProcessPercent() {
+    if (!processState || processState.raf) return;
+    const tick = () => {
+      if (!processState) return;
+      processState.raf = null;
+      const diff = processState.targetPct - processState.shownPct;
+      if (Math.abs(diff) < 0.4) {
+        processState.shownPct = processState.targetPct;
+        renderProcessPercent();
+        return;
+      }
+      processState.shownPct += diff * 0.18;
+      renderProcessPercent();
+      processState.raf = requestAnimationFrame(tick);
+    };
+    processState.raf = requestAnimationFrame(tick);
+  }
+
+  function renderProcessPercent() {
+    if (!processState) return;
+    const pct = Math.max(0, Math.min(100, processState.shownPct));
+    if (els.processPercent) els.processPercent.textContent = Math.round(pct) + '%';
+    if (els.processBarFill) els.processBarFill.style.width = pct.toFixed(1) + '%';
+    if (els.processProgress) els.processProgress.setAttribute('aria-valuenow', String(Math.round(pct)));
+  }
+
+  function finishProcess(token, summaryPairs, note, autoHideMs = PROCESS_AUTOHIDE_MS) {
+    if (!processState || processState.token !== token) return;
+    processState.finished = true;
+    processState.currentId = null;
+    if (els.processPanel) els.processPanel.classList.add('is-done');
+    if (els.processSubtitle) els.processSubtitle.textContent = 'Selesai';
+    renderProcessSummary('Ringkasan hasil', summaryPairs, note);
+    updateProcessProgress();
+    if (autoHideMs > 0) scheduleProcessHide(autoHideMs);
+  }
+
+  function failProcess(token, message, detail) {
+    if (!processState || processState.token !== token) return;
+    processState.failed = true;
+    processState.finished = true;
+    // Persentase berhenti di angka terakhir: hentikan animasi menuju target.
+    if (processState.raf) cancelAnimationFrame(processState.raf);
+    processState.raf = null;
+    processState.targetPct = processState.shownPct;
+    const current = processState.steps.find(st => st.id === processState.currentId)
+      || processState.steps.find(st => st.status === 'running');
+    if (current) {
+      current.status = 'fail';
+      current.detail = message;
+    }
+    processState.currentId = null;
+    if (els.processPanel) {
+      els.processPanel.hidden = false;
+      els.processPanel.classList.add('is-error');
+    }
+    if (els.processSubtitle) els.processSubtitle.textContent = `Gagal: ${message}`;
+    renderProcessSteps();
+    renderProcessPercent();
+    renderProcessSummary('Proses gagal', [], detail || message);
+    // Panel error tidak hilang sendiri; pengguna menutupnya manual.
+  }
+
+  function renderProcessSummary(title, pairs, note) {
+    if (!els.processSummary) return;
+    const chips = (pairs || []).map(([label, value]) => `
+      <span class="process-chip">
+        <span class="process-chip-label">${escapeHTML(label)}</span>
+        <span class="process-chip-value">${escapeHTML(value)}</span>
+      </span>`).join('');
+    els.processSummary.innerHTML =
+      `<div class="process-summary-title">${escapeHTML(title)}</div>` +
+      (chips ? `<div class="process-summary-chips">${chips}</div>` : '') +
+      (note ? `<p class="process-summary-note">${escapeHTML(note)}</p>` : '');
+    els.processSummary.hidden = false;
+  }
+
+  function scheduleProcessHide(ms) {
+    clearTimeout(processHideTimer);
+    const token = processState ? processState.token : null;
+    processHideTimer = setTimeout(() => {
+      if (processState && processState.token === token && processState.finished && !processState.failed) {
+        closeProcessPanel();
+      }
+    }, ms);
+  }
+
+  function closeProcessPanel() {
+    clearTimeout(processHideTimer);
+    if (processState) processState.dismissed = true;
+    if (els.processPanel) els.processPanel.hidden = true;
+  }
+
+  // ============================================================
   // UI Helpers
   // ============================================================
   function setStatus(text, loading) {
-    // Status ditampilkan lewat toast & tombol yang dinonaktifkan sementara.
+    // Status proses kini ditampilkan panel info proses (langkah, progress
+    // bar & persentase); fungsi ini dipertahankan untuk pemanggil lama.
+    if (loading && processState && !processState.finished && els.processSubtitle) {
+      els.processSubtitle.textContent = text;
+    }
   }
 
   function toast(message, type = 'info') {

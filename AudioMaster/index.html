@@ -23,7 +23,7 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="css/style.css?v=20261217k">
+  <link rel="stylesheet" href="css/style.css?v=20261219a">
 </head>
 <body>
 
@@ -147,6 +147,24 @@
 
       <!-- ===== MAIN CONTENT ===== -->
       <main class="main-content">
+
+        <!-- ===== PROCESS INFO PANEL ===== -->
+        <section class="process-panel" id="processPanel" hidden aria-label="Info proses audio">
+          <div class="process-header">
+            <span class="process-spinner" id="processSpinner" aria-hidden="true"></span>
+            <div class="process-heading">
+              <h3 id="processTitle">Memproses audio</h3>
+              <p class="process-subtitle" id="processSubtitle" role="status" aria-live="polite">Menyiapkan…</p>
+            </div>
+            <span class="process-percent" id="processPercent" aria-hidden="true">0%</span>
+            <button type="button" class="process-close" id="btnCloseProcess" aria-label="Tutup panel info proses">&times;</button>
+          </div>
+          <div class="process-progress" id="processProgress" role="progressbar" aria-label="Kemajuan proses" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="process-progress-fill" id="processBarFill"></div>
+          </div>
+          <ol class="process-steps" id="processSteps"></ol>
+          <div class="process-summary" id="processSummary" hidden></div>
+        </section>
 
         <!-- ===== WAVEFORM + FFT ROW ===== -->
         <div class="waveform-fft-row">
@@ -476,7 +494,7 @@
 
   <script src="js/dsp.js"></script>
   <script src="js/genre-detector.js?v=20261217k"></script>
-  <script src="js/mastering-chain.js?v=20261217k"></script>
+  <script src="js/mastering-chain.js?v=20261219a"></script>
   <script src="js/presets.js"></script>
   <script src="js/compliance.js?v=20261217k"></script>
   <script src="js/ui.js"></script>
