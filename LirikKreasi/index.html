@@ -1201,10 +1201,11 @@ pkg install ollama -y</pre>
           <label class="label" for="selectGeminiModel" data-i18n="selectGeminiModel">Pilih Model Gemini</label>
           <div class="select-wrap">
             <select class="input" id="selectGeminiModel">
-              <option value="gemini-4-hydrogen" data-i18n="geminiModel1">gemini-4-hydrogen — Terbaru &amp; cepat (direkomendasikan, ada tier gratis)</option>
+              <option value="gemini-helium" data-i18n="geminiModel1">gemini-helium — Terbaru &amp; cepat (direkomendasikan, ada tier gratis)</option>
               <option value="gemini-4-neon" data-i18n="geminiModel2">gemini-4-neon — Kualitas tinggi (berbayar)</option>
               <option value="gemini-4-carbon" data-i18n="geminiModel3">gemini-4-carbon — Terkuat (berbayar)</option>
-              <option value="gemini-3.5-flash-lite" data-i18n="geminiModel4">gemini-3.5-flash-lite — Paling ringan &amp; hemat</option>
+              <option value="gemini-4-hydrogen" data-i18n="geminiModel4">gemini-4-hydrogen — Generasi sebelumnya</option>
+              <option value="gemini-3.5-flash-lite" data-i18n="geminiModel5">gemini-3.5-flash-lite — Paling ringan &amp; hemat</option>
             </select>
             <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </div>
@@ -1320,11 +1321,12 @@ pkg install ollama -y</pre>
     var GENERATE_TIMEOUT_MS = 180000;  // Gemini: 3 menit
     var OLLAMA_TIMEOUT_MS = 600000;    // Ollama lokal: 10 menit (model di CPU bisa lambat, apalagi saat pertama dimuat)
     var DETECT_TIMEOUT_MS = 6000;
-    // Default: Gemini 4 Hydrogen — keluarga Gemini 4 terbaru yang masih
-    // tersedia di tier gratis API. Neon & Carbon lebih kuat, tapi berbayar.
-    var DEFAULT_GEMINI_MODEL = 'gemini-4-hydrogen';
+    // Default: Gemini Helium (rilis 18 Des 2026, pengganti Hydrogen) —
+    // model tercepat terbaru yang tersedia di tier gratis API.
+    // Neon & Carbon lebih kuat, tapi berbayar.
+    var DEFAULT_GEMINI_MODEL = 'gemini-helium';
     var DEFAULT_OPENROUTER_MODEL = 'google/gemma-4-31b-it:free';
-    var VALID_GEMINI_MODELS = ['gemini-4-hydrogen', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-3.5-flash-lite'];
+    var VALID_GEMINI_MODELS = ['gemini-helium', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite'];
     // Migrasi model lama yang sudah tidak tersedia / dialihkan Google
     // ke model pengganti sepadan (mis. gemini-4-argon kini dialihkan
     // Google ke gemini-4-carbon, jadi sekalian dipetakan ke sana).
@@ -1332,11 +1334,12 @@ pkg install ollama -y</pre>
       'gemini-2.5-flash-lite': 'gemini-3.5-flash-lite',
       'gemini-2.0-flash-lite': 'gemini-3.5-flash-lite',
       'gemini-2.0-flash': 'gemini-3.5-flash-lite',
-      'gemini-2.5-flash': 'gemini-4-hydrogen',
-      'gemini-3.5-flash': 'gemini-4-hydrogen',
-      'gemini-3.6-flash': 'gemini-4-hydrogen',
-      'gemini-3.7-flash': 'gemini-4-hydrogen',
-      'gemini-3.8-flash': 'gemini-4-hydrogen',
+      'gemini-2.5-flash': 'gemini-helium',
+      'gemini-3.5-flash': 'gemini-helium',
+      'gemini-3.6-flash': 'gemini-helium',
+      'gemini-3.7-flash': 'gemini-helium',
+      'gemini-3.8-flash': 'gemini-helium',
+      'gemini-4-helium': 'gemini-helium',
       'gemini-2.5-pro': 'gemini-4-carbon',
       'gemini-4-argon': 'gemini-4-carbon'
     };
@@ -1608,10 +1611,11 @@ pkg install ollama -y</pre>
         showApiKey: 'Tampilkan API key',
         hideApiKey: 'Sembunyikan API key',
         selectGeminiModel: 'Pilih Model Gemini',
-        geminiModel1: 'gemini-4-hydrogen — Terbaru & cepat (direkomendasikan, ada tier gratis)',
+        geminiModel1: 'gemini-helium — Terbaru & cepat (direkomendasikan, ada tier gratis)',
         geminiModel2: 'gemini-4-neon — Kualitas tinggi (berbayar)',
         geminiModel3: 'gemini-4-carbon — Terkuat (berbayar)',
-        geminiModel4: 'gemini-3.5-flash-lite — Paling ringan & hemat',
+        geminiModel4: 'gemini-4-hydrogen — Generasi sebelumnya',
+        geminiModel5: 'gemini-3.5-flash-lite — Paling ringan & hemat',
         geminiModelSwitched: 'Model {from} tidak tersedia untuk API key ini. Beralih ke {model}…',
         ollamaStatusTitle: 'Status Ollama',
         ollamaStatusDesc: 'Klik Deteksi Ulang untuk memeriksa',
@@ -1929,10 +1933,11 @@ pkg install ollama -y</pre>
         showApiKey: 'Show API key',
         hideApiKey: 'Hide API key',
         selectGeminiModel: 'Select Gemini Model',
-        geminiModel1: 'gemini-4-hydrogen — Latest & fast (recommended, free tier available)',
+        geminiModel1: 'gemini-helium — Latest & fast (recommended, free tier available)',
         geminiModel2: 'gemini-4-neon — High quality (paid)',
         geminiModel3: 'gemini-4-carbon — Strongest (paid)',
-        geminiModel4: 'gemini-3.5-flash-lite — Lightest & cheapest',
+        geminiModel4: 'gemini-4-hydrogen — Previous generation',
+        geminiModel5: 'gemini-3.5-flash-lite — Lightest & cheapest',
         geminiModelSwitched: 'Model {from} is not available for this API key. Switching to {model}…',
         ollamaStatusTitle: 'Ollama Status',
         ollamaStatusDesc: 'Click Re-detect to check',
@@ -2339,18 +2344,20 @@ pkg install ollama -y</pre>
       if (GEMINI_MODEL_MIGRATION[model]) return GEMINI_MODEL_MIGRATION[model];
       if (model.indexOf('gemini-2.5-pro') === 0) return 'gemini-4-carbon';
       if (model.indexOf('gemini-4-argon') === 0) return 'gemini-4-carbon';
-      if (model.indexOf('gemini-2.5-flash') === 0 && model.indexOf('lite') === -1) return 'gemini-4-hydrogen';
+      if (model.indexOf('gemini-2.5-flash') === 0 && model.indexOf('lite') === -1) return 'gemini-helium';
       return DEFAULT_GEMINI_MODEL;
     }
 
     function getAiConfig() {
-      // Upgrade sekali jalan: pengguna lama yang masih di default lama
-      // (gemini-3.5-flash-lite) dipindah ke model terbaru. Setelah itu
-      // pilihan manual apa pun — termasuk balik ke flash-lite — dihormati.
-      if (!store.get('LK_GEMINI_MODEL_V4', '')) {
-        if (store.get('LK_GEMINI_MODEL', '') === 'gemini-3.5-flash-lite') {
+      // Upgrade sekali jalan ke model terbaru: pengguna yang masih di
+      // default lama (flash-lite, lalu Hydrogen) dipindah ke Helium.
+      // Setelah itu pilihan manual apa pun dihormati.
+      if (!store.get('LK_GEMINI_MODEL_HELIUM', '')) {
+        var storedModel = store.get('LK_GEMINI_MODEL', '');
+        if (storedModel === 'gemini-3.5-flash-lite' || storedModel === 'gemini-4-hydrogen') {
           store.set('LK_GEMINI_MODEL', DEFAULT_GEMINI_MODEL);
         }
+        store.set('LK_GEMINI_MODEL_HELIUM', '1');
         store.set('LK_GEMINI_MODEL_V4', '1');
       }
       var model = normalizeGeminiModel(store.get('LK_GEMINI_MODEL', DEFAULT_GEMINI_MODEL));
@@ -2508,6 +2515,7 @@ pkg install ollama -y</pre>
       store.set('GEMINI_CUSTOM_API_KEY', inputCustomApiKey.value.trim());
       store.set('LK_GEMINI_MODEL', selectGeminiModel.value || DEFAULT_GEMINI_MODEL);
       store.set('LK_GEMINI_MODEL_V4', '1');
+      store.set('LK_GEMINI_MODEL_HELIUM', '1');
       store.set('LK_OLLAMA_URL', (inputOllamaUrl.value.trim() || 'http://localhost:11434').replace(/\/+$/, ''));
       store.set('LK_OLLAMA_MODEL', inputOllamaModel.value.trim() || 'llama3.2:3b');
       store.set('LK_OPENROUTER_API_KEY', inputOpenRouterApiKey.value.trim());
@@ -3263,13 +3271,13 @@ pkg install ollama -y</pre>
       var prompts = promptOverride || buildPrompts(userConfig);
 
       function buildPayload(modelName) {
-        var isGemini4 = modelName.indexOf('gemini-4-') === 0;
-        var generationConfig = isGemini4
+        var isThinkingModel = modelName === 'gemini-helium' || modelName.indexOf('gemini-4-') === 0;
+        var generationConfig = isThinkingModel
           ? {
-              // Gemini 4: temperature/topP/topK diabaikan server, dan token
-              // thinking ikut memakan maxOutputTokens — cap lama 1.800 bisa
-              // habis untuk thinking (default Hydrogen/Neon = HIGH) sebelum
-              // JSON lirik selesai. MEDIUM cukup untuk kreasi lirik.
+              // Helium/Gemini 4: temperature/topP/topK diabaikan server, dan
+              // token thinking ikut memakan maxOutputTokens — cap lama 1.800
+              // bisa habis untuk thinking (default Helium/Hydrogen/Neon =
+              // HIGH) sebelum JSON lirik selesai. MEDIUM cukup untuk lirik.
               responseMimeType: 'application/json',
               maxOutputTokens: 8192,
               thinkingConfig: { thinkingLevel: 'MEDIUM' }
@@ -3364,7 +3372,7 @@ pkg install ollama -y</pre>
         var msg = String((err && (err.apiMessage || err.message)) || '');
         var modelUnavailable = /no longer available|no longer supported|not found|NOT_FOUND|not supported/i.test(msg) || (err && err.status === 404);
         // Neon/Carbon hanya untuk tier berbayar: API key gratis ditolak
-        // (biasanya 403). Daripada gagal, turun ke Hydrogen yang gratis.
+        // (biasanya 403). Daripada gagal, turun ke Helium yang gratis.
         var paidOnlyModel = requestedModel === 'gemini-4-neon' || requestedModel === 'gemini-4-carbon';
         if (!modelUnavailable && paidOnlyModel &&
             ((err && err.status === 403) || /paid tier|free tier|PERMISSION_DENIED|does not have access/i.test(msg))) {
@@ -3373,6 +3381,7 @@ pkg install ollama -y</pre>
         if (modelUnavailable && requestedModel !== DEFAULT_GEMINI_MODEL) {
           store.set('LK_GEMINI_MODEL', DEFAULT_GEMINI_MODEL);
           store.set('LK_GEMINI_MODEL_V4', '1');
+          store.set('LK_GEMINI_MODEL_HELIUM', '1');
           cfg.geminiModel = DEFAULT_GEMINI_MODEL;
           updateAiStatusUI();
           showToast(tf('geminiModelSwitched', { from: requestedModel, model: DEFAULT_GEMINI_MODEL }), 'info');
