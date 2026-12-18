@@ -264,6 +264,7 @@
         <label><input type="checkbox" id="incChords" checked> <span data-i18n="toggleChords">Chord dasar</span></label>
         <label><input type="checkbox" id="incMastering" checked> <span data-i18n="toggleMastering">Mastering audio</span></label>
         <label><input type="checkbox" id="incBpm" checked> <span data-i18n="toggleTempo">Tempo (BPM)</span></label>
+        <label><input type="checkbox" id="incWritingStyle" checked> <span data-i18n="toggleWritingStyle">Writing Style (anti-klise AI)</span></label>
       </fieldset>
       <p class="hint" id="toggleHint" hidden data-i18n="toggleHint">Minimal satu bagian (alat musik / vokal / chord dasar / mastering) harus aktif.</p>
     </form>
@@ -282,7 +283,7 @@
       </button>
       <button type="button" class="btn" id="exportTxtBtn" data-i18n="exportBtn">Unduh .txt</button>
     </div>
-    <p class="hint" data-i18n-html="outputHint">Tempel prompt ke Suno, Udio, atau generator musik AI lain. Format “Singkat EN” dipadatkan otomatis agar muat di kolom <em>Style</em> Suno (target di bawah 500 karakter).</p>
+    <p class="hint" data-i18n-html="outputHint">Tempel prompt ke Suno, Udio, atau generator musik AI lain. Format “Singkat EN” dipadatkan otomatis agar muat di kolom <em>Style</em> Suno (target di bawah 500 karakter). Blok <em>Writing Style</em> di akhir adalah instruksi penulisan lirik — pisahkan dari kolom <em>Style</em> Suno bila perlu.</p>
     <button type="button" class="btn btn-ghost btn-back-card" id="backToCardBtn" data-i18n="backToCard">↑ Kembali ke Kartu Artis Terpilih</button>
   </section>
 

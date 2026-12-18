@@ -3255,7 +3255,16 @@ window.ARTISTS = [
     vocal:"vokal wanita Jerman yang jernih dan bertenaga, emosi tulus dengan kontrol dinamis dari bagian lembut hingga chorus besar",
     vocalEn:"clear powerful German female vocals, sincere emotion with dynamic control from soft verses to big choruses",
     mastering:"modern", mood:"emosional, penuh harapan, megah", moodEn:"emotional, hopeful, anthemic",
-    desc:"Band pop-rock Jerman dari Bautzen yang dikenal lewat ballad emosional seperti 'Das Beste' dan 'Symphonie'.", tags:["pop rock","deutschrock","jerman","female vocal","anthemik"] }
+    desc:"Band pop-rock Jerman dari Bautzen yang dikenal lewat ballad emosional seperti 'Das Beste' dan 'Symphonie'.", tags:["pop rock","deutschrock","jerman","female vocal","anthemik"] },
+  { id:"siennaspiro", name:"Sienna Spiro", region:"dunia", country:"Inggris", city:"London", genre:"Pop, Soul, Jazz, R&B", cat:"Jazz & Soul", start:2024, era:"2024–sekarang",
+    bpm:"70–125 BPM",
+    chords:"Am – F – C – G",
+    instruments:"piano grand dan Rhodes hangat, gitar bersih ber-arpeggio, bass dan drum soul-jazz live yang groove, string orkestra sinematik, brass dan saksofon sesekali, synth pad dan organ vintage",
+    instrumentsEn:"grand piano and warm Rhodes, clean arpeggiated guitars, grooving live soul-jazz bass and drums, cinematic string orchestra, occasional brass and saxophone, vintage synth pads and organ",
+    vocal:"vokal wanita Inggris yang kuat dan smoky dengan warna jazz-soul, vibrato ekspresif, kontrol dinamis dari bait lembut yang breathy hingga belting meledak dan falsetto luwes",
+    vocalEn:"powerful smoky British female vocals with jazz-soul colour, expressive vibrato, dynamic control from soft breathy verses to soaring belting and supple falsetto",
+    mastering:"audiophile", mood:"emosional, sinematik, dramatis, soulful", moodEn:"emotional, cinematic, dramatic, soulful",
+    desc:"Penyanyi-penulis lagu Inggris dengan vokal jazz-soul yang kuat dan sinematik — dikenal lewat 'Maybe' dan 'Die on This Hill' hingga album debut 'Visitor'.", tags:["soul pop","jazz","r&b","female vocal","inggris","vokal kuat"] }
 ];
 
 /* Foto/artwork artis (sumber: Deezer CDN) — dipetakan berdasarkan id artis */
@@ -3612,5 +3621,6 @@ window.ARTIST_IMAGES = {
   "bingcrosby": "https://cdn-images.dzcdn.net/images/artist/4f21e96d1edae0a8a664abbf795d4432/250x250-000000-80-0-0.jpg",
   "deanmartin": "https://cdn-images.dzcdn.net/images/artist/5c50b1ba65b4ef6ced2cfbc37c0eccfd/250x250-000000-80-0-0.jpg",
   "bandaid": "https://cdn-images.dzcdn.net/images/artist/d620509551fd1c73a8f965675dc8dbb4/250x250-000000-80-0-0.jpg",
-  "silbermond": "https://cdn-images.dzcdn.net/images/artist/f16691fb03e50d16060202a6299930dc/250x250-000000-80-0-0.jpg"
+  "silbermond": "https://cdn-images.dzcdn.net/images/artist/f16691fb03e50d16060202a6299930dc/250x250-000000-80-0-0.jpg",
+  "siennaspirio": "https://cdn-images.dzcdn.net/images/artist/6f778ffd11cb07365112baaa2047c254/250x250-000000-80-0-0.jpg"
 };

@@ -105,6 +105,7 @@
       toggleChords: "Chord dasar",
       toggleMastering: "Mastering audio",
       toggleTempo: "Tempo (BPM)",
+      toggleWritingStyle: "Writing Style (anti-klise AI)",
       toggleHint: "Minimal satu bagian (alat musik / vokal / chord dasar / mastering) harus aktif.",
       xmasPromptTitle: "🎄 Prompt tambahan tema Natal",
       xmasPromptHint: "Aktifkan untuk menambahkan nuansa Natal ke hasil akhir prompt.",
@@ -118,11 +119,12 @@
       xmasPromptOff: "Nonaktif — hasil prompt tanpa tambahan tema Natal.",
       xmasPromptOn: "Aktif — tambahan tema Natal dimasukkan ke hasil akhir prompt.",
       exportXmas: "Tema Natal",
+      exportWriting: "Writing Style",
       outputTitle: "3 · Hasil Prompt",
       outputAria: "Hasil prompt style",
       copyBtn: "Salin Prompt",
       exportBtn: "Unduh .txt",
-      outputHint: "Tempel prompt ke Suno, Udio, atau generator musik AI lain. Format “Singkat EN” dipadatkan otomatis agar muat di kolom <em>Style</em> Suno (target di bawah 500 karakter).",
+      outputHint: "Tempel prompt ke Suno, Udio, atau generator musik AI lain. Format “Singkat EN” dipadatkan otomatis agar muat di kolom <em>Style</em> Suno (target di bawah 500 karakter). Blok <em>Writing Style</em> di akhir adalah instruksi penulisan lirik — pisahkan dari kolom <em>Style</em> Suno bila perlu.",
       backToCard: "↑ Kembali ke Kartu Artis Terpilih",
       holidayEyebrow: "Edisi Natal & Tahun Baru",
       holidayTitle: "Rekomendasi Artis & Prompt Natal/Tahun Baru",
@@ -154,6 +156,7 @@
       navTheme: "Tema",
       navThemeAria: "Ganti tema terang atau gelap",
       charCount: "{n} karakter",
+      charCountSuno: "{n} karakter style · {total} total",
       warnLong: "Jauh di atas batas Suno — potong blend / mood tambahan",
       warnMid: "Di atas 500 karakter — pertimbangkan tanpa blend agar muat di Suno",
       toastCopied: "Prompt berhasil disalin ✓",
@@ -265,6 +268,7 @@
       toggleChords: "Basic chords",
       toggleMastering: "Audio mastering",
       toggleTempo: "Tempo (BPM)",
+      toggleWritingStyle: "Writing Style (anti-AI-cliché)",
       toggleHint: "At least one section (instruments / vocals / basic chords / mastering) must be enabled.",
       xmasPromptTitle: "🎄 Additional Christmas prompt",
       xmasPromptHint: "Turn on to add a Christmas feel to the final prompt.",
@@ -278,11 +282,12 @@
       xmasPromptOff: "Off — the prompt has no additional Christmas theme.",
       xmasPromptOn: "On — the Christmas addition is included in the final prompt.",
       exportXmas: "Christmas theme",
+      exportWriting: "Writing Style",
       outputTitle: "3 · Prompt Result",
       outputAria: "Style prompt result",
       copyBtn: "Copy Prompt",
       exportBtn: "Download .txt",
-      outputHint: "Paste the prompt into Suno, Udio, or any other AI music generator. The “Short EN” format is auto-compacted to fit Suno's <em>Style</em> field (target under 500 characters).",
+      outputHint: "Paste the prompt into Suno, Udio, or any other AI music generator. The “Short EN” format is auto-compacted to fit Suno's <em>Style</em> field (target under 500 characters). The <em>Writing Style</em> block at the end is a lyric-writing instruction — separate it from Suno's <em>Style</em> field when needed.",
       backToCard: "↑ Back to the Selected Artist Card",
       holidayEyebrow: "Christmas & New Year Edition",
       holidayTitle: "Christmas/New Year Artist Picks & Prompts",
@@ -314,6 +319,7 @@
       navTheme: "Theme",
       navThemeAria: "Switch light or dark theme",
       charCount: "{n} characters",
+      charCountSuno: "{n} style characters · {total} total",
       warnLong: "Well over Suno's limit — trim blend / extra mood",
       warnMid: "Over 500 characters — consider dropping blend to fit Suno",
       toastCopied: "Prompt copied ✓",
@@ -359,6 +365,7 @@
     format: $("formatSelect"), vocalLang: $("vocalLangSelect"), extraMood: $("extraMoodSelect"),
     gender: $("vocalGenderSelect"), tempo: $("tempoSelect"),
     incI: $("incInstruments"), incV: $("incVocal"), incChords: $("incChords"), incM: $("incMastering"), incBpm: $("incBpm"),
+    incW: $("incWritingStyle"),
     xmasToggle: $("xmasPromptToggle"), xmasStyle: $("xmasStyleSelect"),
     xmasBox: $("xmasPromptBox"), xmasStatus: $("xmasPromptStatus"),
     toggleHint: $("toggleHint"), output: $("promptOutput"), charCount: $("charCount"), lenWarn: $("lenWarn"),
@@ -857,6 +864,7 @@
       extraMood: els.extraMood.value,
       incI: els.incI.checked, incV: els.incV.checked, incChords: els.incChords.checked,
       incM: els.incM.checked, incBpm: els.incBpm.checked,
+      incWriting: els.incW ? els.incW.checked : true,
       xmasPrompt: !!(els.xmasToggle && els.xmasToggle.checked),
       xmasStyle: els.xmasStyle ? els.xmasStyle.value : "hangat"
     };
@@ -1046,6 +1054,20 @@
     return phrases(text).filter(function (x) { return !/LUFS/i.test(x); }).slice(0, 2).join(", ");
   }
 
+  /* Writing Style anti-klise AI: disertakan verbatim di akhir setiap hasil prompt
+     (aktif secara default, bisa dimatikan lewat checkbox). Di format Suno ia jadi
+     paragraf terpisah setelah baris style agar style tetap <=500 karakter.
+     Dilewati saat instrumental karena isinya instruksi penulisan lirik. */
+  var WRITING_STYLE = [
+    "Writing Style:",
+    "Focus on emotional conflict, dialogue between characters, or real action.",
+    "- AVOID the use of AI distinctive clichéd objects (such as neon lights, shadows, echoes, statics, blue cups, kitchen sinks, coats, dusty shelves, coffee stains, shattered glass).",
+    "Do not use excessive metaphors or forced rhymes (avoid AABB rhyming patterns)."
+  ].join("\n");
+  function writingStyleText(o) {
+    return (o.incWriting !== false && o.vocalLang !== "instrumental") ? WRITING_STYLE : "";
+  }
+
   function buildPrompt(a, b, o) {
     var preset = PRESETS[a.mastering] || {};
     var bPreset = b ? (PRESETS[b.mastering] || {}) : null;
@@ -1105,7 +1127,8 @@
         else break;
         txt = assemble();
       }
-      return txt;
+      var writingSuno = writingStyleText(o);
+      return writingSuno ? txt + "\n\n" + writingSuno : txt;
     }
 
     /* Format lengkap (EN / ID): bagian-bagian terpisah baris kosong, mudah dibaca
@@ -1165,6 +1188,8 @@
         (o.vocalLang === "instrumental" ? "; strictly no vocals or lyrics" : "") + "."
       : "Produksi generik tanpa karakter; jangan meniru melodi atau lirik lagu asli secara persis — buat karya orisinal yang terinspirasi gaya ini" +
         (o.vocalLang === "instrumental" ? "; tanpa vokal dan tanpa lirik sama sekali" : "") + "."]);
+    var writingFull = writingStyleText(o);
+    if (writingFull) sections.push(writingFull);
     return sections.join("\n\n");
   }
 
@@ -1178,11 +1203,14 @@
     els.output.value = prompt;
 
     var len = prompt.length;
-    els.charCount.textContent = tf("charCount", { n: len });
+    var styleLen = o.format === "suno" ? prompt.split("\n\nWriting Style:")[0].length : len;
+    els.charCount.textContent = (o.format === "suno" && styleLen !== len)
+      ? tf("charCountSuno", { n: styleLen, total: len })
+      : tf("charCount", { n: len });
     els.lenWarn.hidden = true; els.lenWarn.className = "warn-badge";
-    if (o.format === "suno" && len > 500) {
+    if (o.format === "suno" && styleLen > 500) {
       els.lenWarn.hidden = false;
-      if (len > 1000) {
+      if (styleLen > 1000) {
         els.lenWarn.classList.add("danger");
         els.lenWarn.textContent = t("warnLong");
       } else {
@@ -1252,6 +1280,11 @@
       row(en ? "Format" : "Format", formatLabel)
     ];
     if (d.blend) lines.push(row("Blend", t("exportBlend")));
+    if (d.options.incWriting) {
+      lines.push(row(t("exportWriting"), d.options.vocalLang === "instrumental"
+        ? (en ? "skipped (instrumental)" : "dilewati (instrumental)")
+        : (en ? "included at the end of the prompt" : "disertakan di akhir prompt")));
+    }
     if (d.options.xmasPrompt) {
       lines.push(row(t("exportXmas"),
         els.xmasStyle && els.xmasStyle.selectedOptions && els.xmasStyle.selectedOptions[0]
@@ -1288,7 +1321,7 @@
   }
 
   [els.blend, els.format, els.vocalLang, els.extraMood, els.gender, els.tempo,
-   els.incI, els.incV, els.incChords, els.incM, els.incBpm,
+   els.incI, els.incV, els.incChords, els.incM, els.incBpm, els.incW,
    els.xmasToggle, els.xmasStyle].forEach(function (el) {
     if (!el) return;
     el.addEventListener("change", generate);
