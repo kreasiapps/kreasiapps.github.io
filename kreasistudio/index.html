@@ -320,6 +320,61 @@
     .ks-donation-text strong { display: block; font-size: 15px; font-weight: 800; margin-bottom: 2px; }
     .ks-donation-text span { font-size: 13px; color: var(--muted); }
     .ks-donation-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ks-donation-pay { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ks-donation-amounts {
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+    }
+    .ks-donation-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+      font-size: 13px;
+    }
+    .ks-donation-meta span { color: var(--muted); font-weight: 600; }
+    .ks-donation-meta strong { font-weight: 800; }
+    .ks-amount-options { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ks-amount-chip {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px; font-weight: 700;
+    }
+    .ks-amount-chip:hover { border-color: var(--muted); }
+    .ks-amount-chip[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .ks-amount-custom {
+      flex: 1 1 220px;
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+    }
+    .ks-amount-custom-label { font-size: 13px; font-weight: 700; color: var(--muted); }
+    .ks-donation-amounts .ks-input {
+      flex: 0 1 140px;
+      width: 140px;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+    @media (min-width: 720px) { .ks-donation-amounts .ks-input { font-size: 14px; } }
+    .ks-donation-amounts .ks-input[aria-invalid="true"] { border-color: #dc2626; }
+    .ks-amount-hint { font-size: 12px; color: var(--muted); }
+    .ks-amount-hint.is-error { color: #dc2626; font-weight: 700; }
     .ks-copy-btn {
       display: inline-flex; align-items: center; gap: 7px;
       min-height: 44px;
@@ -683,16 +738,12 @@
           </span>
           <div class="ks-donation-text">
             <strong>Dukung Kreasi Studio</strong>
-            <span>Kreasi Studio dapat digunakan secara gratis. Dukungan sekecil apa pun sangat berarti untuk pengembangan berikutnya. Terima kasih!</span>
+            <span>Kreasi Studio dapat digunakan secara gratis. Dukungan mulai Rp2.000 sangat berarti untuk pengembangan berikutnya. Terima kasih!</span>
           </div>
           <div class="ks-donation-actions">
-            <button type="button" class="ks-copy-btn" data-copy="088224553181" data-copy-label="Nomor DANA">
-              <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-              DANA <span class="mono">088224553181</span>
-            </button>
-            <button type="button" class="ks-copy-btn" data-copy="2027537451" data-copy-label="Nomor rekening BNI">
-              <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-              BNI <span class="mono">2027537451</span>
+            <button type="button" class="ks-btn ks-btn-primary" id="btnDonation">
+              <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+              Donasi Sekarang
             </button>
             <button type="button" class="ks-copy-btn" id="btnMemberLogin">Sudah donasi? Aktifkan akses</button>
           </div>
@@ -993,6 +1044,68 @@
           <button type="button" class="ks-btn" id="btnCopyLogs">Salin Semua</button>
           <button type="button" class="ks-btn ks-btn-primary" id="btnCloseLog2">Tutup</button>
         </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal Donasi ===== -->
+  <div class="ks-modal" id="donationModal" hidden>
+    <div class="ks-modal-card" role="dialog" aria-modal="true" aria-labelledby="ksDonationTitle">
+      <div class="ks-modal-head">
+        <div>
+          <h2 id="ksDonationTitle">Donasi Kreasi Studio</h2>
+          <p class="ks-modal-note" style="margin:4px 0 0">Kreasi Studio gratis untuk digunakan. Dukunganmu membantu pengembangan fitur berikutnya.</p>
+        </div>
+        <button type="button" class="ks-icon-btn" id="btnCloseDonation" aria-label="Tutup donasi">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <section class="ks-set-section">
+        <h3>Info Donasi</h3>
+        <div class="ks-donation-pay">
+          <button type="button" class="ks-copy-btn" data-copy="088224553181" data-copy-label="Nomor DANA">
+            <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            DANA <span class="mono">088224553181</span>
+          </button>
+          <button type="button" class="ks-copy-btn" data-copy="2027537451" data-copy-label="Nomor rekening BNI">
+            <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            BNI <span class="mono">2027537451</span>
+          </button>
+        </div>
+        <p class="ks-hint">Transfer ke salah satu rekening di atas sesuai nominal yang dipilih, lalu konfirmasi lewat WhatsApp ke 088224553181.</p>
+      </section>
+
+      <section class="ks-set-section">
+        <h3>Info Nominal Donasi</h3>
+        <div class="ks-donation-amounts" role="group" aria-label="Nominal donasi">
+          <div class="ks-amount-options">
+            <button type="button" class="ks-amount-chip" data-amount="2000" aria-pressed="false">Rp2.000</button>
+            <button type="button" class="ks-amount-chip" data-amount="5000" aria-pressed="false">Rp5.000</button>
+            <button type="button" class="ks-amount-chip" data-amount="10000" aria-pressed="false">Rp10.000</button>
+            <button type="button" class="ks-amount-chip" data-amount="custom" aria-pressed="false" aria-controls="donationCustomWrap">Custom</button>
+          </div>
+          <div class="ks-amount-custom" id="donationCustomWrap" hidden>
+            <label class="ks-amount-custom-label" for="donationCustomAmount">Rp</label>
+            <input class="ks-input" id="donationCustomAmount" type="number" inputmode="numeric" min="2000" step="1000" placeholder="Minimal 2.000" aria-describedby="donationCustomHint">
+            <span class="ks-amount-hint" id="donationCustomHint">Minimal Rp2.000</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="ks-field">
+        <label for="donationName">Nama</label>
+        <input class="ks-input" id="donationName" type="text" autocomplete="name" placeholder="Nama kamu" maxlength="80" spellcheck="false">
+      </div>
+      <div class="ks-donation-meta">
+        <span>Masa Aktif</span>
+        <strong>Selamanya</strong>
+      </div>
+      <p class="ks-hint">Setelah menekan Konfirmasi, WhatsApp akan terbuka dengan format <strong>Nama</strong>, <strong>Nominal</strong>, <strong>Masa Aktif: Selamanya</strong>, dan <strong>Bukti Transaksi</strong>. Lampirkan screenshot bukti transfer di WhatsApp.</p>
+      <div class="ks-set-status" id="donationStatus" role="status" aria-live="polite"></div>
+      <div class="ks-modal-actions">
+        <button type="button" class="ks-btn" id="btnDonationCancel">Batal</button>
+        <button type="button" class="ks-btn ks-btn-primary" id="btnDonationConfirm">Konfirmasi via WhatsApp</button>
       </div>
     </div>
   </div>
@@ -2105,6 +2218,116 @@
         btn.addEventListener('click', function () {
           copyText(btn.getAttribute('data-copy'), btn.getAttribute('data-copy-label') || 'Teks');
         });
+      });
+
+      /* ---------- Pop-up donasi ---------- */
+      var donationModalEl = document.getElementById('donationModal');
+      var donationNameInput = document.getElementById('donationName');
+      var amountChips = document.querySelectorAll('.ks-amount-chip');
+      var customAmountWrap = document.getElementById('donationCustomWrap');
+      var customAmountInput = document.getElementById('donationCustomAmount');
+      var customAmountHint = document.getElementById('donationCustomHint');
+      var DONATION_WA_NUMBER = '6288224553181';
+      var MIN_DONATION = 2000;
+
+      function selectedAmountChip() {
+        var selected = null;
+        amountChips.forEach(function (chip) {
+          if (chip.getAttribute('aria-pressed') === 'true') selected = chip.getAttribute('data-amount');
+        });
+        return selected;
+      }
+      function validateCustomAmount() {
+        var raw = customAmountInput.value.trim();
+        var invalid = raw !== '' && (!isFinite(Number(raw)) || Number(raw) < MIN_DONATION);
+        customAmountInput.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+        customAmountHint.classList.toggle('is-error', invalid);
+        customAmountHint.textContent = invalid ? 'Nominal minimal Rp2.000' : 'Minimal Rp2.000';
+        return !invalid;
+      }
+      function getDonationAmount() {
+        var selected = selectedAmountChip();
+        if (!selected) return null;
+        if (selected === 'custom') {
+          if (!validateCustomAmount()) return null;
+          var value = Number(customAmountInput.value);
+          if (!customAmountInput.value.trim() || !isFinite(value) || value < MIN_DONATION) return null;
+          return value;
+        }
+        return Number(selected);
+      }
+      function formatRupiah(value) {
+        try { return 'Rp' + Number(value).toLocaleString('id-ID'); }
+        catch (e) { return 'Rp' + value; }
+      }
+      function openDonationModal() {
+        setStatusText('donationStatus', '', '');
+        donationNameInput.setAttribute('aria-invalid', 'false');
+        donationModalEl.hidden = false;
+      }
+      function closeDonationModal() { donationModalEl.hidden = true; }
+      function confirmDonation() {
+        var selected = selectedAmountChip();
+        var amount = getDonationAmount();
+        if (amount === null) {
+          setStatusText('donationStatus', selected === 'custom' ? 'Nominal custom minimal Rp2.000.' : 'Pilih nominal donasi terlebih dahulu.', 'error');
+          if (selected === 'custom') customAmountInput.focus();
+          return;
+        }
+        var name = donationNameInput.value.trim();
+        if (!name) {
+          donationNameInput.setAttribute('aria-invalid', 'true');
+          setStatusText('donationStatus', 'Isi nama terlebih dahulu.', 'error');
+          donationNameInput.focus();
+          return;
+        }
+        var message = 'Nama : ' + name + '\n' +
+          'Nominal : ' + formatRupiah(amount) + '\n' +
+          'Masa Aktif : Selamanya\n' +
+          'Bukti Transaksi : (Screenshot Bukti Transfer)';
+        var url = 'https://wa.me/' + DONATION_WA_NUMBER + '?text=' + encodeURIComponent(message);
+        var link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setStatusText('donationStatus', 'Membuka WhatsApp…', 'ok');
+        showToast('Membuka WhatsApp untuk konfirmasi donasi.');
+      }
+
+      amountChips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var isCustom = chip.getAttribute('data-amount') === 'custom';
+          amountChips.forEach(function (c) {
+            c.setAttribute('aria-pressed', c === chip ? 'true' : 'false');
+          });
+          customAmountWrap.hidden = !isCustom;
+          setStatusText('donationStatus', '', '');
+          if (isCustom) {
+            validateCustomAmount();
+            customAmountInput.focus();
+          }
+        });
+      });
+      customAmountInput.addEventListener('input', function () {
+        validateCustomAmount();
+        setStatusText('donationStatus', '', '');
+      });
+      donationNameInput.addEventListener('input', function () {
+        donationNameInput.setAttribute('aria-invalid', 'false');
+        setStatusText('donationStatus', '', '');
+      });
+      document.getElementById('btnDonation').addEventListener('click', openDonationModal);
+      document.getElementById('btnCloseDonation').addEventListener('click', closeDonationModal);
+      document.getElementById('btnDonationCancel').addEventListener('click', closeDonationModal);
+      document.getElementById('btnDonationConfirm').addEventListener('click', confirmDonation);
+      donationModalEl.addEventListener('click', function (e) {
+        if (e.target === donationModalEl) closeDonationModal();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !donationModalEl.hidden) closeDonationModal();
       });
 
       // Tampilan awal selalu menu (atau modul dari tautan #lirik/#narasi/#visual).
