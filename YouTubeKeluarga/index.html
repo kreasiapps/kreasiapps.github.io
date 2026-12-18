@@ -1,0 +1,1081 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23e62117'/%3E%3Cpath d='M40 30 L72 50 L40 70 Z' fill='white'/%3E%3C/svg%3E" />
+<title>YouTube Keluarga</title>
+<style>
+  :root{
+    --bg:#0f0f12; --bg2:#17171c; --card:#1e1e25; --card2:#26262f;
+    --text:#f4f4f6; --muted:#a7a7b3; --line:#2c2c36;
+    --red:#e62117; --red2:#ff3b30; --ok:#34d399; --warn:#fbbf24;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  a{color:inherit}
+  .wrap{max-width:1440px;margin:0 auto;padding:0 20px 64px}
+  @media(max-width:640px){.wrap{padding:0 14px 56px}}
+
+  /* ---------- header ---------- */
+  header.top{
+    position:sticky;top:0;z-index:40;background:rgba(15,15,18,.92);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .top-in{max-width:1440px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  @media(max-width:640px){.top-in{padding:10px 14px}}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em;background:none;border:0;padding:6px 2px;min-height:44px}
+  .brand .play{width:34px;height:24px;background:var(--red);border-radius:7px;display:grid;place-items:center;flex:none}
+  .brand .play svg{width:13px;height:13px;fill:#fff;margin-left:2px}
+  .brand small{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.04em}
+  .spacer{flex:1}
+  .who{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 5px;min-height:44px}
+  .who .ava{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;flex:none}
+  .who b{font-size:14px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;justify-content:center;
+    background:var(--card2);border:1px solid var(--line);border-radius:999px;
+    padding:9px 18px;font-weight:650;font-size:14px;min-height:44px;text-decoration:none;
+  }
+  .btn:hover{background:#30303c}
+  .btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+  .btn.primary:hover{background:var(--red2)}
+  .btn.ghost{background:transparent}
+  .btn.danger{background:transparent;border-color:#5b2b2b;color:#ff8a80}
+  .btn.small{min-height:38px;padding:6px 14px;font-size:13px}
+  .btn[disabled]{opacity:.5;cursor:default}
+
+  /* ---------- profile picker ---------- */
+  .picker{padding:48px 0 8px;text-align:center}
+  .picker h1{font-size:clamp(28px,4.5vw,44px);margin:0 0 8px;letter-spacing:-.02em}
+  .picker p{color:var(--muted);margin:0 auto 36px;max-width:560px;line-height:1.55}
+  .profiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;max-width:980px;margin:0 auto}
+  @media(max-width:480px){.profiles{grid-template-columns:1fr 1fr;gap:12px}}
+  .profile-tile{
+    background:var(--card);border:2px solid var(--line);border-radius:22px;padding:30px 16px 24px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .15s,border-color .15s;
+    min-height:210px;
+  }
+  .profile-tile:hover,.profile-tile:focus-visible{transform:translateY(-4px);border-color:var(--pc,#888)}
+  .profile-tile .ava{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-size:46px;margin-bottom:8px}
+  .profile-tile b{font-size:20px}
+  .profile-tile span{color:var(--muted);font-size:13px;line-height:1.45}
+  .picker-foot{margin-top:38px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+  /* ---------- home ---------- */
+  .hero{padding:30px 0 6px;display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+  .hero .ava{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:36px;flex:none}
+  .hero h1{margin:0;font-size:clamp(26px,4vw,38px);letter-spacing:-.02em}
+  .hero p{margin:4px 0 0;color:var(--muted)}
+  .searchbar{display:flex;gap:10px;margin:22px 0 6px}
+  .searchbar input{
+    flex:1;min-width:0;background:var(--bg2);border:1px solid var(--line);border-radius:999px;
+    padding:12px 20px;font-size:16px;min-height:50px;outline:none;
+  }
+  .searchbar input:focus{border-color:#55556a}
+  .tabs{display:flex;gap:8px;margin:18px 0 4px;flex-wrap:wrap}
+  .tab{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-weight:650;font-size:14px;min-height:42px}
+  .tab[aria-selected="true"]{background:var(--text);color:#111;border-color:var(--text)}
+  .chips{display:flex;gap:8px;margin:14px 0 0;flex-wrap:wrap}
+  .chip{background:transparent;border:1px solid var(--line);border-radius:999px;padding:7px 15px;font-size:13px;font-weight:600;color:var(--muted);min-height:38px}
+  .chip[aria-pressed="true"]{background:var(--card2);color:var(--text);border-color:#4a4a5c}
+
+  .row-head{display:flex;align-items:center;gap:12px;margin:34px 0 14px}
+  .row-head h2{margin:0;font-size:21px;letter-spacing:-.01em}
+  .row-head .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:20px 16px}
+  body.kid .grid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px 18px}
+  @media(max-width:640px){
+    .grid{grid-template-columns:1fr 1fr;gap:16px 10px}
+    body.kid .grid{grid-template-columns:1fr}
+  }
+  .vcard{background:none;border:0;padding:0;text-align:left;display:block;width:100%}
+  .thumb{position:relative;border-radius:14px;overflow:hidden;background:var(--card);aspect-ratio:16/9}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .dur{
+    position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.82);color:#fff;
+    font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px;
+  }
+  .thumb .favmark{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.65);border-radius:999px;width:30px;height:30px;display:grid;place-items:center}
+  .thumb .favmark svg{width:16px;height:16px;fill:#ff5c8a}
+  .vcard h3{margin:10px 2px 3px;font-size:15px;line-height:1.4;font-weight:650;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  body.kid .vcard h3{font-size:18px}
+  .vcard .chan{margin:0 2px;color:var(--muted);font-size:13px}
+  .empty{
+    border:1px dashed var(--line);border-radius:var(--radius);padding:34px 22px;text-align:center;color:var(--muted);
+    margin-top:22px;line-height:1.6;
+  }
+  .notice{
+    border:1px solid #4a3d16;background:#241d0c;color:#f5d98b;border-radius:var(--radius);
+    padding:14px 18px;margin-top:20px;line-height:1.55;font-size:14px;
+  }
+  .spinner{width:20px;height:20px;border:3px solid var(--line);border-top-color:var(--text);border-radius:50%;animation:spin .8s linear infinite;display:inline-block;vertical-align:-4px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){.spinner{animation:none}.profile-tile{transition:none}}
+
+  /* ---------- watch ---------- */
+  .watch-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:26px;margin-top:20px;align-items:start}
+  @media(max-width:1020px){.watch-layout{grid-template-columns:1fr}}
+  .player-box{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:16/9}
+  .player-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .player-box .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .player-box .shade{position:absolute;inset:0;background:rgba(0,0,0,.38);border:0;width:100%;display:grid;place-items:center}
+  .bigplay{width:88px;height:88px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 10px 34px rgba(0,0,0,.5)}
+  .bigplay svg{width:34px;height:34px;fill:#fff;margin-left:5px}
+  .tap-label{position:absolute;left:0;right:0;bottom:22px;text-align:center;color:#fff;font-weight:700;font-size:17px;text-shadow:0 2px 10px rgba(0,0,0,.8);pointer-events:none}
+  .watch h1{font-size:clamp(20px,3vw,27px);line-height:1.35;margin:18px 0 6px;letter-spacing:-.01em}
+  .watch .chan{color:var(--muted);margin:0 0 16px}
+  .watch-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .upnext h2{font-size:18px;margin:2px 0 14px}
+  .up-list{display:flex;flex-direction:column;gap:14px}
+  .up-item{display:grid;grid-template-columns:150px 1fr;gap:12px;background:none;border:0;padding:0;text-align:left;width:100%}
+  @media(max-width:480px){.up-item{grid-template-columns:128px 1fr}}
+  .up-item .thumb{border-radius:10px}
+  .up-item h3{margin:2px 0 3px;font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .up-item .chan{color:var(--muted);font-size:12px;margin:0}
+
+  /* ---------- modal / admin ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:80;display:grid;place-items:center;padding:16px;overflow:auto}
+  .modal{background:var(--bg2);border:1px solid var(--line);border-radius:22px;max-width:460px;width:100%;padding:30px 28px;text-align:center}
+  .modal h2{margin:0 0 8px;font-size:23px}
+  .modal p{color:var(--muted);line-height:1.55;margin:0 0 20px}
+  .pin-dots{display:flex;gap:12px;justify-content:center;margin:6px 0 22px}
+  .pin-dots i{width:16px;height:16px;border-radius:50%;border:2px solid #55556a;display:block}
+  .pin-dots i.on{background:var(--text);border-color:var(--text)}
+  .pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:0 auto}
+  .pin-pad button{background:var(--card);border:1px solid var(--line);border-radius:16px;font-size:23px;font-weight:700;min-height:62px}
+  .pin-pad button:active{background:var(--card2)}
+  .err{color:#ff8a80;font-weight:650;min-height:22px;margin:14px 0 0}
+  .shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+  .admin{max-width:860px;margin:0 auto;padding-top:28px}
+  .admin h1{font-size:30px;margin:0 0 6px;letter-spacing:-.02em}
+  .admin .sub{color:var(--muted);line-height:1.6;margin:0 0 8px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:20px}
+  .panel h2{margin:0 0 4px;font-size:19px}
+  .panel .hint{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 16px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-weight:650;font-size:14px;margin-bottom:7px}
+  .field .help{color:var(--muted);font-size:12.5px;margin-top:5px;line-height:1.5}
+  .field input[type="text"],.field input[type="number"],.field input[type="password"],.field select,.field textarea{
+    width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-height:48px;outline:none;
+  }
+  .field textarea{min-height:96px;resize:vertical;line-height:1.55}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:#55556a}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:640px){.cols{grid-template-columns:1fr}}
+  .check{display:flex;gap:11px;align-items:flex-start;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:13px 15px;cursor:pointer}
+  .check input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--red)}
+  .check b{display:block;font-size:14px}
+  .check span{color:var(--muted);font-size:13px;line-height:1.5}
+  .ava-choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+  .ava-choices button{width:46px;height:46px;border-radius:50%;background:var(--bg2);border:2px solid var(--line);font-size:22px}
+  .ava-choices button[aria-pressed="true"]{border-color:var(--text)}
+  .color-row{display:flex;gap:10px;align-items:center}
+  .color-row input[type="color"]{width:58px;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);padding:4px;flex:none}
+  .prof-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 0}
+  .saved{color:var(--ok);font-weight:650;font-size:14px}
+  .row-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+  .toast{
+    position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%);background:#f4f4f6;color:#111;font-weight:650;padding:13px 22px;border-radius:999px;
+    z-index:120;box-shadow:0 12px 36px rgba(0,0,0,.5);max-width:92vw;text-align:center;
+  }
+  footer{color:var(--muted);font-size:13px;text-align:center;padding:44px 20px 10px;line-height:1.7}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   YouTube Keluarga — versi standalone satu file.
+   Semua pengaturan, favorit, dan riwayat tersimpan di
+   localStorage browser ini. Tanpa server, tanpa API key.
+   ============================================================ */
+
+/* Katalog awal: video asli terkurasi per profil & minat,
+   sudah diverifikasi bisa di-embed (oEmbed 200) saat dibuat.
+   Format: [videoId, judul, channel, durasiDetik] */
+var CATALOG = {"abang-fadhil":{"Belajar huruf & angka":[["Mjylv0Xn15o","Belajar Mengenal Huruf Abjad, Warna dan Angka - Timo Witak","Timowitak Channel",247],["ZXPLWJRvGnI","Pelajari Menggambar Dan Mewarnai Angka dan Alfabet Untuk Anak-anak","КИС КИС",604],["F5JtFZzkP6g","Belajar Warna, Angka dan Huruf untuk Anak TK PAUD | Kompilasi Miko & Piko 🌈","Dunia Miko & Piko",362],["hOtowr6xD5s","#belajar HURUF, ANGKA, WARNA DAN BERHITUNG DENGAN STIK ICE CREAM","PETUALANGAN TIGA GUNUNG",321],["M9j9QcN_QK0","Belajar Warna Bersama MAX | Toys | Coilbook Indonesia","Coilbook Indonesia",691],["DC-DnCDh_Qo","Belajar Huruf Alfabet, Angka, Warna di Aplikasi Android","abdi edu",761],["tV1sBUZz46s","Belajar Huruf, Angka, Warna, Bentuk bersama Anak Cerdas - Pengenalan","Akal EduMovie",431],["sqipk9j7AyU","Belajar Mengenal Angka 1-20 Bahasa Indonesia | Bebe Kids","Bebe Kids",232],["mwbbtpcaTus","Lagu Belajar ABC - A Untuk Apel B Untuk Bis | Bernyanyi Lagu Alfabet (Lirik & Animasi) Song of Kids","Song of Kids",216],["L-Odypj0ffQ","Belajar angka dan alfabet | Diana and Roma Bahasa Indonesia","Diana and Roma IND Collection",1045]],"Cerita & dongeng":[["Ib0K6eox1pM","Kisah Frozo Si Katak Usil | Dongeng Bahasa Indonesia | Cerita Rakyat dan Dongeng Nusantara","Riri - Magic Tales Everywhere",526],["JOqscYbdinw","Kisah Anak Pemalas 🧚| Kartun Anak Anak  | Bahasa Indonesia Cerita Anak","Cerita Kartun Anak Anak Bahasa Indonesia",2227],["KNsck_bFwYY","Gara-gara Terlalu Banyak Makan | Dongeng Bahasa Indonesia | Cerita Rakyat dan Dongeng Nusantara","Riri - Magic Tales Everywhere",513],["33vAGe8KUk8","Rubah dan Bangau +Tiddalik Katak Yang Haus + Sang Ayam Merah Kecil  ✨ | Bahasa Indonesia Cerita Anak","Cerita Kartun Anak Anak Bahasa Indonesia",1492],["btrGFSMoPo0","Kisah Kancil dan Jerapah | Dongeng Bahasa Indonesia | Cerita Rakyat dan Dongeng Nusantara","Riri - Magic Tales Everywhere",665],["ehqfRfVJmP8","Timun Mas dan Buto Ijo | Cerita Rakyat Jawa Tengah | Kisah Nusantara","Gromore Studio Series",913],["FCgUonLaT-M","TEGA! Toba Mengingkari Janji Putri Ikan | Dongeng Bahasa Indonesia | Cerita Rakyat Nusantara","Riri - Magic Tales Everywhere",693],["se9IIxXsVpM","Asal Usul Beo Si Peniru | Dongeng Bahasa Indonesia | Cerita Rakyat dan Dongeng Nusantara","Riri - Magic Tales Everywhere",575],["E1KH0qX1_9I","Tikus Penakut Melawan Singa 🐭🦁 | Kartun Anak Anak | Bahasa Indonesia Cerita Anak","Cerita Kartun Anak Anak Bahasa Indonesia",2674],["4yGW9gtUEG8","PINOKIO: Kisah Sebuah Boneka Kayu | 3D 4K | Kartun Anak Anak | Bahasa Indonesia Cerita Anak","Cerita Kartun Anak Anak Bahasa Indonesia",894]],"Gerak & lagu":[["DWZk5te88yo","Kumpulan Lagu Anak Anak TK dan PAUD - Lagu Anak Anak","ABCD KIDS STUDIO",935],["7BtINt9RmgA","Gerak Senam Tangan Diputar-putar PAUD/TK","Ksatriaputri Clan",199],["dITNmezPV5A","Gerak Lagu Tangan Ke Atas || Ice Breaking Pembuka Kelas Asyik untuk PAUD & SD","Laela KhanZa",189],["HtCZTZYpzSU","KEPALA PUNDAK LUTUT KAKI 🎵 Lagu Anak Indonesia Terpopuler | Animasi 3D Kartun Lucu | Nursery Rhymes","Babatigara",194],["1Z0ysh8JbNQ","Gerak dan Lagu || Tari Geal Geol || Tari Anak PAUD","Jurnal Mentari",214],["AFBJpM-IeZk","Senam Sehat Gembira Bersama Anak TK Islam Mufti Mulyani","TK ISLAM MUFTI MULYANI",564],["2LjeAW3i61U","Kompilasi Ice Breaking Seru untuk TK & PAUD || (Video Lirik) Song of Kids","Song of Kids",1069],["64OPuHWNl1M","MENARI CHIKI CHAKA || IMARA HSY || GERAK LAGU CHIKI CHAKA || ICE BREAKING SERU || SENAM ANAK PAUD","IMARA HSY",221]],"Lagu anak":[["DWZk5te88yo","Kumpulan Lagu Anak Anak TK dan PAUD - Lagu Anak Anak","ABCD KIDS STUDIO",935],["Mq0cz8PkkGM","Lagu Anak DUA MATA SAYA | Beabeo Lagu Anak Indonesia","BeaBeo Lagu Anak  Indonesia",240],["8omgp63nVUo","Lagu Angka dan lain | Kumpulan Lagu Pendidikan | Bebefinn Lagu Anak | Bebefinn Indonesia","Bebefinn Bahasa Indonesia - Lagu Anak",3673],["HtCZTZYpzSU","KEPALA PUNDAK LUTUT KAKI 🎵 Lagu Anak Indonesia Terpopuler | Animasi 3D Kartun Lucu | Nursery Rhymes","Babatigara",194],["5r3DZ1Pi6Z8","Belajar ABC | Lagu Anak Mengenal Huruf A–Z | The Dovi Family","The Dovi Family",231],["a5UDcLaMEn0","Kumpulan Lagu Anak TK dan PAUD - Lagu Anak Anak","ABCD KIDS STUDIO",897],["Rzn-ingMxDY","Belajar Nama Anggota Tubuh Yuk! | Kartun Anak | Little Angel Bahasa Indonesia","Little Angel Bahasa Indonesia - Lagu Anak",2737],["WEGvhX_VmGQ","Aku Anak Mandiri! 🌟 Satu Satu Aku Sayang Ibu | Lagu Anak Edukatif | The Dovi Family","The Dovi Family",188],["3W0HMVtzNvw","Bayi belajar huruf | Lagu Berlajar | Lagu ABC | Lagu Lucu | Lagu Anak | LiaChaCha Bahasa Indonesia","LiaChaCha Bahasa Indonesia-Lagu Anak-anak",1342],["_-AHRQLZpQE","10 LAGU ANAK SERU! 🎵 Belajar ABC, Hewan, Sopan Santun & Mandiri | Diva & Dalisya","D and D Kids",1806]],"Sains anak":[["og_LUhKZzyk","Fun Science - Mencoba Eksperimen Sederhana di Rumah - Video Kompilasi","Majalah Bobo",1008],["BNk3-HhXYws","31 EKSPERIMEN SEDERHAN YANG MEMBUATMU TERHERAN-HERAN","Kerajinan 5-Menit",713],["9knK90brxl8","Eksperimen Sains Sederhana | Eksperimen Sains Anak Percobaan Membuat TORNADO","Zafran's Diary",238],["ppEy3GLKgYg","EKSPERIMEN SEDERHANA CUKA DICAMPUR SODA KUE DAN MINYAK GORENG HASILNYA MENAKJUBKAN || MAKE LAVA LAMP","Fim2 Channel",372],["4d0r3s0bfeQ","Eksperimen Sains Anak di Rumah! || DIY Gunung Berapi Mini dan Trik-Trik Sains Seru Lain","SAM si JELI LINCAH LIVE",972],["BjWAeHPnLVk","🧪Percobaan Sains Menarik Untuk Anak🔭 | Blippi Bahasa Indonesia - Video Anak | Petualangan Blippi","Blippi Bahasa Indonesia - Video edukasi Anak",1870],["NMpzXg_4Glg","Eksperimen Memuaskan buat Dilakukan di Rumah!","SAM si JELI LINCAH",553],["x8BT6Cg6Cb8","Eksperimen Sains Keren dengan mainan tiup","Vlad and Niki IDN",942],["ill5rLUHRVw","5 Sains seru dan mudah bahannya untuk anak TK|Eksperimen sederhana anak TK|ide kegiatan pengganti HP","umi kafaya",411],["ew5qAAZZ4YQ","Nastya dan guru terbaiknya melakukan eksperimen gelembung di sekolah","Like Nastya IDN",1599]]},"apah-udi":{"AI":[["X6Tj2PT41v8","Kecerdasan Artifisial: Apa Itu AI (Artificial Intelligence)?","kejarcita",485],["UYp32dGr5X8","Mengenal Artificial Intelligence (Kecerdasan Buatan) - Kuliah AI #01","Kuliah Informatika",1200],["a1KgJki583k","MALAYSIA MELONGO! AI Dunia Akui Bahasa Indonesia, Akurasinya 2 KALI LEBIH TINGGI!","JurnalAktual",673],["i8TayR_niG4","Apa Itu Kecerdasan Buatan (AI)? Pengertian, Cara Kerja, dan Contohnya","Istilahpedia",374],["BzndomM4at8","Kecerdasan buatan (AI) ancam pekerjaan? Ini yang perlu kamu tahu tentang AI | #dwdigital","DW Indonesia",280],["yzKSVZKvYJs","Kecerdasan buatan menghabiskan pasokan air minum kita, buat apa? - BBC News Indonesia","BBC News Indonesia",397],["FP0UiM4blWE","MALAYSIA IRI! Bahasa Indonesia Diakui AI Dunia, Akurasinya 2 KALI LEBIH TINGGI!","Frame Aktual",676],["SSU8Ko6wKm4","AI lepas kendali? Kenapa para pakar kecerdasan buatan mulai khawatir | DW Dokumenter","DW Dokumenter",5331],["y-G19o87grA","GOKIL! AI DUNIA LEBIH MENGENAL BAHASA INDONESIA, MALAYSIA KENA MENTAL!","Bang Richard",484],["aey4xkrz7zE","Hati-Hati Pengangguran Karena AI","Raymond Chin",564]],"Android":[["pUTz5IOkBtE","TUTORIAL ANDROID DASAR (BAHASA INDONESIA)","Programmer Zaman Now",19404],["LcNQSHVqhSA","Belajar Bahasa Indonesia dalam 20 Menit - SEMUA Dasar yang Anda Butuhkan","Learn Indonesian with IndonesianPod101.com",1446],["J3Lca-5isao","Bahasa Indonesia tidak tersedia di android? Cara nya mudah tanpa PC 100% work","Adi Kletek",347],["QM4vkUQQ9GI","Cara Menerjemahkan Video Youtube Ke Bahasa Indonesia Di Hp Android","GAMDROIN",282],["WlW54GSNeBI","cara nonton youtube semua bahasa menjadi bahasa indonesia di hp android","cadel Geboy",358],["xRQHAAnVP7U","Cara Mengganti Bahasa Di GTA SA Android Menjadi Full Bahasa Indonesia | Tutorial Simple","Dans JT",268],["nmloMaVrYnw","Cara Ganti Bahasa Game Bully Android Jadi Indonesia - Tutorial Bully Android","Dans JT",382],["1KZGF-OD4KE","Cara Mudah Mengubah/Mengganti Bahasa Aplikasi/Game di Android | Tutorial Android #117","Andika McDevilStar",479],["Ln3KdSbaPCk","Keyboard Canggih Android - Ketik Pakai Bahasa Indonesia Otomatis Berubah Jadi Bahasa Inggris","Rayyan Tekno",249]],"Internet":[["qNzIVGh6JUA","Akademisi Malaysia kesal, Teknologi terkini hanya mengenal bahasa Indonesia Profesor siap klaim.","INformasi IND",537],["uc-gmxwKHbI","EDAN! China Teknologi Internet Berbasis Cahaya Akan Mengakhiri ERA WiFi SELAMANYA?","MEDIA KITA",589],["NJxmpsKH51A","Melihat Penggunaan Teknologi Internet of Things dan AI dalam Peningkatan Produksi Ikan Nasional","CNN Indonesia",329],["OGeOBOKuoMw","ONNO W PURBO dan SEJARAH INTERNET INDONESIA  | Gizmotalk","GIZMOLOGI",3242],["a1KgJki583k","MALAYSIA MELONGO! AI Dunia Akui Bahasa Indonesia, Akurasinya 2 KALI LEBIH TINGGI!","JurnalAktual",673],["_E41KZpS4IY","Pidato Bahasa Indonesia \"Kemajuan Teknologi (Internet)\"","Muhammad Tanzillal",263],["_fl7wWbV604","Kayak Gimana Bentuk Internet Sebenernya?","Kok Bisa?",253],["xQ3Wg3ltbKQ","Dampak Positif dan Negatif Teknologi Digital | Koding dan Kecerdasan Artifisial SD","kejarcita",494],["zKNi-lqYEKA","Bagaimana cara kerja Internet?","JAES Company Indonesian",550],["q6htZ5r4548","MALAYSIA MULAI RESAH! CORPUS BAHASA INDONESIA DI INTERNET JAUH LEBIH BESAR?","PERSENAN",1550]],"Komputer":[["rT31SRtdLsw","Tutorial Belajar Komputer dari Nol, Fungsi Tombol Keyboard Komputer yang jarang diketahui","isnaini panglima",1165],["1ssCWihv2aE","Cara mengubah tampilan bahasa di Laptop menjadi bahasa indonesia","Tutorial HP & Leptop",272],["RYYJppM_R18","Belajar cara menggunakan komputer bagi pemula diajari dari nol","Multi Talenta Tutorial",1023],["LcNQSHVqhSA","Belajar Bahasa Indonesia dalam 20 Menit - SEMUA Dasar yang Anda Butuhkan","Learn Indonesian with IndonesianPod101.com",1446],["Q3I6vzpPSFw","Belajar Windows 11 for beginners Bagian 1","isnaini panglima 2",724],["xWnDr5gF240","Cara Cepat Belajar Microsoft Word | Tutorial Pemula Bagian 1","isnaini panglima",862],["74KXlYk9Qjo","Bagian-bagian Komputer - kelas tutorial bahasa indonesia","Andy Yulianto (Kelas Informatika)",645],["bMI50Xf4WCY","Belajar Cara Menggunakan Laptop Untuk Pemula Dari Nol","Multi Talenta Tutorial",780],["ptvUgVqRLI0","TUTORIAL EXCEL PEMULA LENGKAP","Timon Adiyoso",862],["2tQtnxGo1eE","Semua Komponen Komputer Dijelaskan Dalam 7 Menit!","Educazy",420]],"Linux":[["a-QYSX-Q7o4","Sistem Operasi Linux - Perintah Dasar Linux | 50+ Best Practice Linux Basic Command #2","Aji Diyantoro",5925],["AsEmHX_5Nb0","Belajar Linux Dasar untuk Hacker: Penjelasan Pakai Bahasa Bayi!","Recoon",3883],["-w-RsbTZfqQ","Belajar Linux Untuk Pemula Terlengkap","Kepoin IT",277],["PhATju4B5ZQ","Tutorial Belajar Linux Mint Dari Dasar Untuk Pemula Full 2 Jam Gratis Download","ludywebid",7912],["LyXrnAvTbFc","Tutorial Terminal Linux Bahasa Indonesia: Linux Command Yang Kamu Harus Tahu","Zen",1072],["ClbWfffCYf4","Terminal CLI Linux UBUNTU Buat Pemula","Dea Afrizal",904],["zo9lSHDeBoI","Nyobain Linux Mint – Distro Linux Paling Mudah untuk Pemula?!","Tau Teknologi",991],["zIdv2NDRExI","Cara Terbaik untuk Mempelajari Linux","CyberFlow",250],["KX0_Nlcikm4","101 Konsep Linux yang Wajib Kamu Tahu! Jadi Linux Master dengan Cepat 🔥","Dicoding Indonesia",410],["p0UBn2J1y-Y","Sistem Operasi Linux - Pengenalan Materi #1","Aji Diyantoro",3358]]},"kaysan":{"Animasi balita":[["3W0HMVtzNvw","Bayi belajar huruf | Lagu Berlajar | Lagu ABC | Lagu Lucu | Lagu Anak | LiaChaCha Bahasa Indonesia","LiaChaCha Bahasa Indonesia-Lagu Anak-anak",1342],["vGMHYCPp0jE","Film anak edukasi seru | Petualangan Faraz Menjelajah Dunia","Nuentrix- tontonan Gen Alpha",207],["z9Op0oONlkY","Sayuran lagu | Kartun pendidikan | Puisi untuk anak | Boom Buddies Indonesia | Bayi sajak","Boom Buddies Indonesia - Kartun & Lagu Anak Anak",3724],["2AbPpHeasvc","Kartun edukasi | Belajar bahasa Indonesia bersama Mobil Penolong @LeosiTruk","Leo si Truk & mobil-mobil - Kartun anak",1743],["Q-lZ6xN_RR0","SELAMATKAN KURA-KURA RAKSASA | Cangkang Kuat | Leo Si Penjaga Alam | Kartun Anak","Leo Si Penjaga Alam - Akun Official",2415],["Rzn-ingMxDY","Belajar Nama Anggota Tubuh Yuk! | Kartun Anak | Little Angel Bahasa Indonesia","Little Angel Bahasa Indonesia - Lagu Anak",2737],["SZvXEM72Pws","Semut dan Belalang 🐜🎻 | 3D 4K | Kartun Anak Anak | Bahasa Indonesia Cerita Anak","Cerita Kartun Anak Anak Bahasa Indonesia",1208],["-yEL-gFZYfo","Ada Sepuluh Mobil Di Jalan | Lagu Kendaraan Anak | Ten In The Bed | BabyBus Bahasa Indonesia","BabyBus - Cerita & Lagu Anak-anak",2109],["3YSE3-ONm7g","Warna Apa Ini? Yuk, Tebak dan Belajar Warna Bersama Marbel","Marbel - Learning Together Everyday",217],["N4LMDG9SyVE","Semut | Blippi Bahasa Indonesia - video anak-anak","Blippi Bahasa Indonesia - Video edukasi Anak",3903]],"Lagu balita":[["mQc6T0NR9qw","Cilukbadala - Aisyah Mamo Agil | Lagu Animasi Anak & Balita Indonesia 2025","Animasi Lagu Anak Indonesia",218],["Mq0cz8PkkGM","Lagu Anak DUA MATA SAYA | Beabeo Lagu Anak Indonesia","BeaBeo Lagu Anak  Indonesia",240],["DWZk5te88yo","Kumpulan Lagu Anak Anak TK dan PAUD - Lagu Anak Anak","ABCD KIDS STUDIO",935],["8omgp63nVUo","Lagu Angka dan lain | Kumpulan Lagu Pendidikan | Bebefinn Lagu Anak | Bebefinn Indonesia","Bebefinn Bahasa Indonesia - Lagu Anak",3673],["5r3DZ1Pi6Z8","Belajar ABC | Lagu Anak Mengenal Huruf A–Z | The Dovi Family","The Dovi Family",231],["XeObnIGnX4A","Lagu Anak Indonesia 30 Menit","BaLiTa - Baba Lili Tata",2000],["HtCZTZYpzSU","KEPALA PUNDAK LUTUT KAKI 🎵 Lagu Anak Indonesia Terpopuler | Animasi 3D Kartun Lucu | Nursery Rhymes","Babatigara",194],["_-AHRQLZpQE","10 LAGU ANAK SERU! 🎵 Belajar ABC, Hewan, Sopan Santun & Mandiri | Diva & Dalisya","D and D Kids",1806],["-0foEVbZCK4","Lagu Interaktif Untuk Balita - Lagu Anak + Nursery Rhymes - Laba-Laba Kecil, Roda Bis Berputar dll","Kinderflix - Video Belajar Untuk Balita",1872],["vxtNAKacIok","Lagu Anak: Mari Berhitung 1-10 Sambil Bernyanyi","Hore Kids",239]],"Lagu pengantar tidur":[["8JgJEoB8UZI","Lagu tidur bayi - lagu pengantar tidur untuk perkembangan otak dan memori bayi - Tidur bayi musik","Lagu Tidur Bayi",12321],["qPVjAuojaFU","Lullaby Rohani Anak 🌙 Tuhan Menjaga Sepanjang Malam","Sekoci Iman",3025],["flJo10TDHcU","Sleep Instantly Within 3 Minutes ♥ Sleep Music for Babies ♫ Mozart Brahms Lullaby","Sleep Sounds 4k - HDR",11238],["n4cU6G5lAsU","Lagu Rohani Anak Pengantar Tidur || Lullaby Anak","Sekoci Iman",7221],["4wGFVn9SMuE","Lagu Tidur Anak - Teruji Langsung Nyenyak - Pengantar Tidur","Dunia Fabel",3602],["k2TE4udggrU","ANAK LANGSUNG TIDUR NYENYAK DALAM 10 MENIT❗😴 | Lagu Pengantar Tidur Anak & Bayi - Tidurlah Sayang 😴","CiliKu - Lagu Anak & Balita Ceria",3605],["MQGPFJwVAVw","🌙 Soothing Christian Songs for Kids 💖 Calming Bedtime Music for a Restful Night 💤","Peaceful Christian Lullabies",9434],["Lbufgtk7rvk","SOLAWAT TIDUR ANAK 1 JAM  - Solawat Pengantar Tidur | Solawat Tidur Bayi Solawat Tidur Anak Rewel 😴","CiliKu - Lagu Anak & Balita Ceria",5701]],"Suara hewan":[["GzKpCr2FRwA","Lagu SUARA BINATANG - Lagu Anak Populer - Original By ​⁠KBeeb #laguanak","KBEEB SING TV",200],["EWZDDYbbvAM","LAGU SUARA BINATANG | LAGU ANAK BALITA | UYYUS FUN VIDEO","UyyusFunVideo",394],["LWx3iHYoz7s","Lagu Suara Binatang 🐮🐔🐱 | Mengenal Suara Hewan | Lagu Anak Indonesia","DKA Studio",182],["BvtvHnOhTpI","SUARA BINATANG I LAGU ANAK DAN BALITA POPULER 2025 I CICI KIDS","Cici Kids",974],["x8oQmT7Unpg","🐔Mengenal Nama Hewan & Suaranya! 🐮🐑 | Lagu Anak & Balita","Fichelle Jovelyn",555],["_VdD5C9dFfI","Lagu Anak Anak - Suara Hewan - Lagu Anak & Balita Paling Viral Sepanjang Masa Terbaru","Melodi Junior",265],["ZSG8LzpbEoI","Kebun Binatang - Lagu Kebun Binatang - Lagu Anak Indonesia","Uwa and Friends - Kartun & Lagu Anak Indonesia",183],["By8CKu-ZaVM","Suara Hewan Ternak - Sapi, Domba, Kucing, Anjing, Ayam - Momen Hewan","Animal Moments",1084],["y_c-LswPqFE","SUARA HEWAN 🐮🐔🐑 | Lagu Anak Mengenal Nama dan Suara Binatang di Peternakan | Lagu Anak & Balita","Fichelle Jovelyn",208]],"Warna & bentuk":[["0kEDDaGUzmY","Belajar dan Bermain Episode Mengenal Warna Untuk Balita - Belajar Kata, Lagu Interaktif, Warna-Warna","Kinderflix - Video Belajar Untuk Balita",1572],["HLeQAXC5d3E","Kartun Anak  | Belajar Bentuk | Mengenal Bentuk | BaLiTa - Baba Lili Tata","BaLiTa - Baba Lili Tata",350],["gzRtLZRVV0Q","BELAJAR WARNA | Lagu Anak Indonesia - HEY BLO!","Hey Blo",215],["sSRD1ZJEUbY","Belajar Bentuk dengan Bola Warna - Koleksi Video Warna untuk Anak-Anak","edubuzzkids",946],["5ajRc-YvLhg","Video Pembelajaran Terbaik untuk Balita | Belajar Warna dan Bentuk untuk Anak dengan Mainan Truk Kayu","KidsCamp Nursery Rhymes & Learning Videos for Kids",5702],["YgI4KSrd7bU","KOMPILASI TEMA - WARNA WARNI | Belajar Warna, Bentuk, Huruf Lewat Aktivitas & Lagu Interaktif","Minivila",622],["iyrZ6LcZ09w","MENGENAL WARNA ❤ Balon Berwarna-warni Untuk Balita","NIKE channel",254],["X7O4DTrCn9w","Belajar Warna dan Angka - Coilbook Indonesia","Coilbook Indonesia",507],["uAvmUA_ebT0","Bermain dan Belajar Warna","BaLiTa - Baba Lili Tata",284]]},"mamah-nita":{"Ekonomi":[["TaPvu77CgLM","PART 1 | EKONOMI INDONESIA TUMBUH 5%, RAKYAT KOK MAKIN SUSAH?! PROF FERRY BONGKAR INI","Risty Cast dan FERRY LATUHIHIN",1596],["gn9zTCGwt9U","BREAKING NEWS! BI Naikkan BI Rate Jadi 6,25% di Desember 2026 | iNews Terkini","Official iNews",591],["Yly6xwvDjJ0","PROF. FERRY LATUHIHIN: ALARM KRISIS EKONOMI 2027!","Opini Rakjat",2929],["wW4XxIrWhao","[FULL] Aliansi Ekonom Sampaikan 7 Desakan Indonesia Darurat Ekonomi, Solusinya? | SAPA PAGI","KOMPASTV",1149],["zk79m7I30KM","Rupiah Tembus Rp18.000, Minyak USD100: Ujian Fondasi Ekonomi Indonesia | MARKET REVIEW","IDX CHANNEL",1604],["uJ7Oq2Scuyc","Ekonom: MSCI Menghukum Indonesia, Krisis Ekonomi & Sosial di Depan Mata | #SPEAKUP","Abraham Samad SPEAK UP",3483],["5SAEOTma1cs","Ekonomi Indonesia Terjebak 5%? Ferry Latuhihin Ungkap Bahaya Utang AS dan Rahasia China | F TO F","GARUDA TV",1001],["GOuY64M5-MY","Penjelasan Istilah Ekonomi Menggunakan Bahasa Sehari-Hari","Edutektif",841],["_-ofPdzjxAs","DASAR EKONOMI","Ferry Irwandi",527],["Folzufl-op8","Kuliah Ekonomi dibawah 45 Menit sama orang Termalas","Agusleo Halim",2713]],"Musik":[["PdHwq8W0dr8","Vita Alvia - Simalakama (Official Music Video)","Global Musik Era Digital",263],["o25_Tn8BnFM","ANDMESH  - ANUGERAH TERINDAH (OFFICIAL MUSIC VIDEO)","HITS Records",304],["pyLDM9NeRnQ","Yovie Widianto, HIVI! - Semenjak Ada Dirimu (Official Music Video)","Yovie Widianto",261],["8lPDFoOY9yU","Bernadya - Rabun Jauh (Official Music Video)","Bernadya",241],["Wh66ThpxvI4","MAHALINI - SISA RASA (OFFICIAL MUSIC VIDEO)","HITS Records",329],["fifuvauvxvs","BATAS SENJA - Kita Usahakan Lagi ( OFFICIAL MUSIC VIDEO )","Batas Senja Official",344],["vOr0xFjKCKU","ARMADA - Harusnya Aku (Music Video)","MV Crash",285],["gZ62th1T4aE","Versi Klip Cerita - Niken Salindry - SALAHMU SENDIRI (Official Music Video ANEKA SAFARI)","Aneka Safari Records",284],["zmlgfR8ExeM","Sheila on 7 - Sederhana [Official Music Video]","Sheila on 7 Tv",252]],"Pengelolaan keuangan":[["5gzXhqIkCMk","Gimana Cara Atur Keuangan Keluarga? | Helmy Yahya Bicara","Helmy Yahya Bicara",1469],["Npy4HiP44BE","Mengatur Keuangan Rumah Tangga Part 1 || Cara Membuat Anggaran Keuangan Keluarga","Libria House",676],["hbYVtzt_uqo","Cara Mengatur Keuangan Keluarga Tanpa Drama | Annisa Steviani | #BossMama Ep. 1","Sabrina Anggraini",3128],["AVKtZwYAD9g","Biar Keuangan Beres..","Raditya Dika",4389],["e7F0xXT1MHg","Atur Uang Dalam Pernikahan I #DariNol","Theo Derick",1029],["CAUfZ5--mEw","Trik Ibu Cerdas Atur Duit | 7 Cara Mengatur Keuangan Rumah Tangga Cukup dengan Gaji Pas pasan.","SEMANGAT 100%",526],["WmIdpjLIVMI","15 TIPS NGATUR DUIT ALA RADITYA DIKA","Raditya Dika",1413],["u20gKTfBAyo","5 Cara Ampuh Mengatur Keuangan Rumah Tangga Biar Nggak Jebol di Akhir Bulan!","Dompet Bicara",1315],["_kMhZnw22RY","10 TAHUN PAKE TIPS INI ALHAMDULILLAH KEUANGAN KELUARGA STABIL⁉️TIPS MENGATUR UANG BELANJA BULANAN","Zulaikha pratiwy",901],["OhQWI6T2948","Lima Tips Kami Untuk Mengatur Cashflow Bulanan","Samuel & Claudya",1085]],"Podcast":[["Sh9FmDudOlo","Bedah Mindset PEREMPUAN BERKELAS Yang Bikin Kamu Bisa SURVIVE! | SUARA BERKELAS #67","SUARA BERKELAS",3149],["FIXQQ7X7tZE","CARA Menemukan Bahagia & Bersyukur Versi Kamu Sendiri | SUARA BERKELAS #89","SUARA BERKELAS",4749],["UxAHTdGR7do","Kalau Kamu Mau HIDUPMU Gini-Gini Terus, SKIP Aja Video Ini! | SUARA BERKELAS #172","SUARA BERKELAS",4440],["jiWUX0wcFlw","OBROLAN ORANG DEWASA: Jangan Cari BAHAGIA di Tempat yang Salah! | SUARA BERKELAS #210","SUARA BERKELAS",4488],["CB8VcQW2XQ8","DUNIA Ini Nggak Adil, Makanya Tuhan Menciptakan SURGA & NERAKA? | SUARA BERKELAS #135","SUARA BERKELAS",6358],["GpYZ8THGU0U","OBROLAN Ringan Yang Dijamin Bikin Kamu Lebih Menghargai Hidup Ini! | SUARA BERKELAS #137","SUARA BERKELAS",6230],["WRxJGz-TA44","Psikolog: Alasan Kamu Selalu Lelah Dengan Pekerjaanmu dan Hilang Jati Diri | SUARA BERKELAS #209","SUARA BERKELAS",4070],["8WntLnPelNI","Kalau Kamu MERASA TERTINGGAL, Obrolan Canggih Ini Untuk Kamu! | SUARA BERKELAS #251","SUARA BERKELAS",3858],["aPfxom-N1LM","KEHILANGAN JATI DIRI Di Usia Muda? Gini Cara RESET DIRI Dari 0! | SUARA BERKELAS #26","SUARA BERKELAS",2930],["46mL4gMomwQ","Sersan Kadet Kafka, cerdas, berprestasi dan memiliki cerita yang inspiratif, perjuangan dan harapan.","Podcast UNHAN RI",1694]]}};
+
+var STORAGE_KEY = "youtube-keluarga-standalone-v1";
+var DEFAULT_PIN = "123456";
+
+function defaultProfiles(){
+  return [
+    { id:"apah-udi", name:"Apah Udi", kind:"adult", ageLabel:"Admin utama", color:"#3b82f6", avatar:"💻",
+      interests:[
+        {label:"Komputer", query:"tutorial komputer bahasa indonesia"},
+        {label:"Internet", query:"teknologi internet terbaru bahasa indonesia"},
+        {label:"AI", query:"kecerdasan buatan AI bahasa indonesia"},
+        {label:"Android", query:"tutorial android bahasa indonesia"},
+        {label:"Linux", query:"belajar linux bahasa indonesia"}
+      ],
+      blockedWords:[], minDurationSec:240, allowSearch:true },
+    { id:"mamah-nita", name:"Mamah Nita", kind:"adult", ageLabel:"", color:"#c084fc", avatar:"🎵",
+      interests:[
+        {label:"Musik", query:"musik indonesia official video"},
+        {label:"Podcast", query:"podcast indonesia inspiratif"},
+        {label:"Ekonomi", query:"ekonomi indonesia terbaru"},
+        {label:"Pengelolaan keuangan", query:"pengelolaan keuangan keluarga tips"}
+      ],
+      blockedWords:[], minDurationSec:240, allowSearch:true },
+    { id:"abang-fadhil", name:"Abang Fadhil", kind:"kid", ageLabel:"4–5 tahun", color:"#fb923c", avatar:"🦁",
+      interests:[
+        {label:"Lagu anak", query:"lagu anak edukatif bahasa indonesia"},
+        {label:"Belajar huruf & angka", query:"belajar huruf angka warna untuk anak tk"},
+        {label:"Cerita & dongeng", query:"cerita dongeng anak bahasa indonesia"},
+        {label:"Sains anak", query:"sains sederhana untuk anak bahasa indonesia"},
+        {label:"Gerak & lagu", query:"gerak dan lagu anak paud"}
+      ],
+      blockedWords:["horor","seram","dewasa","prank","judi","pacaran","kekerasan","senjata"],
+      minDurationSec:180, allowSearch:false },
+    { id:"kaysan", name:"Kaysan", kind:"kid", ageLabel:"1–2 tahun", color:"#34d399", avatar:"🐣",
+      interests:[
+        {label:"Lagu balita", query:"lagu balita edukatif bahasa indonesia"},
+        {label:"Warna & bentuk", query:"belajar warna bentuk untuk balita"},
+        {label:"Suara hewan", query:"suara hewan lagu anak balita"},
+        {label:"Lagu pengantar tidur", query:"lagu pengantar tidur anak"},
+        {label:"Animasi balita", query:"animasi edukatif balita bahasa indonesia"}
+      ],
+      blockedWords:["horor","seram","dewasa","prank","judi","pacaran","kekerasan","senjata"],
+      minDurationSec:180, allowSearch:false }
+  ];
+}
+
+/* ---------------- state ---------------- */
+var state = null;      // tersimpan
+var view = { name:"picker" };  // picker | home | watch | admin | search
+var currentProfileId = null;
+var adminAuthed = false;
+var homeTab = "beranda";       // beranda | favorit | riwayat
+var homeChip = "Semua";
+var searchState = null;        // {query, local:[], online:null|[], error:"", loading:bool}
+var rowOverrides = {};         // hasil "muat terbaru" per profil+label (sesi ini + tersimpan)
+
+function loadState(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      var s = JSON.parse(raw);
+      if(s && Array.isArray(s.profiles) && s.profiles.length) return s;
+    }
+  }catch(e){}
+  return null;
+}
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+function freshState(pinHash, pinSalt){
+  return {
+    profiles: defaultProfiles(),
+    pinHash: pinHash, pinSalt: pinSalt,
+    childLock: true,
+    favorites: {},   // profileId -> [video]
+    history: {},     // profileId -> [video + watchedAt]
+    catalogOverride: {} // profileId -> {label: [video]}
+  };
+}
+
+/* ---------------- PIN hashing ---------------- */
+function randomSalt(){
+  var a = new Uint8Array(12);
+  (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach(function(_,i){a[i]=Math.floor(Math.random()*256)});
+  return Array.prototype.map.call(a, function(b){ return ("0"+b.toString(16)).slice(-2); }).join("");
+}
+function hashPin(pin, salt){
+  var text = salt + ":" + pin;
+  if(window.crypto && crypto.subtle && window.TextEncoder){
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function(buf){
+      return "sha256:" + Array.prototype.map.call(new Uint8Array(buf), function(b){
+        return ("0"+b.toString(16)).slice(-2);
+      }).join("");
+    }).catch(function(){ return fallbackHash(text); });
+  }
+  return Promise.resolve(fallbackHash(text));
+}
+function fallbackHash(text){
+  var h1 = 0x811c9dc5, h2 = 0x01000193;
+  for(var i=0;i<text.length;i++){
+    h1 = Math.imul(h1 ^ text.charCodeAt(i), 0x01000193) >>> 0;
+    h2 = Math.imul(h2 + text.charCodeAt(i) * (i+7), 0x85ebca6b) >>> 0;
+  }
+  return "fnv:" + h1.toString(16) + h2.toString(16);
+}
+function verifyPin(pin){
+  return hashPin(pin, state.pinSalt).then(function(h){ return h === state.pinHash; });
+}
+
+/* ---------------- helpers ---------------- */
+function $(sel, root){ return (root||document).querySelector(sel); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function fmtDur(sec){
+  sec = Math.round(sec || 0);
+  if(!sec) return "";
+  var h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+  var mm = h ? ("0"+m).slice(-2) : String(m);
+  return (h ? h+":" : "") + mm + ":" + ("0"+s).slice(-2);
+}
+function profile(){ return state.profiles.find(function(p){ return p.id === currentProfileId; }) || null; }
+function thumb(id){ return "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"; }
+function toast(msg){
+  var root = $("#toast-root");
+  root.innerHTML = '<div class="toast" role="status">' + esc(msg) + "</div>";
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ root.innerHTML = ""; }, 3400);
+}
+
+/* Aturan tanpa Shorts + kata terblokir, dipakai di katalog & pencarian */
+function isAllowed(video, prof){
+  if(!video || !video.id) return false;
+  if(video.isShort) return false;
+  if(video.duration && video.duration < prof.minDurationSec) return false;
+  var hay = (video.title + " " + (video.channel||"")).toLowerCase();
+  if(/#shorts?\b|\bshorts\b/.test(hay)) return false;
+  for(var i=0;i<prof.blockedWords.length;i++){
+    var w = String(prof.blockedWords[i]||"").trim().toLowerCase();
+    if(w && hay.indexOf(w) !== -1) return false;
+  }
+  return true;
+}
+function catalogVideos(prof, label){
+  var override = state.catalogOverride && state.catalogOverride[prof.id] && state.catalogOverride[prof.id][label];
+  var list;
+  if(override && override.length){
+    list = override;
+  }else{
+    var rows = (CATALOG[prof.id] || {})[label] || [];
+    list = rows.map(function(r){ return {id:r[0], title:r[1], channel:r[2], duration:r[3]}; });
+  }
+  return list.filter(function(v){ return isAllowed(v, prof); });
+}
+function allCatalogVideos(prof){
+  var seen = {}, out = [];
+  prof.interests.forEach(function(it){
+    catalogVideos(prof, it.label).forEach(function(v){
+      if(!seen[v.id]){ seen[v.id]=1; v = Object.assign({}, v, {interest: it.label}); out.push(v); }
+    });
+  });
+  return out;
+}
+function isFav(pid, vid){
+  return (state.favorites[pid]||[]).some(function(v){ return v.id === vid; });
+}
+function toggleFav(video){
+  var pid = currentProfileId;
+  var list = state.favorites[pid] || (state.favorites[pid] = []);
+  var idx = list.findIndex(function(v){ return v.id === video.id; });
+  if(idx >= 0){ list.splice(idx,1); toast("Dihapus dari favorit"); }
+  else{
+    list.unshift({id:video.id, title:video.title, channel:video.channel, duration:video.duration});
+    toast("Ditambahkan ke favorit");
+  }
+  saveState();
+}
+function recordHistory(video){
+  var pid = currentProfileId;
+  var list = state.history[pid] || (state.history[pid] = []);
+  var idx = list.findIndex(function(v){ return v.id === video.id; });
+  if(idx >= 0) list.splice(idx,1);
+  list.unshift({id:video.id, title:video.title, channel:video.channel, duration:video.duration, watchedAt:Date.now()});
+  state.history[pid] = list.slice(0, 60);
+  saveState();
+}
+/* ---------------- pencarian online tanpa API key ----------------
+   Mencoba beberapa layanan publik (Piped / Invidious) yang
+   mengizinkan CORS, berurutan dengan batas waktu. */
+var SEARCH_ENDPOINTS = [
+  { type:"piped", base:"https://pipedapi.ducks.party" },
+  { type:"piped", base:"https://api.piped.private.coffee" },
+  { type:"invidious", base:"https://yt.chocolatemoo53.com" },
+  { type:"piped", base:"https://pipedapi.kavin.rocks" },
+  { type:"invidious", base:"https://inv.nadeko.net" }
+];
+function fetchJson(url, ms){
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, ms) : null;
+  return fetch(url, ctrl ? {signal: ctrl.signal} : {}).then(function(r){
+    if(timer) clearTimeout(timer);
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).catch(function(e){ if(timer) clearTimeout(timer); throw e; });
+}
+function searchOnline(query, prof){
+  var idx = 0;
+  function attempt(){
+    if(idx >= SEARCH_ENDPOINTS.length) return Promise.reject(new Error("semua layanan pencarian tidak merespons"));
+    var ep = SEARCH_ENDPOINTS[idx++];
+    var url = ep.type === "piped"
+      ? ep.base + "/search?q=" + encodeURIComponent(query) + "&filter=videos"
+      : ep.base + "/api/v1/search?q=" + encodeURIComponent(query) + "&type=video&sort_by=relevance";
+    return fetchJson(url, 9000).then(function(data){
+      var items = ep.type === "piped" ? (data.items || []) : (Array.isArray(data) ? data : []);
+      var videos = items.map(function(it){
+        if(ep.type === "piped"){
+          var m = /[?&]v=([\w-]{6,})/.exec(it.url || "");
+          return { id: m ? m[1] : "", title: it.title || "", channel: it.uploaderName || "",
+                   duration: it.duration || 0, isShort: !!it.isShort };
+        }
+        return { id: it.videoId || "", title: it.title || "", channel: it.author || "",
+                 duration: it.lengthSeconds || 0, isShort: false };
+      }).filter(function(v){ return isAllowed(v, prof); });
+      if(!videos.length) throw new Error("hasil kosong");
+      return videos.slice(0, 30);
+    }).catch(function(){ return attempt(); });
+  }
+  return attempt();
+}
+function localSearch(query, prof){
+  var words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return allCatalogVideos(prof).filter(function(v){
+    var hay = (v.title + " " + v.channel + " " + (v.interest||"")).toLowerCase();
+    return words.every(function(w){ return hay.indexOf(w) !== -1; });
+  });
+}
+
+/* ---------------- render: kerangka ---------------- */
+var PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8v16.4c0 .9 1 1.5 1.8 1L21 12.9c.8-.5.8-1.6 0-2.1L7.8 2.8C7 2.3 6 2.9 6 3.8z"/></svg>';
+var HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.6 6.7C19.5 16.3 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg>';
+
+function headerHtml(){
+  var p = profile();
+  return '<header class="top"><div class="top-in">' +
+    '<button class="brand" data-act="picker" aria-label="YouTube Keluarga — ganti profil">' +
+      '<span class="play">' + PLAY_SVG + '</span>' +
+      '<span>YouTube Keluarga<small>TANPA SHORTS</small></span></button>' +
+    '<div class="spacer"></div>' +
+    (p ? '<span class="who"><span class="ava" style="background:' + esc(p.color) + '33">' + esc(p.avatar) + '</span><b>' + esc(p.name) + '</b></span>' : '') +
+    (view.name !== "picker" ? '<button class="btn small" data-act="picker">Ganti profil</button>' : '') +
+    '<button class="btn small ghost" data-act="admin" aria-label="Panel admin (perlu PIN)">⚙ Admin</button>' +
+  '</div></header>';
+}
+function footerHtml(){
+  return '<footer>YouTube Keluarga — versi standalone satu file HTML.<br>' +
+    'Pengaturan, favorit, dan riwayat tersimpan di browser ini. Video diputar dengan player resmi YouTube.</footer>';
+}
+function videoCard(v, prof){
+  var fav = isFav(prof.id, v.id);
+  return '<button class="vcard" data-act="watch" data-vid="' + esc(v.id) + '" ' +
+    'data-title="' + esc(v.title) + '" data-channel="' + esc(v.channel) + '" data-duration="' + (v.duration||0) + '">' +
+    '<span class="thumb"><img loading="lazy" src="' + thumb(v.id) + '" alt="">' +
+    (fav ? '<span class="favmark">' + HEART_SVG + '</span>' : '') +
+    (v.duration ? '<span class="dur">' + fmtDur(v.duration) + '</span>' : '') +
+    '</span><h3>' + esc(v.title) + '</h3><p class="chan">' + esc(v.channel) + '</p></button>';
+}
+function gridHtml(videos, prof){
+  return '<div class="grid">' + videos.map(function(v){ return videoCard(v, prof); }).join("") + '</div>';
+}
+
+/* ---------------- render: pilih profil ---------------- */
+function renderPicker(){
+  document.body.classList.remove("kid");
+  var tiles = state.profiles.map(function(p){
+    var desc = p.kind === "kid"
+      ? (p.ageLabel ? "Anak " + p.ageLabel : "Profil anak")
+      : p.interests.map(function(i){ return i.label; }).join(" · ");
+    if(p.kind === "adult" && p.ageLabel) desc = p.ageLabel + " — " + desc;
+    return '<button class="profile-tile" style="--pc:' + esc(p.color) + '" data-act="enter" data-pid="' + esc(p.id) + '">' +
+      '<span class="ava" style="background:' + esc(p.color) + '33">' + esc(p.avatar) + '</span>' +
+      '<b>' + esc(p.name) + '</b><span>' + esc(desc) + '</span></button>';
+  }).join("");
+  $("#app").innerHTML = headerHtml() +
+    '<main class="wrap"><section class="picker">' +
+      '<h1>Siapa yang menonton?</h1>' +
+      '<p>Pilih profil untuk melihat video sesuai minat. Semua profil bebas Shorts dan video pendek.</p>' +
+      '<div class="profiles">' + tiles + '</div>' +
+      '<div class="picker-foot"><button class="btn" data-act="admin">⚙ Panel Admin</button></div>' +
+    '</section></main>' + footerHtml();
+}
+
+/* ---------------- render: beranda profil ---------------- */
+function renderHome(){
+  var p = profile();
+  if(!p){ view = {name:"picker"}; return renderPicker(); }
+  document.body.classList.toggle("kid", p.kind === "kid");
+  var canSearch = p.kind === "adult" || p.allowSearch;
+  var html = headerHtml() + '<main class="wrap">' +
+    '<section class="hero"><span class="ava" style="background:' + esc(p.color) + '33">' + esc(p.avatar) + '</span>' +
+    '<div><h1>Halo, ' + esc(p.name) + '!</h1><p>' +
+      (p.kind === "kid"
+        ? 'Video pilihan aman untuk anak' + (p.ageLabel ? ' ' + esc(p.ageLabel) : '') + '. Tanpa Shorts.'
+        : 'Video pilihan: ' + esc(p.interests.map(function(i){return i.label;}).join(", ")) + '. Tanpa Shorts.') +
+    '</p></div></section>';
+
+  if(canSearch){
+    html += '<form class="searchbar" id="search-form" role="search">' +
+      '<label class="sr" for="q">Cari video</label>' +
+      '<input id="q" type="search" placeholder="Cari video panjang…" autocomplete="off" enterkeyhint="search">' +
+      '<button class="btn primary" type="submit">Cari</button></form>';
+  }
+
+  html += '<nav class="tabs" role="tablist">' +
+    [["beranda","Beranda"],["favorit","Favorit"],["riwayat","Terakhir ditonton"]].map(function(t){
+      return '<button class="tab" role="tab" aria-selected="' + (homeTab===t[0]) + '" data-act="tab" data-tab="' + t[0] + '">' + t[1] + '</button>';
+    }).join("") + '</nav>';
+
+  if(homeTab === "favorit"){
+    var favs = (state.favorites[p.id]||[]).filter(function(v){ return isAllowed(v,p); });
+    html += favs.length ? gridHtml(favs, p)
+      : '<div class="empty">Belum ada favorit.<br>Buka video lalu ketuk tombol <b>♡ Favorit</b> untuk menyimpannya di sini.</div>';
+  } else if(homeTab === "riwayat"){
+    var hist = (state.history[p.id]||[]).filter(function(v){ return isAllowed(v,p); });
+    html += hist.length
+      ? gridHtml(hist, p) + '<div class="row-btns"><button class="btn small danger" data-act="clear-history">Hapus riwayat profil ini</button></div>'
+      : '<div class="empty">Belum ada video yang ditonton dari profil ini.</div>';
+  } else {
+    var labels = ["Semua"].concat(p.interests.map(function(i){ return i.label; }));
+    if(labels.indexOf(homeChip) === -1) homeChip = "Semua";
+    html += '<div class="chips">' + labels.map(function(l){
+      return '<button class="chip" aria-pressed="' + (homeChip===l) + '" data-act="chip" data-chip="' + esc(l) + '">' + esc(l) + '</button>';
+    }).join("") + '</div>';
+
+    var rows = p.interests.filter(function(it){ return homeChip === "Semua" || homeChip === it.label; });
+    var anyVideo = false;
+    rows.forEach(function(it){
+      var vids = catalogVideos(p, it.label);
+      if(!vids.length) return;
+      anyVideo = true;
+      html += '<section><div class="row-head"><span class="dot" style="background:' + esc(p.color) + '"></span>' +
+        '<h2>' + esc(it.label) + '</h2><div class="spacer"></div>' +
+        (canSearch ? '<button class="btn small ghost" data-act="refresh-row" data-label="' + esc(it.label) + '" data-query="' + esc(it.query) + '">↻ Video terbaru</button>' : '') +
+        '</div>' + gridHtml(vids, p) + '</section>';
+    });
+    if(!anyVideo){
+      html += '<div class="empty">Belum ada katalog untuk minat profil ini.' +
+        (canSearch ? '<br>Gunakan pencarian di atas, atau ketuk “Video terbaru” setelah minat diisi admin.' : '<br>Minta admin mengisi minat profil ini.') +
+        '</div>';
+    }
+  }
+  html += '</main>' + footerHtml();
+  $("#app").innerHTML = html;
+  var form = $("#search-form");
+  if(form) form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var q = $("#q").value.trim();
+    if(q) startSearch(q);
+  });
+}
+
+/* ---------------- render: pencarian ---------------- */
+function startSearch(query){
+  var p = profile();
+  view = {name:"search"};
+  searchState = { query: query, local: localSearch(query, p), online: null, error: "", loading: true };
+  renderSearch();
+  searchOnline(query, p).then(function(videos){
+    if(!searchState || searchState.query !== query) return;
+    searchState.online = videos; searchState.loading = false;
+    if(view.name === "search") renderSearch();
+  }).catch(function(){
+    if(!searchState || searchState.query !== query) return;
+    searchState.loading = false;
+    searchState.error = "Pencarian online sedang tidak bisa dijangkau (layanan publiknya tidak merespons). " +
+      "Hasil dari katalog tersimpan di halaman ini tetap ditampilkan di bawah — coba lagi beberapa saat lagi.";
+    if(view.name === "search") renderSearch();
+  });
+}
+function renderSearch(){
+  var p = profile();
+  if(!p || !searchState){ view = {name:"picker"}; return renderPicker(); }
+  document.body.classList.toggle("kid", p.kind === "kid");
+  var html = headerHtml() + '<main class="wrap">' +
+    '<div class="row-btns" style="margin-top:22px"><button class="btn small" data-act="home">← Kembali</button></div>' +
+    '<h1 style="font-size:clamp(22px,3.4vw,32px);margin:18px 0 4px">Hasil untuk “' + esc(searchState.query) + '”</h1>' +
+    '<p style="color:var(--muted);margin:0">Hanya video berdurasi minimal ' + Math.round(p.minDurationSec/60) + ' menit — Shorts dan video pendek disaring keluar.</p>' +
+    '<form class="searchbar" id="search-form" role="search">' +
+      '<label class="sr" for="q">Cari video</label>' +
+      '<input id="q" type="search" value="' + esc(searchState.query) + '" autocomplete="off" enterkeyhint="search">' +
+      '<button class="btn primary" type="submit">Cari</button></form>';
+
+  if(searchState.loading){
+    html += '<p style="margin-top:26px"><span class="spinner"></span>&nbsp; Mencari video…</p>';
+  }
+  if(searchState.error){
+    html += '<div class="notice">' + esc(searchState.error) + '</div>';
+  }
+  if(searchState.online && searchState.online.length){
+    html += '<section><div class="row-head"><h2>Dari YouTube</h2></div>' + gridHtml(searchState.online, p) + '</section>';
+  } else if(!searchState.loading && !searchState.error){
+    html += '<div class="empty">Tidak ada video panjang yang cocok untuk pencarian ini.</div>';
+  }
+  if(searchState.local.length){
+    html += '<section><div class="row-head"><h2>Dari katalog ' + esc(p.name) + '</h2></div>' + gridHtml(searchState.local, p) + '</section>';
+  }
+  html += '</main>' + footerHtml();
+  $("#app").innerHTML = html;
+  $("#search-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var q = $("#q").value.trim();
+    if(q) startSearch(q);
+  });
+}
+
+/* ---------------- render: tonton ---------------- */
+function renderWatch(video){
+  var p = profile();
+  document.body.classList.toggle("kid", p.kind === "kid");
+  var fav = isFav(p.id, video.id);
+  var pool = allCatalogVideos(p).filter(function(v){ return v.id !== video.id; });
+  /* acak stabil-ish: geser berdasarkan id video saat ini */
+  var seed = 0; for(var i=0;i<video.id.length;i++) seed += video.id.charCodeAt(i);
+  pool.sort(function(a,b){ return ((a.id.charCodeAt(0)+seed)%7) - ((b.id.charCodeAt(0)+seed)%7); });
+  var upNext = pool.slice(0, 12);
+
+  $("#app").innerHTML = headerHtml() + '<main class="wrap watch">' +
+    '<div class="row-btns" style="margin-top:20px"><button class="btn small" data-act="home">← Kembali</button></div>' +
+    '<div class="watch-layout"><section>' +
+      '<div class="player-box" id="player-box">' +
+        '<img class="poster" src="https://i.ytimg.com/vi/' + esc(video.id) + '/hqdefault.jpg" alt="">' +
+        '<button class="shade" id="play-btn" aria-label="Putar video: ' + esc(video.title) + '">' +
+          '<span class="bigplay">' + PLAY_SVG + '</span>' +
+        '</button>' +
+        '<div class="tap-label">Ketuk untuk memutar</div>' +
+      '</div>' +
+      '<h1>' + esc(video.title) + '</h1>' +
+      '<p class="chan">' + esc(video.channel) + (video.duration ? ' · ' + fmtDur(video.duration) : '') + '</p>' +
+      '<div class="watch-actions">' +
+        '<button class="btn" data-act="fav" data-vid="' + esc(video.id) + '" data-title="' + esc(video.title) + '" data-channel="' + esc(video.channel) + '" data-duration="' + (video.duration||0) + '">' +
+          (fav ? '♥ Tersimpan di favorit' : '♡ Favorit') + '</button>' +
+        '<a class="btn ghost" href="https://www.youtube.com/watch?v=' + esc(video.id) + '" target="_blank" rel="noopener">Buka di YouTube ↗</a>' +
+      '</div>' +
+    '</section>' +
+    '<aside class="upnext"><h2>Video berikutnya</h2><div class="up-list">' +
+      upNext.map(function(v){
+        return '<button class="up-item" data-act="watch" data-vid="' + esc(v.id) + '" data-title="' + esc(v.title) + '" data-channel="' + esc(v.channel) + '" data-duration="' + (v.duration||0) + '">' +
+          '<span class="thumb"><img loading="lazy" src="' + thumb(v.id) + '" alt="">' +
+          (v.duration ? '<span class="dur">' + fmtDur(v.duration) + '</span>' : '') + '</span>' +
+          '<span><h3>' + esc(v.title) + '</h3><p class="chan">' + esc(v.channel) + '</p></span></button>';
+      }).join("") +
+    '</div></aside></div></main>' + footerHtml();
+
+  $("#play-btn").addEventListener("click", function(){
+    var box = $("#player-box");
+    box.innerHTML =
+      '<iframe src="https://www.youtube.com/embed/' + encodeURIComponent(video.id) + '?autoplay=1&rel=0&playsinline=1" ' +
+      'title="' + esc(video.title) + '" ' +
+      'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
+      'allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  });
+  window.scrollTo(0, 0);
+}
+/* ---------------- PIN ---------------- */
+function askPin(title, subtitle){
+  return new Promise(function(resolve){
+    var entered = "";
+    var root = $("#modal-root");
+    function draw(error){
+      var dots = "";
+      for(var i=0;i<6;i++) dots += '<i class="' + (i < entered.length ? "on" : "") + '"></i>';
+      root.innerHTML = '<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
+        '<h2>' + esc(title) + '</h2><p>' + esc(subtitle) + '</p>' +
+        '<div class="pin-dots">' + dots + '</div>' +
+        '<div class="pin-pad">' +
+          [1,2,3,4,5,6,7,8,9].map(function(n){ return '<button data-pin="' + n + '">' + n + '</button>'; }).join("") +
+          '<button data-pin="cancel" aria-label="Batal" style="font-size:16px">Batal</button>' +
+          '<button data-pin="0">0</button>' +
+          '<button data-pin="back" aria-label="Hapus satu angka">⌫</button>' +
+        '</div>' +
+        '<p class="err">' + esc(error || "") + '</p>' +
+      '</div></div>';
+      root.querySelectorAll("[data-pin]").forEach(function(btn){
+        btn.addEventListener("click", function(){ press(btn.getAttribute("data-pin")); });
+      });
+    }
+    function close(result){ root.innerHTML = ""; document.removeEventListener("keydown", onKey); resolve(result); }
+    function press(key){
+      if(key === "cancel") return close(false);
+      if(key === "back"){ entered = entered.slice(0,-1); return draw(""); }
+      if(entered.length >= 6) return;
+      entered += key;
+      draw("");
+      if(entered.length === 6){
+        verifyPin(entered).then(function(ok){
+          if(ok) close(true);
+          else{
+            entered = "";
+            draw("PIN salah, coba lagi.");
+            var modal = root.querySelector(".modal");
+            if(modal){ modal.classList.remove("shake"); void modal.offsetWidth; modal.classList.add("shake"); }
+          }
+        });
+      }
+    }
+    function onKey(e){
+      if(/^[0-9]$/.test(e.key)) press(e.key);
+      else if(e.key === "Backspace") press("back");
+      else if(e.key === "Escape") press("cancel");
+    }
+    document.addEventListener("keydown", onKey);
+    draw("");
+  });
+}
+function confirmDialog(title, body, confirmLabel){
+  return new Promise(function(resolve){
+    var root = $("#modal-root");
+    root.innerHTML = '<div class="overlay"><div class="modal" role="dialog" aria-modal="true">' +
+      '<h2>' + esc(title) + '</h2><p>' + esc(body) + '</p>' +
+      '<div class="row-btns" style="justify-content:center">' +
+        '<button class="btn" id="cf-no">Batal</button>' +
+        '<button class="btn primary" id="cf-yes">' + esc(confirmLabel || "Ya, lanjutkan") + '</button>' +
+      '</div></div></div>';
+    $("#cf-no").addEventListener("click", function(){ root.innerHTML=""; resolve(false); });
+    $("#cf-yes").addEventListener("click", function(){ root.innerHTML=""; resolve(true); });
+  });
+}
+
+/* ---------------- panel admin ---------------- */
+var adminEditId = null;
+var AVATAR_CHOICES = ["💻","🎵","🦁","🐣","🚀","🎮","📚","🌈","🐰","🦋","⚽","🎨","🍳","✈️","🎬","🧸"];
+
+function renderAdmin(){
+  document.body.classList.remove("kid");
+  if(!adminEditId || !state.profiles.some(function(p){ return p.id === adminEditId; })){
+    adminEditId = state.profiles[0].id;
+  }
+  var p = state.profiles.find(function(x){ return x.id === adminEditId; });
+  var interestsText = p.interests.map(function(i){ return i.label + " | " + i.query; }).join("\n");
+
+  $("#app").innerHTML = headerHtml() + '<main class="wrap"><section class="admin">' +
+    '<div class="row-btns" style="margin:0 0 18px"><button class="btn small" data-act="picker">← Kembali</button></div>' +
+    '<h1>Panel Admin</h1>' +
+    '<p class="sub">Apah Udi sebagai admin utama bisa mengubah semua profil di sini. ' +
+    'Perubahan tersimpan otomatis di browser ini (localStorage) dan langsung berlaku.</p>' +
+
+    '<div class="prof-tabs" role="tablist" aria-label="Pilih profil untuk diubah">' +
+      state.profiles.map(function(x){
+        return '<button class="tab" role="tab" aria-selected="' + (x.id===adminEditId) + '" data-act="admin-edit" data-pid="' + esc(x.id) + '">' +
+          esc(x.avatar) + ' ' + esc(x.name) + '</button>';
+      }).join("") +
+      '<button class="tab" data-act="admin-add">＋ Profil baru</button>' +
+    '</div>' +
+
+    '<form class="panel" id="profile-form">' +
+      '<h2>Profil: ' + esc(p.name) + '</h2>' +
+      '<p class="hint">' + (p.kind === "kid" ? "Profil anak" : "Profil dewasa") +
+        (p.ageLabel ? " · " + esc(p.ageLabel) : "") + '</p>' +
+      '<div class="cols">' +
+        '<div class="field"><label for="f-name">Nama profil</label>' +
+          '<input id="f-name" type="text" value="' + esc(p.name) + '" maxlength="40" required></div>' +
+        '<div class="field"><label for="f-kind">Jenis profil</label>' +
+          '<select id="f-kind">' +
+            '<option value="adult"' + (p.kind==="adult"?" selected":"") + '>Dewasa</option>' +
+            '<option value="kid"' + (p.kind==="kid"?" selected":"") + '>Anak</option>' +
+          '</select><div class="help">Profil anak memakai tile besar dan pencarian bebas bisa dimatikan.</div></div>' +
+      '</div>' +
+      '<div class="cols">' +
+        '<div class="field"><label for="f-age">Keterangan umur / peran</label>' +
+          '<input id="f-age" type="text" value="' + esc(p.ageLabel) + '" maxlength="40" placeholder="mis. 4–5 tahun / Admin utama"></div>' +
+        '<div class="field"><label for="f-color">Warna profil</label>' +
+          '<div class="color-row"><input id="f-color" type="color" value="' + esc(p.color) + '">' +
+          '<span style="color:var(--muted);font-size:13px">' + esc(p.color) + '</span></div></div>' +
+      '</div>' +
+      '<div class="field"><label for="f-avatar">Avatar (emoji)</label>' +
+        '<input id="f-avatar" type="text" value="' + esc(p.avatar) + '" maxlength="4">' +
+        '<div class="ava-choices">' + AVATAR_CHOICES.map(function(a){
+          return '<button type="button" data-act="avatar-pick" data-ava="' + a + '" aria-pressed="' + (p.avatar===a) + '" aria-label="Avatar ' + a + '">' + a + '</button>';
+        }).join("") + '</div></div>' +
+      '<div class="field"><label for="f-interests">Minat / kategori video</label>' +
+        '<textarea id="f-interests" spellcheck="false">' + esc(interestsText) + '</textarea>' +
+        '<div class="help">Satu minat per baris, format: <b>Label | kata kunci pencarian</b>. ' +
+        'Label yang sama dengan katalog awal menampilkan video katalog tersimpan; label baru bisa diisi lewat tombol “Video terbaru”.</div></div>' +
+      '<div class="field"><label for="f-blocked">Kata yang diblokir</label>' +
+        '<input id="f-blocked" type="text" value="' + esc(p.blockedWords.join(", ")) + '" placeholder="pisahkan dengan koma">' +
+        '<div class="help">Video yang judul/channel-nya mengandung kata ini tidak akan ditampilkan.</div></div>' +
+      '<div class="cols">' +
+        '<div class="field"><label for="f-mindur">Durasi minimum (menit)</label>' +
+          '<input id="f-mindur" type="number" min="1" max="60" step="1" value="' + Math.round(p.minDurationSec/60) + '">' +
+          '<div class="help">Video lebih pendek dari ini disaring keluar — inilah penyaring Shorts. Bawaan: dewasa 4 menit, anak 3 menit.</div></div>' +
+        '<div class="field"><label>Pencarian bebas</label>' +
+          '<label class="check"><input id="f-search" type="checkbox"' + (p.allowSearch ? " checked" : "") + '>' +
+          '<span><b>Boleh mencari video sendiri</b><span>Untuk profil anak, matikan agar hanya katalog pilihan yang tampil.</span></span></label></div>' +
+      '</div>' +
+      '<div class="row-btns">' +
+        '<button class="btn primary" type="submit">Simpan profil</button>' +
+        '<span class="saved" id="saved-msg" role="status"></span>' +
+        '<div class="spacer"></div>' +
+        (state.profiles.length > 1 ? '<button class="btn danger" type="button" data-act="admin-delete">Hapus profil ini</button>' : '') +
+      '</div>' +
+    '</form>' +
+
+    '<section class="panel"><h2>Keamanan anak</h2>' +
+      '<p class="hint">Kunci anak mencegah anak berpindah ke profil lain tanpa PIN admin.</p>' +
+      '<label class="check"><input id="opt-childlock" type="checkbox"' + (state.childLock ? " checked" : "") + '>' +
+      '<span><b>Kunci profil anak</b><span>Saat berada di profil anak, tombol “Ganti profil” meminta PIN admin.</span></span></label>' +
+    '</section>' +
+
+    '<section class="panel"><h2>Ganti PIN admin</h2>' +
+      '<p class="hint">PIN awal adalah 123456. PIN disimpan sebagai hash (SHA-256 + salt), bukan teks biasa.</p>' +
+      '<form id="pin-form"><div class="cols">' +
+        '<div class="field"><label for="pin-new">PIN baru (6 angka)</label>' +
+          '<input id="pin-new" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required></div>' +
+        '<div class="field"><label for="pin-confirm">Ulangi PIN baru</label>' +
+          '<input id="pin-confirm" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required></div>' +
+      '</div><div class="row-btns"><button class="btn primary" type="submit">Ganti PIN</button>' +
+      '<span class="saved" id="pin-msg" role="status"></span></div></form>' +
+    '</section>' +
+
+    '<section class="panel"><h2>Cadangan &amp; file standalone</h2>' +
+      '<p class="hint">Halaman ini satu file HTML mandiri: bisa di-hosting di GitHub Pages, server lokal, ' +
+      'atau dibuka langsung dari file. Pengaturan tersimpan di browser masing-masing perangkat — ' +
+      'gunakan cadangan JSON untuk memindahkan pengaturan, favorit, dan riwayat ke perangkat lain.</p>' +
+      '<div class="row-btns" style="margin-top:0">' +
+        '<button class="btn" data-act="download-html">⬇ Unduh file HTML ini</button>' +
+        '<button class="btn" data-act="export-json">⬇ Cadangan pengaturan (JSON)</button>' +
+        '<label class="btn" style="cursor:pointer">⬆ Pulihkan dari JSON' +
+          '<input id="import-file" type="file" accept="application/json,.json" class="sr"></label>' +
+      '</div>' +
+      '<div class="notice" style="margin-top:18px"><b>Soal iklan, jujur saja:</b> aplikasi ini tidak memasang iklan apa pun ' +
+      'dan memakai player resmi YouTube. Kalau YouTube menyisipkan iklan di dalam player, itu hanya hilang bila akun ' +
+      'YouTube di browser tersebut berlangganan Premium — aplikasi ini tidak memakai jalur bypass iklan.</div>' +
+    '</section>' +
+
+    '<section class="panel"><h2>Reset</h2>' +
+      '<p class="hint">Mengembalikan 4 profil awal, PIN 123456, dan menghapus favorit serta riwayat di browser ini.</p>' +
+      '<button class="btn danger" data-act="admin-reset">Reset ke pengaturan awal</button>' +
+    '</section>' +
+  '</section></main>' + footerHtml();
+
+  $("#profile-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    p.name = $("#f-name").value.trim() || p.name;
+    p.kind = $("#f-kind").value === "kid" ? "kid" : "adult";
+    p.ageLabel = $("#f-age").value.trim();
+    p.color = $("#f-color").value;
+    p.avatar = $("#f-avatar").value.trim() || "🙂";
+    p.interests = $("#f-interests").value.split("\n").map(function(line){
+      var parts = line.split("|");
+      var label = (parts[0]||"").trim();
+      if(!label) return null;
+      return { label: label, query: (parts.slice(1).join("|").trim() || label) };
+    }).filter(Boolean);
+    p.blockedWords = $("#f-blocked").value.split(",").map(function(w){ return w.trim(); }).filter(Boolean);
+    var mins = parseInt($("#f-mindur").value, 10);
+    if(mins > 0) p.minDurationSec = mins * 60;
+    p.allowSearch = $("#f-search").checked;
+    saveState();
+    $("#saved-msg").textContent = "✓ Tersimpan";
+    toast("Profil " + p.name + " tersimpan");
+    setTimeout(renderAdmin, 650);
+  });
+  $("#opt-childlock").addEventListener("change", function(e){
+    state.childLock = e.target.checked;
+    saveState();
+    toast(state.childLock ? "Kunci anak aktif" : "Kunci anak dimatikan");
+  });
+  $("#pin-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var a = $("#pin-new").value, b = $("#pin-confirm").value;
+    if(!/^\d{6}$/.test(a)){ $("#pin-msg").textContent = "PIN harus 6 angka."; return; }
+    if(a !== b){ $("#pin-msg").textContent = "PIN tidak sama, coba lagi."; return; }
+    state.pinSalt = randomSalt();
+    hashPin(a, state.pinSalt).then(function(h){
+      state.pinHash = h; saveState();
+      $("#pin-msg").textContent = "✓ PIN diganti";
+      toast("PIN admin berhasil diganti");
+      e.target.reset();
+    });
+  });
+  $("#import-file").addEventListener("change", function(e){
+    var file = e.target.files[0];
+    if(!file) return;
+    file.text().then(function(text){
+      var data = JSON.parse(text);
+      if(!data || !Array.isArray(data.profiles) || !data.profiles.length || !data.pinHash) throw new Error("format");
+      state = data; saveState();
+      adminEditId = state.profiles[0].id;
+      toast("Pengaturan dipulihkan");
+      renderAdmin();
+    }).catch(function(){ toast("File cadangan tidak valid"); });
+  });
+  window.scrollTo(0,0);
+}
+
+function download(filename, content, type){
+  var blob = new Blob([content], {type: type});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+
+/* ---------------- aksi global ---------------- */
+function goPicker(){
+  var p = profile();
+  if(state.childLock && p && p.kind === "kid" && view.name !== "picker" && !adminAuthed){
+    askPin("PIN Admin", "Profil anak terkunci. Masukkan PIN admin untuk ganti profil.").then(function(ok){
+      if(ok){ adminAuthed = true; currentProfileId = null; view = {name:"picker"}; renderPicker(); }
+    });
+    return;
+  }
+  currentProfileId = null;
+  view = {name:"picker"};
+  renderPicker();
+  window.scrollTo(0,0);
+}
+
+document.addEventListener("click", function(e){
+  var el = e.target.closest("[data-act]");
+  if(!el) return;
+  var act = el.getAttribute("data-act");
+
+  if(act === "enter"){
+    currentProfileId = el.getAttribute("data-pid");
+    homeTab = "beranda"; homeChip = "Semua";
+    view = {name:"home"};
+    renderHome();
+    window.scrollTo(0,0);
+  }
+  else if(act === "picker"){ goPicker(); }
+  else if(act === "home"){ view = {name:"home"}; renderHome(); window.scrollTo(0,0); }
+  else if(act === "tab"){ homeTab = el.getAttribute("data-tab"); renderHome(); }
+  else if(act === "chip"){ homeChip = el.getAttribute("data-chip"); renderHome(); }
+  else if(act === "watch"){
+    var video = {
+      id: el.getAttribute("data-vid"),
+      title: el.getAttribute("data-title"),
+      channel: el.getAttribute("data-channel"),
+      duration: parseInt(el.getAttribute("data-duration"), 10) || 0
+    };
+    view = {name:"watch", video: video};
+    recordHistory(video);
+    renderWatch(video);
+  }
+  else if(act === "fav"){
+    toggleFav({
+      id: el.getAttribute("data-vid"),
+      title: el.getAttribute("data-title"),
+      channel: el.getAttribute("data-channel"),
+      duration: parseInt(el.getAttribute("data-duration"), 10) || 0
+    });
+    if(view.name === "watch") renderWatch(view.video);
+  }
+  else if(act === "clear-history"){
+    confirmDialog("Hapus riwayat?", "Riwayat tontonan profil ini akan dihapus dari browser ini.", "Hapus").then(function(ok){
+      if(ok){ state.history[currentProfileId] = []; saveState(); renderHome(); toast("Riwayat dihapus"); }
+    });
+  }
+  else if(act === "refresh-row"){
+    var p = profile();
+    var label = el.getAttribute("data-label"), query = el.getAttribute("data-query");
+    el.disabled = true;
+    el.textContent = "Memuat…";
+    searchOnline(query, p).then(function(videos){
+      state.catalogOverride[p.id] = state.catalogOverride[p.id] || {};
+      state.catalogOverride[p.id][label] = videos;
+      saveState();
+      toast("Video terbaru untuk “" + label + "” dimuat");
+      renderHome();
+    }).catch(function(){
+      el.disabled = false;
+      el.textContent = "↻ Video terbaru";
+      toast("Layanan pencarian tidak merespons — katalog tersimpan tetap ditampilkan");
+    });
+  }
+  else if(act === "admin"){
+    if(adminAuthed){ view = {name:"admin"}; renderAdmin(); return; }
+    askPin("Panel Admin", "Masukkan PIN admin 6 angka. PIN awal: 123456 (ganti di panel admin).").then(function(ok){
+      if(ok){ adminAuthed = true; view = {name:"admin"}; renderAdmin(); }
+    });
+  }
+  else if(act === "admin-edit"){ adminEditId = el.getAttribute("data-pid"); renderAdmin(); }
+  else if(act === "avatar-pick"){
+    $("#f-avatar").value = el.getAttribute("data-ava");
+    document.querySelectorAll("[data-act='avatar-pick']").forEach(function(b){
+      b.setAttribute("aria-pressed", b === el ? "true" : "false");
+    });
+  }
+  else if(act === "admin-add"){
+    var id = "profil-" + Date.now().toString(36);
+    state.profiles.push({
+      id: id, name: "Profil Baru", kind: "adult", ageLabel: "", color: "#f59e0b", avatar: "🙂",
+      interests: [{label:"Umum", query:"video populer bahasa indonesia"}],
+      blockedWords: [], minDurationSec: 240, allowSearch: true
+    });
+    saveState();
+    adminEditId = id;
+    renderAdmin();
+    toast("Profil baru ditambahkan — silakan diubah lalu simpan");
+  }
+  else if(act === "admin-delete"){
+    var target = state.profiles.find(function(x){ return x.id === adminEditId; });
+    confirmDialog("Hapus profil " + target.name + "?",
+      "Profil ini beserta favorit dan riwayatnya akan dihapus dari browser ini.", "Hapus profil").then(function(ok){
+      if(!ok) return;
+      state.profiles = state.profiles.filter(function(x){ return x.id !== target.id; });
+      delete state.favorites[target.id];
+      delete state.history[target.id];
+      if(state.catalogOverride) delete state.catalogOverride[target.id];
+      if(currentProfileId === target.id) currentProfileId = null;
+      adminEditId = state.profiles[0].id;
+      saveState();
+      renderAdmin();
+      toast("Profil " + target.name + " dihapus");
+    });
+  }
+  else if(act === "admin-reset"){
+    confirmDialog("Reset ke pengaturan awal?",
+      "Semua profil kembali ke 4 profil awal, PIN kembali 123456, favorit dan riwayat dihapus.", "Reset sekarang").then(function(ok){
+      if(!ok) return;
+      var salt = randomSalt();
+      hashPin(DEFAULT_PIN, salt).then(function(h){
+        state = freshState(h, salt);
+        saveState();
+        adminEditId = state.profiles[0].id;
+        currentProfileId = null;
+        renderAdmin();
+        toast("Sudah direset ke pengaturan awal");
+      });
+    });
+  }
+  else if(act === "download-html"){
+    download("youtube-keluarga.html",
+      "<!doctype html>\n" + document.documentElement.outerHTML, "text/html");
+    toast("File HTML diunduh — bisa dibuka langsung atau dihosting di GitHub Pages");
+  }
+  else if(act === "export-json"){
+    download("youtube-keluarga-cadangan.json", JSON.stringify(state, null, 2), "application/json");
+    toast("Cadangan pengaturan diunduh");
+  }
+});
+
+/* ---------------- mulai ---------------- */
+(function init(){
+  state = loadState();
+  if(state){
+    if(!state.favorites) state.favorites = {};
+    if(!state.history) state.history = {};
+    if(!state.catalogOverride) state.catalogOverride = {};
+    renderPicker();
+  }else{
+    var salt = randomSalt();
+    hashPin(DEFAULT_PIN, salt).then(function(h){
+      state = freshState(h, salt);
+      saveState();
+      renderPicker();
+    });
+  }
+})();
+</script>
+</body>
+</html>
