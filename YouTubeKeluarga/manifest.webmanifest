@@ -1,0 +1,26 @@
+{
+  "background_color": "#0f0f12",
+  "description": "YouTube keluarga 4 profil tanpa Shorts: Apah Udi, Mamah Nita, Abang Fadhil, Kaysan.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "any",
+      "src": "icon.svg",
+      "type": "image/svg+xml"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "any",
+      "src": "icon.svg",
+      "type": "image/svg+xml"
+    }
+  ],
+  "lang": "id",
+  "name": "YouTube Keluarga",
+  "orientation": "any",
+  "scope": "./",
+  "short_name": "YT Keluarga",
+  "start_url": "./",
+  "theme_color": "#0f0f12"
+}
