@@ -91,6 +91,9 @@ canvas.wave{width:100%;height:110px;background:#120e0b;border:1px solid var(--bo
 .visual-stage{display:flex;justify-content:center;background:#0d0a08;border:1px solid var(--border);border-radius:18px;padding:14px}
 #visualCanvas{max-width:100%;height:auto;border-radius:12px;background:#000;box-shadow:0 12px 40px rgba(0,0,0,.5)}
 input[type=range]{accent-color:var(--accent);width:100%}
+.timing-row{display:grid;grid-template-columns:74px 1fr;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.timing-row input{background:#17120e;border:1px solid var(--border);color:var(--text);border-radius:9px;padding:6px 8px;width:74px}
+.timing-row.active{color:var(--text);font-weight:700}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#1c1510;border:1px solid var(--accent);color:var(--text);padding:12px 18px;border-radius:13px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:min(92vw,560px);text-align:center;font-size:14px}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 footer{color:var(--faint);font-size:12.5px;text-align:center;margin-top:26px;line-height:1.6}
@@ -137,12 +140,64 @@ footer{color:var(--faint);font-size:12.5px;text-align:center;margin-top:26px;lin
     <div class="grid" style="gap:12px">
       <div class="field"><label for="fLanguage">Bahasa lirik</label>
         <select class="input" id="fLanguage" data-bind="language">
-          <option>Bahasa Indonesia</option><option>Bahasa Inggris</option><option>Campuran Indonesia–Inggris</option><option>Bahasa Sunda</option>
+          <option>Bahasa Indonesia</option><option>Bahasa Inggris</option>
+          <option>Campuran Indonesia–Inggris</option><option>Bahasa Sunda</option>
+          <option>Bahasa Korea</option><option>Bahasa Jepang</option><option>Bahasa Thailand</option>
         </select></div>
-      <div class="field"><label for="fGenre">Genre</label>
-        <input class="input" id="fGenre" data-bind="genre" placeholder="Mis. acoustic folk, lo-fi chillhop, pop ballad"></div>
-      <div class="field"><label for="fMood">Suasana / mood</label>
-        <input class="input" id="fMood" data-bind="mood" placeholder="Mis. hangat, galau, hujan malam"></div>
+      <div class="field"><label for="fGenreSelect">Genre</label>
+        <select class="input" id="fGenreSelect">
+          <option value="">— Pilih genre —</option>
+          <option>Pop</option>
+          <option>Pop Ballad</option>
+          <option>Acoustic Folk</option>
+          <option>Indie Pop</option>
+          <option>Lo-fi Chillhop</option>
+          <option>R&B Soul</option>
+          <option>Jazz Lounge</option>
+          <option>Rock</option>
+          <option>Soft Rock</option>
+          <option>Metal</option>
+          <option>EDM / Dance</option>
+          <option>Synthwave</option>
+          <option>Hip Hop</option>
+          <option>Reggae</option>
+          <option>Country</option>
+          <option>Blues</option>
+          <option>Dangdut</option>
+          <option>Dangdut Koplo</option>
+          <option>Campursari</option>
+          <option>Keroncong</option>
+          <option>Lagu Anak</option>
+          <option>Religi / Nasyid</option>
+          <option>K-Pop</option>
+          <option>J-Pop</option>
+          <option>Cinematic / Orkestra</option>
+          <option>Instrumental Piano</option>
+          <option value="__custom">Lainnya (tulis sendiri)…</option>
+        </select>
+        <input class="input" id="fGenre" data-bind="genre" placeholder="Tulis genre sendiri" hidden></div>
+      <div class="field"><label for="fMoodSelect">Suasana / mood</label>
+        <select class="input" id="fMoodSelect">
+          <option value="">— Pilih mood —</option>
+          <option>Hangat</option>
+          <option>Galau</option>
+          <option>Ceria</option>
+          <option>Romantis</option>
+          <option>Nostalgia</option>
+          <option>Semangat</option>
+          <option>Tenang</option>
+          <option>Melankolis</option>
+          <option>Hujan Malam</option>
+          <option>Patah Hati</option>
+          <option>Bersyukur</option>
+          <option>Lucu / Jenaka</option>
+          <option>Misterius</option>
+          <option>Epik / Megah</option>
+          <option>Santai</option>
+          <option>Rindu</option>
+          <option value="__custom">Lainnya (tulis sendiri)…</option>
+        </select>
+        <input class="input" id="fMood" data-bind="mood" placeholder="Tulis mood sendiri" hidden></div>
       <div class="field"><label for="fVocal">Vokal</label>
         <select class="input" id="fVocal" data-bind="vocal">
           <option>Duet pria &amp; wanita</option><option>Wanita solo</option><option>Pria solo</option>
@@ -154,8 +209,12 @@ footer{color:var(--faint);font-size:12.5px;text-align:center;margin-top:26px;lin
   <div class="grid3 mt">
     <div class="field"><label for="fArtistRef">Referensi artis (opsional)</label>
       <input class="input" id="fArtistRef" data-bind="artistRef" placeholder="Mis. gaya folk akustik ala …"></div>
-    <div class="field"><label for="fBpm">Tempo (BPM, opsional)</label>
-      <input class="input" id="fBpm" data-bind="bpm" type="number" min="40" max="220" placeholder="72"></div>
+    <div class="field"><label for="fTempo">Tempo</label>
+      <select class="input" id="fTempo" data-bind="tempo">
+        <option value="Lambat">🐢 Lambat — balada, santai (±60–76 BPM)</option>
+        <option value="Sedang">🚶 Sedang — pop umum (±84–104 BPM)</option>
+        <option value="Cepat">🏃 Cepat — energik (±112–140 BPM)</option>
+      </select></div>
     <div class="field"><label for="fKey">Kunci nada (opsional)</label>
       <input class="input" id="fKey" data-bind="key" placeholder="Mis. G Mayor"></div>
   </div>
@@ -313,7 +372,7 @@ footer{color:var(--faint);font-size:12.5px;text-align:center;margin-top:26px;lin
 <section class="panel" id="panel-4">
   <span class="badge">Tahap 4 · Otomatis</span>
   <h2>🎬 Visualization</h2>
-  <p class="desc">Lirik dari tahap 1 otomatis jadi karaoke yang mengikuti lagu (timing dibagi menurut panjang baris — cukup untuk video lirik; koreksi tap-sync menyusul di versi berikutnya). Pilih template, rasio, dan cover bila ada.</p>
+  <p class="desc">Lirik dari tahap 1 otomatis jadi karaoke yang mengikuti lagu (timing otomatis menurut panjang baris, bisa digeser, di-tap-sync, atau diedit per baris di bawah). Pilih template, rasio, dan cover bila ada.</p>
 
   <div class="grid3 mb">
     <div class="field"><label for="fTemplate">Template visual</label>
@@ -330,6 +389,24 @@ footer{color:var(--faint);font-size:12.5px;text-align:center;margin-top:26px;lin
       </select></div>
     <div class="field"><label for="coverFile">Cover art (opsional)</label>
       <input class="input" id="coverFile" type="file" accept="image/*"></div>
+    <div class="field"><label for="fLyricEffect">Efek lirik</label>
+      <select class="input" id="fLyricEffect" data-bind="lyricEffect">
+        <option value="karaoke">🎤 Karaoke — baris aktif terang, tetangga redup</option>
+        <option value="fade">🌫️ Fade — baris muncul &amp; hilang lembut</option>
+        <option value="typewriter">⌨️ Typewriter — huruf muncul satu-satu</option>
+        <option value="pop">💥 Pop — baris membesar saat masuk</option>
+        <option value="glow">✨ Glow — cahaya neon mengikuti tema</option>
+        <option value="minimal">🤍 Minimal — hanya baris aktif, bersih</option>
+      </select></div>
+    <div class="field"><label for="fLyricOffset">Geser sync lirik: <span id="offsetLabel">0,0 dtk</span></label>
+      <input type="range" id="fLyricOffset" data-bind="lyricOffset" min="-5" max="5" step="0.1" value="0">
+      <span class="hint">Positif = lirik muncul lebih lambat. Negatif = lebih cepat.</span></div>
+    <div class="field"><label>Tap-sync manual</label>
+      <div class="row">
+        <button class="btn small" id="btnTapStart">👆 Mulai tap-sync</button>
+        <button class="btn small primary" id="btnTap" hidden>TAP baris ini</button>
+      </div>
+      <span class="hint" id="tapStatus">Putar lagu, ketuk TAP (atau tombol Space) tepat saat tiap baris mulai dinyanyikan.</span></div>
   </div>
 
   <div class="visual-stage"><canvas id="visualCanvas" width="1280" height="720"></canvas></div>
@@ -341,6 +418,21 @@ footer{color:var(--faint);font-size:12.5px;text-align:center;margin-top:26px;lin
     <span class="hint" id="visualSourceHint"></span>
   </div>
   <input type="range" id="visualSeek" min="0" max="1000" value="0" aria-label="Posisi pratinjau">
+
+  <div class="grid mt">
+    <div class="field"><label for="fLyricsVisual">✏️ Edit lirik (langsung mengubah karaoke)</label>
+      <textarea class="input" id="fLyricsVisual" data-bind="lyrics" rows="10" placeholder="[Verse 1]&#10;…"></textarea>
+      <span class="hint">Penanda [Verse]/[Chorus] tidak ditampilkan di video. Baris kosong diabaikan.</span></div>
+    <div class="card">
+      <div class="spread"><h3 style="margin:0">⏱️ Timing per baris</h3>
+        <span class="row">
+          <button class="btn small" id="btnAutoTiming">Isi otomatis</button>
+          <button class="btn small ghost" id="btnClearTiming">Reset manual</button>
+        </span></div>
+      <p class="hint" id="timingMode">Mode: otomatis (dibagi menurut panjang baris).</p>
+      <div id="timingList" style="max-height:300px;overflow:auto;display:grid;gap:6px;margin-top:8px"></div>
+    </div>
+  </div>
 
   <div class="nav-row">
     <button class="btn" data-goto="3">← Mastering</button>
@@ -412,8 +504,9 @@ async function copyText(text,label){
 }
 
 /* ---------- State proyek ---------- */
-const DEFAULTS={theme:"",language:"Bahasa Indonesia",genre:"",mood:"",vocal:"Duet pria & wanita",artistRef:"",bpm:"",key:"",
+const DEFAULTS={theme:"",language:"Bahasa Indonesia",genre:"",mood:"",vocal:"Duet pria & wanita",artistRef:"",bpm:"",tempo:"Sedang",key:"",
   title:"",lyrics:"",style:"",artist:"Kreasi Apps",target:"-14",intensity:"standar",template:"aurora",ratio:"16:9",
+  lyricOffset:"0",lyricEffect:"karaoke",lineTimes:null,
   upTitle:"",upDesc:"",upTags:"",audioName:"",step:1};
 let P={...DEFAULTS};
 try{Object.assign(P,JSON.parse(localStorage.getItem("AK_PROJECT_V1")||"{}"))}catch(e){}
@@ -431,11 +524,41 @@ function bindInputs(){
   $$("[data-bind]").forEach(el=>{
     const k=el.dataset.bind;
     if(P[k]!==undefined) el.value=P[k];
-    el.addEventListener("input",()=>{P[k]=el.value;saveProject()});
-    el.addEventListener("change",()=>{P[k]=el.value;saveProject();if(k==="template"||k==="ratio")applyRatio()});
+    el.addEventListener("input",()=>{P[k]=el.value;
+      $$("[data-bind]").forEach(o=>{if(o!==el&&o.dataset.bind===k)o.value=el.value});
+      if(k==="lyrics")renderTimingEditor();
+      if(k==="lyricOffset"||k==="lyricEffect")drawFrame(previewTime,null);
+      saveProject()});
+    el.addEventListener("change",()=>{P[k]=el.value;saveProject();
+      if(k==="template"||k==="ratio")applyRatio();
+      if(k==="lyricEffect"||k==="lyricOffset")drawFrame(previewTime,null)});
   });
 }
-function syncInputs(){$$("[data-bind]").forEach(el=>{const k=el.dataset.bind;if(P[k]!==undefined)el.value=P[k]});refreshDerived()}
+function syncInputs(){$$("[data-bind]").forEach(el=>{const k=el.dataset.bind;if(P[k]!==undefined)el.value=P[k]});syncChoiceSelects();refreshDerived()}
+/* Select genre/mood: nilai proyek bisa dari daftar atau tulisan sendiri. */
+function syncChoiceSelects(){
+  [["#fGenreSelect","#fGenre","genre"],["#fMoodSelect","#fMood","mood"]].forEach(([selId,inpId,key])=>{
+    const sel=$(selId),inp=$(inpId);if(!sel||!inp)return;
+    const val=P[key]||"";
+    const known=[...sel.options].some(o=>o.value===val&&val!=="");
+    sel.value=known?val:(val?"__custom":"");
+    inp.hidden=sel.value!=="__custom";
+    if(inp.value!==val)inp.value=val;
+  });
+}
+function initChoiceSelects(){
+  [["#fGenreSelect","#fGenre","genre"],["#fMoodSelect","#fMood","mood"]].forEach(([selId,inpId,key])=>{
+    const sel=$(selId),inp=$(inpId);if(!sel||!inp)return;
+    sel.addEventListener("change",()=>{
+      if(sel.value==="__custom"){inp.hidden=false;inp.focus();P[key]=inp.value}
+      else{inp.hidden=true;P[key]=sel.value;inp.value=sel.value}
+      saveProject();
+    });
+  });
+  syncChoiceSelects();
+}
+const TEMPO_BPM={Lambat:"sekitar 60-76 BPM",Sedang:"sekitar 84-104 BPM",Cepat:"sekitar 112-140 BPM"};
+function tempoFromBpm(bpm){const n=Number(bpm);if(!n)return P.tempo||"Sedang";return n<=80?"Lambat":(n<=108?"Sedang":"Cepat")}
 
 /* ---------- IndexedDB untuk blob audio/cover ---------- */
 function idb(){return new Promise((res,rej)=>{
@@ -473,7 +596,7 @@ function setStep(n){
   P.step=n; saveProject();
   STEPS.forEach(s=>$("#panel-"+s.n).classList.toggle("active",s.n===n));
   renderStepper();
-  if(n===4){applyRatio();drawFrame(previewTime,null)}
+  if(n===4){applyRatio();renderTimingEditor();drawFrame(previewTime,null)}
   window.scrollTo({top:0,behavior:"smooth"});
 }
 $$("[data-goto]").forEach(b=>b.onclick=()=>setStep(+b.dataset.goto));
@@ -497,6 +620,9 @@ function refreshDerived(){
                      :"Audio siap: <b>"+escapeHtml(P.audioName||"lagu")+"</b> · "+fmtTime(originalBuffer.duration)+". Tekan Mastering sekarang.")
     : "Impor audio dulu di tahap 2.";
   $("#visualSourceHint").textContent=masteredBuffer?"Sumber: audio mastered ✓":(originalBuffer?"Sumber: audio asli (belum dimastering)":"Belum ada audio");
+  const off=parseFloat(P.lyricOffset)||0;
+  const offEl=$("#offsetLabel");
+  if(offEl)offEl.textContent=(off>0?"+":"")+off.toFixed(1).replace(".",",")+" dtk";
   const dur=(masteredBuffer||originalBuffer)?.duration||0;
   $("#visualTime").textContent=fmtTime(previewTime)+" / "+fmtTime(dur);
   renderStepper();
@@ -543,12 +669,12 @@ async function generateLyrics(){
   const system="You are a professional songwriter and Suno/Treblo prompt engineer. Reply ONLY with valid JSON, no markdown fences.";
   const prompt=`Buatkan lagu orisinal lengkap.
 Tema/cerita: ${P.theme}
-Bahasa lirik: ${P.language}
+Bahasa lirik: ${P.language}${{"Bahasa Korea":" (tulis lirik dalam aksara Hangul)","Bahasa Jepang":" (tulis lirik dalam kanji/kana Jepang)","Bahasa Thailand":" (tulis lirik dalam aksara Thai)"}[P.language]||""}
 Genre: ${P.genre||"bebas yang cocok dengan tema"}
 Mood: ${P.mood||"sesuai tema"}
 Vokal: ${P.vocal}
 Referensi artis/gaya: ${P.artistRef||"-"} (tiru semangat gayanya, jangan menyebut nama artis di style)
-Tempo: ${P.bpm?P.bpm+" BPM":"tentukan yang cocok"}
+Tempo: ${P.tempo||"Sedang"} (${TEMPO_BPM[P.tempo]||TEMPO_BPM.Sedang})
 Kunci nada: ${P.key||"tentukan yang cocok"}
 
 Aturan lirik:
@@ -583,7 +709,7 @@ Format JSON persis:
       catch(e){out={title:P.title||"Tanpa Judul",lyrics:text,style:P.style}}
       P.title=out.title||P.title; P.lyrics=out.lyrics||P.lyrics;
       P.style=(out.style||P.style||"").slice(0,500);
-      if(out.bpm)P.bpm=String(out.bpm); if(out.key)P.key=out.key;
+      if(out.bpm){P.bpm=String(out.bpm);P.tempo=tempoFromBpm(out.bpm)} if(out.key)P.key=out.key;
       if(out.description&&!P.upDesc)P.upDesc=out.description;
       if(out.tags&&!P.upTags)P.upTags=out.tags;
       if(!P.upTitle)P.upTitle=P.title+(P.artist?" — "+P.artist:"");
@@ -600,8 +726,8 @@ Format JSON persis:
 $("#btnGenerate").onclick=generateLyrics;
 
 $("#btnDemoLyrics").onclick=()=>{
-  P.title="Kursi di Beranda"; P.genre=P.genre||"acoustic folk"; P.mood=P.mood||"hangat, rindu";
-  P.bpm=P.bpm||"72"; P.key=P.key||"G Mayor";
+  P.title="Kursi di Beranda"; P.genre=P.genre||"Acoustic Folk"; P.mood=P.mood||"Hangat";
+  P.bpm=P.bpm||"72"; P.tempo="Lambat"; P.key=P.key||"G Mayor";
   P.lyrics=`[Intro]
 [soft fingerpicked guitar]
 
@@ -1026,18 +1152,33 @@ function lyricLines(){
   return (P.lyrics||"").split(/\n/).map(s=>s.trim())
     .filter(s=>s&&!/^\[.*\]$/.test(s));
 }
-function lineAt(time,duration){
-  const lines=lyricLines();if(!lines.length||!duration)return{lines,idx:-1};
+function autoLineTimes(lines,duration){
+  if(!lines.length||!duration)return[];
   const weights=lines.map(l=>Math.max(8,l.length));
   const total=weights.reduce((a,b)=>a+b,0);
-  const start=duration*0.04,end=duration*0.97;
+  const start=duration*0.04,end=duration*0.97,times=[];
   let acc=start;
-  for(let i=0;i<lines.length;i++){
-    const seg=(end-start)*weights[i]/total;
-    if(time<acc+seg)return{lines,idx:i};
-    acc+=seg;
-  }
-  return{lines,idx:lines.length-1};
+  for(let i=0;i<lines.length;i++){times.push(acc);acc+=(end-start)*weights[i]/total}
+  return times;
+}
+function effectiveLineTimes(lines,duration){
+  if(Array.isArray(P.lineTimes)&&P.lineTimes.length===lines.length&&
+     P.lineTimes.every(t=>Number.isFinite(t)))return P.lineTimes;
+  return autoLineTimes(lines,duration);
+}
+function lineAt(time,duration){
+  const lines=lyricLines();
+  if(!lines.length||!duration)return{lines,idx:-1,progress:0};
+  const offset=parseFloat(P.lyricOffset)||0;
+  const t=time-offset; // offset positif = lirik muncul lebih lambat
+  const times=effectiveLineTimes(lines,duration);
+  let idx=-1;
+  for(let i=0;i<lines.length;i++){if(t>=times[i])idx=i;else break}
+  if(idx<0)return{lines,idx:-1,progress:0,nextIdx:0};
+  const segStart=times[idx];
+  const segEnd=idx+1<lines.length?times[idx+1]:duration*0.99;
+  const progress=clamp((t-segStart)/Math.max(0.1,segEnd-segStart),0,1);
+  return{lines,idx,progress};
 }
 function wrapText(ctx,text,maxW){
   const words=text.split(/\s+/),out=[];let line="";
@@ -1083,8 +1224,8 @@ function drawFrame(time,freq){
   ctx.fillStyle="rgba(0,0,0,.28)";ctx.fillRect(0,0,W,H);
 
   const title=P.title||"Judul Lagu",artist=P.artist||"Kreasi Apps";
-  const {lines,idx}=lineAt(time,dur);
-  const cur=idx>=0?lines[idx]:"",prev=idx>0?lines[idx-1]:"",next=idx>=0&&idx<lines.length-1?lines[idx+1]:"";
+  const {lines,idx,progress:lineProgress}=lineAt(time,dur);
+  const cur=idx>=0?lines[idx]:"",prev=idx>0?lines[idx-1]:"",next=idx+1<lines.length?lines[idx+1]:"";
 
   // spectrum
   const bars=56,barAreaH=H*0.17,baseY=H-barAreaH-34;
@@ -1159,17 +1300,41 @@ function drawFrame(time,freq){
     }
   }
 
-  // karaoke
+  // lirik dengan efek pilihan
   const ky=P.template==="minimal"?H*0.72:(portrait?H*0.74:H*0.70);
+  const effect=P.lyricEffect||"karaoke";
+  const baseSize=portrait?36:40;
   ctx.shadowColor="rgba(0,0,0,.7)";ctx.shadowBlur=14;
-  if(prev){ctx.fillStyle="rgba(255,255,255,.45)";ctx.font=`600 ${portrait?25:27}px Inter,system-ui,sans-serif`;
-    ctx.fillText(prev,W/2,ky-(portrait?64:58))}
+  const drawNeighbors=()=>{
+    if(prev){ctx.fillStyle="rgba(255,255,255,.45)";ctx.font=`600 ${portrait?25:27}px Inter,system-ui,sans-serif`;
+      ctx.fillText(prev,W/2,ky-(portrait?64:58))}
+    if(next){ctx.fillStyle="rgba(255,255,255,.55)";ctx.font=`600 ${portrait?25:27}px Inter,system-ui,sans-serif`;
+      ctx.fillText(next,W/2,ky+(portrait?86:92))}
+  };
   if(cur){
-    ctx.fillStyle="#fff";ctx.font=`800 ${portrait?36:40}px Inter,system-ui,sans-serif`;
-    wrapText(ctx,cur,W*0.9).slice(0,2).forEach((l,i)=>ctx.fillText(l,W/2,ky+i*(portrait?42:46)));
+    if(effect==="karaoke"||effect==="pop"||effect==="glow")drawNeighbors();
+    let text=cur,size=baseSize,alpha=1;
+    if(effect==="fade"){
+      alpha=clamp(Math.min(lineProgress/0.18,(1-lineProgress)/0.18),0,1);
+    }else if(effect==="typewriter"){
+      const n=Math.max(1,Math.floor(cur.length*clamp(lineProgress*1.15,0,1)));
+      text=cur.slice(0,n)+(n<cur.length?"▌":"");
+    }else if(effect==="pop"){
+      size=baseSize*(1+0.22*Math.exp(-lineProgress*5)*Math.abs(Math.sin(lineProgress*Math.PI*2.2)));
+    }else if(effect==="glow"){
+      ctx.shadowColor=`hsl(${hue},95%,62%)`;ctx.shadowBlur=34;
+      size=baseSize*1.06;
+    }else if(effect==="minimal"){
+      size=portrait?30:33;alpha=0.96;
+    }
+    ctx.save();ctx.globalAlpha=alpha;
+    ctx.fillStyle="#fff";ctx.font=`800 ${Math.round(size)}px Inter,system-ui,sans-serif`;
+    wrapText(ctx,text,W*0.9).slice(0,2).forEach((l,i)=>ctx.fillText(l,W/2,ky+i*(portrait?42:46)));
+    ctx.restore();
+  }else if(next&&(effect==="karaoke"||effect==="pop"||effect==="glow")){
+    ctx.fillStyle="rgba(255,255,255,.55)";ctx.font=`600 ${portrait?25:27}px Inter,system-ui,sans-serif`;
+    ctx.fillText(next,W/2,ky);
   }
-  if(next){ctx.fillStyle="rgba(255,255,255,.55)";ctx.font=`600 ${portrait?25:27}px Inter,system-ui,sans-serif`;
-    ctx.fillText(next,W/2,ky+(portrait?86:92))}
   ctx.shadowBlur=0;
 
   // progress + watermark
@@ -1202,6 +1367,98 @@ $("#visualSeek").addEventListener("input",e=>{
   previewTime=e.target.value/1000*buf.duration;
   drawFrame(previewTime,null);
   $("#visualTime").textContent=fmtTime(previewTime)+" / "+fmtTime(buf.duration);
+});
+
+
+/* ---------- Adjusting & sync lirik: timing per baris + tap-sync ---------- */
+function renderTimingEditor(){
+  const list=$("#timingList");if(!list)return;
+  const lines=lyricLines();
+  const dur=(masteredBuffer||originalBuffer)?.duration||0;
+  const manual=Array.isArray(P.lineTimes)&&P.lineTimes.length===lines.length;
+  $("#timingMode").textContent=!lines.length
+    ?"Belum ada lirik. Tulis/edit lirik di sebelah kiri."
+    :(manual?"Mode: manual (tap-sync / edit angka). Geser sync tetap berlaku di atasnya."
+            :"Mode: otomatis (dibagi menurut panjang baris). Edit angka atau tap-sync untuk manual.");
+  if(!lines.length){list.innerHTML="";return}
+  const times=effectiveLineTimes(lines,dur||lines.length*4);
+  const {idx}=lineAt(previewTime,dur);
+  list.innerHTML=lines.map((line,i)=>
+    '<div class="timing-row'+(i===idx?" active":"")+'">'+
+    '<input type="number" min="0" step="0.1" value="'+(times[i]||0).toFixed(1)+'" data-line-time="'+i+'" aria-label="Detik mulai baris '+(i+1)+'">'+
+    "<span>"+escapeHtml(line)+"</span></div>").join("");
+  list.querySelectorAll("[data-line-time]").forEach(inp=>{
+    inp.addEventListener("change",()=>{
+      const linesNow=lyricLines();
+      const durNow=(masteredBuffer||originalBuffer)?.duration||linesNow.length*4;
+      if(!Array.isArray(P.lineTimes)||P.lineTimes.length!==linesNow.length)
+        P.lineTimes=effectiveLineTimes(linesNow,durNow).slice();
+      P.lineTimes[+inp.dataset.lineTime]=Math.max(0,parseFloat(inp.value)||0);
+      saveProject();renderTimingEditor();drawFrame(previewTime,null);
+      toast("⏱️ Timing baris "+(+inp.dataset.lineTime+1)+" diatur ke "+inp.value+" detik.");
+    });
+  });
+}
+$("#btnAutoTiming").onclick=()=>{
+  const lines=lyricLines(),dur=(masteredBuffer||originalBuffer)?.duration||0;
+  if(!lines.length){toast("Belum ada lirik.");return}
+  if(!dur){toast("Impor audio dulu agar timing otomatis sesuai durasi lagu.");return}
+  P.lineTimes=autoLineTimes(lines,dur).map(t=>Math.round(t*10)/10);
+  saveProject();renderTimingEditor();drawFrame(previewTime,null);
+  toast("⏱️ Timing otomatis terisi untuk "+lines.length+" baris. Tinggal geser-geser angkanya.");
+};
+$("#btnClearTiming").onclick=()=>{
+  P.lineTimes=null;saveProject();renderTimingEditor();drawFrame(previewTime,null);
+  toast("Timing manual dihapus, kembali otomatis.");
+};
+let tapIndex=-1;
+function tapStatus(msg){$("#tapStatus").textContent=msg}
+$("#btnTapStart").onclick=()=>{
+  const buf=masteredBuffer||originalBuffer;
+  const lines=lyricLines();
+  if(!buf){toast("Belum ada audio. Impor lagu atau buat audio demo di tahap 2.");return}
+  if(!lines.length){toast("Belum ada lirik untuk di-sync.");return}
+  P.lineTimes=new Array(lines.length).fill(0);
+  tapIndex=0;previewTime=0;
+  $("#btnTap").hidden=false;$("#btnTapStart").textContent="↺ Ulangi tap-sync";
+  tapStatus("Baris 1/"+lines.length+": ketuk TAP saat baris ini mulai dinyanyikan — “"+lines[0]+"”");
+  saveProject();renderTimingEditor();
+  playBuffer(buf,{offset:0,kind:"visual",
+    onTick:(t,freq)=>{previewTime=t;drawFrame(t,freq);
+      $("#visualSeek").value=Math.round(t/buf.duration*1000);
+      $("#visualTime").textContent=fmtTime(t)+" / "+fmtTime(buf.duration)},
+    onEnded:()=>{if(tapIndex>=0)finishTapSync("Lagu selesai.")}});
+};
+function doTap(){
+  const lines=lyricLines();
+  if(tapIndex<0||tapIndex>=lines.length)return;
+  P.lineTimes[tapIndex]=Math.round(previewTime*10)/10;
+  tapIndex++;
+  saveProject();renderTimingEditor();
+  if(tapIndex>=lines.length){finishTapSync("Semua baris ter-sync. 🎉");return}
+  tapStatus("Baris "+(tapIndex+1)+"/"+lines.length+": ketuk TAP saat baris ini mulai — “"+lines[tapIndex]+"”");
+}
+function finishTapSync(note){
+  // Baris yang belum ter-tap diisi meneruskan jarak baris terakhir.
+  const lines=lyricLines();
+  if(Array.isArray(P.lineTimes)){
+    let last=0;
+    for(let i=0;i<lines.length;i++){
+      if(P.lineTimes[i]>0||i===0)last=P.lineTimes[i];
+      else{P.lineTimes[i]=Math.round((last+3)*10)/10;last=P.lineTimes[i]}
+    }
+  }
+  tapIndex=-1;$("#btnTap").hidden=true;
+  tapStatus(note+" Timing tersimpan; angka per baris bisa diedit di daftar timing.");
+  saveProject();renderTimingEditor();drawFrame(previewTime,null);
+  toast("👆 Tap-sync selesai dan tersimpan.");
+}
+$("#btnTap").onclick=doTap;
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space"&&tapIndex>=0&&P.step===4&&
+     !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||"")){
+    e.preventDefault();doTap();
+  }
 });
 
 /* ---------- Metadata upload ---------- */
@@ -1389,7 +1646,8 @@ $("#btnNewProject").onclick=async()=>{
 
 /* ---------- Inisialisasi & pemulihan ---------- */
 (async function init(){
-  bindInputs();initAiSettings();syncInputs();
+  if(!P.tempo&&P.bpm)P.tempo=tempoFromBpm(P.bpm);
+  bindInputs();initChoiceSelects();initAiSettings();syncInputs();
   STEPS.forEach(s=>$("#panel-"+s.n).classList.toggle("active",s.n===(P.step||1)));
   renderStepper();applyRatio();
   try{
@@ -1413,7 +1671,7 @@ $("#btnNewProject").onclick=async()=>{
       }
     }
   }catch(e){console.warn("Pemulihan proyek gagal",e)}
-  applyRatio();refreshDerived();
+  applyRatio();renderTimingEditor();refreshDerived();
 })();
 </script>
 </body>
