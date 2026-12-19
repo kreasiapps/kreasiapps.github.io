@@ -130,7 +130,7 @@
             .btn-engine { padding-inline: 8px; }
         }
 
-        .header-actions { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: auto; }
+        .header-actions { display: flex; align-items: center; gap: 8px; min-width: 0; }
         .btn-icon {
             width: 42px; height: 42px; min-width: 42px; min-height: 42px;
             display: inline-flex; align-items: center; justify-content: center;
@@ -150,8 +150,6 @@
         }
         .btn-chip:hover { border-color: var(--muted); }
         .header-nav-btn { display: none; }
-        /* Header modul kosong di mobile (merek & tombol tema/panduan sudah di aplikasi utama) */
-        @media (max-width: 719px) { .site-header { display: none; } }
         @media (min-width: 720px) { .header-nav-btn { display: inline-flex; } }
         .btn-engine { min-width: 0; }
         /* Tombol engine hanya menampilkan indicator + gear; label tetap ada di DOM (diperbarui JS) tapi disembunyikan */
@@ -280,18 +278,6 @@
         }
         .chip:has(:focus-visible) .chip-label { outline: 3px solid var(--accent-soft); outline-offset: 2px; box-shadow: 0 0 0 2px var(--accent); }
 
-        /* Dropdown efek audio */
-        .effects-dropdown { position: relative; }
-        .effects-toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; cursor: pointer; }
-        .effects-toggle span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .effects-chevron { transition: transform .15s ease; color: var(--muted); flex-shrink: 0; }
-        .effects-toggle[aria-expanded="true"] .effects-chevron { transform: rotate(180deg); }
-        .effects-panel {
-            position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 30;
-            max-height: 260px; overflow-y: auto;
-            background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-            box-shadow: 0 12px 32px rgb(0 0 0 / 0.18); padding: 12px;
-        }
         .btn-primary {
             width: 100%; min-height: 52px;
             display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -583,6 +569,46 @@
             .fab-generate { bottom: 24px; }
         }
 
+        /* ---------- Donation popup ---------- */
+        .modal-card-donation { max-width: 480px; }
+        .donation-intro { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+        .donation-icon {
+            width: 56px; height: 56px; margin: 0 auto 12px;
+            border-radius: 18px;
+            background: var(--accent-soft); color: var(--accent-strong);
+            border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .donation-stack { display: flex; flex-direction: column; gap: 12px; }
+        .payment-row {
+            display: flex; align-items: center; gap: 10px;
+            background: var(--surface-2); border: 1px solid var(--border);
+            border-radius: 14px; padding: 10px 12px;
+        }
+        .payment-info { flex: 1 1 auto; min-width: 0; }
+        .payment-label {
+            display: block; font-size: 11px; font-weight: 700;
+            letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+        }
+        .payment-number {
+            display: block; font-size: 17px; font-weight: 700; color: var(--text);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            overflow-wrap: anywhere;
+        }
+        .payment-row .btn-secondary { min-height: 44px; flex-shrink: 0; }
+        .qris-box {
+            margin-top: 16px; text-align: center;
+            background: var(--surface-2); border: 1px solid var(--border);
+            border-radius: 14px; padding: 16px;
+        }
+        .qris-box img {
+            width: 200px; max-width: 100%; height: auto;
+            display: block; margin: 0 auto 10px;
+            background: #fff; border-radius: 10px; padding: 8px;
+        }
+        .qris-caption { font-size: 13px; font-weight: 600; color: var(--text); }
+        .qris-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .qris-link { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--accent-strong); overflow-wrap: anywhere; }
 
         /* Utility dipakai JS lama (class hidden/flex) — .hidden harus setelah .flex */
         .flex { display: flex !important; }
@@ -597,6 +623,14 @@
             }
         }
     </style>
+<style>/* Kreasi Studio v2 adapter: narasi: brand/pengaturan/donasi/panduan/tema di shell */
+
+.site-header .brand, #theme-toggle, #donation-fab,
+.header-actions [onclick="toggleTutorial()"], .header-actions [onclick="toggleSettings()"],
+.bottom-nav [onclick="toggleTutorial()"],
+#settings-modal, #donation-modal, #tutorial-modal, .site-footer { display: none !important; }
+
+</style>
 </head>
 <body>
 
@@ -613,15 +647,108 @@
     <!-- Header -->
     <header class="site-header">
         <div class="container header-inner">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <div class="brand-title-row">
+                        <h1 class="brand-title">NarasiKreasi</h1>
+                    </div>
+                    <p class="brand-sub">Generator Prompt Narasi &amp; Aransemen Musik Latar</p>
+                </div>
+            </div>
+
             <div class="header-actions">
+                <!-- Theme Toggle -->
+                <button id="theme-toggle" type="button" onclick="toggleTheme()" class="btn-icon" aria-label="Ganti mode terang/gelap" title="Ganti tema">
+                    <svg class="icon-moon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                    <svg class="icon-sun" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                </button>
+                <!-- Tutorial Button (desktop; di mobile lewat bottom navbar) -->
+                <button type="button" onclick="toggleTutorial()" class="btn-chip header-nav-btn" aria-label="Buka panduan API key dan instalasi Ollama">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    <span>Panduan</span>
+                </button>
                 <!-- History Button (desktop; di mobile lewat bottom navbar) -->
                 <button type="button" onclick="toggleHistory()" class="btn-chip header-nav-btn" aria-label="Buka riwayat narasi">
                     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     <span>Riwayat</span>
                 </button>
+                <!-- Donation Button (di samping tombol pengaturan mesin AI) -->
+                <button type="button" id="donation-fab" class="btn-icon" style="color: var(--accent-strong)" onclick="toggleDonation()" aria-label="Buka info donasi" title="Donasi / Dukung NarasiKreasi">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                </button>
+                <!-- Active Engine Badge -->
+                <button type="button" onclick="toggleSettings()" class="btn-chip btn-engine" aria-label="Buka pengaturan mesin AI" title="Pengaturan Mesin AI">
+                    <span id="engine-indicator" class="engine-dot"></span>
+                    <span id="engine-label" class="engine-label">Gemini AI</span>
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                </button>
             </div>
         </div>
     </header>
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal" hidden>
+        <div class="modal-card modal-card-settings" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+            <div class="modal-head">
+                <h2 id="settings-title" class="modal-title">Pengaturan Mesin AI</h2>
+                <button type="button" onclick="toggleSettings()" class="btn-icon" aria-label="Tutup pengaturan">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Provider Tabs -->
+            <div class="segment-tabs" role="tablist" aria-label="Pilih provider AI">
+                <button type="button" id="tab-gemini" onclick="selectProvider('gemini')" class="pill-tab is-active" role="tab" aria-selected="true">Google Gemini</button>
+                <button type="button" id="tab-ollama" onclick="selectProvider('ollama')" class="pill-tab" role="tab" aria-selected="false">Ollama (Lokal)</button>
+            </div>
+
+            <!-- Gemini Config -->
+            <div id="config-gemini" class="form-stack">
+                <div class="field">
+                    <label for="gemini-apikey" class="field-label">Gemini API Key</label>
+                    <div class="inline-field-group">
+                        <input type="password" id="gemini-apikey" placeholder="AIzaSy..." class="input" autocomplete="off">
+                        <button type="button" onclick="detectGeminiModels()" class="btn-secondary">Deteksi Model</button>
+                    </div>
+                    <p class="field-hint">API Key disimpan aman di browser Anda (localStorage).</p>
+                </div>
+                <div class="field">
+                    <label for="gemini-model" class="field-label">Pilih Model Gemini</label>
+                    <select id="gemini-model" class="input">
+                        <option value="gemini-3-flash-preview">gemini-3-flash-preview (Default)</option>
+                        <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                        <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Ollama Config -->
+            <div id="config-ollama" class="form-stack hidden">
+                <div class="field">
+                    <label for="ollama-url" class="field-label">Ollama Endpoint URL</label>
+                    <div class="inline-field-group">
+                        <input type="text" id="ollama-url" value="http://localhost:11434" class="input" autocomplete="off">
+                        <button type="button" onclick="testOllama()" class="btn-secondary">Deteksi Model</button>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="ollama-model" class="field-label">Pilih / Ketik Model Ollama</label>
+                    <select id="ollama-model-select" onchange="syncOllamaModelSelect()" class="input hidden" style="margin-bottom:8px"></select>
+                    <input type="text" id="ollama-model" value="llama3" placeholder="llama3, mistral, gemma2" class="input" autocomplete="off">
+                    <p class="field-hint">Pastikan Ollama berjalan dengan CORS diizinkan (<code>OLLAMA_ORIGINS="*"</code>).</p>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" onclick="saveSettings()" class="btn-primary">Simpan Pengaturan</button>
+            </div>
+        </div>
+    </div>
+
     <!-- History Modal -->
     <div id="history-modal" class="modal" hidden>
         <div class="modal-card modal-card-history" role="dialog" aria-modal="true" aria-labelledby="history-title">
@@ -643,6 +770,144 @@
         </div>
     </div>
 
+    <!-- Donation Modal -->
+    <div id="donation-modal" class="modal" hidden>
+        <div class="modal-card modal-card-donation" role="dialog" aria-modal="true" aria-labelledby="donation-title">
+            <div class="modal-head">
+                <h2 id="donation-title" class="modal-title">Dukung NarasiKreasi</h2>
+                <button type="button" onclick="toggleDonation()" class="btn-icon" aria-label="Tutup info donasi">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="donation-icon" aria-hidden="true">
+                <svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+            </div>
+            <p class="donation-intro">NarasiKreasi dapat digunakan secara gratis. Jika aplikasi ini bermanfaat untukmu, dukungan sekecil apa pun sangat berarti untuk pengembangan berikutnya. Terima kasih!</p>
+
+            <div class="donation-stack">
+                <div class="payment-row">
+                    <div class="payment-info">
+                        <span class="payment-label">DANA</span>
+                        <span class="payment-number">0882-2455-3181</span>
+                    </div>
+                    <button type="button" class="btn-secondary" onclick="copyDonationText('088224553181', 'DANA')" aria-label="Salin nomor DANA">Salin</button>
+                </div>
+                <div class="payment-row">
+                    <div class="payment-info">
+                        <span class="payment-label">BNI</span>
+                        <span class="payment-number">2027537451</span>
+                    </div>
+                    <button type="button" class="btn-secondary" onclick="copyDonationText('2027537451', 'BNI')" aria-label="Salin nomor rekening BNI">Salin</button>
+                </div>
+            </div>
+
+            <div class="qris-box">
+                <img src="https://raw.githubusercontent.com/kreasiapps/kreasiapps.github.io/main/QRIS.png" alt="Kode QRIS donasi NarasiKreasi" width="200" height="200" loading="lazy">
+                <p class="qris-caption">QRIS</p>
+                <p class="qris-sub">Pindai dengan aplikasi pembayaran apa pun (DANA, BNI, mobile banking, e-wallet lain).</p>
+                <a class="qris-link" href="https://github.com/kreasiapps/kreasiapps.github.io/blob/main/QRIS.png" target="_blank" rel="noopener">Lihat QRIS di GitHub</a>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" onclick="toggleDonation()" class="btn-primary">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tutorial Modal -->
+    <div id="tutorial-modal" class="modal" hidden>
+        <div class="modal-card modal-card-tutorial" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+            <div class="modal-head">
+                <h2 id="tutorial-title" class="modal-title">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    Panduan API Key &amp; Instalasi Ollama
+                </h2>
+                <button type="button" onclick="toggleTutorial()" class="btn-icon" aria-label="Tutup panduan">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Tutorial Tabs -->
+            <div class="pill-tabs" role="tablist" aria-label="Pilih panduan">
+                <button type="button" onclick="switchTutorialTab('gemini')" id="tut-tab-gemini" class="pill-tab tut-tab is-active" role="tab" aria-selected="true">Gemini API Key</button>
+                <button type="button" onclick="switchTutorialTab('windows')" id="tut-tab-windows" class="pill-tab tut-tab" role="tab" aria-selected="false">Ollama Windows</button>
+                <button type="button" onclick="switchTutorialTab('linux')" id="tut-tab-linux" class="pill-tab tut-tab" role="tab" aria-selected="false">Ollama Linux</button>
+                <button type="button" onclick="switchTutorialTab('macos')" id="tut-tab-macos" class="pill-tab tut-tab" role="tab" aria-selected="false">Ollama macOS</button>
+                <button type="button" onclick="switchTutorialTab('android')" id="tut-tab-android" class="pill-tab tut-tab" role="tab" aria-selected="false">Ollama Android</button>
+            </div>
+
+            <!-- Tutorial Content -->
+            <div class="modal-scroll tutorial-body">
+                <div id="tut-content-gemini" class="tut-content">
+                    <h3>Cara Mendapatkan Google Gemini API Key (Gratis)</h3>
+                    <ol>
+                        <li>Buka situs <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio (aistudio.google.com)</a> dan login menggunakan akun Google Anda.</li>
+                        <li>Klik tombol <span class="kbd-chip">Create API key</span>.</li>
+                        <li>Pilih project Google Cloud yang ada atau buat project baru, lalu salin API Key yang muncul (diawali dengan <code>AIzaSy...</code>).</li>
+                        <li>Buka menu <strong>Pengaturan</strong> di pojok kanan atas NarasiKreasi, tempelkan API Key tersebut, lalu klik <strong>Deteksi Model</strong> untuk memilih model Gemini yang tersedia.</li>
+                    </ol>
+                </div>
+
+                <div id="tut-content-windows" class="tut-content hidden">
+                    <h3>Cara Install Ollama di Windows</h3>
+                    <ol>
+                        <li>Unduh installer resmi dari <a href="https://ollama.com/download/windows" target="_blank" rel="noopener">ollama.com/download/windows</a> dan jalankan file <code>OllamaSetup.exe</code>.</li>
+                        <li>Buka <strong>Command Prompt (CMD)</strong> atau <strong>PowerShell</strong>, lalu unduh model AI (contoh: Llama 3):
+                            <span class="code-block">ollama run llama3</span>
+                        </li>
+                        <li>Agar browser dapat mengakses Ollama lokal, aktifkan CORS dengan menjalankan perintah ini di CMD sebelum membuka Ollama:
+                            <span class="code-block">set OLLAMA_ORIGINS=* &amp;&amp; ollama serve</span>
+                        </li>
+                    </ol>
+                </div>
+
+                <div id="tut-content-linux" class="tut-content hidden">
+                    <h3>Cara Install Ollama di Linux</h3>
+                    <ol>
+                        <li>Buka Terminal dan jalankan skrip instalasi resmi:
+                            <span class="code-block">curl -fsSL https://ollama.com/install.sh | sh</span>
+                        </li>
+                        <li>Unduh model yang diinginkan (misal <code>llama3</code> atau <code>gemma2</code>):
+                            <span class="code-block">ollama pull llama3</span>
+                        </li>
+                        <li>Jalankan server Ollama dengan mengizinkan CORS:
+                            <span class="code-block">OLLAMA_ORIGINS="*" ollama serve</span>
+                        </li>
+                    </ol>
+                </div>
+
+                <div id="tut-content-macos" class="tut-content hidden">
+                    <h3>Cara Install Ollama di macOS</h3>
+                    <ol>
+                        <li>Unduh aplikasi Ollama untuk macOS dari <a href="https://ollama.com/download/mac" target="_blank" rel="noopener">ollama.com/download/mac</a>, ekstrak, lalu pindahkan ke folder <strong>Applications</strong>.</li>
+                        <li>Buka Terminal dan unduh model:
+                            <span class="code-block">ollama pull llama3</span>
+                        </li>
+                        <li>Untuk mengizinkan akses CORS dari browser, jalankan di Terminal lalu restart aplikasi Ollama:
+                            <span class="code-block">launchctl setenv OLLAMA_ORIGINS "*"</span>
+                        </li>
+                    </ol>
+                </div>
+
+                <div id="tut-content-android" class="tut-content hidden">
+                    <h3>Cara Install Ollama di Android (via Termux)</h3>
+                    <ol>
+                        <li>Install aplikasi <strong>Termux</strong> (disarankan versi terbaru dari F-Droid / GitHub, bukan Play Store).</li>
+                        <li>Update paket dan install dependensi build di Termux:
+                            <span class="code-block">pkg update &amp;&amp; pkg upgrade -y &amp;&amp; pkg install git golang cmake -y</span>
+                        </li>
+                        <li>Clone dan compile Ollama (atau gunakan paket <code>ollama</code> jika tersedia di repo Termux):
+                            <span class="code-block">pkg install ollama -y</span>
+                        </li>
+                        <li>Jalankan server dengan CORS aktif dan unduh model ringan seperti <code>qwen2.5:0.5b</code> atau <code>llama3.2:1b</code>:
+                            <span class="code-block">OLLAMA_ORIGINS="*" ollama serve &amp;<br>ollama pull llama3.2:1b</span>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
     <!-- Main Content -->
     <main class="page-main">
         <div class="container">
@@ -759,12 +1024,7 @@
                             <!-- Efek Audio Narasi -->
                             <div class="field">
                                 <span class="field-label" id="effects-label">Efek Audio Narasi (Pilih satu atau lebih)</span>
-                                <div class="effects-dropdown">
-                                    <button type="button" class="input effects-toggle" id="effects-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="effects-container">
-                                        <span id="effects-summary">Tanpa efek khusus (Natural/Dry)</span>
-                                        <svg class="effects-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                                    </button>
-                                    <div class="chips-wrap effects-panel" id="effects-container" role="group" aria-labelledby="effects-label" hidden>
+                                <div class="chips-wrap" id="effects-container" role="group" aria-labelledby="effects-label">
                                     <label class="chip">
                                         <input type="checkbox" value="Reverb (Ruang Luas)" checked>
                                         <span class="chip-label">Reverb</span>
@@ -789,7 +1049,6 @@
                                         <input type="checkbox" value="Airy / Whisper EQ">
                                         <span class="chip-label">Airy / Whisper</span>
                                     </label>
-                                    </div>
                                 </div>
                             </div>
 
@@ -879,6 +1138,10 @@
             <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
             <span>Hasil</span>
         </a>
+        <button type="button" class="bottom-nav-item" onclick="toggleTutorial()" aria-label="Buka panduan">
+            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+            <span>Panduan</span>
+        </button>
         <button type="button" class="bottom-nav-item" onclick="toggleHistory()" aria-label="Buka riwayat">
             <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             <span>Riwayat</span>
@@ -893,9 +1156,36 @@
             ollamaModel: localStorage.getItem('nk_ollama_model') || 'llama3'
         };
 
-        // Pengaturan AI (API key, model, Ollama, provider) diatur terpusat di
-        // Pengaturan Kreasi Studio (menu utama). appSettings di atas dibaca dari
-        // storage yang sama, jadi modul ini langsung memakai nilai terbaru saat dimuat.
+        // Initialize UI on Load
+        window.onload = () => {
+            document.getElementById('gemini-apikey').value = appSettings.geminiKey;
+            const geminiSelect = document.getElementById('gemini-model');
+            if (![...geminiSelect.options].some(o => o.value === appSettings.geminiModel)) {
+                const opt = document.createElement('option');
+                opt.value = appSettings.geminiModel;
+                opt.textContent = appSettings.geminiModel;
+                geminiSelect.appendChild(opt);
+            }
+            geminiSelect.value = appSettings.geminiModel;
+
+            document.getElementById('ollama-url').value = appSettings.ollamaUrl;
+            document.getElementById('ollama-model').value = appSettings.ollamaModel;
+            selectProvider(appSettings.provider, false);
+            updateEngineBadge();
+            /* Kreasi Studio v2: donasi di shell */
+        };
+
+        // Theme (dark/light): tersimpan di localStorage 'nk_theme'
+        function applyTheme(theme) {
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+            try { localStorage.setItem('nk_theme', theme); } catch (e) { /* localStorage tidak tersedia */ }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.contains('dark');
+            applyTheme(isDark ? 'light' : 'dark');
+            showToast(isDark ? 'Mode terang aktif.' : 'Mode gelap aktif.');
+        }
 
         // Modal helpers (bottom sheet di mobile, centered di desktop via CSS)
         function openModal(modal) {
@@ -912,6 +1202,61 @@
 
         function toggleModal(modal) {
             if (modal.hidden) { openModal(modal); } else { closeModal(modal); }
+        }
+
+        // Donasi: pop-up muncul satu kali per sesi saat web pertama dibuka
+        function toggleDonation() {
+            toggleModal(document.getElementById('donation-modal'));
+        }
+
+        function maybeShowDonationPopup() {
+            try {
+                if (!sessionStorage.getItem('nk_donation_seen')) {
+                    sessionStorage.setItem('nk_donation_seen', '1');
+                    openModal(document.getElementById('donation-modal'));
+                }
+            } catch (e) { /* sessionStorage tidak tersedia: jangan paksa pop-up */ }
+        }
+
+        function copyDonationText(text, label) {
+            const done = () => showToast(`Nomor ${label} berhasil disalin!`);
+            const fallbackCopy = () => {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                ta.setSelectionRange(0, 99999);
+                try {
+                    document.execCommand('copy') ? done() : showToast('Gagal menyalin nomor. Salin manual ya.', true);
+                } catch (err) {
+                    showToast('Gagal menyalin nomor. Salin manual ya.', true);
+                }
+                document.body.removeChild(ta);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done).catch(fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+        }
+
+        // Tutorial Modal Controls
+        function toggleTutorial() {
+            toggleModal(document.getElementById('tutorial-modal'));
+        }
+
+        function switchTutorialTab(tabId) {
+            document.querySelectorAll('.tut-tab').forEach(btn => {
+                const isActive = btn.id === `tut-tab-${tabId}`;
+                btn.classList.toggle('is-active', isActive);
+                btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            });
+
+            document.querySelectorAll('.tut-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tut-content-${tabId}`).classList.remove('hidden');
         }
 
         // Toast Notification Helper
@@ -934,6 +1279,135 @@
             showToast._timer = setTimeout(() => {
                 toast.classList.remove('show');
             }, 3000);
+        }
+
+        // Modal Controls
+        function toggleSettings() {
+            toggleModal(document.getElementById('settings-modal'));
+        }
+
+        function selectProvider(provider, updateTemp = true) {
+            if (updateTemp) appSettings.provider = provider;
+            const tabGemini = document.getElementById('tab-gemini');
+            const tabOllama = document.getElementById('tab-ollama');
+            const configGemini = document.getElementById('config-gemini');
+            const configOllama = document.getElementById('config-ollama');
+
+            if (provider === 'gemini') {
+                tabGemini.classList.add('is-active');
+                tabGemini.setAttribute('aria-selected', 'true');
+                tabOllama.classList.remove('is-active');
+                tabOllama.setAttribute('aria-selected', 'false');
+                configGemini.classList.remove('hidden');
+                configOllama.classList.add('hidden');
+            } else {
+                tabOllama.classList.add('is-active');
+                tabOllama.setAttribute('aria-selected', 'true');
+                tabGemini.classList.remove('is-active');
+                tabGemini.setAttribute('aria-selected', 'false');
+                configOllama.classList.remove('hidden');
+                configGemini.classList.add('hidden');
+            }
+        }
+
+        function saveSettings() {
+            appSettings.geminiKey = document.getElementById('gemini-apikey').value.trim();
+            appSettings.geminiModel = document.getElementById('gemini-model').value || 'gemini-3-flash-preview';
+            appSettings.ollamaUrl = document.getElementById('ollama-url').value.trim().replace(/\/$/, '');
+            appSettings.ollamaModel = document.getElementById('ollama-model').value.trim() || 'llama3';
+
+            localStorage.setItem('nk_provider', appSettings.provider);
+            localStorage.setItem('nk_gemini_key', appSettings.geminiKey);
+            localStorage.setItem('nk_gemini_model', appSettings.geminiModel);
+            localStorage.setItem('nk_ollama_url', appSettings.ollamaUrl);
+            localStorage.setItem('nk_ollama_model', appSettings.ollamaModel);
+
+            updateEngineBadge();
+            toggleSettings();
+            showToast('Pengaturan AI berhasil disimpan!');
+        }
+
+        function updateEngineBadge() {
+            const label = document.getElementById('engine-label');
+            const indicator = document.getElementById('engine-indicator');
+            if (appSettings.provider === 'gemini') {
+                label.textContent = `Gemini (${appSettings.geminiModel.replace('models/', '')})`;
+                indicator.className = 'engine-dot';
+            } else {
+                label.textContent = `Ollama (${appSettings.ollamaModel})`;
+                indicator.className = 'engine-dot is-ollama';
+            }
+        }
+
+        async function detectGeminiModels() {
+            const apiKey = document.getElementById('gemini-apikey').value.trim();
+            if (!apiKey) {
+                showToast('Masukkan Gemini API Key terlebih dahulu!', true);
+                return;
+            }
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const models = (data.models || []).filter(m =>
+                    m.supportedGenerationMethods && m.supportedGenerationMethods.includes('generateContent')
+                );
+                if (models.length === 0) throw new Error('Tidak ada model ditemukan.');
+
+                const select = document.getElementById('gemini-model');
+                const currentVal = select.value;
+                select.innerHTML = '';
+                models.forEach(m => {
+                    const name = m.name.replace('models/', '');
+                    const opt = document.createElement('option');
+                    opt.value = name;
+                    opt.textContent = m.displayName ? `${name} (${m.displayName})` : name;
+                    select.appendChild(opt);
+                });
+                if ([...select.options].some(o => o.value === currentVal)) {
+                    select.value = currentVal;
+                }
+                showToast(`${models.length} model Gemini berhasil dideteksi!`);
+            } catch (e) {
+                showToast('Gagal mendeteksi model Gemini. Periksa API Key Anda.', true);
+            }
+        }
+
+        function syncOllamaModelSelect() {
+            const select = document.getElementById('ollama-model-select');
+            if (select.value) {
+                document.getElementById('ollama-model').value = select.value;
+            }
+        }
+
+        async function testOllama() {
+            const url = document.getElementById('ollama-url').value.trim().replace(/\/$/, '');
+            try {
+                const res = await fetch(`${url}/api/tags`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const models = data.models || [];
+                    const select = document.getElementById('ollama-model-select');
+                    if (models.length > 0) {
+                        select.innerHTML = '';
+                        models.forEach(m => {
+                            const opt = document.createElement('option');
+                            opt.value = m.name;
+                            opt.textContent = m.name;
+                            select.appendChild(opt);
+                        });
+                        select.classList.remove('hidden');
+                        document.getElementById('ollama-model').value = models[0].name;
+                        showToast(`Terhubung! ${models.length} model Ollama ditemukan.`);
+                    } else {
+                        showToast('Terhubung ke Ollama, namun belum ada model terinstall.', true);
+                    }
+                } else {
+                    showToast('Ollama merespons dengan error.', true);
+                }
+            } catch (e) {
+                showToast('Gagal terhubung ke Ollama. Pastikan berjalan & CORS aktif.', true);
+            }
         }
 
         // Build System & User Prompt
@@ -1193,6 +1667,14 @@ Format output wajib mengikuti 4 bagian berikut (tanpa tanda bintang *):
         }
         if (typeof window !== 'undefined') window.KreasiTrial = { limit: KS_TRIAL_LIMIT, check: ksTrialCheck, consume: ksTrialConsume };
         /* ===== /Trial 5x/hari ===== */
+
+    /* Kreasi Studio v2: error diteruskan ke Log terpusat shell */
+    window.addEventListener('error', function (e) {
+      try { if (window.parent !== window && e && e.message) window.parent.postMessage({ type: 'ks:log', source: 'Narasi Kreasi', message: e.message, detail: (e.filename || '') + ':' + (e.lineno || '') }, '*'); } catch (err) {}
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      try { if (window.parent !== window) { var r = e && e.reason; window.parent.postMessage({ type: 'ks:log', source: 'Narasi Kreasi', message: (r && r.message) || String(r || 'Unhandled Rejection') }, '*'); } } catch (err) {}
+    });
 
         // Main Generate Function
         async function generatePrompt() {
@@ -1558,59 +2040,6 @@ Format output wajib mengikuti 4 bagian berikut (tanpa tanda bintang *):
             }
         });
 
-    </script>
-    <script>
-        // Error diteruskan ke Log terpusat di aplikasi utama Kreasi Studio.
-        window.addEventListener('error', function (e) {
-            try {
-                if (window.parent !== window && e && e.message) {
-                    window.parent.postMessage({ type: 'ks:log', source: 'Narasi Kreasi', message: e.message, detail: (e.filename || '') + ':' + (e.lineno || '') }, '*');
-                }
-            } catch (err) { /* abaikan */ }
-        });
-        window.addEventListener('unhandledrejection', function (e) {
-            try {
-                if (window.parent !== window) {
-                    var r = e && e.reason;
-                    window.parent.postMessage({ type: 'ks:log', source: 'Narasi Kreasi', message: (r && r.message) || String(r || 'Unhandled Rejection') }, '*');
-                }
-            } catch (err) { /* abaikan */ }
-        });
-    </script>
-    <script>
-        // Dropdown efek audio: tombol ringkasan + panel chips (checkbox tetap sumber data generate).
-        (function () {
-            var toggle = document.getElementById('effects-toggle');
-            var panel = document.getElementById('effects-container');
-            var summary = document.getElementById('effects-summary');
-            if (!toggle || !panel || !summary) return;
-            function updateSummary() {
-                var vals = [];
-                panel.querySelectorAll('input[type="checkbox"]:checked').forEach(function (cb) { vals.push(cb.value); });
-                summary.textContent = vals.length ? vals.join(', ') : 'Tanpa efek khusus (Natural/Dry)';
-            }
-            toggle.addEventListener('click', function () {
-                var willOpen = panel.hidden;
-                panel.hidden = !willOpen;
-                toggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-            });
-            document.addEventListener('click', function (e) {
-                if (!panel.hidden && !e.target.closest('.effects-dropdown')) {
-                    panel.hidden = true;
-                    toggle.setAttribute('aria-expanded', 'false');
-                }
-            });
-            document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape' && !panel.hidden) {
-                    panel.hidden = true;
-                    toggle.setAttribute('aria-expanded', 'false');
-                }
-            });
-            panel.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
-                cb.addEventListener('change', updateSummary);
-            });
-            updateSummary();
-        })();
     </script>
 </body>
 </html>

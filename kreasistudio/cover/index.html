@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#06110d">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#06110d">
+<title>Prompt Style Generator — Artis &amp; Band Indonesia &amp; Dunia</title>
+<meta name="description" content="Generate prompt style musik (alat musik, vokal, mastering audio) berdasarkan artis atau band dari Indonesia dan dunia. Bisa disalin dan di-export.">
+<script>
+/* Mode Natal: latar gelap selalu diterapkan sebelum render pertama agar tidak berkedip.
+   Tombol tema tetap dapat mengganti terang/gelap selama sesi. */
+(function () {
+  document.documentElement.classList.add("christmas");
+  /* Kreasi Studio v2: tema mengikuti shell (ks_theme); default gelap edisi Natal. */
+  var ksTheme = null;
+  try { ksTheme = localStorage.getItem("ks_theme"); } catch (e) {}
+  if (ksTheme !== "light") document.documentElement.classList.add("dark");
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>/* Kreasi Studio v2 adapter: cover: brand/tema di shell */
+
+.topbar .brand, #themeBtn, #themeNavBtn { display: none !important; }
+
+</style>
+</head>
+<body>
+<div class="xmas-scene" aria-hidden="true">
+  <span class="xmas-glow xmas-glow--red"></span>
+  <span class="xmas-glow xmas-glow--green"></span>
+  <span class="xmas-glow xmas-glow--gold"></span>
+</div>
+<div class="snowfall" id="snowfall" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="Prompt Style Generator — ke atas" data-i18n-aria="brandAria">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v11.5a2.5 2.5 0 1 1-2-2.24V7L9 8.6V18z" fill="currentColor"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/></svg>
+    <span>Prompt Style Generator</span>
+  </a>
+  <div class="topbar-actions">
+    <div class="lang-switch" role="group" aria-label="Pilih bahasa aplikasi" data-i18n-aria="langSwitchAria">
+      <button type="button" class="icon-btn lang-btn" id="langIdBtn" data-lang="id" title="Bahasa Indonesia" aria-label="Bahasa Indonesia" aria-pressed="true">🇮🇩</button>
+      <button type="button" class="icon-btn lang-btn" id="langEnBtn" data-lang="en" title="English" aria-label="English" aria-pressed="false">🇬🇧</button>
+    </div>
+    <button type="button" class="icon-btn" id="themeBtn" aria-label="Beralih ke mode gelap" aria-pressed="false" title="Mode gelap">
+      <span class="i-sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+      <span class="i-moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="xmas-lights" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="xmas-ornaments" aria-hidden="true">
+    <span class="xmas-ornament xmas-ornament--red"></span>
+    <span class="xmas-ornament xmas-ornament--gold"></span>
+    <span class="xmas-ornament xmas-ornament--green"></span>
+  </div>
+  <div class="hero-inner">
+    <p class="xmas-badge" aria-hidden="true">🎄 Edisi Natal &amp; Tahun Baru ✦</p>
+    <p class="eyebrow" data-i18n="heroEyebrow">Studio Prompt Musik AI</p>
+    <h1>Prompt Style Generator</h1>
+    <p class="lede" data-i18n-html="heroLede">
+      Pilih artis atau band favoritmu — dari <strong>Indonesia</strong> sampai <strong>dunia</strong> —
+      lalu generate prompt style berisi <strong>alat musik</strong>, <strong>vokalis</strong>, <strong>chord dasar</strong>, dan
+      <strong>mastering audio</strong> yang khas. Prompt bisa langsung <strong>disalin</strong> atau <strong>di-export</strong> ke file.
+    </p>
+    <ul class="stats" id="statsBar" aria-label="Statistik artis"></ul>
+    <p class="hero-links">
+      <a class="btn btn-ghost hero-holiday-link" href="#holidayPanel" data-i18n="holidayJump">🎄 Rekomendasi Artis &amp; Prompt Natal/Tahun Baru</a>
+    </p>
+  </div>
+</section>
+
+<!-- REKOMENDASI & PROMPT NATAL / TAHUN BARU -->
+<div class="holiday-wrap">
+  <section class="panel holiday-panel" id="holidayPanel" aria-labelledby="holidayTitle">
+    <div class="panel-head holiday-head">
+      <p class="eyebrow" data-i18n="holidayEyebrow">Edisi Natal &amp; Tahun Baru</p>
+      <h2 id="holidayTitle" data-i18n="holidayTitle">Rekomendasi Artis &amp; Prompt Natal/Tahun Baru</h2>
+      <p class="hint holiday-intro" data-i18n-html="holidayIntro">Artis yang sering merilis lagu bertema Natal dan Tahun Baru — klik <strong>Pilih artis</strong> untuk langsung memakai gayanya di katalog. Di bawahnya ada beberapa prompt orisinal siap tempel untuk lagu Natal dan pergantian tahun.</p>
+    </div>
+
+    <div class="holiday-block">
+      <h3 class="holiday-subtitle" data-i18n="holidayArtistHeading">Artis / band yang sering merilis lagu Natal</h3>
+      <div class="holiday-artists" id="holidayArtists"></div>
+      <p class="hint" data-i18n="holidayMore">Semua 21 artis di atas kini tersedia di katalog dan bisa langsung dipilih lewat tombol Pilih artis.</p>
+    </div>
+
+    <div class="holiday-block">
+      <h3 class="holiday-subtitle" data-i18n="holidayPromptHeading">Prompt khusus Natal &amp; Tahun Baru</h3>
+      <p class="hint holiday-prompt-hint" data-i18n="holidayPromptHint">Semua prompt ditulis dalam bahasa Inggris agar cocok untuk Suno/Udio. Lirik dibuat orisinal — tidak menyalin melodi atau lirik lagu yang sudah ada.</p>
+      <div class="holiday-prompts" id="holidayPrompts"></div>
+    </div>
+  </section>
+</div>
+
+<main class="layout" id="generator">
+  <!-- PILIH ARTIS (panel atas) -->
+  <section class="panel" id="artistPanel" aria-labelledby="pilihArtisTitle">
+    <div class="panel-head">
+      <h2 id="pilihArtisTitle" data-i18n="artistTitle">1 · Pilih Artis / Band</h2>
+    </div>
+
+    <div class="filters">
+      <label class="field search-field">
+        <span data-i18n="searchLabel">Cari artis / band</span>
+        <input type="search" id="searchInput" placeholder="Ketik nama artis, band, genre, atau negara…" data-i18n-ph="searchPh" autocomplete="off">
+      </label>
+      <label class="field">
+        <span data-i18n="filterCat">Kategori</span>
+        <select id="catSelect"><option value="all" data-i18n="catAll">Semua kategori</option></select>
+      </label>
+      <label class="field">
+        <span data-i18n="filterCountry">Negara</span>
+        <select id="countrySelect"><option value="all" data-i18n="countryAll">Semua negara</option></select>
+      </label>
+      <label class="field">
+        <span data-i18n="filterEra">Era mulai</span>
+        <select id="eraSelect">
+          <option value="all" data-i18n="eraAll">Semua era</option>
+          <option value="classic" data-i18n="eraClassic">Sebelum 1970</option>
+          <option value="1970" data-i18n="era1970">1970-an</option>
+          <option value="1980" data-i18n="era1980">1980-an</option>
+          <option value="1990" data-i18n="era1990">1990-an</option>
+          <option value="2000" data-i18n="era2000">2000-an</option>
+          <option value="2010" data-i18n="era2010">2010-an ke atas</option>
+        </select>
+      </label>
+      <label class="field">
+        <span data-i18n="filterSort">Urutkan</span>
+        <select id="sortSelect">
+          <option value="name" data-i18n="sortName">Nama A–Z</option>
+          <option value="oldest" data-i18n="sortOldest">Era terlama</option>
+          <option value="newest" data-i18n="sortNewest">Era terbaru</option>
+          <option value="region" data-i18n="sortRegion">Indonesia dulu</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="alpha-bar" id="alphaBar" role="group" aria-label="Filter alfabet" data-i18n-aria="alphaAria"></div>
+
+    <p class="result-count" id="resultCount" role="status"></p>
+    <div class="grid-pane">
+    <div class="artist-grid" id="artistGrid"></div>
+    <div class="empty-state" id="emptyState" hidden>
+      <p><strong data-i18n="emptyStrong">Tidak ada artis yang cocok.</strong></p>
+      <p data-i18n="emptyText">Coba ubah filter kategori / negara / era di atas.</p>
+      <button type="button" class="btn btn-ghost" id="resetFilterBtn" data-i18n="resetFilter">Reset filter</button>
+    </div>
+    </div>
+  </section>
+
+  <!-- DETAIL + GENERATE: di bawah panel artis, seperti tampilan mobile -->
+  <section class="panel detail" id="promptPanel" aria-labelledby="detailTitle">
+    <div class="detail-head">
+      <div class="avatar avatar-lg" id="detailAvatar">—</div>
+      <div class="detail-title">
+        <p class="eyebrow" id="detailRegion" data-i18n="detailRegionEmpty">Pilih artis di panel atas</p>
+        <h2 id="detailTitle" data-i18n="detailTitleEmpty">Belum ada artis terpilih</h2>
+        <p class="detail-sub" id="detailSub"></p>
+      </div>
+    </div>
+
+    <p class="desc" id="detailDesc"></p>
+
+    <form id="genForm" class="gen-form">
+      <h3 class="form-title" data-i18n="formTitle">2 · Atur Prompt</h3>
+
+      <div class="form-row">
+        <label class="field grow">
+          <span data-i18n="labelBlend">Blend dengan artis lain (opsional, pengaruh sekunder)</span>
+          <select id="blendSelect"><option value="" data-i18n="blendNone">Tanpa blend — satu artis saja</option></select>
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label class="field grow">
+          <span data-i18n="labelFormat">Format prompt</span>
+          <select id="formatSelect">
+            <option value="suno" selected data-i18n="fmtSuno">Singkat EN — Suno/Udio</option>
+            <option value="lengkap-en" data-i18n="fmtFullEn">Lengkap EN</option>
+            <option value="lengkap-id" data-i18n="fmtFullId">Lengkap ID</option>
+          </select>
+        </label>
+        <label class="field grow">
+          <span data-i18n="labelVocalLang">Bahasa vokal</span>
+          <select id="vocalLangSelect">
+            <option value="auto" selected data-i18n="vocalAuto">Sesuai artis</option>
+            <option value="indonesia" data-i18n="vocalIndo">Bahasa Indonesia</option>
+            <option value="inggris" data-i18n="vocalEnglish">Bahasa Inggris</option>
+            <option value="instrumental" data-i18n="vocalInstrumental">Instrumental (tanpa vokal)</option>
+          </select>
+        </label>
+        <label class="field grow">
+          <span data-i18n="labelMood">Mood tambahan (opsional)</span>
+          <select id="extraMoodSelect">
+            <option value="" selected data-i18n="moodNone">Tanpa tambahan</option>
+            <option value="enerjik" data-i18n="moodEnerjik">Lebih enerjik</option>
+            <option value="melankolis" data-i18n="moodMelankolis">Lebih melankolis</option>
+            <option value="ceria" data-i18n="moodCeria">Lebih ceria</option>
+            <option value="intim" data-i18n="moodIntim">Intim / akustik</option>
+            <option value="gelap" data-i18n="moodGelap">Gelap sinematik</option>
+            <option value="epik" data-i18n="moodEpik">Epik megah</option>
+            <option value="sedih" data-i18n="moodSedih">Sedih</option>
+            <option value="marah" data-i18n="moodMarah">Marah</option>
+            <option value="bahagia" data-i18n="moodBahagia">Bahagia</option>
+            <option value="jatuh-cinta" data-i18n="moodJatuhCinta">Jatuh Cinta</option>
+            <option value="patah-hati" data-i18n="moodPatahHati">Patah Hati</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="form-row two">
+        <label class="field grow">
+          <span data-i18n="labelGender">Gender penyanyi</span>
+          <select id="vocalGenderSelect">
+            <option value="auto" selected data-i18n="genderAuto">Sesuai ciri khas artis</option>
+            <option value="wanita" data-i18n="genderWanita">Penyanyi wanita</option>
+            <option value="pria" data-i18n="genderPria">Penyanyi pria</option>
+            <option value="duet" data-i18n="genderDuet">Duet pria &amp; wanita</option>
+            <option value="grup" data-i18n="genderGrup">Grup campuran</option>
+          </select>
+        </label>
+        <label class="field grow">
+          <span data-i18n="labelTempo">Tempo</span>
+          <select id="tempoSelect">
+            <option value="auto" selected data-i18n="tempoAuto">Sesuai artis (satu BPM dari rentang artis)</option>
+            <option value="lambat" data-i18n="tempoLambat">Lambat — 80 BPM</option>
+            <option value="sedang" data-i18n="tempoSedang">Sedang — 103 BPM</option>
+            <option value="cepat" data-i18n="tempoCepat">Cepat — 128 BPM</option>
+            <option value="sangat-cepat" data-i18n="tempoSangatCepat">Sangat cepat — 161 BPM</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="xmas-prompt-box" id="xmasPromptBox">
+        <label class="xmas-switch-row" for="xmasPromptToggle">
+          <span class="xmas-switch-text">
+            <strong data-i18n="xmasPromptTitle">🎄 Prompt tambahan tema Natal</strong>
+            <small data-i18n="xmasPromptHint">Aktifkan untuk menambahkan nuansa Natal ke hasil akhir prompt.</small>
+          </span>
+          <span class="xmas-switch">
+            <input type="checkbox" id="xmasPromptToggle" role="switch" aria-checked="false">
+            <span class="xmas-switch-track" aria-hidden="true"></span>
+          </span>
+        </label>
+        <label class="field xmas-style-field">
+          <span data-i18n="labelXmasStyle">Gaya Natal</span>
+          <select id="xmasStyleSelect" disabled>
+            <option value="hangat" selected data-i18n="xmasStyleHangat">Natal hangat — lonceng, piano &amp; string</option>
+            <option value="akustik" data-i18n="xmasStyleAkustik">Natal akustik — gitar &amp; perapian</option>
+            <option value="pop" data-i18n="xmasStylePop">Natal pop ceria — jingle bells &amp; tepuk tangan</option>
+            <option value="jazz" data-i18n="xmasStyleJazz">Natal jazz lounge — Rhodes &amp; trumpet lembut</option>
+            <option value="choir" data-i18n="xmasStyleChoir">Natal megah — orkestra &amp; paduan suara</option>
+            <option value="tahun-baru" data-i18n="xmasStyleNewYear">Tahun Baru — hitung mundur &amp; kembang api</option>
+          </select>
+        </label>
+        <p class="hint xmas-prompt-status" id="xmasPromptStatus" role="status">Nonaktif — hasil prompt tanpa tambahan tema Natal.</p>
+      </div>
+
+      <fieldset class="toggles">
+        <legend data-i18n="togglesLegend">Sertakan dalam prompt</legend>
+        <label><input type="checkbox" id="incInstruments" checked> <span data-i18n="toggleInstruments">Alat musik</span></label>
+        <label><input type="checkbox" id="incVocal" checked> <span data-i18n="toggleVocal">Vokal</span></label>
+        <label><input type="checkbox" id="incChords" checked> <span data-i18n="toggleChords">Chord dasar</span></label>
+        <label><input type="checkbox" id="incMastering" checked> <span data-i18n="toggleMastering">Mastering audio</span></label>
+        <label><input type="checkbox" id="incBpm" checked> <span data-i18n="toggleTempo">Tempo (BPM)</span></label>
+        <label><input type="checkbox" id="incWritingStyle" checked> <span data-i18n="toggleWritingStyle">Writing Style (anti-klise AI)</span></label>
+      </fieldset>
+      <p class="hint" id="toggleHint" hidden data-i18n="toggleHint">Minimal satu bagian (alat musik / vokal / chord dasar / mastering) harus aktif.</p>
+    </form>
+
+    <div class="output-head">
+      <h3 data-i18n="outputTitle">3 · Hasil Prompt</h3>
+      <span class="char-count" id="charCount"></span>
+      <span class="warn-badge" id="lenWarn" hidden></span>
+    </div>
+    <textarea id="promptOutput" rows="9" readonly aria-label="Hasil prompt style" data-i18n-aria="outputAria" spellcheck="false"></textarea>
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="copyBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span data-i18n="copyBtn">Salin Prompt</span>
+      </button>
+      <button type="button" class="btn" id="exportTxtBtn" data-i18n="exportBtn">Unduh .txt</button>
+    </div>
+    <p class="hint" data-i18n-html="outputHint">Tempel prompt ke Suno, Udio, atau generator musik AI lain. Format “Singkat EN” dipadatkan otomatis agar muat di kolom <em>Style</em> Suno (target di bawah 500 karakter). Blok <em>Writing Style</em> di akhir adalah instruksi penulisan lirik — pisahkan dari kolom <em>Style</em> Suno bila perlu.</p>
+    <button type="button" class="btn btn-ghost btn-back-card" id="backToCardBtn" data-i18n="backToCard">↑ Kembali ke Kartu Artis Terpilih</button>
+  </section>
+
+  <!-- SARAN ARTIS: di bawah hasil prompt -->
+  <section class="panel suggest-panel" id="suggestPanel" aria-labelledby="saranTitle">
+    <div class="suggest-box">
+      <h3 id="saranTitle" data-i18n="suggestTitle">Punya saran artis?</h3>
+      <p class="hint" data-i18n-html="suggestHint">Artis favoritmu belum ada di daftar? Tulis namanya di bawah — saranmu akan terkirim ke WhatsApp.</p>
+      <form id="suggestForm" class="suggest-form">
+        <label class="field">
+          <span data-i18n="suggestNameLabel">Nama artis / band</span>
+          <input type="text" id="suggestionName" placeholder="cth: Nama artis atau band" data-i18n-ph="suggestNamePh" required autocomplete="off">
+        </label>
+        <label class="field">
+          <span data-i18n="suggestNoteLabel">Catatan (opsional)</span>
+          <input type="text" id="suggestionNote" placeholder="cth: genre / negara asalnya" data-i18n-ph="suggestNotePh" autocomplete="off">
+        </label>
+        <button type="submit" class="btn btn-whatsapp">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="suggestSubmit">Kirim via WhatsApp</span>
+        </button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav" aria-label="Navigasi utama" data-i18n-aria="navAria">
+  <a class="bnav-item" href="#artistPanel">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    <span data-i18n="navArtists">Artis</span>
+  </a>
+  <a class="bnav-item" href="#promptPanel">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" fill="currentColor"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="currentColor"/></svg>
+    <span data-i18n="navPrompt">Prompt</span>
+  </a>
+  <button type="button" class="bnav-item" id="randomNavBtn" aria-label="Acak artis" data-i18n-aria="navRandomAria">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></svg>
+    <span data-i18n="navRandom">Acak</span>
+  </button>
+  <button type="button" class="bnav-item" id="themeNavBtn" aria-label="Ganti tema terang atau gelap" data-i18n-aria="navThemeAria">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+    <span data-i18n="navTheme">Tema</span>
+  </button>
+</nav>
+
+<footer class="footer">
+  <p>By Budijoi © 2026</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+    /* Kreasi Studio v2: error diteruskan ke Log terpusat shell */
+    window.addEventListener('error', function (e) {
+      try { if (window.parent !== window && e && e.message) window.parent.postMessage({ type: 'ks:log', source: 'Cover Kreasi', message: e.message, detail: (e.filename || '') + ':' + (e.lineno || '') }, '*'); } catch (err) {}
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      try { if (window.parent !== window) { var r = e && e.reason; window.parent.postMessage({ type: 'ks:log', source: 'Cover Kreasi', message: (r && r.message) || String(r || 'Unhandled Rejection') }, '*'); } } catch (err) {}
+    });
+</script>
+</body>
+</html>

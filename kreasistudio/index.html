@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Kreasi Studio v.1 — satu studio untuk Lirik Kreasi, Narasi Kreasi, dan Visual Kreasi.">
+  <meta name="description" content="Kreasi Studio v.2 — satu studio untuk Lirik Kreasi, Narasi Kreasi, dan Visual Kreasi.">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f6f4">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121110">
-  <title>Kreasi Studio v.1</title>
+  <title>Kreasi Studio v.2</title>
   <script>
     // Terapkan tema sebelum render pertama agar tidak berkedip (FOUC).
     try {
@@ -235,7 +235,8 @@
     }
     .ks-menu-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
     .ks-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-    @media (min-width: 860px) { .ks-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+    @media (min-width: 860px) { .ks-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+    @media (min-width: 1180px) { .ks-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .ks-card {
       position: relative;
       display: flex;
@@ -618,7 +619,7 @@
         </span>
         <span class="ks-brand-text">
           <span class="ks-brand-name">Kreasi Studio</span>
-          <span class="ks-version">v.1</span>
+          <span class="ks-version">v.2</span>
         </span>
       </button>
 
@@ -630,6 +631,10 @@
         <button type="button" class="ks-pill" data-nav="lirik">
           <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
           <span>Lirik Kreasi</span>
+        </button>
+        <button type="button" class="ks-pill" data-nav="cover">
+          <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M5.6 5.6l2.2 2.2m8.4 8.4 2.2 2.2M3 12h3m12 0h3M5.6 18.4l2.2-2.2m8.4-8.4 2.2-2.2"/><circle cx="12" cy="12" r="3.2"/></svg>
+          <span>Cover Kreasi</span>
         </button>
         <button type="button" class="ks-pill" data-nav="narasi">
           <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11a7 7 0 0 1-7 7m0 0a7 7 0 0 1-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 0 1-3-3V5a3 3 0 0 1 6 0v6a3 3 0 0 1-3 3z"/></svg>
@@ -663,11 +668,11 @@
     <section id="viewHome" class="ks-home" aria-label="Menu Kreasi Studio">
       <div class="ks-home-inner">
         <div class="ks-hero">
-          <span class="ks-eyebrow">Kreasi Studio v.1 — by Budijoi</span>
+          <span class="ks-eyebrow">Kreasi Studio v.2 — by Budijoi</span>
           <h1>Satu studio untuk<br><span class="hl">semua kreasi</span> musikmu.</h1>
           <p>Pilih studio yang ingin kamu gunakan. Setiap studio berjalan langsung di browser — tanpa berpindah halaman, pekerjaanmu di satu studio tetap tersimpan saat kamu membuka studio lain.</p>
           <div class="ks-stats">
-            <span class="ks-stat"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>3 Studio Mini</span>
+            <span class="ks-stat"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>4 Studio Mini</span>
             <span class="ks-stat"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>Gemini AI &amp; Ollama Lokal</span>
             <span class="ks-stat"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>100% di Browser</span>
             <span class="ks-stat"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Trial gratis 5x/hari</span>
@@ -689,6 +694,24 @@
               <span class="ks-chip">Gemini</span>
               <span class="ks-chip">Ollama</span>
               <span class="ks-chip">OpenRouter</span>
+            </span>
+            <span class="ks-card-cta">Buka Studio
+              <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </button>
+
+          <button type="button" class="ks-card" data-nav="cover" aria-label="Buka Cover Kreasi">
+            <span class="ks-last-badge" data-last="cover" hidden>Terakhir dibuka</span>
+            <span class="ks-card-icon" aria-hidden="true">
+              <svg class="ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M5.6 5.6l2.2 2.2m8.4 8.4 2.2 2.2M3 12h3m12 0h3M5.6 18.4l2.2-2.2m8.4-8.4 2.2-2.2"/><circle cx="12" cy="12" r="3.2"/></svg>
+            </span>
+            <span class="ks-card-sub">Prompt Style Generator</span>
+            <h2>Cover Kreasi</h2>
+            <p>Prompt style musik per artis/band untuk Suno: 354 artis, format Singkat &amp; Lengkap, tema Natal, tanpa API key dan tanpa mengurangi trial.</p>
+            <span class="ks-chips">
+              <span class="ks-chip">354 Artis</span>
+              <span class="ks-chip">Prompt Suno</span>
+              <span class="ks-chip">Tanpa Trial</span>
             </span>
             <span class="ks-card-cta">Buka Studio
               <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -750,7 +773,7 @@
         </div>
 
         <footer class="ks-footer">
-          <strong>Kreasi Studio v.1</strong> - By Budijoi
+          <strong>Kreasi Studio v.2</strong> - By Budijoi
           <br>
           <button type="button" class="ks-admin-gear" id="btnAdmin" aria-label="Kelola pengguna (admin)" title="Kelola Pengguna (Admin)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -767,6 +790,7 @@
         <span>Sebentar ya, menyiapkan kanvas kerjamu.</span>
       </div>
       <iframe class="module-frame" id="frame-lirik" data-src="lirik/index.html" title="Lirik Kreasi" hidden></iframe>
+      <iframe class="module-frame" id="frame-cover" data-src="cover/index.html" title="Cover Kreasi" hidden></iframe>
       <iframe class="module-frame" id="frame-narasi" data-src="narasi/index.html" title="Narasi Kreasi" hidden></iframe>
       <iframe class="module-frame" id="frame-visual" data-src="visual/index.html" title="Visual Kreasi" hidden></iframe>
     </section>
@@ -781,7 +805,7 @@
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
-      <p class="ks-modal-note">Satu pengaturan untuk semua studio. Setelah disimpan, Lirik Kreasi, Narasi Kreasi, dan Visual Kreasi langsung memakai API key, model, dan Ollama yang sama — tidak perlu diatur ulang di tiap studio.</p>
+      <p class="ks-modal-note">Satu pengaturan untuk semua studio. Setelah disimpan, Lirik Kreasi, Narasi Kreasi, dan Visual Kreasi langsung memakai API key, model, dan Ollama yang sama — tidak perlu diatur ulang di tiap studio. Cover Kreasi tidak butuh API key dan tidak mengurangi jatah trial.</p>
 
       <section class="ks-set-section">
         <h3>
@@ -802,12 +826,11 @@
           <label for="setGeminiModel">Model Gemini</label>
           <div class="ks-input-row">
             <select class="ks-input" id="setGeminiModel">
-              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite — Cepat &amp; ringan (direkomendasikan)</option>
-              <option value="gemini-4-hydrogen">gemini-4-hydrogen — Seimbang &amp; terbaru</option>
+              <option value="gemini-helium">gemini-helium — Terbaru &amp; cepat (direkomendasikan, ada tier gratis)</option>
               <option value="gemini-4-neon">gemini-4-neon — Kualitas tinggi</option>
-              <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
-              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+              <option value="gemini-4-carbon">gemini-4-carbon</option>
+              <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite — Cepat &amp; ringan</option>
             </select>
             <button type="button" class="ks-btn" id="btnDetectGemini">Deteksi Model</button>
           </div>
@@ -1271,11 +1294,12 @@
       'use strict';
 
       var MODULES = {
-        lirik:  { name: 'Lirik Kreasi',  title: 'Lirik Kreasi — Kreasi Studio v.1' },
-        narasi: { name: 'Narasi Kreasi', title: 'Narasi Kreasi — Kreasi Studio v.1' },
-        visual: { name: 'Visual Kreasi', title: 'Visual Kreasi — Kreasi Studio v.1' }
+        lirik:  { name: 'Lirik Kreasi',  title: 'Lirik Kreasi — Kreasi Studio v.2' },
+        cover:  { name: 'Cover Kreasi',  title: 'Cover Kreasi — Kreasi Studio v.2' },
+        narasi: { name: 'Narasi Kreasi', title: 'Narasi Kreasi — Kreasi Studio v.2' },
+        visual: { name: 'Visual Kreasi', title: 'Visual Kreasi — Kreasi Studio v.2' }
       };
-      var HOME_TITLE = 'Kreasi Studio v.1';
+      var HOME_TITLE = 'Kreasi Studio v.2';
 
       var viewHome = document.getElementById('viewHome');
       var viewModule = document.getElementById('viewModule');
@@ -1398,7 +1422,7 @@
       }
       refreshLastBadges();
 
-      /* ---------- Tema (tersinkron ke ketiga modul) ---------- */
+      /* ---------- Tema (tersinkron ke keempat modul) ---------- */
       var btnTheme = document.getElementById('btnTheme');
       function currentTheme() {
         return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
@@ -1428,10 +1452,10 @@
 
       /* ---------- Pengaturan AI terpusat (satu pintu untuk semua studio) ---------- */
       // Kunci storage yang ditulis panel ini adalah kunci asli masing-masing modul,
-      // dibaca modul saat dimuat. Menyimpan di sini = menyelaraskan ketiga modul.
+      // dibaca modul saat dimuat. Menyimpan di sini = menyelaraskan keempat modul.
       var settingsModalEl = document.getElementById('settingsModal');
       var setStatusEl = document.getElementById('setStatus');
-      var DEFAULT_GEMINI_MODEL_KS = 'gemini-3.5-flash-lite';
+      var DEFAULT_GEMINI_MODEL_KS = 'gemini-helium';
       var DEFAULT_OPENROUTER_MODEL_KS = 'google/gemma-4-31b-it:free';
 
       function lsGetKs(key, fallback) {
@@ -1468,7 +1492,11 @@
 
       function fillSettingsForm() {
         var geminiKey = lsGetKs('nk_gemini_key', '') || lsGetKs('GEMINI_CUSTOM_API_KEY', '') || lsGetKs('joivis_gemini_key', '');
-        var geminiModel = lsGetKs('nk_gemini_model', '') || lsGetKs('LK_GEMINI_MODEL', '') || DEFAULT_GEMINI_MODEL_KS;
+        var geminiModel = lsGetKs('LK_GEMINI_MODEL', '') || lsGetKs('nk_gemini_model', '') || DEFAULT_GEMINI_MODEL_KS;
+        // Selaras migrasi modul Lirik: default lama (sebelum Helium) ditampilkan sebagai Helium.
+        if (!lsGetKs('LK_GEMINI_MODEL_HELIUM', '') && ['gemini-3.5-flash-lite', 'gemini-4-hydrogen', 'gemini-3-flash-preview'].indexOf(geminiModel) !== -1) {
+          geminiModel = DEFAULT_GEMINI_MODEL_KS;
+        }
         var ollamaModel = lsGetKs('nk_ollama_model', '') || lsGetKs('LK_OLLAMA_MODEL', '') || 'llama3';
         var engineLirik = lsGetKs('LK_AI_ENGINE', 'gemini');
         var engineNarasi = lsGetKs('nk_provider', 'gemini');
@@ -1638,6 +1666,8 @@
         // Lirik Kreasi
         lsSetKs('GEMINI_CUSTOM_API_KEY', values.geminiKey);
         lsSetKs('LK_GEMINI_MODEL', values.geminiModel);
+        lsSetKs('LK_GEMINI_MODEL_HELIUM', '1');
+        lsSetKs('LK_GEMINI_MODEL_V4', '1');
         lsSetKs('LK_OPENROUTER_API_KEY', values.openrouterKey);
         lsSetKs('LK_OPENROUTER_MODEL', values.openrouterModel);
         lsSetKs('LK_OLLAMA_URL', values.ollamaUrl);
