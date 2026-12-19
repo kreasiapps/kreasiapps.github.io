@@ -17,18 +17,6 @@
       overflow-x: hidden;
     }
 
-    /* Animasi equalizer bar untuk lagu yang sedang diputar */
-    @keyframes eq-bounce {
-      0%, 100% { height: 20%; }
-      50% { height: 100%; }
-    }
-    .eq-bar {
-      animation: eq-bounce 1s ease-in-out infinite;
-    }
-    .eq-bar:nth-child(2) { animation-delay: 0.2s; }
-    .eq-bar:nth-child(3) { animation-delay: 0.4s; }
-    .eq-bar:nth-child(4) { animation-delay: 0.1s; }
-
     /* Custom scrollbar untuk panel admin */
     ::-webkit-scrollbar {
       width: 6px;
@@ -56,7 +44,7 @@
       --accent-border: rgba(167, 139, 250, 0.45);
       --accent-2: #d946ef;
       --glow: rgba(124, 58, 237, 0.13);
-      --page-bg: radial-gradient(1000px 620px at 50% -10%, rgba(124, 58, 237, 0.16), transparent 62%), #09090b;
+      --page-bg: radial-gradient(120% 140% at 8% 30%, #7c3aed 0%, transparent 55%), radial-gradient(110% 130% at 92% 85%, #db2777 0%, transparent 50%), radial-gradient(90% 110% at 75% 8%, #134e4a 0%, transparent 60%), linear-gradient(135deg, #2e1065, #111827 55%, #4a044e);
       --font-display: inherit;
     }
     html[data-theme="maroon"] {
@@ -71,7 +59,7 @@
       --accent-border: rgba(251, 113, 133, 0.45);
       --accent-2: #fb923c;
       --glow: rgba(225, 29, 72, 0.20);
-      --page-bg: radial-gradient(1100px 700px at 50% -12%, rgba(136, 19, 55, 0.5), transparent 62%), radial-gradient(800px 500px at 85% 110%, rgba(225, 29, 72, 0.14), transparent 60%), #0d0307;
+      --page-bg: radial-gradient(120% 140% at 8% 30%, #f97316 0%, transparent 55%), radial-gradient(110% 130% at 92% 85%, #f59e0b 0%, transparent 50%), radial-gradient(90% 110% at 75% 8%, #14532d 0%, transparent 60%), linear-gradient(135deg, #7c2d12, #1a2e1a 55%, #78350f);
       --font-display: 'Playfair Display', Georgia, serif;
     }
     html[data-theme="ocean"] {
@@ -86,7 +74,7 @@
       --accent-border: rgba(56, 189, 248, 0.45);
       --accent-2: #22d3ee;
       --glow: rgba(14, 165, 233, 0.18);
-      --page-bg: radial-gradient(1000px 620px at 50% -10%, rgba(2, 132, 199, 0.34), transparent 62%), #040b12;
+      --page-bg: radial-gradient(120% 140% at 8% 30%, #0284c7 0%, transparent 55%), radial-gradient(110% 130% at 92% 85%, #06b6d4 0%, transparent 50%), radial-gradient(90% 110% at 75% 8%, #14532d 0%, transparent 60%), linear-gradient(135deg, #082f49, #0f2e2a 55%, #164e63);
       --font-display: inherit;
     }
     html[data-theme="emerald"] {
@@ -101,15 +89,13 @@
       --accent-border: rgba(52, 211, 153, 0.45);
       --accent-2: #2dd4bf;
       --glow: rgba(16, 185, 129, 0.16);
-      --page-bg: radial-gradient(1000px 620px at 50% -10%, rgba(5, 150, 105, 0.30), transparent 62%), #03100a;
+      --page-bg: radial-gradient(120% 140% at 8% 30%, #059669 0%, transparent 55%), radial-gradient(110% 130% at 92% 85%, #f59e0b 0%, transparent 50%), radial-gradient(90% 110% at 75% 8%, #713f12 0%, transparent 60%), linear-gradient(135deg, #052e16, #1a2e1a 55%, #365314);
       --font-display: inherit;
     }
 
     body { background: var(--page-bg) !important; }
     ::selection { background-color: var(--accent-soft) !important; }
     h1, h2 { font-family: var(--font-display); }
-    #ambient-glow { background-color: var(--glow) !important; }
-    #progress-bar { background-image: linear-gradient(90deg, var(--accent-solid), var(--accent-2)) !important; }
     .bg-violet-400 { background-color: var(--accent-bright) !important; }
     .bg-violet-500 { background-color: var(--accent-bright) !important; }
     .bg-violet-500\/20 { background-color: var(--accent-20) !important; }
@@ -128,57 +114,65 @@
     .border-violet-500\/50 { border-color: var(--accent-border) !important; }
     .focus\:border-violet-500:focus { border-color: var(--accent-bright) !important; }
 
-    /* ===== Fresh UI: vinyl berputar, aurora, kartu kaca ===== */
-    .aurora { position: absolute; border-radius: 9999px; filter: blur(90px); opacity: .55; will-change: transform; }
-    .aurora-a { width: 560px; height: 560px; left: -140px; top: -180px; background: var(--accent-30); animation: aurora-drift 16s ease-in-out infinite alternate; }
-    .aurora-b { width: 480px; height: 480px; right: -120px; bottom: -200px; background: color-mix(in srgb, var(--accent-2) 26%, transparent); animation: aurora-drift 20s ease-in-out infinite alternate-reverse; }
-    @keyframes aurora-drift { from { transform: translate(0,0) scale(1); } to { transform: translate(70px,50px) scale(1.15); } }
-
-    .vinyl-wrap { display: flex; justify-content: center; margin-bottom: 22px; }
-    .vinyl {
-      width: 168px; height: 168px; border-radius: 50%; position: relative; flex: none;
-      background:
-        radial-gradient(circle at center, var(--accent-solid) 0 17%, #18181b 17.5% 19%, transparent 19.5%),
-        repeating-radial-gradient(circle at center, #101013 0 2px, #1c1c21 2px 4px);
-      box-shadow: 0 24px 60px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.06), 0 0 70px var(--glow);
-      animation: vinyl-spin 9s linear infinite;
-      animation-play-state: paused;
+    /* ===== UI simple: bar pil Live + waveform di latar gradien ===== */
+    #curr-track-title { text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+    .live-pill {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(255,251,235,.93); color: #1c1917;
+      border-radius: 999px; padding: 10px 12px 10px 20px;
+      box-shadow: 0 18px 44px rgba(0,0,0,.35);
     }
-    .vinyl::after {
-      content: ""; position: absolute; inset: 0; border-radius: 50%;
-      background: conic-gradient(from 210deg, transparent 0deg, rgba(255,255,255,.14) 40deg, transparent 90deg, transparent 180deg, rgba(255,255,255,.08) 230deg, transparent 280deg);
+    .live-dot {
+      width: 11px; height: 11px; border-radius: 50%; flex: none;
+      background: #a8a29e; transition: background .3s;
     }
-    .vinyl-hole { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: #09090b; box-shadow: inset 0 0 0 2px rgba(255,255,255,.25); z-index: 1; }
-    body.is-playing .vinyl { animation-play-state: running; }
-    @keyframes vinyl-spin { to { transform: rotate(360deg); } }
-
-    .now-card {
-      background: linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,255,255,.02)) !important;
-      border: 1px solid var(--accent-border) !important;
-      box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 90px var(--glow) !important;
+    body.is-playing .live-dot {
+      background: #e11d48;
+      box-shadow: 0 0 0 4px rgba(225,29,72,.18);
+      animation: live-pulse 1.6s ease-in-out infinite;
     }
-    #curr-track-title {
-      background: linear-gradient(92deg, #fff 30%, var(--accent-bright));
-      -webkit-background-clip: text; background-clip: text; color: transparent;
+    @keyframes live-pulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(225,29,72,.22); }
+      50% { box-shadow: 0 0 0 7px rgba(225,29,72,.08); }
     }
-    #progress-bar { box-shadow: 0 0 14px var(--accent-soft); position: relative; }
-    .side-track {
-      border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.03);
-      border-radius: 20px; padding: 14px 20px; backdrop-filter: blur(8px);
+    #eq-container {
+      flex: 1; display: flex; align-items: center; gap: 2px;
+      height: 34px; overflow: hidden; min-width: 0;
+    }
+    .wave-bar {
+      flex: none; width: 2px; border-radius: 2px;
+      background: #d6d3d1; transition: background .3s;
+      transform-origin: center;
+    }
+    .wave-bar.played { background: #1c1917; }
+    body.is-playing .wave-bar { animation: wave-dance 1.1s ease-in-out infinite alternate; }
+    @keyframes wave-dance { from { transform: scaleY(.72); } to { transform: scaleY(1.12); } }
+    .pill-btn {
+      flex: none; border: 0; cursor: pointer; font: inherit;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform .15s, background .2s;
+    }
+    .pill-btn:active { transform: scale(.94); }
+    #btn-play-pause {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: #fff; color: #1c1917; font-size: 13px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.14);
+    }
+    #btn-stop {
+      height: 40px; padding: 0 18px; border-radius: 999px;
+      background: #1c1917; color: #fff; font-weight: 600; font-size: 14px;
+    }
+    @media (max-width: 480px) {
+      .live-pill { gap: 8px; padding: 8px 8px 8px 14px; }
+      #btn-stop { padding: 0 13px; font-size: 13px; }
+      #time-duration-wrap { display: none; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .vinyl, .aurora { animation: none !important; }
+      .wave-bar, .live-dot { animation: none !important; }
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between bg-zinc-950 text-zinc-100 selection:bg-violet-500/30">
-
-  <!-- Ambient Background Glow -->
-  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
-    <div id="ambient-glow" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-violet-600/10 rounded-full blur-[120px]"></div>
-    <div class="aurora aurora-a"></div>
-    <div class="aurora aurora-b"></div>
-  </div>
 
   <!-- Header Minimalis (Hanya Info Playlist Aktif & Tombol Admin Tersembunyi/Discreet) -->
   <header class="relative z-10 w-full px-6 py-5 flex items-center justify-between">
@@ -187,8 +181,8 @@
         <span id="live-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75"></span>
         <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-violet-500"></span>
       </span>
-      <span class="text-xs font-medium tracking-widest uppercase text-zinc-400">
-        <span id="site-name">SUNO Radio</span> &bull; <span id="header-playlist-name" class="text-zinc-200">Chill Vibes</span>
+      <span class="text-xs font-medium tracking-widest uppercase text-white/70">
+        <span id="site-name">SUNO Radio</span> &bull; <span id="header-playlist-name" class="text-white">Chill Vibes</span>
       </span>
     </div>
 
@@ -196,7 +190,7 @@
     <button
       id="btn-open-admin"
       title="Panel Admin"
-      class="p-2.5 rounded-full text-zinc-600 hover:text-zinc-200 hover:bg-zinc-900/80 transition-colors focus:outline-none"
+      class="p-2.5 rounded-full text-white/50 hover:text-white hover:bg-white/10 transition-colors focus:outline-none"
     >
       <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
@@ -205,63 +199,41 @@
     </button>
   </header>
 
-  <!-- TAMPILAN UTAMA PENDENGAR (Read-Only, Tanpa Tombol Kontrol) -->
-  <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-6 py-8 w-full max-w-2xl mx-auto text-center select-none pointer-events-none">
-    
-    <!-- Track Sebelumnya (Telah Diputar) -->
-    <div class="w-full mb-6 opacity-60 transition-all duration-500 side-track">
-      <p class="text-[11px] font-semibold tracking-widest uppercase text-zinc-500 mb-1">Telah Diputar</p>
-      <p id="prev-track-title" class="text-base sm:text-lg font-medium text-zinc-300 truncate">-</p>
+  <!-- TAMPILAN UTAMA PENDENGAR: UI simple bar pil Live -->
+  <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-5 py-8 w-full max-w-2xl mx-auto text-center select-none">
+    <p class="text-[11px] font-semibold tracking-[0.22em] uppercase text-white/75 mb-2">Sedang Diputar</p>
+    <h1 id="curr-track-title" class="text-3xl sm:text-4xl font-bold text-white tracking-tight leading-tight mb-1 break-words">
+      Memuat Lagu...
+    </h1>
+    <p id="curr-track-artist" class="text-sm sm:text-base text-white/80 font-normal mb-7">
+      Suno AI
+    </p>
+
+    <div class="live-pill w-full">
+      <span class="flex items-center gap-2 font-semibold text-sm whitespace-nowrap">
+        <span class="live-dot"></span>Live
+      </span>
+      <span class="text-sm text-stone-500 whitespace-nowrap" style="font-variant-numeric: tabular-nums">
+        <span id="time-current">0:00</span><span id="time-duration-wrap"> / <span id="time-duration">0:00</span></span>
+      </span>
+      <div id="eq-container" aria-hidden="true"></div>
+      <button id="btn-play-pause" class="pill-btn" title="Putar / Jeda" aria-label="Putar atau jeda">&#9654;</button>
+      <button id="btn-stop" class="pill-btn" title="Hentikan radio">&#9632;&nbsp; Stop</button>
     </div>
 
-    <!-- Track Saat Ini (Sedang Diputar) -->
-    <div class="w-full py-8 px-6 rounded-3xl bg-zinc-900/40 border border-zinc-800/60 backdrop-blur-md shadow-2xl transition-all duration-500 now-card">
-      <div class="vinyl-wrap" aria-hidden="true"><div class="vinyl"><span class="vinyl-hole"></span></div></div>
-      <div class="flex items-center justify-center gap-2 mb-3">
-        <!-- Equalizer animasi -->
-        <div id="eq-container" class="flex items-end gap-1 h-4">
-          <span class="eq-bar w-1 bg-violet-400 rounded-full h-full"></span>
-          <span class="eq-bar w-1 bg-violet-400 rounded-full h-full"></span>
-          <span class="eq-bar w-1 bg-violet-400 rounded-full h-full"></span>
-          <span class="eq-bar w-1 bg-violet-400 rounded-full h-full"></span>
-        </div>
-        <span class="text-xs font-semibold tracking-widest uppercase text-violet-400">Sedang Diputar</span>
-      </div>
-
-      <h1 id="curr-track-title" class="text-2xl sm:text-4xl font-bold text-white tracking-tight leading-tight mb-2 break-words">
-        Memuat Lagu...
-      </h1>
-      <p id="curr-track-artist" class="text-sm sm:text-base text-zinc-400 font-normal mb-6">
-        Suno AI
-      </p>
-
-      <!-- Progress Bar Pasif (Tidak bisa diklik pendengar) -->
-      <div class="w-full max-w-md mx-auto">
-        <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
-          <div id="progress-bar" class="h-full bg-gradient-to-r from-violet-500 to-fuchsia-500 w-0 transition-all duration-300 rounded-full"></div>
-        </div>
-        <div class="flex justify-between text-[11px] text-zinc-500 mt-2 font-mono">
-          <span id="time-current">0:00</span>
-          <span id="time-duration">0:00</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Track Selanjutnya (Akan Diputar) -->
-    <div class="w-full mt-6 opacity-60 transition-all duration-500 side-track">
-      <p class="text-[11px] font-semibold tracking-widest uppercase text-zinc-500 mb-1">Akan Diputar</p>
-      <p id="next-track-title" class="text-base sm:text-lg font-medium text-zinc-300 truncate">-</p>
-    </div>
-
+    <p class="text-xs text-white/75 mt-5">
+      Selanjutnya: <span id="next-track-title" class="text-white/90 font-medium">-</span>
+    </p>
+    <p class="hidden"><span id="prev-track-title">-</span></p>
   </main>
 
   <!-- Footer Minimalis -->
-  <footer class="relative z-10 w-full px-6 py-4 text-center text-xs text-zinc-600">
+  <footer class="relative z-10 w-full px-6 py-4 text-center text-xs text-white/60">
     <span id="site-footer">SUNO Radio by Budijoi</span>
   </footer>
 
   <!-- Overlay Awal jika Browser Memblokir Autoplay Audio -->
-  <div id="autoplay-overlay" class="fixed inset-0 z-40 bg-zinc-950/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center cursor-pointer transition-opacity duration-300">
+  <div id="autoplay-overlay" class="fixed inset-0 z-40 hidden bg-zinc-950/60 backdrop-blur-md flex-col items-center justify-center p-6 text-center cursor-pointer transition-opacity duration-300">
     <div class="w-16 h-16 rounded-full bg-violet-500/20 border border-violet-500/40 flex items-center justify-center mb-4 animate-pulse">
       <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-violet-400 ml-1" viewBox="0 0 24 24" fill="currentColor">
         <path d="M8 5v14l11-7z"/>
@@ -580,7 +552,8 @@
     const currTrackTitle = document.getElementById('curr-track-title');
     const currTrackArtist = document.getElementById('curr-track-artist');
     const nextTrackTitle = document.getElementById('next-track-title');
-    const progressBar = document.getElementById('progress-bar');
+    const playPauseBtn = document.getElementById('btn-play-pause');
+    const stopBtn = document.getElementById('btn-stop');
     const timeCurrent = document.getElementById('time-current');
     const timeDuration = document.getElementById('time-duration');
     const eqContainer = document.getElementById('eq-container');
@@ -856,10 +829,32 @@
       return !!audio.getAttribute('src');
     }
 
+    const WAVE_BARS = 56;
+    const waveBars = [];
+    (function buildWaveform() {
+      for (let i = 0; i < WAVE_BARS; i++) {
+        const bar = document.createElement('span');
+        bar.className = 'wave-bar';
+        const h = 5 + Math.round(24 * Math.abs(Math.sin(i * 0.42)) * (0.35 + 0.65 * Math.abs(Math.sin(i * 0.13))));
+        bar.style.height = `${h}px`;
+        bar.style.animationDelay = `${(i % 14) * 0.07}s`;
+        eqContainer.appendChild(bar);
+        waveBars.push(bar);
+      }
+    })();
+    function setWaveProgress(pct) {
+      const played = Math.round((Math.min(Math.max(pct, 0), 100) / 100) * WAVE_BARS);
+      waveBars.forEach((bar, i) => bar.classList.toggle('played', i < played));
+    }
     function resetProgress() {
-      progressBar.style.width = '0%';
+      setWaveProgress(0);
       timeCurrent.textContent = '0:00';
       timeDuration.textContent = '0:00';
+    }
+    function updatePlayPauseBtn() {
+      const playing = !audio.paused && !audio.ended;
+      playPauseBtn.innerHTML = playing ? '&#10073;&#10073;' : '&#9654;';
+      playPauseBtn.title = playing ? 'Jeda' : 'Putar';
     }
 
     // Overlay awal hanya untuk izin autoplay browser. Sekali pendengar
@@ -977,11 +972,9 @@
           // AbortError: play() dibatalkan karena src diganti / pause cepat —
           // bukan kegagalan, jangan tampilkan overlay.
           if (err && err.name === 'AbortError') return;
-          // Overlay hanya untuk blokir autoplay sebelum interaksi pertama.
-          // Gagal muat audio ditangani handler error/watchdog, bukan overlay.
-          if (!userInteracted && err && err.name === 'NotAllowedError') {
-            autoplayOverlay.classList.remove('hidden');
-          }
+          // Autoplay diblokir browser: pendengar menekan tombol play di
+          // pil Live. Gagal muat ditangani handler error/watchdog.
+          updatePlayPauseBtn();
         });
       }
     }
@@ -995,7 +988,7 @@
     audio.addEventListener('timeupdate', () => {
       if (Number.isFinite(audio.duration) && audio.duration > 0) {
         const pct = (audio.currentTime / audio.duration) * 100;
-        progressBar.style.width = `${pct}%`;
+        setWaveProgress(pct);
         timeCurrent.textContent = formatTime(audio.currentTime);
         timeDuration.textContent = formatTime(audio.duration);
       }
@@ -1066,6 +1059,34 @@
         });
       }
     });
+
+    // Kontrol pendengar di pil Live
+    playPauseBtn.addEventListener('click', () => {
+      userInteracted = true;
+      if (audio.paused) {
+        if (!hasAudioSrc()) {
+          playTrack(appState.currentTrackIndex, true);
+        } else {
+          armAudioLoadWatchdog();
+          tryPlayAudio().catch((err) => {
+            if (err && err.name === 'AbortError') return;
+          });
+        }
+      } else {
+        audio.pause();
+      }
+      updatePlayPauseBtn();
+    });
+    stopBtn.addEventListener('click', () => {
+      userInteracted = true;
+      clearAudioLoadWatchdog();
+      audio.pause();
+      try { audio.currentTime = 0; } catch (e) { /* metadata belum termuat */ }
+      resetProgress();
+      updatePlayPauseBtn();
+    });
+    ['play', 'pause', 'ended'].forEach((ev) => audio.addEventListener(ev, updatePlayPauseBtn));
+    updatePlayPauseBtn();
 
     // ================= LOGIKA ADMIN =================
 
