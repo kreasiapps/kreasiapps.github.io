@@ -430,6 +430,12 @@ footer{color:var(--faint);font-size:12.5px;text-align:center;margin-top:26px;lin
           <button class="btn small ghost" id="btnClearTiming">Reset manual</button>
         </span></div>
       <p class="hint" id="timingMode">Mode: otomatis (dibagi menurut panjang baris).</p>
+      <p class="hint">Mengubah detik satu baris otomatis menggeser semua baris setelahnya dengan jarak yang sama.</p>
+      <div class="row mt">
+        <button class="btn teal" id="btnGeminiTiming">🤖 Deteksi timing otomatis (Gemini)</button>
+      </div>
+      <p class="status mt" id="geminiTimingStatus" hidden></p>
+      <p class="hint">Gemini mendengarkan audionya (versi mono 16 kHz, ±2 MB per menit) dan menandai detik mulai tiap baris lirik. Memakai API key &amp; model yang sama dengan tahap 1. Hasilnya tetap bisa digeser manual.</p>
       <div id="timingList" style="max-height:300px;overflow:auto;display:grid;gap:6px;margin-top:8px"></div>
     </div>
   </div>
@@ -1393,9 +1399,21 @@ function renderTimingEditor(){
       const durNow=(masteredBuffer||originalBuffer)?.duration||linesNow.length*4;
       if(!Array.isArray(P.lineTimes)||P.lineTimes.length!==linesNow.length)
         P.lineTimes=effectiveLineTimes(linesNow,durNow).slice();
-      P.lineTimes[+inp.dataset.lineTime]=Math.max(0,parseFloat(inp.value)||0);
+      const i=+inp.dataset.lineTime;
+      const oldTime=P.lineTimes[i];
+      // Baris ini tidak boleh mendahului baris sebelumnya.
+      const minTime=i>0?P.lineTimes[i-1]+0.1:0;
+      const newTime=Math.max(minTime,parseFloat(inp.value)||0);
+      const delta=newTime-oldTime;
+      // Sync 1 baris: semua baris setelahnya ikut bergeser sejauh delta
+      // yang sama, jarak antarbaris tetap — cukup betulkan satu titik,
+      // sisanya menyesuaikan otomatis.
+      for(let j=i;j<P.lineTimes.length;j++)
+        P.lineTimes[j]=Math.max(0,Math.round((P.lineTimes[j]+delta)*10)/10);
       saveProject();renderTimingEditor();drawFrame(previewTime,null);
-      toast("⏱️ Timing baris "+(+inp.dataset.lineTime+1)+" diatur ke "+inp.value+" detik.");
+      const shifted=P.lineTimes.length-i-1;
+      toast("⏱️ Baris "+(i+1)+" → "+newTime.toFixed(1)+" dtk"+
+        (shifted>0&&delta!==0?"; "+shifted+" baris setelahnya ikut bergeser "+(delta>0?"+":"")+delta.toFixed(1)+" dtk.":"."));
     });
   });
 }
@@ -1460,6 +1478,110 @@ document.addEventListener("keydown",e=>{
     e.preventDefault();doTap();
   }
 });
+
+
+/* ---------- Autodeteksi timing lirik memakai Gemini ---------- */
+async function makeAnalysisAudioBlob(buffer){
+  // Mono 16 kHz: cukup untuk mengenali vokal, ukuran kecil untuk API.
+  const sr=16000;
+  const off=new OfflineAudioContext(1,Math.ceil(buffer.duration*sr),sr);
+  const src=off.createBufferSource();src.buffer=buffer;
+  src.connect(off.destination);src.start();
+  const rendered=await off.startRendering();
+  return encodeWAV(rendered);
+}
+function blobToBase64(blob){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>res(String(r.result).split(",")[1]||"");
+    r.onerror=()=>rej(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+function sanitizeDetectedTimes(rawTimes,lines,duration){
+  const auto=autoLineTimes(lines,duration);
+  const times=lines.map((_,i)=>{
+    const t=Number(Array.isArray(rawTimes)?rawTimes[i]:NaN);
+    return Number.isFinite(t)?clamp(t,0,Math.max(0,duration-0.2)):auto[i];
+  });
+  // Paksa naik monoton: baris berikutnya tidak boleh mendahului sebelumnya.
+  for(let i=1;i<times.length;i++)
+    if(times[i]<=times[i-1])times[i]=Math.min(duration-0.1,times[i-1]+0.4);
+  return times.map(t=>Math.round(t*10)/10);
+}
+async function detectTimingGemini(){
+  const buf=masteredBuffer||originalBuffer;
+  const lines=lyricLines();
+  const status=$("#geminiTimingStatus");status.hidden=false;
+  if(!buf){status.innerHTML="❌ Belum ada audio. Impor lagu dulu di tahap 2.";return}
+  if(!lines.length){status.innerHTML="❌ Belum ada lirik. Isi/edit lirik dulu.";return}
+  const key=($("#fApiKey").value||localStorage.getItem("GEMINI_CUSTOM_API_KEY")||"").trim();
+  if(!key){status.innerHTML="❌ Isi Gemini API key dulu di tahap 1 (atau di LirikKreasi, domainnya sama).";return}
+  const btn=$("#btnGeminiTiming");btn.disabled=true;btn.textContent="⏳ Gemini mendengarkan…";
+  try{
+    status.textContent="Menyiapkan audio analisis (mono 16 kHz)…";
+    const audioBlob=await makeAnalysisAudioBlob(buf);
+    const base64=await blobToBase64(audioBlob);
+    status.innerHTML="Mengirim audio ("+fmtBytes(audioBlob.size)+") + "+lines.length+
+      " baris lirik ke Gemini… biasanya 10–60 detik.";
+    const numbered=lines.map((l,i)=>(i+1)+". "+l).join("\n");
+    const prompt=`Dengarkan audio lagu ini (durasi ${buf.duration.toFixed(1)} detik) dan tentukan detik mulai dinyanyikannya setiap baris lirik berikut, sesuai urutan kemunculannya di lagu (baris yang berulang di chorus muncul lagi sesuai urutan daftar).
+
+Lirik:
+${numbered}
+
+Aturan:
+- Berikan waktu mulai vokal baris itu dalam detik (desimal, mis. 12.4), bukan waktu instrumen pengantar.
+- Waktu harus naik monoton mengikuti urutan baris.
+- Bila sebuah baris tidak terdengar jelas, perkirakan dari posisi baris sebelum/sesudahnya.
+- Jawab HANYA JSON persis format ini, tanpa penjelasan:
+{"times":[detik baris 1, detik baris 2, ...]}
+- Jumlah angka harus tepat ${lines.length}.`;
+    const models=[...new Set([$("#fModel").value,"gemini-3.5-flash-lite"])];
+    let lastErr=null,detected=null,usedModel=null;
+    for(const model of models){
+      try{
+        const isNew=/helium|gemini-4/.test(model);
+        const generationConfig=isNew
+          ?{responseMimeType:"application/json",maxOutputTokens:8192,thinkingConfig:{thinkingLevel:"MEDIUM"}}
+          :{responseMimeType:"application/json",maxOutputTokens:4096,temperature:0.2};
+        const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+
+          encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key),{
+          method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({
+            contents:[{parts:[
+              {text:prompt},
+              {inlineData:{mimeType:"audio/wav",data:base64}}
+            ]}],
+            generationConfig})});
+        const data=await res.json().catch(()=>({}));
+        if(!res.ok)throw new Error((data.error&&data.error.message)||("HTTP "+res.status));
+        const text=((data.candidates||[])[0]?.content?.parts||[])
+          .filter(p=>!p.thought).map(p=>p.text||"").join("").trim();
+        const parsed=JSON.parse(text.replace(/^```(?:json)?\s*/i,"").replace(/```$/,""));
+        if(!parsed||!Array.isArray(parsed.times)||!parsed.times.length)
+          throw new Error("Gemini tidak mengembalikan daftar timing.");
+        detected=parsed.times;usedModel=model;break;
+      }catch(e){lastErr=e;console.warn("Deteksi timing gagal di",model,e)}
+    }
+    if(!detected)throw lastErr||new Error("Deteksi timing gagal.");
+    P.lineTimes=sanitizeDetectedTimes(detected,lines,buf.duration);
+    P.lyricOffset="0"; // timing absolut dari Gemini, offset lama dinolkan
+    syncInputs();saveProject();renderTimingEditor();drawFrame(previewTime,null);
+    status.innerHTML="✅ Timing terdeteksi oleh <b>"+escapeHtml(usedModel)+"</b> untuk "+lines.length+
+      " baris (baris pertama "+P.lineTimes[0].toFixed(1)+" dtk, terakhir "+
+      P.lineTimes[P.lineTimes.length-1].toFixed(1)+" dtk). Putar pratinjau untuk memeriksa; "+
+      "geser satu baris bila perlu, baris setelahnya ikut menyesuaikan.";
+    toast("🤖 Timing lirik terdeteksi Gemini.");
+  }catch(e){
+    console.error(e);
+    status.innerHTML="❌ Deteksi gagal: "+escapeHtml(e.message)+
+      "<br>Periksa API key/kuota, atau pakai tap-sync manual.";
+  }finally{
+    btn.disabled=false;btn.textContent="🤖 Deteksi timing otomatis (Gemini)";
+  }
+}
+$("#btnGeminiTiming").onclick=detectTimingGemini;
 
 /* ---------- Metadata upload ---------- */
 function autoMeta(){
