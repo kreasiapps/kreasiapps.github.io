@@ -4,7 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SUNO Radio — Pemutar Lagu</title>
-  <link rel="icon" href="data:," />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <meta name="theme-color" content="#4c1d95" />
+  <meta name="description" content="SUNO Radio — radio lagu-lagu Suno Budijoi, putar terus." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SUNO Radio" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -186,6 +194,8 @@
       </span>
     </div>
 
+    <div class="flex items-center gap-2">
+    <button id="btn-install" title="Install SUNO Radio" class="hidden px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold backdrop-blur transition">Install App</button>
     <!-- Tombol Admin (Discreet) -->
     <button
       id="btn-open-admin"
@@ -197,6 +207,7 @@
         <circle cx="12" cy="12" r="3"/>
       </svg>
     </button>
+    </div>
   </header>
 
   <!-- TAMPILAN UTAMA PENDENGAR: UI simple bar pil Live -->
@@ -933,6 +944,7 @@
       currTrackArtist.textContent = currTrack.artist || 'Suno AI';
       nextTrackTitle.textContent = nextTrack ? nextTrack.title : '-';
       adminNowPlaying.textContent = `${currTrack.title} (${playlist.name})`;
+      updateMediaSession();
     }
 
     // Memutar Lagu Berdasarkan Index
@@ -1087,6 +1099,52 @@
     });
     ['play', 'pause', 'ended'].forEach((ev) => audio.addEventListener(ev, updatePlayPauseBtn));
     updatePlayPauseBtn();
+
+    // Media Session: judul lagu + kontrol di lock screen / notifikasi,
+    // terutama saat terinstall sebagai PWA di HP.
+    function updateMediaSession() {
+      if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+      const playlist = getActivePlaylist();
+      const track = playlist && playlist.tracks[appState.currentTrackIndex];
+      if (!track) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: track.title,
+          artist: track.artist || 'Budijoi',
+          album: `${appState.siteName || 'SUNO Radio'} — ${playlist.name}`,
+          artwork: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml' }]
+        });
+      } catch (e) { /* MediaMetadata tidak didukung penuh */ }
+    }
+    if (typeof navigator !== 'undefined' && 'mediaSession' in navigator) {
+      const ms = navigator.mediaSession;
+      const setHandler = (action, fn) => { try { ms.setActionHandler(action, fn); } catch (e) {} };
+      setHandler('play', () => { userInteracted = true; if (!hasAudioSrc()) playTrack(appState.currentTrackIndex, true); else tryPlayAudio().catch(() => {}); });
+      setHandler('pause', () => audio.pause());
+      setHandler('stop', () => stopBtn.click());
+      setHandler('nexttrack', () => playTrack(appState.currentTrackIndex + 1, true));
+      setHandler('previoustrack', () => playTrack(appState.currentTrackIndex - 1, true));
+      ['play', 'pause'].forEach((ev) => audio.addEventListener(ev, () => {
+        ms.playbackState = audio.paused ? 'paused' : 'playing';
+      }));
+    }
+
+    // Prompt install PWA
+    let deferredInstallPrompt = null;
+    const installBtn = document.getElementById('btn-install');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      installBtn.classList.remove('hidden');
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch (e) {}
+      deferredInstallPrompt = null;
+      installBtn.classList.add('hidden');
+    });
+    window.addEventListener('appinstalled', () => installBtn.classList.add('hidden'));
 
     // ================= LOGIKA ADMIN =================
 
@@ -1704,6 +1762,13 @@
       renderAdminPlaylists();
       renderAdminTracks();
       showToast('Lagu dihapus!');
+    }
+
+    // PWA: daftarkan service worker (hanya konteks aman http/https)
+    if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
     }
 
     // Inisialisasi Awal
