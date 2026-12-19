@@ -14,6 +14,7 @@
   --radius:18px; --shadow:0 18px 50px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:Inter,ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:
   radial-gradient(900px 500px at 15% -5%,rgba(249,115,22,.22),transparent 60%),
@@ -759,9 +760,6 @@ async function masterAudio(){
     const target=parseFloat(P.target)||-14;
     const intensity={lembut:0.5,standar:1,kuat:1.6}[P.intensity]||1;
     let gainDb=clamp(target-before.lufs,-12,14);
-    // jaga headroom: sesudah gain, peak tidak melewati -1 dBTP (limiter menangkap sisanya)
-    if(before.peakDb+gainDb>-0.3)gainDb=Math.max(gainDb,-0.3-before.peakDb);
-    lastGainDb=gainDb;
     const sr=originalBuffer.sampleRate;
     const off=new OfflineAudioContext(2,originalBuffer.length,sr);
     const src=off.createBufferSource();src.buffer=originalBuffer;
@@ -780,7 +778,21 @@ async function masterAudio(){
     src.connect(hp);hp.connect(low);low.connect(mud);mud.connect(pres);pres.connect(air);
     air.connect(comp);comp.connect(gain);gain.connect(limiter);limiter.connect(off.destination);
     src.start();
-    masteredBuffer=await off.startRendering();
+    const rendered=await off.startRendering();
+    // Tahap kedua: EQ/kompresor/limiter mengubah level akhir, jadi ukur
+    // hasilnya lalu terapkan koreksi gain persis ke target loudness,
+    // dibatasi ceiling peak -1 dBTP (kalau peak yang membatasi, hasil
+    // sedikit lebih pelan dari target — itu perilaku yang benar).
+    const mid=analyze(rendered);
+    const correctionDb=Math.min(target-mid.lufs,-1-mid.peakDb);
+    lastGainDb=gainDb+correctionDb;
+    const scale=Math.pow(10,correctionDb/20);
+    masteredBuffer=getCtx().createBuffer(2,rendered.length,sr);
+    for(let c=0;c<2;c++){
+      const srcCh=rendered.getChannelData(Math.min(c,rendered.numberOfChannels-1));
+      const dstCh=masteredBuffer.getChannelData(c);
+      for(let i=0;i<rendered.length;i++)dstCh[i]=srcCh[i]*scale;
+    }
     masteredBlob=encodeWAV(masteredBuffer);
     await idbSet("mastered",masteredBlob);
     const after=analyze(masteredBuffer);
@@ -789,7 +801,7 @@ async function masterAudio(){
     $("#statBeforePeak").textContent="peak "+before.peakDb.toFixed(1)+" dB";
     $("#statAfterLufs").textContent=after.lufs.toFixed(1)+" LUFS";
     $("#statAfterPeak").textContent="peak "+after.peakDb.toFixed(1)+" dBTP";
-    $("#statGain").textContent=(gainDb>=0?"+":"")+gainDb.toFixed(1)+" dB";
+    $("#statGain").textContent=(lastGainDb>=0?"+":"")+lastGainDb.toFixed(1)+" dB";
     $("#statDuration").textContent=fmtTime(masteredBuffer.duration);
     $("#statRate").textContent=Math.round(sr/100)/10+" kHz · WAV 16-bit";
     const wc=$("#waveMaster");wc.hidden=false;
