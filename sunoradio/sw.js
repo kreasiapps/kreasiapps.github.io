@@ -1,7 +1,7 @@
 // SUNO Radio service worker: network-first untuk shell aplikasi saja.
 // Audio dari server mysuno.stb.biz.id tidak di-cache (streaming + range
 // request), jadi radio tetap selalu mengambil lagu terbaru.
-const CACHE = 'suno-radio-v1';
+const CACHE = 'suno-radio-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (e) => {
