@@ -230,6 +230,17 @@ footer{color:var(--faint);font-size:12.5px;text-align:center;margin-top:26px;lin
     </div>
   </div>
 
+  <div class="card mt">
+    <h3>🔗 Impor via URL Suno</h3>
+    <p class="hint" style="font-size:13px;margin-bottom:10px">Tempel link lagu Suno — <span class="kbd">suno.com/song/…</span>, link pendek <span class="kbd">suno.com/s/…</span>, UUID lagu, atau URL audio langsung. Audio diambil lewat server mysuno-mu (judul, lirik, style, dan cover ikut terisi bila kolomnya masih kosong).</p>
+    <div class="row" style="flex-wrap:nowrap">
+      <input class="input" id="sunoUrl" type="url" placeholder="https://suno.com/song/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off">
+      <button class="btn primary" id="btnImportUrl" style="flex:none">⬇ Impor</button>
+    </div>
+    <p class="status mt" id="urlImportStatus" hidden></p>
+    <div class="row mt" id="urlImportFallback" hidden></div>
+  </div>
+
   <div class="dropzone mt" id="audioDrop" role="button" tabindex="0" aria-label="Impor file audio lagu">
     <div class="big">🎧</div>
     <strong>Seret file audio lagu ke sini, atau klik untuk memilih</strong>
@@ -750,6 +761,143 @@ function drawWave(canvas,buffer,color,overlayBuffer,overlayColor){
   draw(buffer,color,0.95);
   ctx.strokeStyle="rgba(255,255,255,.14)";ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
 }
+
+
+/* ---------- Impor via URL Suno (lewat server mysuno) ---------- */
+const MYSUNO_BASE="https://mysuno.stb.biz.id";
+const UUID_RE=/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+function parseSunoInput(raw){
+  const input=String(raw||"").trim();
+  if(!input)return null;
+  const uuid=input.match(UUID_RE);
+  if(uuid)return{type:"uuid",id:uuid[0].toLowerCase()};
+  const short=input.match(/suno\.com\/s\/([A-Za-z0-9_-]+)/i);
+  if(short)return{type:"short",code:short[1]};
+  if(/^https?:\/\/.+\.(mp3|m4a|wav|ogg|flac)(\?.*)?$/i.test(input))return{type:"direct",url:input};
+  return null;
+}
+function urlStatus(html,showFallbackForId){
+  const el=$("#urlImportStatus");el.hidden=false;el.innerHTML=html;
+  const fb=$("#urlImportFallback");
+  if(showFallbackForId){
+    fb.hidden=false;
+    fb.innerHTML='<a class="btn teal" href="'+MYSUNO_BASE+'/api/download/'+showFallbackForId+
+      '" target="_blank" rel="noopener">⬇ Unduh audio dari server mysuno</a>'+
+      '<span class="hint">Lalu seret file hasil unduhan ke kotak impor di bawah. '+
+      'Impor langsung baru bisa jalan setelah worker mysuno ter-deploy versi CORS.</span>';
+  }else{fb.hidden=true;fb.innerHTML=""}
+}
+async function fetchSunoMetadata(id){
+  // Jalur utama: endpoint resolve server mysuno (judul/lirik/style/cover).
+  try{
+    const r=await fetch(MYSUNO_BASE+"/api/resolve?id="+encodeURIComponent(id));
+    if(r.ok)return await r.json();
+  }catch(e){/* server belum versi baru / CORS belum ada */}
+  // Cadangan: metadata publik Suno langsung.
+  try{
+    const r=await fetch("https://studio-api.prod.suno.com/api/clip/"+encodeURIComponent(id));
+    if(r.ok){
+      const clip=await r.json(),meta=clip.metadata||{};
+      return{id:clip.id,title:clip.title||"",artist:clip.display_name||(clip.handle?"@"+clip.handle:""),
+        image:clip.image_large_url||clip.image_url||"",lyrics:meta.prompt||"",tags:meta.tags||"",
+        duration:Number(meta.duration)||0};
+    }
+  }catch(e){/* abaikan, audio tetap bisa diimpor */}
+  return null;
+}
+async function applySunoMetadata(meta){
+  if(!meta)return[];
+  const filled=[];
+  if(meta.title&&!P.title.trim()){P.title=meta.title;filled.push("judul")}
+  if(meta.lyrics&&!P.lyrics.trim()){P.lyrics=meta.lyrics;filled.push("lirik")}
+  if(meta.tags&&!P.style.trim()){P.style=String(meta.tags).slice(0,500);filled.push("style")}
+  if(meta.artist&&(!P.artist.trim()||P.artist==="Kreasi Apps")){P.artist=meta.artist;filled.push("artis")}
+  if(meta.image&&!coverImage){
+    try{
+      const r=await fetch(meta.image);
+      if(r.ok){coverBlob=await r.blob();await idbSet("cover",coverBlob);await loadCover(coverBlob);filled.push("cover")}
+    }catch(e){/* cover gagal tidak menggagalkan impor audio */}
+  }
+  if(filled.length){syncInputs();saveProject()}
+  return filled;
+}
+async function resolveShortCode(code){
+  // Jalur utama: server mysuno yang mengikuti redirect Suno.
+  try{
+    const r=await fetch(MYSUNO_BASE+"/api/resolve?url="+
+      encodeURIComponent("https://suno.com/s/"+code));
+    if(r.ok){const data=await r.json();if(data&&data.id)return data}
+  }catch(e){/* lanjut ke cadangan */}
+  // Cadangan: ikuti redirect dari browser (sering terhalang CORS Suno).
+  const r=await fetch("https://suno.com/s/"+encodeURIComponent(code),{redirect:"follow"});
+  const m=(r.url||"").match(UUID_RE);
+  if(m)return{id:m[0].toLowerCase()};
+  throw new Error("Link pendek belum bisa di-resolve dari browser.");
+}
+async function importFromSunoUrl(){
+  const raw=$("#sunoUrl").value;
+  const parsed=parseSunoInput(raw);
+  if(!parsed){
+    urlStatus("❌ URL tidak dikenali. Pakai link <b>suno.com/song/…</b>, <b>suno.com/s/…</b>, UUID lagu, atau URL file audio langsung.");
+    return;
+  }
+  const btn=$("#btnImportUrl");btn.disabled=true;btn.textContent="⏳ Mengimpor…";
+  try{
+    if(parsed.type==="direct"){
+      urlStatus("Mengunduh audio dari URL langsung…");
+      const r=await fetch(parsed.url);
+      if(!r.ok)throw new Error("Server audio menjawab "+r.status+".");
+      const blob=await r.blob();
+      await setOriginalAudio(blob,decodeURIComponent(parsed.url.split("/").pop().split("?")[0])||"audio-url");
+      urlStatus("✅ Audio terimpor dari URL ("+fmtTime(originalBuffer.duration)+"). Lanjut mastering di tahap 3.");
+      toast("✅ Audio URL masuk. Lanjut mastering.");
+      return;
+    }
+    let id=parsed.id,meta=null;
+    if(parsed.type==="short"){
+      urlStatus("Me-resolve link pendek suno.com/s/"+escapeHtml(parsed.code)+"…");
+      try{
+        const resolved=await resolveShortCode(parsed.code);
+        id=resolved.id;meta=resolved.title?resolved:null;
+      }catch(e){
+        urlStatus("⚠️ Link pendeknya belum bisa di-resolve otomatis (server mysuno versi CORS belum ter-deploy). "+
+          'Buka <a href="https://suno.com/s/'+encodeURIComponent(parsed.code)+'" target="_blank" rel="noopener">link pendek itu</a>, '+
+          "salin URL halaman lagunya (suno.com/song/…), lalu tempel di sini.");
+        return;
+      }
+    }
+    urlStatus("Mengambil metadata lagu <b>"+id+"</b>…");
+    if(!meta)meta=await fetchSunoMetadata(id);
+    const filled=await applySunoMetadata(meta);
+    urlStatus("Mengunduh audio lewat server mysuno…"+(meta&&meta.title?" (<b>"+escapeHtml(meta.title)+"</b>)":""));
+    let blob;
+    try{
+      // /api/download/ selalu mem-proxy audio dari server mysuno (tidak
+      // redirect ke CDN Suno), jadi header CORS-nya berlaku penuh.
+      const r=await fetch(MYSUNO_BASE+"/api/download/"+id);
+      if(!r.ok)throw new Error("Server mysuno menjawab "+r.status+".");
+      blob=await r.blob();
+    }catch(e){
+      urlStatus("⚠️ Impor langsung terhalang ("+escapeHtml(e.message)+"). Kemungkinan worker mysuno belum ter-deploy versi CORS. "+
+        "Pakai tombol unduh di bawah sebagai jalan pintas hari ini:",id);
+      return;
+    }
+    const name=((meta&&meta.title)?slug(meta.title):"suno-"+id.slice(0,8))+".m4a";
+    await setOriginalAudio(blob,name);
+    urlStatus("✅ <b>"+escapeHtml((meta&&meta.title)||name)+"</b> terimpor ("+fmtTime(originalBuffer.duration)+
+      ", "+fmtBytes(blob.size)+")"+(filled.length?"; ikut terisi: "+filled.join(", "):"")+
+      ". Lanjut mastering di tahap 3.");
+    toast("✅ Lagu Suno masuk ke proyek. Lanjut mastering.");
+    setStep(3);
+  }catch(e){
+    console.error(e);
+    urlStatus("❌ Impor gagal: "+escapeHtml(e.message));
+  }finally{
+    btn.disabled=false;btn.textContent="⬇ Impor";
+  }
+}
+$("#btnImportUrl").onclick=importFromSunoUrl;
+$("#sunoUrl").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();importFromSunoUrl()}});
 
 /* ---------- Mastering ---------- */
 async function masterAudio(){
