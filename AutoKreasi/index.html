@@ -252,7 +252,11 @@ footer{color:var(--faint);font-size:12.5px;text-align:center;margin-top:26px;lin
         <textarea class="input" id="fStyle" data-bind="style" rows="7" placeholder="warm acoustic folk, fingerpicked guitar, soft duet vocals, 72 BPM, G major…"></textarea>
         <div class="spread"><span class="row"><button class="btn small" data-copy="style">📋 Salin style</button>
         <button class="btn small ghost" id="btnTrimStyle">Potong ke 500</button></span>
-        <span class="count" id="styleCount">0 / 500</span></div></div>
+        <span class="count" id="styleCount">0 / 500</span></div>
+        <label class="row" style="margin-top:8px;cursor:pointer;font-size:14px">
+          <input type="checkbox" id="chkWritingStyle" checked>
+          <span>Writing Style (anti-klise AI) di akhir prompt</span></label>
+        <p class="hint">Blok Writing Style ditambahkan verbatim sebagai paragraf terpisah di akhir style, jadi bagian style musik tetap maks. 500 karakter. Dilewati saat vokal instrumental.</p></div>
       <div class="field mt"><label for="fArtist">Nama artis / channel (untuk visual &amp; metadata)</label>
         <input class="input" id="fArtist" data-bind="artist" placeholder="Mis. Kreasi Apps"></div>
     </div>
@@ -512,10 +516,26 @@ async function copyText(text,label){
 /* ---------- State proyek ---------- */
 const DEFAULTS={theme:"",language:"Bahasa Indonesia",genre:"",mood:"",vocal:"Duet pria & wanita",artistRef:"",bpm:"",tempo:"Sedang",key:"",
   title:"",lyrics:"",style:"",artist:"Kreasi Apps",target:"-14",intensity:"standar",template:"aurora",ratio:"16:9",
-  lyricOffset:"0",lyricEffect:"karaoke",lineTimes:null,
+  lyricOffset:"0",lyricEffect:"karaoke",lineTimes:null,writingStyle:true,
   upTitle:"",upDesc:"",upTags:"",audioName:"",step:1};
 let P={...DEFAULTS};
 try{Object.assign(P,JSON.parse(localStorage.getItem("AK_PROJECT_V1")||"{}"))}catch(e){}
+/* Blok Writing Style anti-klise AI: verbatim di akhir hasil prompt,
+   paragraf terpisah agar style musik tetap <=500 karakter. */
+const WRITING_STYLE=`Writing Style:
+Focus on emotional conflict, dialogue between characters, or real action.
+- AVOID the use of AI distinctive clichéd objects (such as neon lights, shadows, echoes, statics, blue cups, kitchen sinks, coats, dusty shelves, coffee stains, shattered glass).
+Do not use excessive metaphors or forced rhymes (avoid AABB rhyming patterns).`;
+function stripWritingStyle(style){
+  return String(style||"").split(WRITING_STYLE).join("").replace(/\n{3,}/g,"\n\n").trim();
+}
+function styleMusicPart(){return stripWritingStyle(P.style)}
+function applyWritingStyle(){
+  const music=styleMusicPart();
+  const enabled=P.writingStyle!==false&&!/instrumental/i.test(P.vocal||"");
+  P.style=(enabled&&music)?music+"\n\n"+WRITING_STYLE:music;
+  const chk=$("#chkWritingStyle");if(chk)chk.checked=P.writingStyle!==false;
+}
 let originalBuffer=null, masteredBuffer=null, originalBlob=null, masteredBlob=null;
 let coverImage=null, coverBlob=null, mp4Blob=null, webmBlob=null, lastGainDb=null;
 let previewTime=0;
@@ -535,7 +555,9 @@ function bindInputs(){
       if(k==="lyrics")renderTimingEditor();
       if(k==="lyricOffset"||k==="lyricEffect")drawFrame(previewTime,null);
       saveProject()});
-    el.addEventListener("change",()=>{P[k]=el.value;saveProject();
+    el.addEventListener("change",()=>{P[k]=el.value;
+      if(k==="vocal"){applyWritingStyle();syncInputs()}
+      saveProject();
       if(k==="template"||k==="ratio")applyRatio();
       if(k==="lyricEffect"||k==="lyricOffset")drawFrame(previewTime,null)});
   });
@@ -609,11 +631,12 @@ $$("[data-goto]").forEach(b=>b.onclick=()=>setStep(+b.dataset.goto));
 
 function refreshDerived(){
   $("#lyricsCount").textContent=(P.lyrics||"").length+" karakter";
-  const sc=$("#styleCount"); sc.textContent=(P.style||"").length+" / 500";
-  sc.classList.toggle("over",(P.style||"").length>500);
+  const sc=$("#styleCount"); const musicLen=styleMusicPart().length;
+  sc.textContent=musicLen+" / 500"+(P.style.includes(WRITING_STYLE)?" + Writing Style":"");
+  sc.classList.toggle("over",musicLen>500);
   const pkg=[["Judul",!!P.title.trim(),P.title||"belum ada"],
              ["Lirik",!!P.lyrics.trim(),(P.lyrics||"").length+" karakter"],
-             ["Style",!!P.style.trim(),(P.style||"").length+" / 500 karakter"]];
+             ["Style",!!P.style.trim(),styleMusicPart().length+" / 500 karakter"+(P.style.includes(WRITING_STYLE)?" + Writing Style":"")]];
   $("#packageCheck").innerHTML=pkg.map(([k,ok,v])=>
     `<div class="check ${ok?"ok":""}"><span class="dot">${ok?"✓":"!"}</span><span><b>${k}</b> — ${v}</span></div>`).join("");
   const fin=[["Lirik & style siap",stepDone(1)],["Audio lagu terimpor",!!originalBuffer],
@@ -642,9 +665,17 @@ $$("[data-copy]").forEach(b=>b.onclick=()=>{
 $("#btnCopyAll").onclick=()=>copyText(
   "Judul: "+P.title+"\n\nStyle:\n"+P.style+"\n\nLirik:\n"+P.lyrics,"Paket lengkap");
 $("#btnTrimStyle").onclick=()=>{
-  if(P.style.length<=500){toast("Style sudah ≤500 karakter.");return}
-  P.style=P.style.slice(0,500).replace(/\s+\S*$/,"").trim(); syncInputs(); saveProject(); toast("Style dipotong ke "+P.style.length+" karakter.");
+  const music=styleMusicPart();
+  if(music.length<=500){toast("Style musik sudah ≤500 karakter.");return}
+  P.style=music.slice(0,500).replace(/\s+\S*$/,"").trim();
+  applyWritingStyle();
+  syncInputs(); saveProject(); toast("Style musik dipotong ke "+styleMusicPart().length+" karakter.");
 };
+$("#chkWritingStyle").addEventListener("change",e=>{
+  P.writingStyle=e.target.checked;
+  applyWritingStyle(); syncInputs(); saveProject();
+  toast(P.writingStyle?"✍️ Writing Style ditambahkan di akhir prompt.":"Writing Style dilepas dari prompt.");
+});
 
 /* ---------- API key & model (berbagi dengan LirikKreasi di domain yang sama) ---------- */
 function initAiSettings(){
@@ -714,7 +745,7 @@ Format JSON persis:
       let out; try{out=JSON.parse(text.replace(/^```(?:json)?\s*/i,"").replace(/```$/,""))}
       catch(e){out={title:P.title||"Tanpa Judul",lyrics:text,style:P.style}}
       P.title=out.title||P.title; P.lyrics=out.lyrics||P.lyrics;
-      P.style=(out.style||P.style||"").slice(0,500);
+      P.style=stripWritingStyle(out.style||P.style||"").slice(0,500); applyWritingStyle();
       if(out.bpm){P.bpm=String(out.bpm);P.tempo=tempoFromBpm(out.bpm)} if(out.key)P.key=out.key;
       if(out.description&&!P.upDesc)P.upDesc=out.description;
       if(out.tags&&!P.upTags)P.upTags=out.tags;
@@ -773,7 +804,7 @@ Ingat, rumah ini tidak pernah mengunci pintunya
 
 [Outro]
 [hujan mereda, gitar pelan]`;
-  P.style="warm acoustic folk, fingerpicked guitar, soft piano, intimate duet vocals with gentle harmonies, rainy evening mood, nostalgic and hopeful, 72 BPM, G major, organic live recording, clear vocal mix";
+  P.style="warm acoustic folk, fingerpicked guitar, soft piano, intimate duet vocals with gentle harmonies, rainy evening mood, nostalgic and hopeful, 72 BPM, G major, organic live recording, clear vocal mix"; applyWritingStyle();
   if(!P.upTitle)P.upTitle=P.title+" — "+(P.artist||"Kreasi Apps");
   syncInputs(); saveProject(); toast("Contoh lirik terisi. Lanjut tahap 2, atau langsung coba audio demo.");
 };
@@ -942,7 +973,7 @@ async function applySunoMetadata(meta){
   const filled=[];
   if(meta.title&&!P.title.trim()){P.title=meta.title;filled.push("judul")}
   if(meta.lyrics&&!P.lyrics.trim()){P.lyrics=meta.lyrics;filled.push("lirik")}
-  if(meta.tags&&!P.style.trim()){P.style=String(meta.tags).slice(0,500);filled.push("style")}
+  if(meta.tags&&!styleMusicPart()){P.style=String(meta.tags).slice(0,500);applyWritingStyle();filled.push("style")}
   if(meta.artist&&(!P.artist.trim()||P.artist==="Kreasi Apps")){P.artist=meta.artist;filled.push("artis")}
   if(meta.image&&!coverImage){
     try{
@@ -1769,7 +1800,7 @@ $("#btnNewProject").onclick=async()=>{
 /* ---------- Inisialisasi & pemulihan ---------- */
 (async function init(){
   if(!P.tempo&&P.bpm)P.tempo=tempoFromBpm(P.bpm);
-  bindInputs();initChoiceSelects();initAiSettings();syncInputs();
+  bindInputs();initChoiceSelects();initAiSettings();applyWritingStyle();syncInputs();
   STEPS.forEach(s=>$("#panel-"+s.n).classList.toggle("active",s.n===(P.step||1)));
   renderStepper();applyRatio();
   try{
