@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="DapurKreasi — dapur produksi lagu bertahap: dari ide dan lirik, lagu Suno/Treblo, mastering, visualisasi, sampai MP4 siap upload.">
+<meta name="theme-color" content="#171310">
+<title>DapurKreasi v0.2 — Lirik sampai MP4 Siap Upload</title>
+<style>
+:root{
+  --bg:#171310; --bg2:#201914; --surface:#241c16; --surface2:#2d231b; --card:#2a211a;
+  --border:#45362a; --text:#f7efe6; --muted:#c9b8a6; --faint:#9c8875;
+  --accent:#f97316; --accent2:#fb923c; --teal:#2dd4bf; --green:#4ade80; --red:#f87171; --yellow:#facc15;
+  --radius:18px; --shadow:0 18px 50px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:
+  radial-gradient(900px 500px at 15% -5%,rgba(249,115,22,.22),transparent 60%),
+  radial-gradient(800px 500px at 90% 0%,rgba(45,212,191,.13),transparent 55%),
+  linear-gradient(180deg,var(--bg),#120e0b);color:var(--text);min-height:100vh}
+a{color:var(--accent2)}
+button,input,select,textarea{font:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 18px 70px}
+header.top{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,#f97316,#dc2626 55%,#0f766e);box-shadow:var(--shadow)}
+h1{margin:0;font-size:clamp(28px,4vw,42px);letter-spacing:-.03em;line-height:1}
+h1 .ver{font-size:13px;vertical-align:super;color:var(--teal);letter-spacing:0}
+.tagline{color:var(--muted);margin-top:6px;font-size:14px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.save-state{color:var(--faint);font-size:12px;margin-right:4px}
+.btn{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:12px;padding:10px 15px;cursor:pointer;font-weight:650;font-size:14px;display:inline-flex;gap:8px;align-items:center;justify-content:center;text-decoration:none;transition:.15s}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#ea580c);border-color:#c2410c;color:#fff}
+.btn.teal{background:linear-gradient(135deg,#0d9488,#0f766e);border-color:#115e59;color:#fff}
+.btn.ghost{background:transparent}
+.btn.small{padding:7px 11px;font-size:13px;border-radius:10px}
+.btn.danger:hover{border-color:var(--red);color:var(--red)}
+.stepper{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0 16px}
+.step-btn{border:1px solid var(--border);background:rgba(36,28,22,.85);color:var(--muted);border-radius:16px;padding:12px 8px;cursor:pointer;text-align:center;position:relative}
+.step-btn .ic{font-size:22px;display:block;margin-bottom:4px}
+.step-btn .lb{font-weight:750;font-size:13px;color:var(--text);display:block}
+.step-btn .sub{font-size:11px;display:block;margin-top:2px}
+.step-btn.active{border-color:var(--accent);background:linear-gradient(180deg,rgba(249,115,22,.18),rgba(36,28,22,.9));box-shadow:0 0 0 1px var(--accent) inset}
+.step-btn.done .lb::after{content:" ✓";color:var(--green)}
+.panel{display:none;background:linear-gradient(180deg,rgba(45,35,27,.92),rgba(32,25,20,.94));border:1px solid var(--border);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+.panel.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel h2{margin:0 0 6px;font-size:25px;letter-spacing:-.02em}
+.panel .desc{color:var(--muted);margin:0 0 20px;line-height:1.55;font-size:14.5px;max-width:820px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field label{font-size:13px;font-weight:700;color:var(--muted)}
+.input,select.input,textarea.input{background:#17120e;border:1px solid var(--border);color:var(--text);border-radius:12px;padding:11px 13px;width:100%;outline:none}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(249,115,22,.18)}
+textarea.input{resize:vertical;line-height:1.55}
+.hint{font-size:12px;color:var(--faint);line-height:1.5}
+.count{font-size:12px;color:var(--faint);text-align:right}
+.count.over{color:var(--red);font-weight:700}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.spread{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.card{background:rgba(23,18,14,.55);border:1px solid var(--border);border-radius:16px;padding:16px}
+.card h3{margin:0 0 10px;font-size:16px}
+.mt{margin-top:16px}.mb{margin-bottom:16px}
+.nav-row{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+.dropzone{border:2px dashed var(--border);border-radius:18px;padding:34px 18px;text-align:center;background:rgba(23,18,14,.5);cursor:pointer;transition:.15s}
+.dropzone:hover,.dropzone.drag{border-color:var(--accent);background:rgba(249,115,22,.08)}
+.dropzone .big{font-size:40px}
+.dropzone p{color:var(--muted);margin:8px 0 0;font-size:14px}
+audio{width:100%;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.stat{background:rgba(23,18,14,.6);border:1px solid var(--border);border-radius:14px;padding:12px}
+.stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:800}
+.stat .v{font-size:20px;font-weight:800;margin-top:3px}
+.stat .s{font-size:12px;color:var(--muted)}
+canvas.wave{width:100%;height:110px;background:#120e0b;border:1px solid var(--border);border-radius:14px;display:block}
+.progress{height:12px;background:#17120e;border:1px solid var(--border);border-radius:999px;overflow:hidden}
+.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--teal));transition:width .25s}
+.status{font-size:13.5px;color:var(--muted);line-height:1.55}
+.status b{color:var(--text)}
+.badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--teal);border:1px solid rgba(45,212,191,.5);padding:3px 9px;border-radius:999px;margin-bottom:10px}
+.badge.orange{color:var(--accent2);border-color:rgba(249,115,22,.55)}
+.checklist{display:grid;gap:9px}
+.check{display:flex;gap:10px;align-items:flex-start;background:rgba(23,18,14,.55);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:14px;color:var(--muted)}
+.check .dot{width:22px;height:22px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;flex:none;font-size:12px}
+.check.ok{color:var(--text)} .check.ok .dot{background:#14532d;border-color:#166534;color:#bbf7d0}
+.visual-stage{display:flex;justify-content:center;background:#0d0a08;border:1px solid var(--border);border-radius:18px;padding:14px}
+#visualCanvas{max-width:100%;max-height:54vh;width:auto;height:auto;border-radius:12px;background:#000;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+input[type=range]{accent-color:var(--accent);width:100%}
+.timing-row{display:grid;grid-template-columns:74px 1fr;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.timing-row input{background:#17120e;border:1px solid var(--border);color:var(--text);border-radius:9px;padding:6px 8px;width:74px}
+.timing-row.active{color:var(--text);font-weight:700}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#1c1510;border:1px solid var(--accent);color:var(--text);padding:12px 18px;border-radius:13px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:min(92vw,560px);text-align:center;font-size:14px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{color:var(--faint);font-size:12.5px;text-align:center;margin-top:26px;line-height:1.6}
+.kbd{background:#17120e;border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;padding:1px 6px;font-size:12px}
+#panel-1>.grid{grid-template-columns:1fr}
+#panel-1>.grid>.grid{grid-template-columns:1fr 1fr}
+@media(max-width:820px){
+  #panel-1>.grid>.grid{grid-template-columns:1fr}
+  .grid,.grid3{grid-template-columns:1fr}
+  .stepper{grid-template-columns:repeat(5,minmax(64px,1fr));overflow-x:auto;padding-bottom:4px}
+  .step-btn .sub{display:none}.step-btn .lb{font-size:11.5px}
+  .panel{padding:18px 15px}.wrap{padding:16px 12px 60px}
+  .logo{width:48px;height:48px;font-size:25px}
+}
+
+/* ===== UI bertahap v0.2: satu fokus per langkah ===== */
+.wrap{max-width:1060px;padding-top:18px}
+header.top{margin-bottom:10px}
+.logo{width:46px;height:46px;border-radius:14px;font-size:24px}
+h1{font-size:30px}
+.tagline{font-size:12.5px;margin-top:3px}
+.stepper{gap:7px;margin:10px 0 22px}
+.step-btn{border:0;background:transparent;padding:4px 2px;border-radius:8px;text-align:center;box-shadow:none!important}
+.step-btn .seg{display:block;height:5px;border-radius:999px;background:var(--border);margin-bottom:7px;transition:.25s}
+.step-btn .lb{font-size:12px;color:var(--faint);font-weight:650}
+.step-btn .ic,.step-btn .sub{display:none}
+.step-btn.done .seg{background:linear-gradient(90deg,var(--accent),var(--teal))}
+.step-btn.done .lb{color:var(--muted)}
+.step-btn.active{background:transparent;border:0}
+.step-btn.active .seg{background:linear-gradient(90deg,var(--accent),var(--teal));box-shadow:0 4px 14px rgba(249,115,22,.35)}
+.step-btn.active .lb{color:var(--text);font-weight:850}
+.panel{background:transparent;border:0;box-shadow:none;padding:4px 2px 26px;border-radius:0}
+.panel h2{font-size:clamp(27px,4.5vw,38px);letter-spacing:-.035em;line-height:1.08}
+.panel .desc{font-size:15px;max-width:680px;margin-bottom:22px}
+.badge{margin-bottom:12px}
+.card,.focus-card{background:linear-gradient(180deg,rgba(45,35,27,.72),rgba(32,25,20,.78));border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:0 14px 38px rgba(0,0,0,.22)}
+.input,select.input,textarea.input{border-radius:14px;padding:12px 14px}
+.btn{border-radius:14px;padding:11px 16px}
+.btn.primary{box-shadow:0 10px 26px rgba(249,115,22,.25)}
+.btn.big{padding:15px 22px;font-size:15.5px;border-radius:16px}
+#fTheme{font-size:17px;line-height:1.55;padding:16px;border-radius:16px}
+.seg-control{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg-control button{border:1px solid var(--border);background:#17120e;color:var(--muted);border-radius:13px;padding:11px 4px;cursor:pointer;font-weight:700;font-size:13.5px;transition:.15s}
+.seg-control button.on{background:rgba(45,212,191,.15);border-color:var(--teal);color:var(--text)}
+details.advanced{border:1px solid var(--border);border-radius:16px;background:rgba(23,18,14,.45);padding:4px 16px;margin-top:16px}
+details.advanced summary{cursor:pointer;padding:12px 2px;font-weight:750;font-size:14px;color:var(--muted);list-style:none}
+details.advanced summary::-webkit-details-marker{display:none}
+details.advanced summary::after{content:" ▾";color:var(--faint)}
+details.advanced[open] summary::after{content:" ▴"}
+details.advanced .grid{padding-bottom:14px}
+.reveal{animation:reveal .35s ease}
+@keyframes reveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.result-head{display:flex;align-items:center;gap:10px;margin:26px 0 4px}
+.result-head h3{margin:0;font-size:20px;letter-spacing:-.02em}
+.result-head .line{flex:1;height:1px;background:var(--border)}
+.vtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:18px 0 14px;background:rgba(23,18,14,.55);border:1px solid var(--border);border-radius:15px;padding:5px}
+.vtabs button{border:0;background:transparent;color:var(--muted);border-radius:11px;padding:10px 4px;cursor:pointer;font-weight:750;font-size:13.5px}
+.vtabs button.on{background:var(--text);color:#241c16}
+.vtab-panel{display:none}
+.vtab-panel.on{display:block;animation:reveal .25s ease}
+.visual-stage{border-radius:20px;padding:10px}
+.nav-row{position:sticky;bottom:14px;z-index:20;background:rgba(28,21,16,.97);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:18px;padding:10px;margin-top:26px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.nav-row .btn.primary{padding:13px 22px;font-size:15px}
+.dropzone{border-radius:20px;padding:42px 18px}
+@media(max-width:820px){
+  .save-state{display:none}
+  .tagline{display:none}
+  h1{font-size:25px}
+  .panel{padding:2px 0 8px}
+  .card,.focus-card{padding:16px}
+  .step-btn .lb{font-size:11px}
+  .nav-row{bottom:10px}
+  .nav-row .btn{flex:1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <div class="logo">🎬</div>
+    <div>
+      <h1>DapurKreasi <span class="ver">v0.2</span></h1>
+      <div class="tagline">Dapur produksi lagu — dari ide sampai MP4 siap upload, selangkah demi selangkah</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="save-state" id="saveState">Proyek tersimpan otomatis di browser ini</span>
+    <button class="btn small ghost" id="btnExportProject">⬇ Proyek</button>
+    <button class="btn small ghost" id="btnImportProject">⬆ Impor</button>
+    <input type="file" id="importProjectFile" accept=".json,application/json" hidden>
+    <button class="btn small ghost danger" id="btnNewProject">＋ Proyek baru</button>
+  </div>
+</header>
+
+<nav class="stepper" id="stepper" aria-label="Langkah DapurKreasi"></nav>
+
+<!-- ============ TAHAP 1 : LIRIK ============ -->
+<section class="panel" id="panel-1">
+  <span class="badge">Langkah 1 dari 5 · Lirik</span>
+  <h2>Lagu ini tentang apa?</h2>
+  <p class="desc">Ceritakan idenya, pilih genre dan mood, lalu generate. Hasil lirik &amp; style baru muncul di bawah setelah jadi — tidak memenuhi layar dari awal.</p>
+
+  <div class="grid">
+    <div class="field"><label for="fTheme">Tema / cerita lagu *</label>
+      <textarea class="input" id="fTheme" data-bind="theme" rows="3" placeholder="Mis. rindu pada seseorang yang pergi merantau, tapi tetap menyimpan kursi kosong untuknya pulang…"></textarea></div>
+    <div class="grid" style="gap:12px">
+      <div class="field"><label for="fLanguage">Bahasa lirik</label>
+        <select class="input" id="fLanguage" data-bind="language">
+          <option>Bahasa Indonesia</option><option>Bahasa Inggris</option>
+          <option>Campuran Indonesia–Inggris</option><option>Bahasa Sunda</option>
+          <option>Bahasa Korea</option><option>Bahasa Jepang</option><option>Bahasa Thailand</option>
+        </select></div>
+      <div class="field"><label for="fGenreSelect">Genre</label>
+        <select class="input" id="fGenreSelect">
+          <option value="">— Pilih genre —</option>
+          <option>Pop</option>
+          <option>Pop Ballad</option>
+          <option>Acoustic Folk</option>
+          <option>Indie Pop</option>
+          <option>Lo-fi Chillhop</option>
+          <option>R&B Soul</option>
+          <option>Jazz Lounge</option>
+          <option>Rock</option>
+          <option>Soft Rock</option>
+          <option>Metal</option>
+          <option>EDM / Dance</option>
+          <option>Synthwave</option>
+          <option>Hip Hop</option>
+          <option>Reggae</option>
+          <option>Country</option>
+          <option>Blues</option>
+          <option>Dangdut</option>
+          <option>Dangdut Koplo</option>
+          <option>Campursari</option>
+          <option>Keroncong</option>
+          <option>Lagu Anak</option>
+          <option>Religi / Nasyid</option>
+          <option>K-Pop</option>
+          <option>J-Pop</option>
+          <option>Cinematic / Orkestra</option>
+          <option>Instrumental Piano</option>
+          <option value="__custom">Lainnya (tulis sendiri)…</option>
+        </select>
+        <input class="input" id="fGenre" data-bind="genre" placeholder="Tulis genre sendiri" hidden></div>
+      <div class="field"><label for="fMoodSelect">Suasana / mood</label>
+        <select class="input" id="fMoodSelect">
+          <option value="">— Pilih mood —</option>
+          <option>Hangat</option>
+          <option>Galau</option>
+          <option>Ceria</option>
+          <option>Romantis</option>
+          <option>Nostalgia</option>
+          <option>Semangat</option>
+          <option>Tenang</option>
+          <option>Melankolis</option>
+          <option>Hujan Malam</option>
+          <option>Patah Hati</option>
+          <option>Bersyukur</option>
+          <option>Lucu / Jenaka</option>
+          <option>Misterius</option>
+          <option>Epik / Megah</option>
+          <option>Santai</option>
+          <option>Rindu</option>
+          <option value="__custom">Lainnya (tulis sendiri)…</option>
+        </select>
+        <input class="input" id="fMood" data-bind="mood" placeholder="Tulis mood sendiri" hidden></div>
+      <div class="field"><label for="fVocal">Vokal</label>
+        <select class="input" id="fVocal" data-bind="vocal">
+          <option>Duet pria &amp; wanita</option><option>Wanita solo</option><option>Pria solo</option>
+          <option>Grup / harmoni</option><option>Instrumental (tanpa vokal)</option>
+        </select></div>
+    </div>
+  </div>
+
+  <div class="grid3 mt">
+    <div class="field"><label for="fArtistRef">Referensi artis (opsional)</label>
+      <input class="input" id="fArtistRef" data-bind="artistRef" placeholder="Mis. gaya folk akustik ala …"></div>
+    <div class="field"><label for="fTempo">Tempo</label>
+      <select class="input" id="fTempo" data-bind="tempo" hidden>
+        <option value="Lambat">🐢 Lambat — balada, santai (±60–76 BPM)</option>
+        <option value="Sedang">🚶 Sedang — pop umum (±84–104 BPM)</option>
+        <option value="Cepat">🏃 Cepat — energik (±112–140 BPM)</option>
+      </select>
+      <div class="seg-control" id="tempoSeg">
+        <button type="button" data-tempo="Lambat">🐢 Lambat</button>
+        <button type="button" data-tempo="Sedang">🚶 Sedang</button>
+        <button type="button" data-tempo="Cepat">🏃 Cepat</button>
+      </div>
+      <span class="hint" id="tempoHint">±84–104 BPM</span></div>
+    <div class="field"><label for="fKey">Kunci nada (opsional)</label>
+      <input class="input" id="fKey" data-bind="key" placeholder="Mis. G Mayor"></div>
+  </div>
+
+  <details class="advanced" id="aiSettings">
+    <summary>⚙️ Pengaturan AI — API key &amp; model Gemini</summary>
+    <div class="grid">
+      <div class="field"><label for="fApiKey">Gemini API key</label>
+        <input class="input" id="fApiKey" type="password" autocomplete="off" placeholder="AIza… (tersimpan hanya di browser ini)">
+        <span class="hint" id="apiKeyHint">Belum ada API key tersimpan.</span></div>
+      <div class="field"><label for="fModel">Model Gemini</label>
+        <select class="input" id="fModel">
+          <option value="gemini-helium">gemini-helium — terbaru, ada tier gratis</option>
+          <option value="gemini-4-neon">gemini-4-neon — berbayar</option>
+          <option value="gemini-4-carbon">gemini-4-carbon — berbayar</option>
+          <option value="gemini-4-hydrogen">gemini-4-hydrogen — generasi sebelumnya</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+        </select>
+        <span class="hint">Model berbayar yang ditolak API key gratis otomatis turun ke Helium.</span></div>
+    </div>
+  </details>
+  <div class="row mt">
+    <button class="btn primary big" id="btnGenerate">✨ Generate lirik + style</button>
+    <button class="btn" id="btnDemoLyrics">Isi contoh lirik</button>
+    <button class="btn ghost" id="btnManualLyrics">✏️ Tulis manual</button>
+    <span class="status" id="genStatus"></span>
+  </div>
+
+  <div id="lyricResult" hidden>
+  <div class="result-head"><h3>✍️ Hasil lirik &amp; style</h3><span class="line"></span></div>
+  <div class="field mt"><label for="fTitle">Judul lagu</label>
+    <input class="input" id="fTitle" data-bind="title" placeholder="Judul lagu"></div>
+  <div class="grid mt">
+    <div class="field"><label for="fLyrics">Lirik (dengan penanda [Verse], [Chorus], …)</label>
+      <textarea class="input" id="fLyrics" data-bind="lyrics" rows="16" placeholder="[Verse 1]&#10;…"></textarea>
+      <div class="spread"><button class="btn small" data-copy="lyrics">📋 Salin lirik</button><span class="count" id="lyricsCount">0 karakter</span></div></div>
+    <div>
+      <div class="field"><label for="fStyle">Style prompt untuk Suno/Treblo (maks. 500 karakter)</label>
+        <textarea class="input" id="fStyle" data-bind="style" rows="7" placeholder="warm acoustic folk, fingerpicked guitar, soft duet vocals, 72 BPM, G major…"></textarea>
+        <div class="spread"><span class="row"><button class="btn small" data-copy="style">📋 Salin style</button>
+        <button class="btn small ghost" id="btnTrimStyle">Potong ke 500</button></span>
+        <span class="count" id="styleCount">0 / 500</span></div>
+        <label class="row" style="margin-top:8px;cursor:pointer;font-size:14px">
+          <input type="checkbox" id="chkWritingStyle" checked>
+          <span>Writing Style (anti-klise AI) di akhir prompt</span></label>
+        <p class="hint">Blok Writing Style ditambahkan verbatim sebagai paragraf terpisah di akhir style, jadi bagian style musik tetap maks. 500 karakter. Dilewati saat vokal instrumental.</p></div>
+      <div class="field mt"><label for="fArtist">Nama artis / channel (untuk visual &amp; metadata)</label>
+        <input class="input" id="fArtist" data-bind="artist" placeholder="Mis. Kreasi Apps"></div>
+    </div>
+  </div>
+
+  </div>
+  <div class="nav-row"><span class="hint">Langkah 1 dari 5</span><button class="btn primary" data-goto="2">Lanjut: Buat lagu →</button></div>
+</section>
+
+<!-- ============ TAHAP 2 : LAGU ============ -->
+<section class="panel" id="panel-2">
+  <span class="badge orange">Langkah 2 dari 5 · Lagu</span>
+  <h2>Sekarang buat lagunya</h2>
+  <p class="desc">Generate tetap lewat akun Suno/Treblo-mu sendiri — paling aman. Salin paketnya, generate di sana, lalu impor audionya kembali ke sini.</p>
+
+  <div class="card">
+    <h3>🔗 Impor via URL Suno</h3>
+    <p class="hint" style="font-size:13px;margin-bottom:10px">Tempel link lagu Suno — <span class="kbd">suno.com/song/…</span>, link pendek <span class="kbd">suno.com/s/…</span>, UUID lagu, atau URL audio langsung. Audio diambil lewat server mysuno-mu (judul, lirik, style, dan cover ikut terisi bila kolomnya masih kosong).</p>
+    <div class="row" style="flex-wrap:nowrap">
+      <input class="input" id="sunoUrl" type="url" placeholder="https://suno.com/song/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off">
+      <button class="btn primary" id="btnImportUrl" style="flex:none">⬇ Impor</button>
+    </div>
+    <p class="status mt" id="urlImportStatus" hidden></p>
+    <div class="row mt" id="urlImportFallback" hidden></div>
+  </div>
+
+  <div class="dropzone mt" id="audioDrop" role="button" tabindex="0" aria-label="Impor file audio lagu">
+    <div class="big">🎧</div>
+    <strong>Seret file audio lagu ke sini, atau klik untuk memilih</strong>
+    <p>MP3, WAV, FLAC, M4A, OGG — diproses lokal di browser, tidak diunggah ke mana pun.</p>
+    <input type="file" id="audioFile" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg" hidden>
+  </div>
+  <div class="row mt">
+    <button class="btn" id="btnDemoAudio">🎹 Belum punya lagu? Buat audio demo 12 detik</button>
+    <span class="hint">Untuk mencoba tahap mastering → visual → MP4 tanpa menunggu generate.</span>
+  </div>
+
+  <div class="grid mt">
+    <div class="card">
+      <h3>📦 Paket siap tempel</h3>
+      <div class="checklist" id="packageCheck"></div>
+      <div class="row mt">
+        <button class="btn small" data-copy="title">📋 Judul</button>
+        <button class="btn small" data-copy="lyrics">📋 Lirik</button>
+        <button class="btn small" data-copy="style">📋 Style</button>
+        <button class="btn small" id="btnCopyAll">📋 Semua sekaligus</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>🚀 Buka generator lagu</h3>
+      <p class="hint" style="font-size:13px">Di Suno pakai mode Custom: tempel lirik, style, dan judul. Di Treblo tempel lirikmu dan pilih tag style yang sejalan.</p>
+      <div class="row mt">
+        <a class="btn primary" href="https://suno.com/create" target="_blank" rel="noopener">Buka Suno Create ↗</a>
+        <a class="btn teal" href="https://treblo.com/" target="_blank" rel="noopener">Buka Treblo ↗</a>
+      </div>
+      <p class="hint mt">Sudah dapat lagu yang disukai? Unduh format terbaik yang tersedia (WAV/FLAC kalau bisa, MP3 juga boleh), lalu impor di bawah.</p>
+    </div>
+  </div>
+
+  <div id="audioInfo" class="mt" hidden>
+    <div class="spread"><strong id="audioName">—</strong><span class="hint" id="audioMeta"></span></div>
+    <canvas class="wave mt" id="waveOriginal" width="1100" height="110"></canvas>
+    <audio id="audioPlayer" controls preload="metadata"></audio>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn" data-goto="1">← Lirik</button>
+    <button class="btn primary" data-goto="3">Lanjut: Mastering →</button>
+  </div>
+</section>
+
+<!-- ============ TAHAP 3 : MASTERING ============ -->
+<section class="panel" id="panel-3">
+  <span class="badge">Langkah 3 dari 5 · Mastering</span>
+  <h2>Rapikan suaranya</h2>
+  <p class="desc">Pilih target, tekan satu tombol. Statistik sebelum/sesudah dan tombol A/B baru tampil setelah mastering selesai. LUFS di sini estimasi RMS; presisi penuh tetap di AudioMaster.</p>
+
+  <div class="grid3">
+    <div class="field"><label for="fTarget">Target loudness</label>
+      <select class="input" id="fTarget" data-bind="target">
+        <option value="-14">YouTube / Spotify · −14 LUFS</option>
+        <option value="-16">Podcast / santai · −16 LUFS</option>
+        <option value="-11">Keras / TikTok · −11 LUFS</option>
+      </select></div>
+    <div class="field"><label for="fIntensity">Karakter mastering</label>
+      <select class="input" id="fIntensity" data-bind="intensity">
+        <option value="lembut">Lembut — sentuhan ringan</option>
+        <option value="standar" selected>Standar — seimbang</option>
+        <option value="kuat">Kuat — lebih padat &amp; terang</option>
+      </select></div>
+    <div class="field"><label>&nbsp;</label>
+      <button class="btn primary" id="btnMaster">🎚️ Mastering sekarang</button></div>
+  </div>
+  <p class="status mt" id="masterStatus">Impor audio dulu di tahap 2.</p>
+
+  <div class="stats" id="masterStats" hidden>
+    <div class="stat"><div class="k">Sebelum</div><div class="v" id="statBeforeLufs">—</div><div class="s" id="statBeforePeak">peak —</div></div>
+    <div class="stat"><div class="k">Sesudah</div><div class="v" id="statAfterLufs">—</div><div class="s" id="statAfterPeak">peak —</div></div>
+    <div class="stat"><div class="k">Gain normalisasi</div><div class="v" id="statGain">—</div><div class="s">diterapkan sebelum limiter</div></div>
+    <div class="stat"><div class="k">Durasi</div><div class="v" id="statDuration">—</div><div class="s" id="statRate">—</div></div>
+  </div>
+
+  <canvas class="wave mt" id="waveMaster" width="1100" height="110" hidden></canvas>
+  <div class="row mt" id="masterActions" hidden>
+    <button class="btn" id="btnPlayOriginal">▶ Asli (A)</button>
+    <button class="btn teal" id="btnPlayMastered">▶ Mastered (B)</button>
+    <button class="btn" id="btnStopPlay">⏹ Berhenti</button>
+    <button class="btn" id="btnDownloadMastered">⬇ Unduh WAV mastered</button>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn" data-goto="2">← Lagu</button>
+    <button class="btn primary" data-goto="4">Lanjut: Visualization →</button>
+  </div>
+</section>
+
+<!-- ============ TAHAP 4 : VISUAL ============ -->
+<section class="panel" id="panel-4">
+  <span class="badge">Langkah 4 dari 5 · Visual</span>
+  <h2>Visualnya dulu, alatnya kemudian</h2>
+  <p class="desc">Pratinjau jadi pusatnya. Pengaturan dibagi tiga tab — Tampilan, Lirik &amp; Sync, Timing — supaya tidak menumpuk semua.</p>
+
+  <div class="visual-stage"><canvas id="visualCanvas" width="1280" height="720"></canvas></div>
+  <div class="row mt">
+    <button class="btn primary" id="btnPlayVisual">▶ Putar pratinjau</button>
+    <button class="btn" id="btnStopVisual">⏹ Berhenti</button>
+    <span class="status" id="visualTime">0:00 / 0:00</span>
+    <span class="hint" id="visualSourceHint"></span>
+  </div>
+  <input type="range" id="visualSeek" min="0" max="1000" value="0" aria-label="Posisi pratinjau">
+
+  <div class="vtabs" role="tablist" aria-label="Pengaturan visual">
+    <button type="button" data-vtab="tampilan" class="on">🎨 Tampilan</button>
+    <button type="button" data-vtab="sync">🎤 Lirik &amp; Sync</button>
+    <button type="button" data-vtab="timing">⏱️ Timing</button>
+  </div>
+
+  <div class="vtab-panel on" id="vtab-tampilan">
+    <div class="grid">
+      <div class="field"><label for="fTemplate">Template visual</label>
+      <select class="input" id="fTemplate" data-bind="template">
+        <option value="aurora">Aurora — gradien + spectrum</option>
+        <option value="vinyl">Vinyl — piringan berputar</option>
+        <option value="minimal">Minimal — judul besar</option>
+      </select></div>
+      <div class="field"><label for="fRatio">Rasio video</label>
+      <select class="input" id="fRatio" data-bind="ratio">
+        <option value="16:9">16:9 · YouTube (1280×720)</option>
+        <option value="9:16">9:16 · Shorts/Reels (720×1280)</option>
+        <option value="1:1">1:1 · Feed (1080×1080)</option>
+      </select></div>
+      <div class="field"><label for="coverFile">Cover art (opsional)</label>
+      <input class="input" id="coverFile" type="file" accept="image/*"></div>
+      <div class="field"><label for="fLyricEffect">Efek lirik</label>
+      <select class="input" id="fLyricEffect" data-bind="lyricEffect">
+        <option value="karaoke">🎤 Karaoke — baris aktif terang, tetangga redup</option>
+        <option value="fade">🌫️ Fade — baris muncul &amp; hilang lembut</option>
+        <option value="typewriter">⌨️ Typewriter — huruf muncul satu-satu</option>
+        <option value="pop">💥 Pop — baris membesar saat masuk</option>
+        <option value="glow">✨ Glow — cahaya neon mengikuti tema</option>
+        <option value="minimal">🤍 Minimal — hanya baris aktif, bersih</option>
+      </select></div>
+    </div>
+  </div>
+
+  <div class="vtab-panel" id="vtab-sync">
+    <div class="grid">
+      <div class="field"><label for="fLyricOffset">Geser sync lirik: <span id="offsetLabel">0,0 dtk</span></label>
+      <input type="range" id="fLyricOffset" data-bind="lyricOffset" min="-5" max="5" step="0.1" value="0">
+      <span class="hint">Positif = lirik muncul lebih lambat. Negatif = lebih cepat.</span></div>
+      <div class="field"><label>Tap-sync manual</label>
+      <div class="row">
+        <button class="btn small" id="btnTapStart">👆 Mulai tap-sync</button>
+        <button class="btn small primary" id="btnTap" hidden>TAP baris ini</button>
+      </div>
+      <span class="hint" id="tapStatus">Putar lagu, ketuk TAP (atau tombol Space) tepat saat tiap baris mulai dinyanyikan.</span></div>
+    </div>
+    <div class="mt"><div class="field"><label for="fLyricsVisual">✏️ Edit lirik (langsung mengubah karaoke)</label>
+      <textarea class="input" id="fLyricsVisual" data-bind="lyrics" rows="10" placeholder="[Verse 1]&#10;…"></textarea>
+      <span class="hint">Penanda [Verse]/[Chorus] tidak ditampilkan di video. Baris kosong diabaikan.</span></div></div>
+  </div>
+
+  <div class="vtab-panel" id="vtab-timing">
+    <div class="card">
+      <div class="spread"><h3 style="margin:0">⏱️ Timing per baris</h3>
+        <span class="row">
+          <button class="btn small" id="btnAutoTiming">Isi otomatis</button>
+          <button class="btn small ghost" id="btnClearTiming">Reset manual</button>
+        </span></div>
+      <p class="hint" id="timingMode">Mode: otomatis (dibagi menurut panjang baris).</p>
+      <p class="hint">Mengubah detik satu baris otomatis menggeser semua baris setelahnya dengan jarak yang sama.</p>
+      <div class="row mt">
+        <button class="btn teal" id="btnGeminiTiming">🤖 Deteksi timing otomatis (Gemini)</button>
+      </div>
+      <p class="status mt" id="geminiTimingStatus" hidden></p>
+      <p class="hint">Gemini mendengarkan audionya (versi mono 16 kHz, ±2 MB per menit) dan menandai detik mulai tiap baris lirik. Memakai API key &amp; model yang sama dengan tahap 1. Hasilnya tetap bisa digeser manual.</p>
+      <div id="timingList" style="max-height:300px;overflow:auto;display:grid;gap:6px;margin-top:8px"></div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn" data-goto="3">← Mastering</button>
+    <button class="btn primary" data-goto="5">Lanjut: Render MP4 →</button>
+  </div>
+</section>
+
+<!-- ============ TAHAP 5 : MP4 ============ -->
+<section class="panel" id="panel-5">
+  <span class="badge">Langkah 5 dari 5 · MP4</span>
+  <h2>Terakhir, jadikan MP4</h2>
+  <p class="desc">Satu tombol render, progress jelas, lalu unduhan dan metadata upload muncul. Render real-time mengikuti durasi lagu; biarkan tab ini aktif. Semua lokal di browser-mu.</p>
+
+  <div class="grid">
+    <div>
+      <div class="checklist" id="finalCheck"></div>
+      <div class="row mt">
+        <button class="btn primary" id="btnRender">🎬 Render MP4 sekarang</button>
+        <button class="btn danger" id="btnCancelRender" hidden>Batalkan render</button>
+      </div>
+      <div class="progress mt"><i id="renderBar"></i></div>
+      <p class="status mt" id="renderStatus">Siap render setelah audio masuk. Mastering sangat disarankan sebelum render.</p>
+      <div class="row mt" id="renderActions" hidden>
+        <button class="btn teal" id="btnDownloadMp4">⬇ Unduh MP4</button>
+        <button class="btn" id="btnDownloadThumb">⬇ Thumbnail PNG</button>
+        <button class="btn" id="btnDownloadMeta">⬇ Teks upload (.txt)</button>
+      </div>
+      <video id="resultVideo" controls playsinline style="width:100%;border-radius:14px;margin-top:14px;background:#000" hidden></video>
+    </div>
+    <div>
+      <details class="advanced" id="metaBox" style="margin-top:0">
+      <summary>📝 Metadata upload — judul, deskripsi, tag</summary>
+      <div class="field"><label for="fUpTitle">Judul upload</label>
+        <div class="row" style="flex-wrap:nowrap"><input class="input" id="fUpTitle" data-bind="upTitle"><button class="btn small" data-copy="upTitle">📋</button></div></div>
+      <div class="field mt"><label for="fUpDesc">Deskripsi</label>
+        <textarea class="input" id="fUpDesc" data-bind="upDesc" rows="9"></textarea>
+        <div><button class="btn small" data-copy="upDesc">📋 Salin deskripsi</button>
+        <button class="btn small ghost" id="btnAutoMeta">✨ Buat otomatis dari proyek</button></div></div>
+      <div class="field mt"><label for="fUpTags">Tag (pisahkan koma)</label>
+        <div class="row" style="flex-wrap:nowrap"><input class="input" id="fUpTags" data-bind="upTags"><button class="btn small" data-copy="upTags">📋</button></div></div>
+      </details>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn" data-goto="4">← Visualization</button>
+    <span class="hint">Selesai render? Tinggal upload MP4 + thumbnail, tempel judul, deskripsi, dan tag. 🎉</span>
+  </div>
+</section>
+
+<footer>
+  DapurKreasi v0.2 · Bagian dari Kreasi Apps · Lirik: Gemini API key pengguna · Lagu: Suno/Treblo akun pengguna · Mastering, visual &amp; render 100% lokal di browser<br>
+  Proyek, audio, dan cover tersimpan di browser ini (localStorage + IndexedDB). Ekspor proyek untuk cadangan metadata.
+</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const fmtTime=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const fmtBytes=b=>b>1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB";
+const slug=s=>(s||"dapurkreasi").toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g,"").trim().replace(/[\s_]+/g,"-").slice(0,60)||"autokreasi";
+let toastTimer=null;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3200)}
+function downloadBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+async function copyText(text,label){
+  if(!text){toast("Belum ada "+(label||"teks")+" untuk disalin.");return}
+  try{await navigator.clipboard.writeText(text);toast("📋 "+(label||"Teks")+" tersalin.")}
+  catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast("📋 "+(label||"Teks")+" tersalin.")}
+}
+
+/* ---------- State proyek ---------- */
+const DEFAULTS={theme:"",language:"Bahasa Indonesia",genre:"",mood:"",vocal:"Duet pria & wanita",artistRef:"",bpm:"",tempo:"Sedang",key:"",
+  title:"",lyrics:"",style:"",artist:"Kreasi Apps",target:"-14",intensity:"standar",template:"aurora",ratio:"16:9",
+  lyricOffset:"0",lyricEffect:"karaoke",lineTimes:null,writingStyle:true,
+  upTitle:"",upDesc:"",upTags:"",audioName:"",step:1};
+let P={...DEFAULTS};
+try{Object.assign(P,JSON.parse(localStorage.getItem("AK_PROJECT_V1")||"{}"))}catch(e){}
+/* Blok Writing Style anti-klise AI: verbatim di akhir hasil prompt,
+   paragraf terpisah agar style musik tetap <=500 karakter. */
+const WRITING_STYLE=`Writing Style:
+Focus on emotional conflict, dialogue between characters, or real action.
+- AVOID the use of AI distinctive clichéd objects (such as neon lights, shadows, echoes, statics, blue cups, kitchen sinks, coats, dusty shelves, coffee stains, shattered glass).
+Do not use excessive metaphors or forced rhymes (avoid AABB rhyming patterns).`;
+function stripWritingStyle(style){
+  return String(style||"").split(WRITING_STYLE).join("").replace(/\n{3,}/g,"\n\n").trim();
+}
+function styleMusicPart(){return stripWritingStyle(P.style)}
+function applyWritingStyle(){
+  const music=styleMusicPart();
+  const enabled=P.writingStyle!==false&&!/instrumental/i.test(P.vocal||"");
+  P.style=(enabled&&music)?music+"\n\n"+WRITING_STYLE:music;
+  const chk=$("#chkWritingStyle");if(chk)chk.checked=P.writingStyle!==false;
+}
+let originalBuffer=null, masteredBuffer=null, originalBlob=null, masteredBlob=null;
+let coverImage=null, coverBlob=null, mp4Blob=null, webmBlob=null, lastGainDb=null;
+let previewTime=0;
+
+function saveProject(){
+  try{localStorage.setItem("AK_PROJECT_V1",JSON.stringify(P));
+    $("#saveState").textContent="Tersimpan otomatis · "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  }catch(e){$("#saveState").textContent="Gagal menyimpan (penyimpanan browser penuh?)"}
+  refreshDerived();
+}
+function bindInputs(){
+  $$("[data-bind]").forEach(el=>{
+    const k=el.dataset.bind;
+    if(P[k]!==undefined) el.value=P[k];
+    el.addEventListener("input",()=>{P[k]=el.value;
+      $$("[data-bind]").forEach(o=>{if(o!==el&&o.dataset.bind===k)o.value=el.value});
+      if(k==="lyrics")renderTimingEditor();
+      if(k==="lyricOffset"||k==="lyricEffect")drawFrame(previewTime,null);
+      saveProject()});
+    el.addEventListener("change",()=>{P[k]=el.value;
+      if(k==="vocal"){applyWritingStyle();syncInputs()}
+      saveProject();
+      if(k==="template"||k==="ratio")applyRatio();
+      if(k==="lyricEffect"||k==="lyricOffset")drawFrame(previewTime,null)});
+  });
+}
+function syncInputs(){$$("[data-bind]").forEach(el=>{const k=el.dataset.bind;if(P[k]!==undefined)el.value=P[k]});syncChoiceSelects();refreshDerived()}
+/* Select genre/mood: nilai proyek bisa dari daftar atau tulisan sendiri. */
+function syncChoiceSelects(){
+  [["#fGenreSelect","#fGenre","genre"],["#fMoodSelect","#fMood","mood"]].forEach(([selId,inpId,key])=>{
+    const sel=$(selId),inp=$(inpId);if(!sel||!inp)return;
+    const val=P[key]||"";
+    const known=[...sel.options].some(o=>o.value===val&&val!=="");
+    sel.value=known?val:(val?"__custom":"");
+    inp.hidden=sel.value!=="__custom";
+    if(inp.value!==val)inp.value=val;
+  });
+}
+function initChoiceSelects(){
+  [["#fGenreSelect","#fGenre","genre"],["#fMoodSelect","#fMood","mood"]].forEach(([selId,inpId,key])=>{
+    const sel=$(selId),inp=$(inpId);if(!sel||!inp)return;
+    sel.addEventListener("change",()=>{
+      if(sel.value==="__custom"){inp.hidden=false;inp.focus();P[key]=inp.value}
+      else{inp.hidden=true;P[key]=sel.value;inp.value=sel.value}
+      saveProject();
+    });
+  });
+  syncChoiceSelects();
+}
+const TEMPO_BPM={Lambat:"sekitar 60-76 BPM",Sedang:"sekitar 84-104 BPM",Cepat:"sekitar 112-140 BPM"};
+function tempoFromBpm(bpm){const n=Number(bpm);if(!n)return P.tempo||"Sedang";return n<=80?"Lambat":(n<=108?"Sedang":"Cepat")}
+
+/* ---------- IndexedDB untuk blob audio/cover ---------- */
+function idb(){return new Promise((res,rej)=>{
+  const r=indexedDB.open("autokreasi-v1",1); // nama DB lama dipertahankan: proyek tersimpan tetap terbawa sesudah ganti nama
+  r.onupgradeneeded=()=>r.result.createObjectStore("blobs");
+  r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+})}
+async function idbSet(k,v){try{const db=await idb();await new Promise((res,rej)=>{const t=db.transaction("blobs","readwrite");t.objectStore("blobs").put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){console.warn("IDB set",e)}}
+async function idbGet(k){try{const db=await idb();return await new Promise((res,rej)=>{const q=db.transaction("blobs").objectStore("blobs").get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}catch(e){return null}}
+async function idbClear(){try{const db=await idb();await new Promise(res=>{const t=db.transaction("blobs","readwrite");t.objectStore("blobs").clear();t.oncomplete=res;t.onerror=res})}catch(e){}}
+
+/* ---------- Stepper ---------- */
+const STEPS=[
+  {n:1,ic:"✍️",lb:"Lirik",sub:"Helium + style"},
+  {n:2,ic:"🎵",lb:"Lagu",sub:"Suno / Treblo"},
+  {n:3,ic:"🎚️",lb:"Mastering",sub:"−14 LUFS"},
+  {n:4,ic:"🎬",lb:"Visual",sub:"Karaoke"},
+  {n:5,ic:"📦",lb:"MP4",sub:"Siap upload"}];
+function stepDone(n){
+  if(n===1)return !!(P.lyrics.trim()&&P.style.trim());
+  if(n===2)return !!originalBuffer;
+  if(n===3)return !!masteredBuffer;
+  if(n===4)return !!(originalBuffer&&P.title.trim());
+  if(n===5)return !!mp4Blob;
+  return false;
+}
+function renderStepper(){
+  $("#stepper").innerHTML=STEPS.map(s=>
+    `<button class="step-btn ${P.step===s.n?"active":""} ${stepDone(s.n)||s.n<P.step?"done":""}" data-step="${s.n}" aria-label="Langkah ${s.n}: ${s.lb}">
+       <span class="seg"></span><span class="lb">${s.n}. ${s.lb}</span></button>`).join("");
+  $$("#stepper .step-btn").forEach(b=>b.onclick=()=>setStep(+b.dataset.step));
+}
+function setStep(n){
+  stopPlayback();
+  P.step=n; saveProject();
+  STEPS.forEach(s=>$("#panel-"+s.n).classList.toggle("active",s.n===n));
+  renderStepper();
+  if(n===4){applyRatio();renderTimingEditor();drawFrame(previewTime,null)}
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$$("[data-goto]").forEach(b=>b.onclick=()=>setStep(+b.dataset.goto));
+
+let manualLyricsOpen=false;
+function refreshDerived(){
+  const hasResult=!!(P.lyrics.trim()||styleMusicPart());
+  const lr=$("#lyricResult");
+  if(lr){const show=hasResult||manualLyricsOpen;
+    if(show&&lr.hidden){lr.hidden=false;lr.classList.remove("reveal");void lr.offsetWidth;lr.classList.add("reveal")}
+    if(!show)lr.hidden=true;}
+  const mb=$("#btnManualLyrics"); if(mb)mb.hidden=hasResult||manualLyricsOpen;
+  $$("#tempoSeg button").forEach(b=>b.classList.toggle("on",b.dataset.tempo===P.tempo));
+  const th=$("#tempoHint");
+  if(th)th.textContent={Lambat:"±60–76 BPM · balada, santai",Sedang:"±84–104 BPM · pop umum",Cepat:"±112–140 BPM · energik"}[P.tempo]||"";
+  $("#lyricsCount").textContent=(P.lyrics||"").length+" karakter";
+  const sc=$("#styleCount"); const musicLen=styleMusicPart().length;
+  sc.textContent=musicLen+" / 500"+(P.style.includes(WRITING_STYLE)?" + Writing Style":"");
+  sc.classList.toggle("over",musicLen>500);
+  const pkg=[["Judul",!!P.title.trim(),P.title||"belum ada"],
+             ["Lirik",!!P.lyrics.trim(),(P.lyrics||"").length+" karakter"],
+             ["Style",!!P.style.trim(),styleMusicPart().length+" / 500 karakter"+(P.style.includes(WRITING_STYLE)?" + Writing Style":"")]];
+  $("#packageCheck").innerHTML=pkg.map(([k,ok,v])=>
+    `<div class="check ${ok?"ok":""}"><span class="dot">${ok?"✓":"!"}</span><span><b>${k}</b> — ${v}</span></div>`).join("");
+  const fin=[["Lirik & style siap",stepDone(1)],["Audio lagu terimpor",!!originalBuffer],
+             ["Sudah dimastering",!!masteredBuffer],["Judul untuk visual & metadata",!!P.title.trim()],
+             ["MP4 hasil render",!!mp4Blob]];
+  $("#finalCheck").innerHTML=fin.map(([k,ok])=>
+    `<div class="check ${ok?"ok":""}"><span class="dot">${ok?"✓":"·"}</span><span>${k}</span></div>`).join("");
+  $("#masterStatus").innerHTML=originalBuffer
+    ? (masteredBuffer?"✅ Mastering selesai. Putar A/B untuk membandingkan, atau lanjut ke Visualization."
+                     :"Audio siap: <b>"+escapeHtml(P.audioName||"lagu")+"</b> · "+fmtTime(originalBuffer.duration)+". Tekan Mastering sekarang.")
+    : "Impor audio dulu di tahap 2.";
+  $("#visualSourceHint").textContent=masteredBuffer?"Sumber: audio mastered ✓":(originalBuffer?"Sumber: audio asli (belum dimastering)":"Belum ada audio");
+  const off=parseFloat(P.lyricOffset)||0;
+  const offEl=$("#offsetLabel");
+  if(offEl)offEl.textContent=(off>0?"+":"")+off.toFixed(1).replace(".",",")+" dtk";
+  const dur=(masteredBuffer||originalBuffer)?.duration||0;
+  $("#visualTime").textContent=fmtTime(previewTime)+" / "+fmtTime(dur);
+  renderStepper();
+}
+function escapeHtml(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+$$("[data-copy]").forEach(b=>b.onclick=()=>{
+  const k=b.dataset.copy;
+  copyText(P[k]||"",{title:"Judul",lyrics:"Lirik",style:"Style",upTitle:"Judul upload",upDesc:"Deskripsi",upTags:"Tag"}[k]||"Teks");
+});
+$("#btnCopyAll").onclick=()=>copyText(
+  "Judul: "+P.title+"\n\nStyle:\n"+P.style+"\n\nLirik:\n"+P.lyrics,"Paket lengkap");
+$("#btnTrimStyle").onclick=()=>{
+  const music=styleMusicPart();
+  if(music.length<=500){toast("Style musik sudah ≤500 karakter.");return}
+  P.style=music.slice(0,500).replace(/\s+\S*$/,"").trim();
+  applyWritingStyle();
+  syncInputs(); saveProject(); toast("Style musik dipotong ke "+styleMusicPart().length+" karakter.");
+};
+$$("[data-vtab]").forEach(b=>b.onclick=()=>{
+  $$("[data-vtab]").forEach(x=>x.classList.toggle("on",x===b));
+  $$(".vtab-panel").forEach(p=>p.classList.toggle("on",p.id==="vtab-"+b.dataset.vtab));
+  if(b.dataset.vtab==="timing")renderTimingEditor();
+});
+$("#btnManualLyrics").onclick=()=>{manualLyricsOpen=true;refreshDerived();$("#fTitle").focus()};
+$$("#tempoSeg button").forEach(b=>b.onclick=()=>{P.tempo=b.dataset.tempo;syncInputs();saveProject()});
+$("#chkWritingStyle").addEventListener("change",e=>{
+  P.writingStyle=e.target.checked;
+  applyWritingStyle(); syncInputs(); saveProject();
+  toast(P.writingStyle?"✍️ Writing Style ditambahkan di akhir prompt.":"Writing Style dilepas dari prompt.");
+});
+
+/* ---------- API key & model (berbagi dengan LirikKreasi di domain yang sama) ---------- */
+function initAiSettings(){
+  const key=localStorage.getItem("GEMINI_CUSTOM_API_KEY")||"";
+  $("#fApiKey").value=key;
+  $("#apiKeyHint").textContent=key
+    ?"✅ API key tersimpan di browser ini (sama dengan yang dipakai LirikKreasi)."
+    :"Belum ada API key. Isi di sini atau di LirikKreasi — tersimpan hanya di browser ini.";
+  const aiBox=$("#aiSettings"); if(aiBox&&!key)aiBox.open=true;
+  const savedModel=localStorage.getItem("AK_GEMINI_MODEL")||localStorage.getItem("LK_GEMINI_MODEL")||"gemini-helium";
+  if([...$("#fModel").options].some(o=>o.value===savedModel)) $("#fModel").value=savedModel;
+  $("#fApiKey").addEventListener("change",e=>{
+    const v=e.target.value.trim();
+    if(v)localStorage.setItem("GEMINI_CUSTOM_API_KEY",v);else localStorage.removeItem("GEMINI_CUSTOM_API_KEY");
+    initAiSettings(); toast(v?"API key tersimpan.":"API key dihapus dari browser ini.");
+  });
+  $("#fModel").addEventListener("change",e=>localStorage.setItem("AK_GEMINI_MODEL",e.target.value));
+}
+
+/* ---------- Generate lirik ---------- */
+async function generateLyrics(){
+  const key=($("#fApiKey").value||"").trim();
+  if(!P.theme.trim()){toast("Isi tema / cerita lagunya dulu ya.");$("#fTheme").focus();return}
+  if(!key){toast("Isi Gemini API key dulu — atau pakai tombol contoh lirik.");const b=$("#aiSettings");if(b)b.open=true;$("#fApiKey").focus();return}
+  localStorage.setItem("GEMINI_CUSTOM_API_KEY",key);
+  const btn=$("#btnGenerate"); btn.disabled=true; btn.textContent="⏳ Helium sedang menulis…";
+  $("#genStatus").textContent="";
+  const instrumental=/instrumental/i.test(P.vocal);
+  const system="You are a professional songwriter and Suno/Treblo prompt engineer. Reply ONLY with valid JSON, no markdown fences.";
+  const prompt=`Buatkan lagu orisinal lengkap.
+Tema/cerita: ${P.theme}
+Bahasa lirik: ${P.language}${{"Bahasa Korea":" (tulis lirik dalam aksara Hangul)","Bahasa Jepang":" (tulis lirik dalam kanji/kana Jepang)","Bahasa Thailand":" (tulis lirik dalam aksara Thai)"}[P.language]||""}
+Genre: ${P.genre||"bebas yang cocok dengan tema"}
+Mood: ${P.mood||"sesuai tema"}
+Vokal: ${P.vocal}
+Referensi artis/gaya: ${P.artistRef||"-"} (tiru semangat gayanya, jangan menyebut nama artis di style)
+Tempo: ${P.tempo||"Sedang"} (${TEMPO_BPM[P.tempo]||TEMPO_BPM.Sedang})
+Kunci nada: ${P.key||"tentukan yang cocok"}
+
+Aturan lirik:
+- ${instrumental?"Instrumental: lirik cukup penanda struktur [Intro] [Theme] [Bridge] [Outro] tanpa kata yang dinyanyikan.":"Struktur jelas dengan penanda [Intro] [Verse 1] [Pre-Chorus] [Chorus] [Verse 2] [Bridge] [Final Chorus] [Outro]. Total lirik maksimal 2800 karakter."}
+- Tulis dari konflik emosional, dialog, dan aksi nyata yang spesifik. Hindari klise AI: neon lights, shadows, echoes, static, blue cups, kitchen sinks, coats, dusty shelves, coffee stains, shattered glass.
+- Hindari metafora berlebihan dan rima paksa AABB. Baris boleh tidak berima sempurna asal jujur dan bisa dinyanyikan.
+Aturan style (Bahasa Inggris, MAKSIMAL 500 karakter):
+- Genre, instrumen utama, karakter vokal, mood, tempo BPM, kunci nada, kualitas produksi. Padat, koma-pisah, tanpa nama artis.
+Juga buat deskripsi YouTube Bahasa Indonesia 3-4 kalimat dan 10 tag koma-pisah.
+
+Format JSON persis:
+{"title":"...","lyrics":"...","style":"...","bpm":72,"key":"G major","description":"...","tags":"tag1, tag2"}`;
+  const models=[...new Set([$("#fModel").value,"gemini-helium"])];
+  let lastErr=null;
+  for(const model of models){
+    try{
+      const isNew=/helium|gemini-4/.test(model);
+      const generationConfig=isNew
+        ?{responseMimeType:"application/json",maxOutputTokens:8192,thinkingConfig:{thinkingLevel:"MEDIUM"}}
+        :{responseMimeType:"application/json",maxOutputTokens:4096,temperature:0.85};
+      const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+
+        encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key),{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],
+          systemInstruction:{parts:[{text:system}]},generationConfig})});
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok)throw new Error((data.error&&data.error.message)||("HTTP "+res.status));
+      const text=((data.candidates||[])[0]?.content?.parts||[])
+        .filter(p=>!p.thought).map(p=>p.text||"").join("").trim();
+      if(!text)throw new Error("Model tidak mengembalikan teks.");
+      let out; try{out=JSON.parse(text.replace(/^```(?:json)?\s*/i,"").replace(/```$/,""))}
+      catch(e){out={title:P.title||"Tanpa Judul",lyrics:text,style:P.style}}
+      P.title=out.title||P.title; P.lyrics=out.lyrics||P.lyrics;
+      P.style=stripWritingStyle(out.style||P.style||"").slice(0,500); applyWritingStyle();
+      if(out.bpm){P.bpm=String(out.bpm);P.tempo=tempoFromBpm(out.bpm)} if(out.key)P.key=out.key;
+      if(out.description&&!P.upDesc)P.upDesc=out.description;
+      if(out.tags&&!P.upTags)P.upTags=out.tags;
+      if(!P.upTitle)P.upTitle=P.title+(P.artist?" — "+P.artist:"");
+      syncInputs(); saveProject();
+      $("#genStatus").innerHTML="✅ Selesai dengan <b>"+escapeHtml(model)+"</b>. Periksa liriknya, lalu lanjut ke tahap 2.";
+      toast("✨ Lirik + style selesai: "+P.title);
+      btn.disabled=false; btn.textContent="✨ Generate lirik + style"; return;
+    }catch(err){lastErr=err;console.warn("Generate gagal di",model,err)}
+  }
+  $("#genStatus").innerHTML="❌ Gagal: "+escapeHtml(lastErr?lastErr.message:"tidak diketahui")+
+    "<br>Periksa API key / kuota, lalu coba lagi. Lirik manual tetap bisa ditulis di bawah.";
+  btn.disabled=false; btn.textContent="✨ Generate lirik + style";
+}
+$("#btnGenerate").onclick=generateLyrics;
+
+$("#btnDemoLyrics").onclick=()=>{
+  P.title="Kursi di Beranda"; P.genre=P.genre||"Acoustic Folk"; P.mood=P.mood||"Hangat";
+  P.bpm=P.bpm||"72"; P.tempo="Lambat"; P.key=P.key||"G Mayor";
+  P.lyrics=`[Intro]
+[soft fingerpicked guitar]
+
+[Verse 1]
+Hujan turun di atap seng rumah kita
+Kopi yang kau tinggal sudah dingin sejak sore
+Ibu bertanya kapan kau pulang
+Aku jawab, mungkin sebelum lebaran
+
+[Pre-Chorus]
+Teleponmu singkat, suaramu lelah
+Tapi kau sempat tertawa di akhir kalimat
+
+[Chorus]
+Kursi di beranda masih kosong untukmu
+Tidak ada yang berani mendudukinya
+Kalau jalan pulang terasa jauh
+Ingat, rumah ini tidak pernah mengunci pintunya
+
+[Verse 2]
+Adikmu sekarang sudah lebih tinggi dariku
+Ia menyimpan sepedamu, tak mau menjualnya
+Katanya nanti kau ajari lagi
+Turun ke sawah sebelum matahari tinggi
+
+[Bridge]
+Tidak perlu bawa apa-apa
+Tidak perlu cerita yang hebat
+Pulang saja, makan bersama
+Itu sudah lebih dari cukup
+
+[Final Chorus]
+Kursi di beranda masih kosong untukmu
+Tidak ada yang berani mendudukinya
+Kalau jalan pulang terasa jauh
+Ingat, rumah ini tidak pernah mengunci pintunya
+
+[Outro]
+[hujan mereda, gitar pelan]`;
+  P.style="warm acoustic folk, fingerpicked guitar, soft piano, intimate duet vocals with gentle harmonies, rainy evening mood, nostalgic and hopeful, 72 BPM, G major, organic live recording, clear vocal mix"; applyWritingStyle();
+  if(!P.upTitle)P.upTitle=P.title+" — "+(P.artist||"Kreasi Apps");
+  syncInputs(); saveProject(); toast("Contoh lirik terisi. Lanjut tahap 2, atau langsung coba audio demo.");
+};
+
+/* ---------- Audio: impor, demo, analisis ---------- */
+let audioCtx=null;
+function getCtx(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();return audioCtx}
+async function decodeBlob(blob){
+  const buf=await blob.arrayBuffer();
+  return await getCtx().decodeAudioData(buf.slice(0));
+}
+async function setOriginalAudio(blob,name,fromRestore){
+  originalBlob=blob; P.audioName=name||"lagu";
+  originalBuffer=await decodeBlob(blob);
+  masteredBuffer=null; masteredBlob=null; mp4Blob=null; previewTime=0;
+  $("#audioInfo").hidden=false;
+  $("#audioName").textContent="🎵 "+P.audioName;
+  $("#audioMeta").textContent=fmtTime(originalBuffer.duration)+" · "+originalBuffer.numberOfChannels+" kanal · "+
+    Math.round(originalBuffer.sampleRate/100)/10+" kHz · "+fmtBytes(blob.size);
+  const player=$("#audioPlayer");
+  if(player.dataset.url)URL.revokeObjectURL(player.dataset.url);
+  player.src=URL.createObjectURL(blob); player.dataset.url=player.src;
+  drawWave($("#waveOriginal"),originalBuffer,"#fb923c");
+  $("#waveMaster").hidden=true; $("#masterStats").hidden=true; $("#masterActions").hidden=true;
+  if(!fromRestore){await idbSet("original",blob);await idbSet("mastered",null)}
+  saveProject();
+}
+async function handleAudioFile(file){
+  if(!file)return;
+  try{toast("Memuat audio…");await setOriginalAudio(file,file.name);toast("✅ Audio masuk: "+file.name+" ("+fmtTime(originalBuffer.duration)+")")}
+  catch(e){console.error(e);toast("❌ File audio tidak bisa dibaca browser ini. Coba MP3/WAV.")}
+}
+const drop=$("#audioDrop");
+drop.onclick=()=>$("#audioFile").click();
+drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#audioFile").click()}};
+$("#audioFile").onchange=e=>handleAudioFile(e.target.files[0]);
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("drag")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("drag")}));
+drop.addEventListener("drop",e=>handleAudioFile(e.dataTransfer.files[0]));
+
+function encodeWAV(buffer){
+  const ch=Math.min(2,buffer.numberOfChannels), sr=buffer.sampleRate, len=buffer.length;
+  const bytes=44+len*ch*2, ab=new ArrayBuffer(bytes), v=new DataView(ab);
+  const wstr=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  wstr(0,"RIFF");v.setUint32(4,bytes-8,true);wstr(8,"WAVEfmt ");v.setUint32(16,16,true);
+  v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,sr,true);
+  v.setUint32(28,sr*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);
+  wstr(36,"data");v.setUint32(40,len*ch*2,true);
+  const chans=[];for(let c=0;c<ch;c++)chans.push(buffer.getChannelData(c));
+  let o=44;
+  for(let i=0;i<len;i++)for(let c=0;c<ch;c++){
+    const s=clamp(chans[c][i],-1,1);
+    v.setInt16(o,s<0?s*0x8000:s*0x7fff,true);o+=2;
+  }
+  return new Blob([ab],{type:"audio/wav"});
+}
+
+$("#btnDemoAudio").onclick=async()=>{
+  toast("Membuat audio demo…");
+  const sr=44100,dur=12,off=new OfflineAudioContext(2,sr*dur,sr);
+  const master=off.createGain();master.gain.value=0.8;
+  const comp=off.createDynamicsCompressor();
+  master.connect(comp);comp.connect(off.destination);
+  const chords=[[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66],[164.81,196,246.94]]; // Am F G Em
+  chords.forEach((chord,ci)=>{
+    const t0=ci*3;
+    chord.forEach(f=>{
+      const o=off.createOscillator(),g=off.createGain();
+      o.type="triangle";o.frequency.value=f;
+      g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(0.12,t0+0.4);
+      g.gain.setValueAtTime(0.12,t0+2.5);g.gain.linearRampToValueAtTime(0,t0+3);
+      o.connect(g);g.connect(master);o.start(t0);o.stop(t0+3);
+    });
+    const bass=off.createOscillator(),bg=off.createGain();
+    bass.type="sine";bass.frequency.value=chord[0]/2;
+    bg.gain.setValueAtTime(0.22,t0);bg.gain.exponentialRampToValueAtTime(0.001,t0+2.8);
+    bass.connect(bg);bg.connect(master);bass.start(t0);bass.stop(t0+3);
+    [0,0.75,1.5,2.25].forEach((dt,ni)=>{
+      const o=off.createOscillator(),g=off.createGain();
+      o.type="sine";o.frequency.value=chord[ni%3]*2;
+      g.gain.setValueAtTime(0.16,t0+dt);g.gain.exponentialRampToValueAtTime(0.001,t0+dt+0.7);
+      o.connect(g);g.connect(master);o.start(t0+dt);o.stop(t0+dt+0.75);
+    });
+  });
+  const rendered=await off.startRendering();
+  await setOriginalAudio(encodeWAV(rendered),"demo-dapurkreasi.wav");
+  if(!P.lyrics.trim())$("#btnDemoLyrics").click();
+  toast("🎹 Audio demo siap. Lanjut mastering di tahap 3.");
+  setStep(3);
+};
+
+function analyze(buffer){
+  let peak=0,sum=0,count=0;
+  for(let c=0;c<buffer.numberOfChannels;c++){
+    const d=buffer.getChannelData(c),step=Math.max(1,Math.floor(d.length/200000));
+    for(let i=0;i<d.length;i+=step){const a=Math.abs(d[i]);if(a>peak)peak=a;sum+=d[i]*d[i];count++}
+  }
+  const rms=Math.sqrt(sum/Math.max(1,count));
+  const rmsDb=20*Math.log10(rms||1e-9), peakDb=20*Math.log10(peak||1e-9);
+  return {peak,peakDb,rmsDb,lufs:rmsDb-3}; // estimasi LUFS sederhana
+}
+function drawWave(canvas,buffer,color,overlayBuffer,overlayColor){
+  const ctx=canvas.getContext("2d");if(!ctx)return;const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle="#120e0b";ctx.fillRect(0,0,W,H);
+  const draw=(buf,col,alpha)=>{
+    const d=buf.getChannelData(0),per=Math.floor(d.length/W);
+    ctx.globalAlpha=alpha;ctx.fillStyle=col;
+    for(let x=0;x<W;x++){
+      let mx=0;const start=x*per;
+      for(let i=0;i<per;i+=Math.max(1,Math.floor(per/60))){const a=Math.abs(d[start+i]||0);if(a>mx)mx=a}
+      const h=Math.max(2,mx*(H-14));
+      ctx.fillRect(x,(H-h)/2,1,h);
+    }
+    ctx.globalAlpha=1;
+  };
+  if(overlayBuffer)draw(overlayBuffer,overlayColor,0.35);
+  draw(buffer,color,0.95);
+  ctx.strokeStyle="rgba(255,255,255,.14)";ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
+}
+
+
+/* ---------- Impor via URL Suno (lewat server mysuno) ---------- */
+const MYSUNO_BASE="https://mysuno.stb.biz.id";
+const UUID_RE=/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+function parseSunoInput(raw){
+  const input=String(raw||"").trim();
+  if(!input)return null;
+  const uuid=input.match(UUID_RE);
+  if(uuid)return{type:"uuid",id:uuid[0].toLowerCase()};
+  const short=input.match(/suno\.com\/s\/([A-Za-z0-9_-]+)/i);
+  if(short)return{type:"short",code:short[1]};
+  if(/^https?:\/\/.+\.(mp3|m4a|wav|ogg|flac)(\?.*)?$/i.test(input))return{type:"direct",url:input};
+  return null;
+}
+function urlStatus(html,showFallbackForId){
+  const el=$("#urlImportStatus");el.hidden=false;el.innerHTML=html;
+  const fb=$("#urlImportFallback");
+  if(showFallbackForId){
+    fb.hidden=false;
+    fb.innerHTML='<a class="btn teal" href="'+MYSUNO_BASE+'/api/download/'+showFallbackForId+
+      '" target="_blank" rel="noopener">⬇ Unduh audio dari server mysuno</a>'+
+      '<span class="hint">Lalu seret file hasil unduhan ke kotak impor di bawah. '+
+      'Impor langsung baru bisa jalan setelah worker mysuno ter-deploy versi CORS.</span>';
+  }else{fb.hidden=true;fb.innerHTML=""}
+}
+async function fetchSunoMetadata(id){
+  // Jalur utama: endpoint resolve server mysuno (judul/lirik/style/cover).
+  try{
+    const r=await fetch(MYSUNO_BASE+"/api/resolve?id="+encodeURIComponent(id));
+    if(r.ok)return await r.json();
+  }catch(e){/* server belum versi baru / CORS belum ada */}
+  // Cadangan: metadata publik Suno langsung.
+  try{
+    const r=await fetch("https://studio-api.prod.suno.com/api/clip/"+encodeURIComponent(id));
+    if(r.ok){
+      const clip=await r.json(),meta=clip.metadata||{};
+      return{id:clip.id,title:clip.title||"",artist:clip.display_name||(clip.handle?"@"+clip.handle:""),
+        image:clip.image_large_url||clip.image_url||"",lyrics:meta.prompt||"",tags:meta.tags||"",
+        duration:Number(meta.duration)||0};
+    }
+  }catch(e){/* abaikan, audio tetap bisa diimpor */}
+  return null;
+}
+async function applySunoMetadata(meta){
+  if(!meta)return[];
+  const filled=[];
+  if(meta.title&&!P.title.trim()){P.title=meta.title;filled.push("judul")}
+  if(meta.lyrics&&!P.lyrics.trim()){P.lyrics=meta.lyrics;filled.push("lirik")}
+  if(meta.tags&&!styleMusicPart()){P.style=String(meta.tags).slice(0,500);applyWritingStyle();filled.push("style")}
+  if(meta.artist&&(!P.artist.trim()||P.artist==="Kreasi Apps")){P.artist=meta.artist;filled.push("artis")}
+  if(meta.image&&!coverImage){
+    try{
+      const r=await fetch(meta.image);
+      if(r.ok){coverBlob=await r.blob();await idbSet("cover",coverBlob);await loadCover(coverBlob);filled.push("cover")}
+    }catch(e){/* cover gagal tidak menggagalkan impor audio */}
+  }
+  if(filled.length){syncInputs();saveProject()}
+  return filled;
+}
+async function resolveShortCode(code){
+  // Jalur utama: server mysuno yang mengikuti redirect Suno.
+  try{
+    const r=await fetch(MYSUNO_BASE+"/api/resolve?url="+
+      encodeURIComponent("https://suno.com/s/"+code));
+    if(r.ok){const data=await r.json();if(data&&data.id)return data}
+  }catch(e){/* lanjut ke cadangan */}
+  // Cadangan: ikuti redirect dari browser (sering terhalang CORS Suno).
+  const r=await fetch("https://suno.com/s/"+encodeURIComponent(code),{redirect:"follow"});
+  const m=(r.url||"").match(UUID_RE);
+  if(m)return{id:m[0].toLowerCase()};
+  throw new Error("Link pendek belum bisa di-resolve dari browser.");
+}
+async function importFromSunoUrl(){
+  const raw=$("#sunoUrl").value;
+  const parsed=parseSunoInput(raw);
+  if(!parsed){
+    urlStatus("❌ URL tidak dikenali. Pakai link <b>suno.com/song/…</b>, <b>suno.com/s/…</b>, UUID lagu, atau URL file audio langsung.");
+    return;
+  }
+  const btn=$("#btnImportUrl");btn.disabled=true;btn.textContent="⏳ Mengimpor…";
+  try{
+    if(parsed.type==="direct"){
+      urlStatus("Mengunduh audio dari URL langsung…");
+      const r=await fetch(parsed.url);
+      if(!r.ok)throw new Error("Server audio menjawab "+r.status+".");
+      const blob=await r.blob();
+      await setOriginalAudio(blob,decodeURIComponent(parsed.url.split("/").pop().split("?")[0])||"audio-url");
+      urlStatus("✅ Audio terimpor dari URL ("+fmtTime(originalBuffer.duration)+"). Lanjut mastering di tahap 3.");
+      toast("✅ Audio URL masuk. Lanjut mastering.");
+      return;
+    }
+    let id=parsed.id,meta=null;
+    if(parsed.type==="short"){
+      urlStatus("Me-resolve link pendek suno.com/s/"+escapeHtml(parsed.code)+"…");
+      try{
+        const resolved=await resolveShortCode(parsed.code);
+        id=resolved.id;meta=resolved.title?resolved:null;
+      }catch(e){
+        urlStatus("⚠️ Link pendeknya belum bisa di-resolve otomatis (server mysuno versi CORS belum ter-deploy). "+
+          'Buka <a href="https://suno.com/s/'+encodeURIComponent(parsed.code)+'" target="_blank" rel="noopener">link pendek itu</a>, '+
+          "salin URL halaman lagunya (suno.com/song/…), lalu tempel di sini.");
+        return;
+      }
+    }
+    urlStatus("Mengambil metadata lagu <b>"+id+"</b>…");
+    if(!meta)meta=await fetchSunoMetadata(id);
+    const filled=await applySunoMetadata(meta);
+    urlStatus("Mengunduh audio lewat server mysuno…"+(meta&&meta.title?" (<b>"+escapeHtml(meta.title)+"</b>)":""));
+    let blob;
+    try{
+      // /api/download/ selalu mem-proxy audio dari server mysuno (tidak
+      // redirect ke CDN Suno), jadi header CORS-nya berlaku penuh.
+      const r=await fetch(MYSUNO_BASE+"/api/download/"+id);
+      if(!r.ok)throw new Error("Server mysuno menjawab "+r.status+".");
+      blob=await r.blob();
+    }catch(e){
+      urlStatus("⚠️ Impor langsung terhalang ("+escapeHtml(e.message)+"). Kemungkinan worker mysuno belum ter-deploy versi CORS. "+
+        "Pakai tombol unduh di bawah sebagai jalan pintas hari ini:",id);
+      return;
+    }
+    const name=((meta&&meta.title)?slug(meta.title):"suno-"+id.slice(0,8))+".m4a";
+    await setOriginalAudio(blob,name);
+    urlStatus("✅ <b>"+escapeHtml((meta&&meta.title)||name)+"</b> terimpor ("+fmtTime(originalBuffer.duration)+
+      ", "+fmtBytes(blob.size)+")"+(filled.length?"; ikut terisi: "+filled.join(", "):"")+
+      ". Lanjut mastering di tahap 3.");
+    toast("✅ Lagu Suno masuk ke proyek. Lanjut mastering.");
+    setStep(3);
+  }catch(e){
+    console.error(e);
+    urlStatus("❌ Impor gagal: "+escapeHtml(e.message));
+  }finally{
+    btn.disabled=false;btn.textContent="⬇ Impor";
+  }
+}
+$("#btnImportUrl").onclick=importFromSunoUrl;
+$("#sunoUrl").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();importFromSunoUrl()}});
+
+/* ---------- Mastering ---------- */
+async function masterAudio(){
+  if(!originalBuffer){toast("Impor audio dulu di tahap 2.");setStep(2);return}
+  const btn=$("#btnMaster");btn.disabled=true;btn.textContent="⏳ Memastering…";
+  try{
+    const before=analyze(originalBuffer);
+    const target=parseFloat(P.target)||-14;
+    const intensity={lembut:0.5,standar:1,kuat:1.6}[P.intensity]||1;
+    let gainDb=clamp(target-before.lufs,-12,14);
+    const sr=originalBuffer.sampleRate;
+    const off=new OfflineAudioContext(2,originalBuffer.length,sr);
+    const src=off.createBufferSource();src.buffer=originalBuffer;
+    const hp=off.createBiquadFilter();hp.type="highpass";hp.frequency.value=32;hp.Q.value=0.7;
+    const low=off.createBiquadFilter();low.type="lowshelf";low.frequency.value=110;low.gain.value=1.2*intensity;
+    const mud=off.createBiquadFilter();mud.type="peaking";mud.frequency.value=320;mud.Q.value=0.9;mud.gain.value=-1.4*intensity;
+    const pres=off.createBiquadFilter();pres.type="peaking";pres.frequency.value=3400;pres.Q.value=0.8;pres.gain.value=1.1*intensity;
+    const air=off.createBiquadFilter();air.type="highshelf";air.frequency.value=9500;air.gain.value=1.6*intensity;
+    const comp=off.createDynamicsCompressor();
+    comp.threshold.value=-16;comp.knee.value=18;comp.ratio.value=2.2*intensity;
+    comp.attack.value=0.012;comp.release.value=0.24;
+    const gain=off.createGain();gain.gain.value=Math.pow(10,gainDb/20);
+    const limiter=off.createDynamicsCompressor();
+    limiter.threshold.value=-1;limiter.knee.value=0;limiter.ratio.value=20;
+    limiter.attack.value=0.001;limiter.release.value=0.12;
+    src.connect(hp);hp.connect(low);low.connect(mud);mud.connect(pres);pres.connect(air);
+    air.connect(comp);comp.connect(gain);gain.connect(limiter);limiter.connect(off.destination);
+    src.start();
+    const rendered=await off.startRendering();
+    // Tahap kedua: EQ/kompresor/limiter mengubah level akhir, jadi ukur
+    // hasilnya lalu terapkan koreksi gain persis ke target loudness,
+    // dibatasi ceiling peak -1 dBTP (kalau peak yang membatasi, hasil
+    // sedikit lebih pelan dari target — itu perilaku yang benar).
+    const mid=analyze(rendered);
+    const correctionDb=Math.min(target-mid.lufs,-1-mid.peakDb);
+    lastGainDb=gainDb+correctionDb;
+    const scale=Math.pow(10,correctionDb/20);
+    masteredBuffer=getCtx().createBuffer(2,rendered.length,sr);
+    for(let c=0;c<2;c++){
+      const srcCh=rendered.getChannelData(Math.min(c,rendered.numberOfChannels-1));
+      const dstCh=masteredBuffer.getChannelData(c);
+      for(let i=0;i<rendered.length;i++)dstCh[i]=srcCh[i]*scale;
+    }
+    masteredBlob=encodeWAV(masteredBuffer);
+    await idbSet("mastered",masteredBlob);
+    const after=analyze(masteredBuffer);
+    $("#masterStats").hidden=false;$("#masterActions").hidden=false;
+    $("#statBeforeLufs").textContent=before.lufs.toFixed(1)+" LUFS";
+    $("#statBeforePeak").textContent="peak "+before.peakDb.toFixed(1)+" dB";
+    $("#statAfterLufs").textContent=after.lufs.toFixed(1)+" LUFS";
+    $("#statAfterPeak").textContent="peak "+after.peakDb.toFixed(1)+" dBTP";
+    $("#statGain").textContent=(lastGainDb>=0?"+":"")+lastGainDb.toFixed(1)+" dB";
+    $("#statDuration").textContent=fmtTime(masteredBuffer.duration);
+    $("#statRate").textContent=Math.round(sr/100)/10+" kHz · WAV 16-bit";
+    const wc=$("#waveMaster");wc.hidden=false;
+    drawWave(wc,masteredBuffer,"#2dd4bf",originalBuffer,"#fb923c");
+    saveProject();
+    toast("🎚️ Mastering selesai: "+after.lufs.toFixed(1)+" LUFS (estimasi), peak "+after.peakDb.toFixed(1)+" dBTP.");
+  }catch(e){console.error(e);toast("❌ Mastering gagal: "+e.message)}
+  btn.disabled=false;btn.textContent="🎚️ Mastering sekarang";
+}
+$("#btnMaster").onclick=masterAudio;
+$("#btnDownloadMastered").onclick=()=>{
+  if(masteredBlob)downloadBlob(masteredBlob,slug(P.title)+"-mastered.wav");
+};
+
+/* ---------- Playback buffer (A/B, visual, render) ---------- */
+let playState=null; // {source,analyser,ctx,startCtxTime,offset,kind,raf,onTick,manualStop}
+function stopPlayback(){
+  if(!playState)return;
+  const ps=playState;playState=null;ps.manualStop=true;
+  cancelAnimationFrame(ps.raf);
+  try{ps.source.onended=null;ps.source.stop()}catch(e){}
+  if(ps.kind==="visual")previewTime=clamp(ps.offset+(getCtx().currentTime-ps.startCtxTime),0,(masteredBuffer||originalBuffer)?.duration||0);
+}
+function playBuffer(buffer,{offset=0,kind="ab",streamDest=null,onTick=null,onEnded=null}={}){
+  stopPlayback();
+  const ctx=getCtx();
+  const source=ctx.createBufferSource();source.buffer=buffer;
+  const analyser=ctx.createAnalyser();analyser.fftSize=256;analyser.smoothingTimeConstant=0.82;
+  source.connect(analyser);
+  if(streamDest){analyser.connect(streamDest)}
+  else{analyser.connect(ctx.destination)}
+  const ps={source,analyser,startCtxTime:ctx.currentTime+0.05,offset,kind,manualStop:false,raf:0};
+  playState=ps;
+  source.onended=()=>{if(playState===ps){playState=null;cancelAnimationFrame(ps.raf);if(onEnded&&!ps.manualStop)onEnded()}};
+  source.start(ps.startCtxTime,clamp(offset,0,Math.max(0,buffer.duration-0.05)));
+  if(onTick){
+    const tick=()=>{
+      if(playState!==ps)return;
+      const t=clamp(ps.offset+(ctx.currentTime-ps.startCtxTime),0,buffer.duration);
+      const freq=new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteFrequencyData(freq);
+      onTick(t,freq);
+      ps.raf=requestAnimationFrame(tick);
+    };
+    tick();
+  }
+  return ps;
+}
+$("#btnPlayOriginal").onclick=()=>{if(originalBuffer)playBuffer(originalBuffer,{kind:"ab"})};
+$("#btnPlayMastered").onclick=()=>{if(masteredBuffer)playBuffer(masteredBuffer,{kind:"ab"})};
+$("#btnStopPlay").onclick=()=>stopPlayback();
+
+/* ---------- Visualization ---------- */
+const RATIO_SIZE={"16:9":[1280,720],"9:16":[720,1280],"1:1":[1080,1080]};
+function applyRatio(){
+  const [w,h]=RATIO_SIZE[P.ratio]||RATIO_SIZE["16:9"];
+  const c=$("#visualCanvas");c.width=w;c.height=h;
+  drawFrame(previewTime,null);
+}
+$("#coverFile").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  coverBlob=f;await idbSet("cover",f);
+  await loadCover(f);toast("🖼️ Cover terpasang.");drawFrame(previewTime,null);
+};
+function loadCover(blob){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>{coverImage=img;res()};
+    img.onerror=()=>res();
+    img.src=URL.createObjectURL(blob);
+  });
+}
+function lyricLines(){
+  return (P.lyrics||"").split(/\n/).map(s=>s.trim())
+    .filter(s=>s&&!/^\[.*\]$/.test(s));
+}
+function autoLineTimes(lines,duration){
+  if(!lines.length||!duration)return[];
+  const weights=lines.map(l=>Math.max(8,l.length));
+  const total=weights.reduce((a,b)=>a+b,0);
+  const start=duration*0.04,end=duration*0.97,times=[];
+  let acc=start;
+  for(let i=0;i<lines.length;i++){times.push(acc);acc+=(end-start)*weights[i]/total}
+  return times;
+}
+function effectiveLineTimes(lines,duration){
+  if(Array.isArray(P.lineTimes)&&P.lineTimes.length===lines.length&&
+     P.lineTimes.every(t=>Number.isFinite(t)))return P.lineTimes;
+  return autoLineTimes(lines,duration);
+}
+function lineAt(time,duration){
+  const lines=lyricLines();
+  if(!lines.length||!duration)return{lines,idx:-1,progress:0};
+  const offset=parseFloat(P.lyricOffset)||0;
+  const t=time-offset; // offset positif = lirik muncul lebih lambat
+  const times=effectiveLineTimes(lines,duration);
+  let idx=-1;
+  for(let i=0;i<lines.length;i++){if(t>=times[i])idx=i;else break}
+  if(idx<0)return{lines,idx:-1,progress:0,nextIdx:0};
+  const segStart=times[idx];
+  const segEnd=idx+1<lines.length?times[idx+1]:duration*0.99;
+  const progress=clamp((t-segStart)/Math.max(0.1,segEnd-segStart),0,1);
+  return{lines,idx,progress};
+}
+function wrapText(ctx,text,maxW){
+  const words=text.split(/\s+/),out=[];let line="";
+  for(const w of words){
+    const test=line?line+" "+w:w;
+    if(ctx.measureText(test).width>maxW&&line){out.push(line);line=w}else line=test;
+  }
+  if(line)out.push(line);
+  return out;
+}
+function hueFromTitle(){let h=0;const s=P.title||"DapurKreasi";for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h}
+function drawCoverCrop(ctx,W,H,alpha,blur){
+  if(!coverImage)return false;
+  const scale=Math.max(W/coverImage.width,H/coverImage.height);
+  const w=coverImage.width*scale,h=coverImage.height*scale;
+  ctx.save();ctx.globalAlpha=alpha;
+  if(blur&&"filter"in ctx)ctx.filter="blur(18px) brightness(.65)";
+  ctx.drawImage(coverImage,(W-w)/2,(H-h)/2,w,h);
+  ctx.restore();return true;
+}
+function drawFrame(time,freq){
+  const c=$("#visualCanvas"),ctx=c.getContext("2d");if(!ctx)return;const W=c.width,H=c.height;
+  const dur=(masteredBuffer||originalBuffer)?.duration||0;
+  const hue=hueFromTitle(),portrait=H>W;
+  // latar
+  const g=ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,`hsl(${hue},55%,14%)`);
+  g.addColorStop(.55,`hsl(${(hue+45)%360},60%,20%)`);
+  g.addColorStop(1,`hsl(${(hue+110)%360},65%,12%)`);
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const hadCover=drawCoverCrop(ctx,W,H,P.template==="minimal"?0.32:0.5,true);
+  if(!hadCover){
+    for(let i=0;i<5;i++){
+      const x=W*(0.15+0.18*i)+Math.sin(time*0.25+i)*30;
+      const y=H*(0.25+0.13*((i*37)%4))+Math.cos(time*0.2+i*1.7)*24;
+      const r=(portrait?W:H)*(0.16+0.05*i);
+      const rg=ctx.createRadialGradient(x,y,0,x,y,r);
+      rg.addColorStop(0,`hsla(${(hue+i*40)%360},85%,60%,.34)`);
+      rg.addColorStop(1,"transparent");
+      ctx.fillStyle=rg;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+    }
+  }
+  ctx.fillStyle="rgba(0,0,0,.28)";ctx.fillRect(0,0,W,H);
+
+  const title=P.title||"Judul Lagu",artist=P.artist||"Kreasi Apps";
+  const {lines,idx,progress:lineProgress}=lineAt(time,dur);
+  const cur=idx>=0?lines[idx]:"",prev=idx>0?lines[idx-1]:"",next=idx+1<lines.length?lines[idx+1]:"";
+
+  // spectrum
+  const bars=56,barAreaH=H*0.17,baseY=H-barAreaH-34;
+  const level=i=>{
+    if(freq&&freq.length){const v=freq[Math.floor(Math.pow(i/bars,1.6)*freq.length*0.72)]/255;return Math.max(0.04,v)}
+    return 0.14+0.11*Math.abs(Math.sin(time*2.1+i*0.55))+0.06*Math.sin(time*5+i);
+  };
+  if(P.template!=="minimal"){
+    for(let i=0;i<bars;i++){
+      const bw=W/bars,h=Math.max(4,level(i)*barAreaH);
+      ctx.fillStyle=`hsla(${(hue+ i*2.2)%360},90%,64%,.9)`;
+      const x=i*bw+bw*0.22,w=bw*0.56;
+      ctx.beginPath();
+      if(ctx.roundRect)ctx.roundRect(x,baseY+barAreaH-h,w,h,Math.min(6,w/2));else ctx.rect(x,baseY+barAreaH-h,w,h);
+      ctx.fill();
+    }
+  }
+
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  if(P.template==="vinyl"){
+    const cx=portrait?W/2:W*0.30,cy=portrait?H*0.30:H*0.42;
+    const R=Math.min(W,H)*(portrait?0.30:0.30);
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(time*0.9);
+    ctx.fillStyle="#111";ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.14)";
+    for(let r=R*0.45;r<R;r+=R*0.09){ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.stroke()}
+    if(coverImage){
+      ctx.save();ctx.beginPath();ctx.arc(0,0,R*0.42,0,7);ctx.clip();
+      const s=Math.max(R*0.84/coverImage.width,R*0.84/coverImage.height);
+      ctx.drawImage(coverImage,-coverImage.width*s/2,-coverImage.height*s/2,coverImage.width*s,coverImage.height*s);
+      ctx.restore();
+    }else{
+      ctx.fillStyle=`hsl(${hue},80%,55%)`;ctx.beginPath();ctx.arc(0,0,R*0.42,0,7);ctx.fill();
+    }
+    ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(0,0,R*0.045,0,7);ctx.fill();
+    ctx.restore();
+    const tx=portrait?W/2:W*0.68,ty=portrait?H*0.56:H*0.36;
+    ctx.fillStyle="#fff";ctx.font=`800 ${portrait?44:52}px Inter,system-ui,sans-serif`;
+    wrapText(ctx,title,W*(portrait?0.86:0.44)).slice(0,3).forEach((l,i)=>ctx.fillText(l,tx,ty+i*(portrait?50:58)));
+    ctx.fillStyle="rgba(255,255,255,.82)";ctx.font=`600 ${portrait?26:28}px Inter,system-ui,sans-serif`;
+    ctx.fillText(artist,tx,ty+(portrait?118:132));
+  }else if(P.template==="minimal"){
+    ctx.fillStyle="#fff";ctx.font=`800 ${portrait?58:72}px Inter,system-ui,sans-serif`;
+    const tl=wrapText(ctx,title,W*0.86).slice(0,3);
+    tl.forEach((l,i)=>ctx.fillText(l,W/2,H*0.30+i*(portrait?66:80)));
+    ctx.fillStyle="rgba(255,255,255,.85)";ctx.font=`600 ${portrait?28:30}px Inter,system-ui,sans-serif`;
+    ctx.fillText(artist,W/2,H*0.30+tl.length*(portrait?66:80)+16);
+    // garis waveform tipis
+    ctx.strokeStyle=`hsla(${hue},90%,68%,.95)`;ctx.lineWidth=3;ctx.beginPath();
+    for(let x=0;x<=W*0.8;x+=8){
+      const y=H*0.56+Math.sin(x*0.02+time*3)*14*level(Math.floor(x/(W*0.8)*bars));
+      x===0?ctx.moveTo(W*0.1+x,y):ctx.lineTo(W*0.1+x,y);
+    }
+    ctx.stroke();
+  }else{ // aurora
+    ctx.fillStyle="#fff";ctx.font=`800 ${portrait?50:60}px Inter,system-ui,sans-serif`;
+    ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=18;
+    wrapText(ctx,title,W*0.88).slice(0,2).forEach((l,i)=>ctx.fillText(l,W/2,H*(portrait?0.13:0.16)+i*(portrait?56:66)));
+    ctx.shadowBlur=0;
+    ctx.fillStyle="rgba(255,255,255,.88)";ctx.font=`600 ${portrait?27:29}px Inter,system-ui,sans-serif`;
+    ctx.fillText(artist,W/2,H*(portrait?0.13:0.16)+(portrait?128:140));
+    if(coverImage&&!portrait){
+      const s=190,x=W/2-s/2,y=H*0.34;
+      ctx.save();ctx.beginPath();
+      if(ctx.roundRect)ctx.roundRect(x,y,s,s,22);else ctx.rect(x,y,s,s);
+      ctx.clip();
+      const sc=Math.max(s/coverImage.width,s/coverImage.height);
+      ctx.drawImage(coverImage,W/2-coverImage.width*sc/2,y+s/2-coverImage.height*sc/2,coverImage.width*sc,coverImage.height*sc);
+      ctx.restore();
+      ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=2;
+      ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,s,s,22);else ctx.rect(x,y,s,s);ctx.stroke();
+    }
+  }
+
+  // lirik dengan efek pilihan
+  const ky=P.template==="minimal"?H*0.72:(portrait?H*0.74:H*0.70);
+  const effect=P.lyricEffect||"karaoke";
+  const baseSize=portrait?36:40;
+  ctx.shadowColor="rgba(0,0,0,.7)";ctx.shadowBlur=14;
+  const drawNeighbors=()=>{
+    if(prev){ctx.fillStyle="rgba(255,255,255,.45)";ctx.font=`600 ${portrait?25:27}px Inter,system-ui,sans-serif`;
+      ctx.fillText(prev,W/2,ky-(portrait?64:58))}
+    if(next){ctx.fillStyle="rgba(255,255,255,.55)";ctx.font=`600 ${portrait?25:27}px Inter,system-ui,sans-serif`;
+      ctx.fillText(next,W/2,ky+(portrait?86:92))}
+  };
+  if(cur){
+    if(effect==="karaoke"||effect==="pop"||effect==="glow")drawNeighbors();
+    let text=cur,size=baseSize,alpha=1;
+    if(effect==="fade"){
+      alpha=clamp(Math.min(lineProgress/0.18,(1-lineProgress)/0.18),0,1);
+    }else if(effect==="typewriter"){
+      const n=Math.max(1,Math.floor(cur.length*clamp(lineProgress*1.15,0,1)));
+      text=cur.slice(0,n)+(n<cur.length?"▌":"");
+    }else if(effect==="pop"){
+      size=baseSize*(1+0.22*Math.exp(-lineProgress*5)*Math.abs(Math.sin(lineProgress*Math.PI*2.2)));
+    }else if(effect==="glow"){
+      ctx.shadowColor=`hsl(${hue},95%,62%)`;ctx.shadowBlur=34;
+      size=baseSize*1.06;
+    }else if(effect==="minimal"){
+      size=portrait?30:33;alpha=0.96;
+    }
+    ctx.save();ctx.globalAlpha=alpha;
+    ctx.fillStyle="#fff";ctx.font=`800 ${Math.round(size)}px Inter,system-ui,sans-serif`;
+    wrapText(ctx,text,W*0.9).slice(0,2).forEach((l,i)=>ctx.fillText(l,W/2,ky+i*(portrait?42:46)));
+    ctx.restore();
+  }else if(next&&(effect==="karaoke"||effect==="pop"||effect==="glow")){
+    ctx.fillStyle="rgba(255,255,255,.55)";ctx.font=`600 ${portrait?25:27}px Inter,system-ui,sans-serif`;
+    ctx.fillText(next,W/2,ky);
+  }
+  ctx.shadowBlur=0;
+
+  // progress + watermark
+  if(dur>0){
+    ctx.fillStyle="rgba(255,255,255,.22)";ctx.fillRect(0,H-7,W,7);
+    ctx.fillStyle=`hsl(${hue},90%,62%)`;ctx.fillRect(0,H-7,W*clamp(time/dur,0,1),7);
+  }
+  ctx.textAlign="right";ctx.fillStyle="rgba(255,255,255,.65)";
+  ctx.font="600 19px Inter,system-ui,sans-serif";
+  ctx.fillText("DapurKreasi",W-22,30);
+  ctx.textAlign="center";
+}
+
+$("#btnPlayVisual").onclick=()=>{
+  const buf=masteredBuffer||originalBuffer;
+  if(!buf){toast("Belum ada audio. Impor lagu atau buat audio demo di tahap 2.");setStep(2);return}
+  if(previewTime>=buf.duration-0.1)previewTime=0;
+  playBuffer(buf,{offset:previewTime,kind:"visual",
+    onTick:(t,freq)=>{
+      previewTime=t;drawFrame(t,freq);
+      $("#visualSeek").value=Math.round(t/buf.duration*1000);
+      $("#visualTime").textContent=fmtTime(t)+" / "+fmtTime(buf.duration);
+    },
+    onEnded:()=>{previewTime=0;drawFrame(0,null);$("#visualSeek").value=0}});
+};
+$("#btnStopVisual").onclick=()=>{stopPlayback();drawFrame(previewTime,null)};
+$("#visualSeek").addEventListener("input",e=>{
+  const buf=masteredBuffer||originalBuffer;if(!buf)return;
+  stopPlayback();
+  previewTime=e.target.value/1000*buf.duration;
+  drawFrame(previewTime,null);
+  $("#visualTime").textContent=fmtTime(previewTime)+" / "+fmtTime(buf.duration);
+});
+
+
+/* ---------- Adjusting & sync lirik: timing per baris + tap-sync ---------- */
+function renderTimingEditor(){
+  const list=$("#timingList");if(!list)return;
+  const lines=lyricLines();
+  const dur=(masteredBuffer||originalBuffer)?.duration||0;
+  const manual=Array.isArray(P.lineTimes)&&P.lineTimes.length===lines.length;
+  $("#timingMode").textContent=!lines.length
+    ?"Belum ada lirik. Tulis/edit lirik di sebelah kiri."
+    :(manual?"Mode: manual (tap-sync / edit angka). Geser sync tetap berlaku di atasnya."
+            :"Mode: otomatis (dibagi menurut panjang baris). Edit angka atau tap-sync untuk manual.");
+  if(!lines.length){list.innerHTML="";return}
+  const times=effectiveLineTimes(lines,dur||lines.length*4);
+  const {idx}=lineAt(previewTime,dur);
+  list.innerHTML=lines.map((line,i)=>
+    '<div class="timing-row'+(i===idx?" active":"")+'">'+
+    '<input type="number" min="0" step="0.1" value="'+(times[i]||0).toFixed(1)+'" data-line-time="'+i+'" aria-label="Detik mulai baris '+(i+1)+'">'+
+    "<span>"+escapeHtml(line)+"</span></div>").join("");
+  list.querySelectorAll("[data-line-time]").forEach(inp=>{
+    inp.addEventListener("change",()=>{
+      const linesNow=lyricLines();
+      const durNow=(masteredBuffer||originalBuffer)?.duration||linesNow.length*4;
+      if(!Array.isArray(P.lineTimes)||P.lineTimes.length!==linesNow.length)
+        P.lineTimes=effectiveLineTimes(linesNow,durNow).slice();
+      const i=+inp.dataset.lineTime;
+      const oldTime=P.lineTimes[i];
+      // Baris ini tidak boleh mendahului baris sebelumnya.
+      const minTime=i>0?P.lineTimes[i-1]+0.1:0;
+      const newTime=Math.max(minTime,parseFloat(inp.value)||0);
+      const delta=newTime-oldTime;
+      // Sync 1 baris: semua baris setelahnya ikut bergeser sejauh delta
+      // yang sama, jarak antarbaris tetap — cukup betulkan satu titik,
+      // sisanya menyesuaikan otomatis.
+      for(let j=i;j<P.lineTimes.length;j++)
+        P.lineTimes[j]=Math.max(0,Math.round((P.lineTimes[j]+delta)*10)/10);
+      saveProject();renderTimingEditor();drawFrame(previewTime,null);
+      const shifted=P.lineTimes.length-i-1;
+      toast("⏱️ Baris "+(i+1)+" → "+newTime.toFixed(1)+" dtk"+
+        (shifted>0&&delta!==0?"; "+shifted+" baris setelahnya ikut bergeser "+(delta>0?"+":"")+delta.toFixed(1)+" dtk.":"."));
+    });
+  });
+}
+$("#btnAutoTiming").onclick=()=>{
+  const lines=lyricLines(),dur=(masteredBuffer||originalBuffer)?.duration||0;
+  if(!lines.length){toast("Belum ada lirik.");return}
+  if(!dur){toast("Impor audio dulu agar timing otomatis sesuai durasi lagu.");return}
+  P.lineTimes=autoLineTimes(lines,dur).map(t=>Math.round(t*10)/10);
+  saveProject();renderTimingEditor();drawFrame(previewTime,null);
+  toast("⏱️ Timing otomatis terisi untuk "+lines.length+" baris. Tinggal geser-geser angkanya.");
+};
+$("#btnClearTiming").onclick=()=>{
+  P.lineTimes=null;saveProject();renderTimingEditor();drawFrame(previewTime,null);
+  toast("Timing manual dihapus, kembali otomatis.");
+};
+let tapIndex=-1;
+function tapStatus(msg){$("#tapStatus").textContent=msg}
+$("#btnTapStart").onclick=()=>{
+  const buf=masteredBuffer||originalBuffer;
+  const lines=lyricLines();
+  if(!buf){toast("Belum ada audio. Impor lagu atau buat audio demo di tahap 2.");return}
+  if(!lines.length){toast("Belum ada lirik untuk di-sync.");return}
+  P.lineTimes=new Array(lines.length).fill(0);
+  tapIndex=0;previewTime=0;
+  $("#btnTap").hidden=false;$("#btnTapStart").textContent="↺ Ulangi tap-sync";
+  tapStatus("Baris 1/"+lines.length+": ketuk TAP saat baris ini mulai dinyanyikan — “"+lines[0]+"”");
+  saveProject();renderTimingEditor();
+  playBuffer(buf,{offset:0,kind:"visual",
+    onTick:(t,freq)=>{previewTime=t;drawFrame(t,freq);
+      $("#visualSeek").value=Math.round(t/buf.duration*1000);
+      $("#visualTime").textContent=fmtTime(t)+" / "+fmtTime(buf.duration)},
+    onEnded:()=>{if(tapIndex>=0)finishTapSync("Lagu selesai.")}});
+};
+function doTap(){
+  const lines=lyricLines();
+  if(tapIndex<0||tapIndex>=lines.length)return;
+  P.lineTimes[tapIndex]=Math.round(previewTime*10)/10;
+  tapIndex++;
+  saveProject();renderTimingEditor();
+  if(tapIndex>=lines.length){finishTapSync("Semua baris ter-sync. 🎉");return}
+  tapStatus("Baris "+(tapIndex+1)+"/"+lines.length+": ketuk TAP saat baris ini mulai — “"+lines[tapIndex]+"”");
+}
+function finishTapSync(note){
+  // Baris yang belum ter-tap diisi meneruskan jarak baris terakhir.
+  const lines=lyricLines();
+  if(Array.isArray(P.lineTimes)){
+    let last=0;
+    for(let i=0;i<lines.length;i++){
+      if(P.lineTimes[i]>0||i===0)last=P.lineTimes[i];
+      else{P.lineTimes[i]=Math.round((last+3)*10)/10;last=P.lineTimes[i]}
+    }
+  }
+  tapIndex=-1;$("#btnTap").hidden=true;
+  tapStatus(note+" Timing tersimpan; angka per baris bisa diedit di daftar timing.");
+  saveProject();renderTimingEditor();drawFrame(previewTime,null);
+  toast("👆 Tap-sync selesai dan tersimpan.");
+}
+$("#btnTap").onclick=doTap;
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space"&&tapIndex>=0&&P.step===4&&
+     !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||"")){
+    e.preventDefault();doTap();
+  }
+});
+
+
+/* ---------- Autodeteksi timing lirik memakai Gemini ---------- */
+async function makeAnalysisAudioBlob(buffer){
+  // Mono 16 kHz: cukup untuk mengenali vokal, ukuran kecil untuk API.
+  const sr=16000;
+  const off=new OfflineAudioContext(1,Math.ceil(buffer.duration*sr),sr);
+  const src=off.createBufferSource();src.buffer=buffer;
+  src.connect(off.destination);src.start();
+  const rendered=await off.startRendering();
+  return encodeWAV(rendered);
+}
+function blobToBase64(blob){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>res(String(r.result).split(",")[1]||"");
+    r.onerror=()=>rej(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+function sanitizeDetectedTimes(rawTimes,lines,duration){
+  const auto=autoLineTimes(lines,duration);
+  const times=lines.map((_,i)=>{
+    const t=Number(Array.isArray(rawTimes)?rawTimes[i]:NaN);
+    return Number.isFinite(t)?clamp(t,0,Math.max(0,duration-0.2)):auto[i];
+  });
+  // Paksa naik monoton: baris berikutnya tidak boleh mendahului sebelumnya.
+  for(let i=1;i<times.length;i++)
+    if(times[i]<=times[i-1])times[i]=Math.min(duration-0.1,times[i-1]+0.4);
+  return times.map(t=>Math.round(t*10)/10);
+}
+async function detectTimingGemini(){
+  const buf=masteredBuffer||originalBuffer;
+  const lines=lyricLines();
+  const status=$("#geminiTimingStatus");status.hidden=false;
+  if(!buf){status.innerHTML="❌ Belum ada audio. Impor lagu dulu di tahap 2.";return}
+  if(!lines.length){status.innerHTML="❌ Belum ada lirik. Isi/edit lirik dulu.";return}
+  const key=($("#fApiKey").value||localStorage.getItem("GEMINI_CUSTOM_API_KEY")||"").trim();
+  if(!key){status.innerHTML="❌ Isi Gemini API key dulu di tahap 1 (atau di LirikKreasi, domainnya sama).";return}
+  const btn=$("#btnGeminiTiming");btn.disabled=true;btn.textContent="⏳ Gemini mendengarkan…";
+  try{
+    status.textContent="Menyiapkan audio analisis (mono 16 kHz)…";
+    const audioBlob=await makeAnalysisAudioBlob(buf);
+    const base64=await blobToBase64(audioBlob);
+    status.innerHTML="Mengirim audio ("+fmtBytes(audioBlob.size)+") + "+lines.length+
+      " baris lirik ke Gemini… biasanya 10–60 detik.";
+    const numbered=lines.map((l,i)=>(i+1)+". "+l).join("\n");
+    const prompt=`Dengarkan audio lagu ini (durasi ${buf.duration.toFixed(1)} detik) dan tentukan detik mulai dinyanyikannya setiap baris lirik berikut, sesuai urutan kemunculannya di lagu (baris yang berulang di chorus muncul lagi sesuai urutan daftar).
+
+Lirik:
+${numbered}
+
+Aturan:
+- Berikan waktu mulai vokal baris itu dalam detik (desimal, mis. 12.4), bukan waktu instrumen pengantar.
+- Waktu harus naik monoton mengikuti urutan baris.
+- Bila sebuah baris tidak terdengar jelas, perkirakan dari posisi baris sebelum/sesudahnya.
+- Jawab HANYA JSON persis format ini, tanpa penjelasan:
+{"times":[detik baris 1, detik baris 2, ...]}
+- Jumlah angka harus tepat ${lines.length}.`;
+    const models=[...new Set([$("#fModel").value,"gemini-3.5-flash-lite"])];
+    let lastErr=null,detected=null,usedModel=null;
+    for(const model of models){
+      try{
+        const isNew=/helium|gemini-4/.test(model);
+        const generationConfig=isNew
+          ?{responseMimeType:"application/json",maxOutputTokens:8192,thinkingConfig:{thinkingLevel:"MEDIUM"}}
+          :{responseMimeType:"application/json",maxOutputTokens:4096,temperature:0.2};
+        const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+
+          encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key),{
+          method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({
+            contents:[{parts:[
+              {text:prompt},
+              {inlineData:{mimeType:"audio/wav",data:base64}}
+            ]}],
+            generationConfig})});
+        const data=await res.json().catch(()=>({}));
+        if(!res.ok)throw new Error((data.error&&data.error.message)||("HTTP "+res.status));
+        const text=((data.candidates||[])[0]?.content?.parts||[])
+          .filter(p=>!p.thought).map(p=>p.text||"").join("").trim();
+        const parsed=JSON.parse(text.replace(/^```(?:json)?\s*/i,"").replace(/```$/,""));
+        if(!parsed||!Array.isArray(parsed.times)||!parsed.times.length)
+          throw new Error("Gemini tidak mengembalikan daftar timing.");
+        detected=parsed.times;usedModel=model;break;
+      }catch(e){lastErr=e;console.warn("Deteksi timing gagal di",model,e)}
+    }
+    if(!detected)throw lastErr||new Error("Deteksi timing gagal.");
+    P.lineTimes=sanitizeDetectedTimes(detected,lines,buf.duration);
+    P.lyricOffset="0"; // timing absolut dari Gemini, offset lama dinolkan
+    syncInputs();saveProject();renderTimingEditor();drawFrame(previewTime,null);
+    status.innerHTML="✅ Timing terdeteksi oleh <b>"+escapeHtml(usedModel)+"</b> untuk "+lines.length+
+      " baris (baris pertama "+P.lineTimes[0].toFixed(1)+" dtk, terakhir "+
+      P.lineTimes[P.lineTimes.length-1].toFixed(1)+" dtk). Putar pratinjau untuk memeriksa; "+
+      "geser satu baris bila perlu, baris setelahnya ikut menyesuaikan.";
+    toast("🤖 Timing lirik terdeteksi Gemini.");
+  }catch(e){
+    console.error(e);
+    status.innerHTML="❌ Deteksi gagal: "+escapeHtml(e.message)+
+      "<br>Periksa API key/kuota, atau pakai tap-sync manual.";
+  }finally{
+    btn.disabled=false;btn.textContent="🤖 Deteksi timing otomatis (Gemini)";
+  }
+}
+$("#btnGeminiTiming").onclick=detectTimingGemini;
+
+/* ---------- Metadata upload ---------- */
+function autoMeta(){
+  P.upTitle=(P.title||"Judul Lagu")+" — "+(P.artist||"Kreasi Apps")+
+    (P.genre?" | "+P.genre.split(",")[0].trim():"");
+  const lines=[(P.title||"Judul Lagu")+" — "+(P.artist||"Kreasi Apps"),""];
+  if(P.theme)lines.push(P.theme,"");
+  if(P.lyrics)lines.push("Lirik:",P.lyrics,"");
+  lines.push("Dibuat dengan DapurKreasi (Kreasi Apps): lirik, mastering, dan visualisasi dalam satu alur.",
+             "Musik dihasilkan dengan bantuan AI dan diolah kembali oleh kreator.");
+  P.upDesc=lines.join("\n");
+  const tags=[P.title,P.artist,P.genre,P.mood,"lagu indonesia","musik ai","suno","treblo","dapurkreasi","kreasi apps"]
+    .filter(Boolean).join(", ").split(",").map(s=>s.trim().toLowerCase()).filter(Boolean);
+  P.upTags=[...new Set(tags)].slice(0,15).join(", ");
+  syncInputs();saveProject();toast("✨ Judul, deskripsi, dan tag dibuat dari proyek.");
+}
+$("#btnAutoMeta").onclick=autoMeta;
+function metaText(){
+  return "JUDUL\n"+P.upTitle+"\n\nDESKRIPSI\n"+P.upDesc+"\n\nTAG\n"+P.upTags+"\n";
+}
+$("#btnDownloadMeta").onclick=()=>downloadBlob(new Blob([metaText()],{type:"text/plain;charset=utf-8"}),slug(P.title)+"-upload.txt");
+$("#btnDownloadThumb").onclick=()=>{
+  drawFrame(Math.min(previewTime||2,(masteredBuffer||originalBuffer)?.duration||2),null);
+  $("#visualCanvas").toBlob(b=>{if(b)downloadBlob(b,slug(P.title)+"-thumbnail.png")},"image/png");
+};
+$("#btnDownloadMp4").onclick=()=>{if(mp4Blob)downloadBlob(mp4Blob,slug(P.title)+".mp4")};
+
+/* ---------- Render video + konversi MP4 (pola VisualKreasi) ---------- */
+let rendering=false, renderCancelled=false;
+const FFMPEG_SOURCES=[
+  {lib:"https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js",
+   core:"https://unpkg.com/@ffmpeg/core-st@0.11.1/dist/ffmpeg-core.js"},
+  {lib:"https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js",
+   core:"https://cdn.jsdelivr.net/npm/@ffmpeg/core-st@0.11.1/dist/ffmpeg-core.js"}];
+let ffmpegInstance=null,ffmpegLoading=null;
+function loadScriptOnce(src){
+  return new Promise((res,rej)=>{
+    const s=document.createElement("script");s.src=src;
+    s.onload=res;s.onerror=()=>rej(new Error("Gagal memuat "+src));
+    document.head.appendChild(s);
+  });
+}
+async function getFFmpeg(onStatus){
+  if(ffmpegInstance)return ffmpegInstance;
+  if(ffmpegLoading)return ffmpegLoading;
+  ffmpegLoading=(async()=>{
+    let lastErr=null;
+    for(const source of FFMPEG_SOURCES){
+      try{
+        onStatus("Memuat mesin konverter MP4 (sekali saja, ±30 MB)…");
+        if(!window.FFmpeg)await loadScriptOnce(source.lib);
+        const inst=window.FFmpeg.createFFmpeg({log:false,corePath:source.core,mainName:"main"});
+        await inst.load();ffmpegInstance=inst;return inst;
+      }catch(e){lastErr=e;console.warn("FFmpeg gagal dari",source.lib,e)}
+    }
+    ffmpegLoading=null;
+    throw lastErr||new Error("FFmpeg tidak tersedia");
+  })();
+  return ffmpegLoading;
+}
+async function convertToMp4(webm,onProgress,onStatus){
+  const ffmpeg=await getFFmpeg(onStatus);
+  const input="input.webm",output="output.mp4";
+  try{ffmpeg.FS("unlink",input)}catch(e){}
+  try{ffmpeg.FS("unlink",output)}catch(e){}
+  ffmpeg.FS("writeFile",input,new Uint8Array(await webm.arrayBuffer()));
+  ffmpeg.setProgress(({ratio})=>{if(ratio>=0&&ratio<=1)onProgress(ratio)});
+  onStatus("Mengonversi ke MP4 H.264/AAC…");
+  await ffmpeg.run("-i",input,
+    "-c:v","libx264","-preset","veryfast","-crf","23","-pix_fmt","yuv420p","-r","30",
+    "-c:a","aac","-b:a","192k","-movflags","+faststart",output);
+  const data=ffmpeg.FS("readFile",output);
+  try{ffmpeg.FS("unlink",input);ffmpeg.FS("unlink",output)}catch(e){}
+  return new Blob([data.buffer],{type:"video/mp4"});
+}
+
+async function renderVideo(){
+  const buf=masteredBuffer||originalBuffer;
+  if(!buf){toast("Belum ada audio untuk dirender.");setStep(2);return}
+  if(rendering)return;
+  if(!P.upTitle||!P.upDesc)autoMeta();
+  rendering=true;renderCancelled=false;mp4Blob=null;webmBlob=null;
+  const btn=$("#btnRender"),cancelBtn=$("#btnCancelRender");
+  btn.disabled=true;btn.textContent="⏳ Merender…";cancelBtn.hidden=false;
+  $("#renderActions").hidden=true;$("#resultVideo").hidden=true;
+  const bar=$("#renderBar"),status=$("#renderStatus");
+  const setBar=p=>bar.style.width=clamp(p,0,100)+"%";
+  try{
+    applyRatio();
+    const canvas=$("#visualCanvas");
+    if(!canvas.captureStream||typeof MediaRecorder==="undefined")
+      throw new Error("Browser ini tidak mendukung perekaman canvas. Pakai Chrome/Chromium desktop.");
+    const ctx=getCtx();
+    const streamDest=ctx.createMediaStreamDestination();
+    const canvasStream=canvas.captureStream(30);
+    const combined=new MediaStream([...canvasStream.getVideoTracks(),...streamDest.stream.getAudioTracks()]);
+    const preferred=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm",
+                     "video/mp4;codecs=avc1,mp4a.40.2","video/mp4"];
+    const mime=preferred.find(t=>MediaRecorder.isTypeSupported(t))||"";
+    const recorder=new MediaRecorder(combined,mime?{mimeType:mime,videoBitsPerSecond:6000000,audioBitsPerSecond:192000}:{videoBitsPerSecond:6000000});
+    const chunks=[];
+    recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    const stopped=new Promise(res=>recorder.onstop=res);
+    status.innerHTML="🎬 Merekam visual + audio secara real-time (<b>"+fmtTime(buf.duration)+
+      "</b>). Suara sengaja tidak keluar dari speaker. Biarkan tab ini aktif…";
+    drawFrame(0,null);
+    recorder.start(1000);
+    await new Promise((resolve)=>{
+      playBuffer(buf,{offset:0,kind:"render",streamDest,
+        onTick:(t,freq)=>{
+          drawFrame(t,freq);
+          setBar(t/buf.duration*70);
+          status.innerHTML="🎬 Merender… <b>"+fmtTime(t)+" / "+fmtTime(buf.duration)+"</b> ("+Math.round(t/buf.duration*70)+"%)";
+        },
+        onEnded:resolve});
+      cancelBtn.onclick=()=>{renderCancelled=true;stopPlayback();resolve()};
+    });
+    if(recorder.state!=="inactive")recorder.stop();
+    await stopped;
+    if(renderCancelled)throw new Error("Render dibatalkan.");
+    webmBlob=new Blob(chunks,{type:mime||"video/webm"});
+    setBar(72);
+    status.innerHTML="Rekaman selesai ("+fmtBytes(webmBlob.size)+"). Menyiapkan MP4…";
+    try{
+      mp4Blob=await convertToMp4(webmBlob,
+        r=>{setBar(72+r*28);status.innerHTML="Mengonversi ke MP4… <b>"+Math.round(72+r*28)+"%</b>"},
+        s=>status.textContent=s);
+      setBar(100);
+      status.innerHTML="✅ <b>MP4 selesai</b> · "+fmtBytes(mp4Blob.size)+" · "+fmtTime(buf.duration)+
+        " · siap upload. Unduh MP4, thumbnail, dan teks upload di bawah.";
+      const v=$("#resultVideo");
+      if(v.dataset.url)URL.revokeObjectURL(v.dataset.url);
+      v.src=URL.createObjectURL(mp4Blob);v.dataset.url=v.src;v.hidden=false;
+      $("#btnDownloadMp4").textContent="⬇ Unduh MP4 ("+fmtBytes(mp4Blob.size)+")";
+    }catch(convErr){
+      console.warn("Konversi MP4 gagal, sediakan WebM",convErr);
+      mp4Blob=null;setBar(100);
+      status.innerHTML="⚠️ Konversi MP4 gagal di browser ini ("+escapeHtml(convErr.message)+
+        "). Rekaman <b>WebM</b> tetap bisa diunduh dan diupload ke YouTube, atau konversi lewat VisualKreasi.";
+      $("#btnDownloadMp4").textContent="⬇ Unduh WebM ("+fmtBytes(webmBlob.size)+")";
+      $("#btnDownloadMp4").onclick=()=>downloadBlob(webmBlob,slug(P.title)+".webm");
+    }
+    $("#renderActions").hidden=false;
+    const mb2=$("#metaBox"); if(mb2)mb2.open=true;
+    saveProject();
+    toast(mp4Blob?"🎉 MP4 siap diunduh!":"Render selesai (WebM).");
+  }catch(e){
+    console.error(e);
+    status.innerHTML="❌ "+escapeHtml(e.message);
+    setBar(0);
+  }
+  rendering=false;btn.disabled=false;btn.textContent="🎬 Render MP4 sekarang";cancelBtn.hidden=true;
+}
+$("#btnRender").onclick=renderVideo;
+
+/* ---------- Ekspor / impor / proyek baru ---------- */
+$("#btnExportProject").onclick=()=>{
+  const data={app:"DapurKreasi",version:"0.2",exportedAt:new Date().toISOString(),project:P};
+  downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),slug(P.title)+"-dapurkreasi.json");
+  toast("Proyek (metadata) diekspor. Audio & cover tetap di browser ini.");
+};
+$("#btnImportProject").onclick=()=>$("#importProjectFile").click();
+$("#importProjectFile").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const data=JSON.parse(await f.text());
+    Object.assign(P,DEFAULTS,data.project||data);
+    syncInputs();saveProject();applyRatio();setStep(P.step||1);
+    toast("📥 Proyek terimpor: "+(P.title||"tanpa judul"));
+  }catch(err){toast("❌ File proyek tidak valid.")}
+  e.target.value="";
+};
+$("#btnNewProject").onclick=async()=>{
+  if(!confirm("Mulai proyek baru? Lirik, audio, mastering, dan cover proyek ini akan dihapus dari browser."))return;
+  stopPlayback();
+  P={...DEFAULTS};originalBuffer=masteredBuffer=null;originalBlob=masteredBlob=null;
+  coverImage=null;coverBlob=null;mp4Blob=webmBlob=null;previewTime=0;
+  await idbClear();
+  $("#audioInfo").hidden=true;$("#masterStats").hidden=true;$("#masterActions").hidden=true;
+  $("#waveMaster").hidden=true;$("#renderActions").hidden=true;$("#resultVideo").hidden=true;
+  $("#renderBar").style.width="0";$("#renderStatus").textContent="Siap render setelah audio masuk.";
+  manualLyricsOpen=false;
+  syncInputs();saveProject();setStep(1);
+  toast("Proyek baru dimulai. Selamat berkarya! 🎵");
+};
+
+/* ---------- Inisialisasi & pemulihan ---------- */
+(async function init(){
+  if(!P.tempo&&P.bpm)P.tempo=tempoFromBpm(P.bpm);
+  bindInputs();initChoiceSelects();initAiSettings();applyWritingStyle();syncInputs();
+  STEPS.forEach(s=>$("#panel-"+s.n).classList.toggle("active",s.n===(P.step||1)));
+  renderStepper();applyRatio();
+  try{
+    const [orig,mast,cover]=await Promise.all([idbGet("original"),idbGet("mastered"),idbGet("cover")]);
+    if(cover){coverBlob=cover;await loadCover(cover)}
+    if(orig){
+      await setOriginalAudio(orig,P.audioName||"lagu",true);
+      if(mast){
+        masteredBlob=mast;masteredBuffer=await decodeBlob(mast);
+        const before=analyze(originalBuffer),after=analyze(masteredBuffer);
+        $("#masterStats").hidden=false;$("#masterActions").hidden=false;
+        $("#statBeforeLufs").textContent=before.lufs.toFixed(1)+" LUFS";
+        $("#statBeforePeak").textContent="peak "+before.peakDb.toFixed(1)+" dB";
+        $("#statAfterLufs").textContent=after.lufs.toFixed(1)+" LUFS";
+        $("#statAfterPeak").textContent="peak "+after.peakDb.toFixed(1)+" dBTP";
+        $("#statGain").textContent="—";
+        $("#statDuration").textContent=fmtTime(masteredBuffer.duration);
+        $("#statRate").textContent=Math.round(masteredBuffer.sampleRate/100)/10+" kHz · WAV 16-bit";
+        const wc=$("#waveMaster");wc.hidden=false;
+        drawWave(wc,masteredBuffer,"#2dd4bf",originalBuffer,"#fb923c");
+      }
+    }
+  }catch(e){console.warn("Pemulihan proyek gagal",e)}
+  applyRatio();renderTimingEditor();refreshDerived();
+})();
+</script>
+</body>
+</html>
