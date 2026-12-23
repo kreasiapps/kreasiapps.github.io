@@ -352,8 +352,19 @@
   #viewer .btn:hover{background:rgba(255,255,255,.16); border-color:var(--accent)}
   #viewer .btn.danger{color:#fda29b}
   #viewer .btn.danger:hover{background:rgba(180,35,24,.25); border-color:#fda29b}
-  .viewer-stage{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:4px 12px; position:relative}
-  .viewer-stage img{max-width:100%; max-height:100%; object-fit:contain; border-radius:8px}
+  .viewer-stage{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:4px 12px; position:relative; overflow:hidden; touch-action:none}
+  .viewer-stage img{max-width:100%; max-height:100%; object-fit:contain; border-radius:8px; user-select:none; -webkit-user-select:none; -webkit-user-drag:none; will-change:transform}
+  .viewer-stage img.zoom-anim{transition:transform .28s ease}
+  .viewer-stage.zoomed{cursor:grab}
+  .viewer-stage.zoomed:active{cursor:grabbing}
+  .viewer-stage.zoomed .nav-arrow{display:none}
+  #zoomIndicator{
+    position:absolute; left:50%; bottom:18px; transform:translateX(-50%); z-index:3;
+    padding:6px 14px; border-radius:999px; pointer-events:none;
+    background:rgba(18,17,16,.78); color:#f5f3f0; font-size:13.5px; font-weight:700;
+    opacity:0; transition:opacity .35s;
+  }
+  #zoomIndicator.show{opacity:1}
   .viewer-loading{color:#a8a29e; font-size:15px; display:flex; align-items:center; gap:12px}
   .viewer-loading::before{
     content:""; width:22px; height:22px; flex:none; border-radius:50%;
@@ -597,10 +608,11 @@
       <svg class="ic" aria-hidden="true"><use href="#i-chev-l"/></svg>
     </button>
     <div class="viewer-loading" id="viewerLoading">Membuka enkripsi foto…</div>
-    <img id="viewerImg" class="hidden" alt="" />
+    <img id="viewerImg" class="hidden" alt="" draggable="false" />
     <button class="nav-arrow" id="nextBtn" type="button" aria-label="Foto berikutnya">
       <svg class="ic" aria-hidden="true"><use href="#i-chev-r"/></svg>
     </button>
+    <div id="zoomIndicator" aria-hidden="true">100%</div>
   </div>
   <div class="viewer-bottom">
     <span id="viewerCount"></span>
@@ -687,6 +699,19 @@
   var clipOffer = null;          // {kind:"image", blob, hash, thumbUrl} | {kind:"url", url, hash}
   var handledClipHashes = new Set();
   var clipCheckInFlight = false;
+
+  /* titik fokus thumbnail (area wajah): cache koordinat saja per id foto,
+     tanpa data gambar. Foto baru menyimpan focal di metadata terenkripsi. */
+  var FOCAL_CACHE_KEY = "galeri-pribadi-focal-v1";
+  var focalCache = {};
+  try { focalCache = JSON.parse(localStorage.getItem(FOCAL_CACHE_KEY) || "{}") || {}; } catch(e){ focalCache = {}; }
+  var focalQueueRunning = false;
+  var focalQueued = new Set();
+  var faceDetector = null, faceDetectorTried = false;
+
+  /* zoom penampil */
+  var zoomScale = 1, zoomTx = 0, zoomTy = 0;
+  var zoomIndicatorTimer = null;
 
   /* ================= util ================= */
   function fmtBytes(n){
@@ -1003,6 +1028,113 @@
              !$("viewer").classList.contains("show")) closeSearch();
   });
 
+  /* ================= titik fokus thumbnail (wajah) =================
+     Deteksi wajah memakai Shape Detection API bawaan browser
+     (window.FaceDetector, ada di Chrome) — sepenuhnya di perangkat,
+     tidak ada gambar yang dikirim ke mana pun. Bila API tidak tersedia
+     (mis. Firefox) atau tidak ada wajah, dipakai fallback posisi:
+     portrait 50% 25% (wajah umumnya di sepertiga atas), selain itu tengah. */
+  function getFaceDetector(){
+    if (faceDetectorTried) return faceDetector;
+    faceDetectorTried = true;
+    try {
+      if (window.FaceDetector) faceDetector = new window.FaceDetector({fastMode:true, maxDetectedFaces:5});
+    } catch(e){ faceDetector = null; }
+    return faceDetector;
+  }
+  function clampFocal(v){ return Math.min(0.88, Math.max(0.12, v)); }
+  function focalFromFaces(faces, width, height){
+    if (!faces || !faces.length || !width || !height) return null;
+    var best = null, bestArea = -1;
+    faces.forEach(function(f){
+      var b = f && f.boundingBox;
+      if (!b) return;
+      var area = b.width * b.height;
+      if (area > bestArea){ bestArea = area; best = b; }
+    });
+    if (!best) return null;
+    return {
+      x: clampFocal((best.x + best.width / 2) / width),
+      y: clampFocal((best.y + best.height / 2) / height)
+    };
+  }
+  function detectFocal(source, width, height){
+    var detector = getFaceDetector();
+    if (!detector) return Promise.resolve(null);
+    return detector.detect(source).then(function(faces){
+      return focalFromFaces(faces, width, height);
+    }).catch(function(){ return null; });
+  }
+  function detectFocalFromBlob(blob, timeoutMs){
+    if (!getFaceDetector()) return Promise.resolve(null);
+    var work = createImageBitmap(blob).then(function(bitmap){
+      var w = bitmap.width, h = bitmap.height;
+      return detectFocal(bitmap, w, h).then(function(focal){
+        if (bitmap.close) bitmap.close();
+        return focal;
+      });
+    }).catch(function(){ return null; });
+    if (!timeoutMs) return work;
+    return Promise.race([
+      work,
+      new Promise(function(resolve){ setTimeout(function(){ resolve(null); }, timeoutMs); })
+    ]);
+  }
+  function fallbackFocal(meta){
+    if (meta && meta.width && meta.height && meta.height > meta.width) return {x:0.5, y:0.25};
+    return {x:0.5, y:0.5};
+  }
+  function photoFocal(p){
+    if (p.meta && p.meta.focal && isFinite(p.meta.focal.x) && isFinite(p.meta.focal.y)) return p.meta.focal;
+    var cached = focalCache[p.id];
+    if (cached && isFinite(cached.x) && isFinite(cached.y)) return cached;
+    return fallbackFocal(p.meta);
+  }
+  function focalCss(f){
+    return Math.round(f.x * 100) + "% " + Math.round(f.y * 100) + "%";
+  }
+  function saveFocalCache(){
+    try { localStorage.setItem(FOCAL_CACHE_KEY, JSON.stringify(focalCache)); } catch(e){}
+  }
+  /* Foto lama tanpa focal: hitung malas di latar dari thumbnail yang sudah
+     didekripsi di memori, satu per satu, tanpa memblokir grid. Record
+     IndexedDB tidak diubah; hasil hanya koordinat di cache lokal. */
+  function scheduleFocalDetection(){
+    if (!masterKey || focalQueueRunning || !getFaceDetector()) return;
+    var pending = photos.filter(function(p){
+      return !(p.meta && p.meta.focal) && !focalCache[p.id] && !focalQueued.has(p.id);
+    });
+    if (!pending.length) return;
+    focalQueueRunning = true;
+    var i = 0;
+    function step(){
+      if (!masterKey || i >= pending.length){
+        focalQueueRunning = false;
+        pending.forEach(function(p){ focalQueued.delete(p.id); });
+        saveFocalCache();
+        return;
+      }
+      var p = pending[i++];
+      focalQueued.add(p.id);
+      var img = new Image();
+      img.onload = function(){
+        detectFocal(img, img.naturalWidth, img.naturalHeight).then(function(focal){
+          focalCache[p.id] = focal
+            ? {x:focal.x, y:focal.y, f:1}
+            : {x:fallbackFocal(p.meta).x, y:fallbackFocal(p.meta).y, f:0};
+          saveFocalCache();
+          var el = grid.querySelector('[data-photo-id="' + p.id + '"] img');
+          if (el) el.style.objectPosition = focalCss(focalCache[p.id]);
+          setTimeout(step, 30);
+        });
+      };
+      img.onerror = function(){ setTimeout(step, 30); };
+      img.src = p.thumbUrl;
+    }
+    if (window.requestIdleCallback) requestIdleCallback(step, {timeout:1500});
+    else setTimeout(step, 200);
+  }
+
   /* ================= muat & render ================= */
   function loadPhotos(){
     $("photoCount").textContent = "Membuka enkripsi foto…";
@@ -1046,6 +1178,7 @@
       var card = document.createElement("button");
       card.type = "button";
       card.className = "card" + (selected.has(p.id) ? " selected" : "");
+      card.setAttribute("data-photo-id", p.id);
       card.setAttribute("aria-label", (selectMode ? "Pilih foto " : "Buka foto ") + p.meta.name);
       card.title = p.meta.name;
       var check = document.createElement("span");
@@ -1054,6 +1187,7 @@
       var img = document.createElement("img");
       img.alt = "";
       img.loading = "lazy";
+      img.style.objectPosition = focalCss(photoFocal(p));
       img.src = p.thumbUrl;
       card.appendChild(img);
       card.appendChild(check);
@@ -1082,6 +1216,7 @@
       emptyState.classList.add("hidden");
     }
     updateSelectBar();
+    scheduleFocalDetection();
   }
 
   searchInput.addEventListener("input", render);
@@ -1154,6 +1289,10 @@
       var width = bitmap.width, height = bitmap.height;
       return makeThumbnail(bitmap).then(function(thumbBlob){
         if (bitmap.close) bitmap.close();
+        /* deteksi wajah dari thumbnail, dibatasi waktu agar impor tidak
+           terasa lambat; gagal/timeout = tanpa focal (fallback posisi,
+           dan deteksi malas bisa menyusul sesudah render) */
+        return detectFocalFromBlob(thumbBlob, 1500).then(function(focal){
         var meta = {
           name: name || ("foto." + extFromType(blob.type)),
           size: blob.size,
@@ -1162,6 +1301,7 @@
           width: width, height: height,
           createdAt: Date.now()
         };
+        if (focal) meta.focal = focal;
         return Promise.all([
           blob.arrayBuffer().then(encryptBytes),
           thumbBlob.arrayBuffer().then(encryptBytes),
@@ -1178,6 +1318,7 @@
             photos.unshift(photo);
             return photo;
           });
+        });
         });
       });
     });
@@ -1277,9 +1418,18 @@
     clipOffer = offer;
     var thumb = $("clipPillThumb");
     if (offer.kind === "image" && offer.thumbUrl){
+      thumb.style.objectPosition = "50% 25%";
       thumb.src = offer.thumbUrl;
       thumb.classList.remove("hidden");
       $("clipPillText").textContent = "Gambar di clipboard — ketuk untuk simpan";
+      if (offer.blob){
+        detectFocalFromBlob(offer.blob, 1500).then(function(focal){
+          if (focal && clipOffer === offer) thumb.style.objectPosition = focalCss(focal);
+          else if (clipOffer === offer && thumb.naturalWidth >= thumb.naturalHeight && thumb.naturalWidth > 0){
+            thumb.style.objectPosition = "50% 50%";
+          }
+        });
+      }
     } else {
       thumb.removeAttribute("src");
       thumb.classList.add("hidden");
@@ -1459,7 +1609,199 @@
     addMany(files.map(function(f){ return {blob:f, name:f.name, source:"Upload"}; }), "seret & letakkan");
   });
 
-  /* ================= penampil ================= */
+  /* ================= penampil + zoom =================
+     Zoom ala galeri HP dengan Pointer Events (sentuh + mouse satu kode):
+     cubit dua jari 1x–5x, ketuk/klik dua kali toggle 1x <-> 2,5x di titik
+     ketukan, roda mouse zoom di kursor, seret untuk pan saat zoom >1x,
+     geser (swipe) ganti foto hanya saat 1x. Transform translate+scale;
+     transisi halus hanya untuk double-tap/reset/keyboard. */
+  var ZOOM_MIN = 1, ZOOM_MAX = 5, ZOOM_DOUBLE_TAP = 2.5;
+  function viewerStageEl(){ return $("viewerStage"); }
+  function clampZoomPan(){
+    var stage = viewerStageEl(), img = $("viewerImg");
+    var sw = stage.clientWidth, sh = stage.clientHeight;
+    var iw = img.clientWidth, ih = img.clientHeight;
+    if (!sw || !sh || !iw || !ih){ zoomTx = 0; zoomTy = 0; return; }
+    var maxTx = Math.max(0, (iw * zoomScale - sw) / 2);
+    var maxTy = Math.max(0, (ih * zoomScale - sh) / 2);
+    zoomTx = Math.min(maxTx, Math.max(-maxTx, zoomTx));
+    zoomTy = Math.min(maxTy, Math.max(-maxTy, zoomTy));
+  }
+  function applyZoom(animate, showIndicator){
+    if (zoomScale <= ZOOM_MIN + 0.001){ zoomScale = 1; zoomTx = 0; zoomTy = 0; }
+    clampZoomPan();
+    var img = $("viewerImg"), stage = viewerStageEl();
+    img.classList.toggle("zoom-anim", !!animate);
+    img.style.transform = "translate(" + zoomTx + "px," + zoomTy + "px) scale(" + zoomScale + ")";
+    stage.classList.toggle("zoomed", zoomScale > 1.01);
+    if (showIndicator){
+      var ind = $("zoomIndicator");
+      ind.textContent = Math.round(zoomScale * 100) + "%";
+      ind.classList.add("show");
+      clearTimeout(zoomIndicatorTimer);
+      zoomIndicatorTimer = setTimeout(function(){ ind.classList.remove("show"); }, 900);
+    }
+  }
+  function resetZoom(animate){
+    zoomScale = 1; zoomTx = 0; zoomTy = 0;
+    applyZoom(animate, false);
+    $("zoomIndicator").classList.remove("show");
+  }
+  /* Zoom ke skala baru sambil menjaga titik gambar di bawah (px,py)
+     (koordinat klien) tetap di tempatnya. */
+  function zoomToPoint(newScale, px, py, animate){
+    var stage = viewerStageEl();
+    var rect = stage.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    var qx = (px - cx - zoomTx) / zoomScale;
+    var qy = (py - cy - zoomTy) / zoomScale;
+    zoomScale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, newScale));
+    zoomTx = px - cx - zoomScale * qx;
+    zoomTy = py - cy - zoomScale * qy;
+    applyZoom(animate, true);
+  }
+  function toggleZoomAt(px, py){
+    if (zoomScale > 1.01) resetZoom(true);
+    else zoomToPoint(ZOOM_DOUBLE_TAP, px, py, true);
+    var ind = $("zoomIndicator");
+    ind.textContent = Math.round(zoomScale * 100) + "%";
+    ind.classList.add("show");
+    clearTimeout(zoomIndicatorTimer);
+    zoomIndicatorTimer = setTimeout(function(){ ind.classList.remove("show"); }, 900);
+  }
+
+  (function initViewerZoom(){
+    var stage = viewerStageEl();
+    var pointers = new Map();
+    var pinch = null;        // {dist, scale, qx, qy}
+    var drag = null;         // {x, y, tx, ty, t, moved, pinched}
+    var lastTap = null;      // {t, x, y}
+    var lastToggleAt = 0;
+    var suppressClickUntil = 0;
+    var downOnStage = false; // pointer capture mengubah target klik jadi stage,
+                             // jadi ingat target asli saat pointerdown
+
+    stage.addEventListener("pointerdown", function(e){
+      if (e.target.closest && e.target.closest(".nav-arrow")) return;
+      downOnStage = (e.target === stage);
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      try { stage.setPointerCapture(e.pointerId); } catch(err){}
+      pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+      if (pointers.size === 2){
+        var pts = Array.from(pointers.values());
+        var mx = (pts[0].x + pts[1].x) / 2, my = (pts[0].y + pts[1].y) / 2;
+        var rect = stage.getBoundingClientRect();
+        var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+        pinch = {
+          dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1,
+          scale: zoomScale,
+          qx: (mx - cx - zoomTx) / zoomScale,
+          qy: (my - cy - zoomTy) / zoomScale
+        };
+        if (drag) drag.pinched = true;
+        $("viewerImg").classList.remove("zoom-anim");
+      } else if (pointers.size === 1){
+        drag = {x:e.clientX, y:e.clientY, tx:zoomTx, ty:zoomTy, t:Date.now(), moved:0, pinched:false};
+      }
+    });
+
+    stage.addEventListener("pointermove", function(e){
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+      if (pinch && pointers.size >= 2){
+        e.preventDefault();
+        var pts = Array.from(pointers.values());
+        var mx = (pts[0].x + pts[1].x) / 2, my = (pts[0].y + pts[1].y) / 2;
+        var dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+        var rect = stage.getBoundingClientRect();
+        var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+        zoomScale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, pinch.scale * dist / pinch.dist));
+        zoomTx = mx - cx - zoomScale * pinch.qx;
+        zoomTy = my - cy - zoomScale * pinch.qy;
+        applyZoom(false, true);
+      } else if (drag && pointers.size === 1){
+        var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
+        if (zoomScale > 1.01){
+          e.preventDefault();
+          zoomTx = drag.tx + dx;
+          zoomTy = drag.ty + dy;
+          applyZoom(false, false);
+        }
+      }
+    });
+
+    function endPointer(e){
+      if (!pointers.has(e.pointerId)) return;
+      pointers.delete(e.pointerId);
+      if (pinch && pointers.size < 2){
+        pinch = null;
+        suppressClickUntil = Date.now() + 350;
+        /* satu jari tersisa: mulai drag baru dari posisi sekarang agar tidak melompat */
+        var rest = Array.from(pointers.values())[0];
+        drag = rest
+          ? {x:rest.x, y:rest.y, tx:zoomTx, ty:zoomTy, t:Date.now(), moved:99, pinched:true}
+          : null;
+        return;
+      }
+      if (pointers.size > 0) return;
+      var d = drag;
+      drag = null;
+      if (!d || d.pinched) return;
+      var dx = e.clientX - d.x, dy = e.clientY - d.y;
+      var dt = Date.now() - d.t;
+      if (d.moved > 10) suppressClickUntil = Date.now() + 350;
+      /* swipe ganti foto, hanya saat tidak zoom */
+      if (zoomScale <= 1.01 && dt < 600 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5){
+        suppressClickUntil = Date.now() + 350;
+        lastTap = null;
+        viewerStep(dx < 0 ? 1 : -1);
+        return;
+      }
+      /* ketuk/klik dua kali */
+      if (dt < 350 && d.moved <= 10){
+        var now = Date.now();
+        if (lastTap && now - lastTap.t < 350 &&
+            Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 48){
+          lastTap = null;
+          lastToggleAt = now;
+          suppressClickUntil = now + 350;
+          toggleZoomAt(e.clientX, e.clientY);
+        } else {
+          lastTap = {t:now, x:e.clientX, y:e.clientY};
+        }
+      }
+    }
+    stage.addEventListener("pointerup", endPointer);
+    stage.addEventListener("pointercancel", endPointer);
+
+    /* klik dua kali sintetis (bila tidak lewat pointer di atas) */
+    stage.addEventListener("dblclick", function(e){
+      e.preventDefault();
+      if (Date.now() - lastToggleAt < 600) return;
+      lastToggleAt = Date.now();
+      toggleZoomAt(e.clientX, e.clientY);
+    });
+
+    stage.addEventListener("wheel", function(e){
+      if (!$("viewer").classList.contains("show")) return;
+      e.preventDefault();
+      var factor = Math.exp(-e.deltaY * 0.0015);
+      zoomToPoint(zoomScale * factor, e.clientX, e.clientY, false);
+    }, {passive:false});
+
+    stage.addEventListener("click", function(e){
+      if (Date.now() < suppressClickUntil) return;
+      if (zoomScale > 1.01) return;
+      if (downOnStage && e.target === stage) closeViewer();
+    });
+
+    $("viewerImg").addEventListener("load", function(){ applyZoom(false, false); });
+    window.addEventListener("resize", function(){
+      if ($("viewer").classList.contains("show")) applyZoom(false, false);
+    });
+  })();
+
   function openViewer(list, index){
     viewerList = list;
     viewerIndex = index;
@@ -1467,6 +1809,7 @@
     showViewerPhoto();
   }
   function closeViewer(){
+    resetZoom(false);
     $("viewer").classList.remove("show");
     if (viewerUrl) URL.revokeObjectURL(viewerUrl);
     viewerUrl = null; viewerBlob = null; viewerList = []; viewerIndex = -1;
@@ -1474,6 +1817,7 @@
   function showViewerPhoto(){
     var p = viewerList[viewerIndex];
     if (!p){ closeViewer(); return; }
+    resetZoom(false);
     $("viewerName").textContent = p.meta.name;
     $("viewerMeta").textContent =
       (p.meta.source || "") + " • " + fmtBytes(p.meta.size) +
@@ -1502,21 +1846,28 @@
   }
   function viewerStep(delta){
     if (!viewerList.length) return;
+    if (zoomScale > 1.01) return; /* ganti foto nonaktif selama zoom */
     viewerIndex = (viewerIndex + delta + viewerList.length) % viewerList.length;
     showViewerPhoto();
   }
   $("prevBtn").addEventListener("click", function(){ viewerStep(-1); });
   $("nextBtn").addEventListener("click", function(){ viewerStep(1); });
   $("viewerCloseBtn").addEventListener("click", closeViewer);
-  $("viewer").addEventListener("click", function(e){
-    if (e.target === $("viewerStage")) closeViewer();
-  });
   document.addEventListener("keydown", function(e){
     if (!$("viewer").classList.contains("show")) return;
     if ($("confirmOverlay").classList.contains("show") || $("pinOverlay").classList.contains("show")) return;
     if (e.key === "Escape") closeViewer();
     else if (e.key === "ArrowLeft") viewerStep(-1);
     else if (e.key === "ArrowRight") viewerStep(1);
+    else if (e.key === "+" || e.key === "="){
+      var r = viewerStageEl().getBoundingClientRect();
+      zoomToPoint(zoomScale * 1.25, r.left + r.width / 2, r.top + r.height / 2, true);
+    }
+    else if (e.key === "-" || e.key === "_"){
+      var r2 = viewerStageEl().getBoundingClientRect();
+      zoomToPoint(zoomScale / 1.25, r2.left + r2.width / 2, r2.top + r2.height / 2, true);
+    }
+    else if (e.key === "0") resetZoom(true);
   });
 
   $("viewerDownloadBtn").addEventListener("click", function(){
