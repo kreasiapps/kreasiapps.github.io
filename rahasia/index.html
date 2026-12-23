@@ -3,269 +3,399 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
+<meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>Galeri Pribadi</title>
+<script>
+  /* Terapkan tema sebelum render pertama agar tidak berkedip. */
+  (function(){
+    try {
+      var saved = localStorage.getItem("galeri-pribadi-tema");
+      if (saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark");
+      }
+    } catch (e) {
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.classList.add("dark");
+      }
+    }
+  })();
+</script>
 <style>
   :root{
-    --bg:#0d0c0a; --bg2:#12100d; --panel:#1a1712; --panel2:#211c15;
-    --line:#332b1f; --line-soft:#282219;
-    --text:#f2e9d8; --muted:#b3a68d; --faint:#857a65;
-    --gold:#c9a45c; --gold-2:#e3c37e; --gold-dark:#8a6d33;
-    --danger:#e08a76; --danger-bg:#2b1a15;
-    --ok:#9fc48a;
-    --radius:16px;
-    --shadow:0 18px 50px rgba(0,0,0,.55);
+    --bg:#f6f6f4; --surface:#ffffff; --surface-2:#f3f1ec;
+    --border:#e4e1da; --text:#1c1917; --muted:#6f6a63;
+    --accent:#ea580c; --accent-strong:#c2410c; --accent-soft:#fff2e8;
+    --danger:#b42318; --danger-bg:#fef3f2;
+    --ok:#027a48; --ok-bg:#ecfdf3;
+    --shadow:0 1px 2px rgba(28,25,23,.06), 0 8px 24px rgba(28,25,23,.08);
+    --shadow-lg:0 24px 60px rgba(28,25,23,.24);
+    --header-h:57px;
+    color-scheme:light;
+  }
+  html.dark{
+    --bg:#121110; --surface:#1e1d1b; --surface-2:#282623;
+    --border:#37342f; --text:#f5f3f0; --muted:#a8a29e;
+    --accent-soft:#38220f;
+    --danger:#fda29b; --danger-bg:#3a1d1a;
+    --ok:#75e0a7; --ok-bg:#123524;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.3);
+    --shadow-lg:0 24px 60px rgba(0,0,0,.55);
+    color-scheme:dark;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  .hidden{display:none !important}
   html{-webkit-text-size-adjust:100%}
   body{
-    margin:0; background:
-      radial-gradient(1100px 500px at 85% -10%, rgba(201,164,92,.10), transparent 60%),
-      radial-gradient(800px 420px at -10% 0%, rgba(201,164,92,.06), transparent 55%),
-      var(--bg);
-    color:var(--text);
-    font-family:ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    min-height:100dvh;
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height:100dvh; line-height:1.5;
     padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
   }
-  h1,h2,h3{font-family:Georgia, "Times New Roman", serif; font-weight:600; letter-spacing:.01em}
-  button{font:inherit; cursor:pointer; min-height:40px}
-  input{font:inherit; min-height:44px}
-  svg.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  .hidden{display:none !important}
+  h1,h2,h3{font-weight:700; letter-spacing:-.01em}
+  button{font:inherit; cursor:pointer; color:inherit}
+  input{font:inherit}
+  svg.ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  :focus-visible{outline:2px solid var(--accent-strong); outline-offset:2px; border-radius:6px}
+  html.dark :focus-visible{outline-color:var(--accent)}
 
-  /* ---------- tombol ---------- */
   .btn{
     display:inline-flex; align-items:center; justify-content:center; gap:8px;
-    padding:9px 16px; border-radius:999px; border:1px solid var(--line);
-    background:var(--panel2); color:var(--text); font-size:14px; font-weight:600;
-    transition:border-color .15s, background .15s, transform .1s; text-decoration:none;
+    min-height:48px; padding:10px 18px; border-radius:13px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    font-size:15px; font-weight:600;
+    transition:border-color .15s, background .15s, transform .1s;
   }
-  .btn:hover{border-color:var(--gold-dark); background:#272118}
+  .btn:hover{border-color:var(--accent); background:var(--accent-soft)}
   .btn:active{transform:scale(.98)}
-  .btn.primary{background:linear-gradient(180deg,var(--gold-2),var(--gold)); border-color:var(--gold-dark); color:#241a08}
-  .btn.primary:hover{background:linear-gradient(180deg,#eed094,var(--gold-2))}
-  .btn.danger{color:var(--danger); border-color:#4a2b22}
-  .btn.danger:hover{background:var(--danger-bg); border-color:#6b3a2c}
-  .btn.ghost{background:transparent}
-  .btn[disabled]{opacity:.5; cursor:wait}
-  .btn.small{padding:7px 13px; font-size:13px; min-height:38px}
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+  .btn.primary:hover{background:var(--accent-strong); border-color:var(--accent-strong)}
+  .btn.danger{color:var(--danger)}
+  .btn.danger:hover{background:var(--danger-bg); border-color:var(--danger)}
+  .btn.ghost{background:transparent; border-color:transparent}
+  .btn[disabled]{opacity:.55; cursor:wait}
+  .btn.small{min-height:44px; padding:8px 14px; font-size:14px; border-radius:12px}
+  .icon-btn{
+    width:44px; height:44px; min-height:44px; flex:none; padding:0;
+    display:inline-flex; align-items:center; justify-content:center;
+    border-radius:50%; border:none; background:transparent; color:var(--text);
+    transition:background .15s, transform .1s;
+  }
+  .icon-btn:hover{background:var(--surface-2)}
+  .icon-btn:active{transform:scale(.94)}
+  .icon-btn.active{background:var(--accent-soft); color:var(--accent-strong)}
+  html.dark .icon-btn.active{color:var(--accent)}
+  .theme-toggle .icon-sun{display:none}
+  html.dark .theme-toggle .icon-sun{display:block}
+  html.dark .theme-toggle .icon-moon{display:none}
 
   .field{
-    width:100%; padding:11px 14px; border-radius:12px; border:1px solid var(--line);
-    background:#100e0b; color:var(--text); outline:none; font-size:15px;
+    width:100%; min-height:48px; padding:11px 14px; border-radius:13px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    outline:none; font-size:16px; min-width:0;
   }
-  .field:focus{border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,164,92,.18)}
-  .field::placeholder{color:var(--faint)}
+  .field:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+  .field::placeholder{color:var(--muted)}
   label.lbl{display:block; font-size:13px; font-weight:600; color:var(--muted); margin:0 0 6px}
+  @media (min-width:720px){ .field{font-size:14px} }
 
   /* ---------- layar kunci ---------- */
-  #lockScreen{min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:24px 16px}
-  .lock-card{
-    width:100%; max-width:400px; background:linear-gradient(180deg,var(--panel2),var(--panel));
-    border:1px solid var(--line); border-radius:24px; padding:34px 28px 26px;
-    box-shadow:var(--shadow); text-align:center;
+  #lockScreen{
+    position:relative; min-height:100dvh; display:flex;
+    align-items:center; justify-content:center; padding:24px 16px;
   }
+  #lockThemeBtn{position:absolute; top:10px; right:10px; z-index:2}
+  .lock-card{width:100%; max-width:360px; min-width:0; text-align:center}
   .lock-badge{
-    width:68px;height:68px;margin:0 auto 16px;border-radius:50%;
-    border:1px solid var(--gold-dark); background:radial-gradient(circle at 35% 30%, #2c2416, #17130d);
-    display:flex;align-items:center;justify-content:center;color:var(--gold-2);
+    width:64px;height:64px;margin:0 auto 16px;border-radius:50%;
+    background:var(--accent-soft); color:var(--accent-strong);
+    display:flex;align-items:center;justify-content:center;
   }
-  .lock-badge svg{width:30px;height:30px}
-  .lock-card h1{margin:0 0 6px; font-size:29px}
-  .lock-card .sub{margin:0 0 22px; color:var(--muted); font-size:14px; line-height:1.55}
+  html.dark .lock-badge{color:var(--accent)}
+  .lock-badge svg{width:28px;height:28px}
+  .lock-card h1{margin:0 0 6px; font-size:25px}
+  .lock-card .sub{margin:0 0 22px; color:var(--muted); font-size:14px}
   #pinInput{
     text-align:center; font-size:26px; letter-spacing:.45em; padding-left:.45em;
-    font-weight:700; height:58px; border-radius:14px;
+    font-weight:700; height:58px; border-radius:14px; background:var(--surface);
   }
-  .keypad{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-top:16px}
+  .keypad{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-top:16px}
   .keypad button{
-    height:52px; border-radius:14px; border:1px solid var(--line-soft);
-    background:#14110d; color:var(--text); font-size:19px; font-weight:600;
+    height:52px; border-radius:14px; border:1px solid var(--border);
+    background:var(--surface); color:var(--text); font-size:19px; font-weight:600;
   }
-  .keypad button:hover{border-color:var(--gold-dark)}
-  .keypad button:active{background:#241d13}
+  .keypad button:hover{border-color:var(--accent); background:var(--accent-soft)}
   .keypad .key-aux{font-size:13px; color:var(--muted)}
-  #unlockBtn{width:100%; margin-top:16px; height:50px; font-size:16px; border-radius:14px}
+  #unlockBtn{width:100%; margin-top:16px; min-height:52px; font-size:16px; border-radius:14px}
   .lock-msg{min-height:22px; margin:14px 0 0; font-size:14px; color:var(--danger); line-height:1.5}
-  .lock-msg.info{color:var(--gold-2)}
-  .lock-note{margin:16px 0 0; padding-top:16px; border-top:1px solid var(--line-soft); color:var(--faint); font-size:12.5px; line-height:1.6}
+  .lock-msg.info{color:var(--accent-strong)}
+  html.dark .lock-msg.info{color:var(--accent)}
+  .lock-note{margin:16px 0 0; color:var(--muted); font-size:12.5px; line-height:1.6}
   .shake{animation:shake .4s}
   @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 
-  /* ---------- aplikasi ---------- */
-  .wrap{max-width:1160px; margin:0 auto; padding:0 18px 40px}
+  /* ---------- header tipis ---------- */
   header.top{
-    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
-    padding:22px 0 16px; border-bottom:1px solid var(--line-soft);
+    position:sticky; top:0; z-index:40;
+    background:var(--bg);
+    background:color-mix(in srgb, var(--bg) 86%, transparent);
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
   }
-  .brand{display:flex; align-items:center; gap:13px; margin-right:auto; min-width:0}
-  .brand-mark{
-    width:46px;height:46px;border-radius:13px;flex:none;
-    border:1px solid var(--gold-dark); background:radial-gradient(circle at 35% 30%, #2c2416, #17130d);
-    display:flex;align-items:center;justify-content:center;color:var(--gold-2);
+  .header-inner{
+    position:relative; max-width:1280px; margin:0 auto;
+    min-height:var(--header-h); padding:6px 8px 6px 16px;
+    display:flex; align-items:center; gap:2px;
   }
-  .brand-mark svg{width:23px;height:23px}
-  .brand h1{margin:0; font-size:24px; line-height:1.15}
-  .brand p{margin:2px 0 0; color:var(--muted); font-size:13px}
-  .top-actions{display:flex; gap:9px; flex-wrap:wrap}
+  .brand{margin-right:auto; min-width:0; line-height:1.25}
+  .brand h1{margin:0; font-size:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .brand p{margin:0; color:var(--muted); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 
+  /* menu ⋮ */
+  #menuPanel{
+    position:absolute; top:calc(var(--header-h) - 4px); right:8px; z-index:45;
+    width:min(250px, calc(100vw - 16px)); padding:6px;
+    background:var(--surface); border:1px solid var(--border); border-radius:16px;
+    box-shadow:var(--shadow-lg);
+  }
+  #menuPanel button{
+    width:100%; min-height:48px; padding:10px 12px; border:none; border-radius:11px;
+    background:transparent; color:var(--text); font-size:15px; font-weight:550;
+    display:flex; align-items:center; gap:12px; text-align:left;
+  }
+  #menuPanel button:hover{background:var(--surface-2)}
+  #menuPanel button svg{color:var(--muted)}
+  #storageInfo{
+    margin:4px 0 0; padding:9px 12px 5px; border-top:1px solid var(--border);
+    color:var(--muted); font-size:11.5px; line-height:1.5;
+  }
+  #storageInfo:empty{display:none}
+
+  /* baris pencarian (tersembunyi sampai ikon cari diketuk) */
+  #searchRow{max-width:1280px; margin:0 auto; padding:8px 12px 10px}
+  .search{position:relative; max-width:560px}
+  .search svg{position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--muted); width:18px; height:18px}
+  .search .field{padding-left:40px; border-radius:999px; background:var(--surface)}
+
+  /* banner PIN bawaan, ringkas satu baris */
   .warn-banner{
-    margin-top:18px; padding:16px 18px; border-radius:var(--radius);
-    background:linear-gradient(180deg,#2b2110,#211a0e); border:1px solid var(--gold-dark);
-    display:flex; gap:14px; align-items:center; flex-wrap:wrap;
+    display:flex; align-items:center; gap:10px;
+    padding:9px 12px 9px 16px; font-size:13.5px;
+    background:var(--accent-soft); border-bottom:1px solid var(--accent);
   }
-  .warn-banner svg{width:26px;height:26px;color:var(--gold-2)}
-  .warn-banner .grow{flex:1; min-width:220px}
-  .warn-banner strong{display:block; font-size:15.5px; margin-bottom:3px}
-  .warn-banner p{margin:0; color:var(--muted); font-size:13.5px; line-height:1.55}
+  .warn-banner svg{width:18px;height:18px;color:var(--accent-strong); flex:none}
+  html.dark .warn-banner svg{color:var(--accent)}
+  .warn-banner .grow{flex:1; min-width:0}
+  .warn-banner .btn{min-height:40px; padding:7px 14px; font-size:13.5px; border-radius:999px; flex:none}
 
-  section.add{
-    margin-top:20px; background:linear-gradient(180deg,var(--panel2),var(--panel));
-    border:1px solid var(--line); border-radius:20px; padding:20px;
-  }
-  section.add h2{margin:0 0 4px; font-size:19px}
-  section.add .hint{margin:0 0 16px; color:var(--muted); font-size:13.5px; line-height:1.55}
-  .add-grid{display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:14px}
-  .add-cell{
-    border:1px solid var(--line-soft); border-radius:14px; padding:16px;
-    background:rgba(0,0,0,.22); display:flex; flex-direction:column; gap:10px;
-  }
-  .add-cell h3{margin:0; font-size:15px; font-family:inherit; display:flex; align-items:center; gap:8px}
-  .add-cell h3 svg{color:var(--gold-2)}
-  .add-cell p{margin:0; color:var(--faint); font-size:12.5px; line-height:1.55; flex:1}
-  .url-row{display:flex; gap:8px}
-  .url-row .field{flex:1; min-width:0}
-  #addStatus{margin-top:14px; font-size:14px; line-height:1.6; display:none}
-  #addStatus.show{display:block; padding:13px 15px; border-radius:12px; border:1px solid var(--line); background:#100e0b}
-  #addStatus.err{border-color:#5a3428; color:#f0c4b8}
-  #addStatus.ok{border-color:#3d4a2e; color:#cfe3bd}
-
-  .toolbar{display:flex; gap:9px; flex-wrap:wrap; align-items:center; margin:24px 0 14px}
-  .search{position:relative; flex:1; min-width:200px; max-width:420px}
-  .search svg{position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--faint)}
-  .search .field{padding-left:40px; border-radius:999px}
-  .toolbar .spacer{flex:1}
+  /* bar mode pilih */
   #selectBar{
-    display:none; align-items:center; gap:10px; flex-wrap:wrap;
-    padding:11px 15px; margin-bottom:14px; border-radius:14px;
-    border:1px solid var(--gold-dark); background:#211a0e; font-size:14px;
+    display:none; align-items:center; gap:8px;
+    position:sticky; top:var(--header-h); z-index:35;
+    padding:8px 12px; background:var(--accent-soft);
+    border-bottom:1px solid var(--accent); font-size:14px;
   }
   #selectBar.show{display:flex}
-  #selectBar .grow{flex:1; font-weight:600}
+  #selectBar .grow{flex:1; font-weight:650; min-width:0}
+  #selectBar .btn{background:var(--surface)}
 
-  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(168px,1fr)); gap:14px}
+  /* ---------- grid foto ala galeri HP ---------- */
+  .wrap{max-width:1280px; margin:0 auto; padding:0 0 calc(110px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  .grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px}
+  @media (min-width:600px){ .grid{grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px} }
+  @media (min-width:900px){ .grid{grid-template-columns:repeat(5,minmax(0,1fr))} }
+  @media (min-width:1200px){ .grid{grid-template-columns:repeat(6,minmax(0,1fr))} }
   .card{
-    position:relative; border:1px solid var(--line-soft); border-radius:16px; overflow:hidden;
-    background:var(--panel); padding:0; text-align:left; color:var(--text); display:block; width:100%;
+    position:relative; display:block; width:100%; min-width:0; padding:0;
+    border:none; border-radius:0; overflow:hidden; background:var(--surface-2);
+    aspect-ratio:1/1; -webkit-tap-highlight-color:transparent;
   }
-  .card:hover{border-color:var(--gold-dark)}
-  .card .thumb{aspect-ratio:4/3; background:#0a0908; overflow:hidden}
-  .card .thumb img{width:100%; height:100%; object-fit:cover; display:block}
-  .card .meta{padding:10px 12px 12px}
-  .card .name{font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .card .sub{font-size:12px; color:var(--faint); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .card img{width:100%; height:100%; object-fit:cover; display:block}
+  .card:active img{opacity:.85}
   .card .check{
-    position:absolute; top:10px; right:10px; width:28px; height:28px; border-radius:50%;
-    border:2px solid rgba(242,233,216,.85); background:rgba(10,9,8,.45);
-    display:none; align-items:center; justify-content:center; color:#241a08;
+    position:absolute; top:7px; right:7px; width:26px; height:26px; border-radius:50%;
+    border:2px solid rgba(255,255,255,.95); background:rgba(18,17,16,.4);
+    display:none; align-items:center; justify-content:center; color:transparent; z-index:1;
   }
-  .card .check svg{width:16px;height:16px;stroke-width:3}
+  .card .check svg{width:15px;height:15px;stroke-width:3}
   body.selecting .card .check{display:flex}
-  .card.selected{outline:2px solid var(--gold); outline-offset:-2px}
-  .card.selected .check{background:var(--gold-2); border-color:var(--gold-2)}
+  .card.selected{outline:3px solid var(--accent); outline-offset:-3px}
+  .card.selected img{transform:scale(.94)}
+  .card.selected .check{background:var(--accent); border-color:var(--accent); color:#fff}
 
-  .empty{
-    text-align:center; padding:56px 20px; border:1px dashed var(--line);
-    border-radius:20px; color:var(--muted);
-  }
-  .empty svg{width:44px;height:44px;color:var(--gold-dark); margin-bottom:10px}
+  .empty{text-align:center; padding:72px 24px; color:var(--muted)}
+  .empty svg{width:46px;height:46px;color:var(--accent); margin-bottom:10px}
   .empty h3{margin:0 0 6px; color:var(--text); font-size:19px}
-  .empty p{margin:0 auto; max-width:440px; font-size:14px; line-height:1.6}
+  .empty p{margin:0 auto; max-width:380px; font-size:14px; line-height:1.6}
 
-  footer.notes{
-    margin-top:34px; padding-top:20px; border-top:1px solid var(--line-soft);
-    color:var(--faint); font-size:13px; line-height:1.7;
+  /* ---------- FAB tambah foto ---------- */
+  #addFabBtn{
+    position:fixed; right:18px; z-index:46;
+    bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    width:60px; height:60px; min-height:60px; padding:0; border:none; border-radius:50%;
+    background:var(--accent); color:#fff; box-shadow:0 10px 28px rgba(234,88,12,.45);
+    display:flex; align-items:center; justify-content:center;
+    transition:background .15s, transform .1s;
   }
-  footer.notes strong{color:var(--muted)}
-  footer.notes ul{margin:8px 0; padding-left:19px}
-  #storageInfo{color:var(--muted)}
+  #addFabBtn:hover{background:var(--accent-strong)}
+  #addFabBtn:active{transform:scale(.94)}
+  #addFabBtn svg{width:30px;height:30px;stroke-width:2.2}
+  #fabBadge{
+    position:absolute; top:1px; right:1px; width:15px; height:15px; border-radius:50%;
+    background:#fff; border:3px solid var(--accent); display:none;
+  }
+  #addFabBtn.has-clip #fabBadge{display:block}
 
-  /* ---------- penampil ---------- */
-  #viewer{
-    position:fixed; inset:0; z-index:60; background:rgba(6,5,4,.97);
-    display:none; flex-direction:column;
+  /* pill tawaran gambar dari clipboard */
+  #clipPill{
+    position:fixed; right:18px; z-index:46;
+    bottom:calc(90px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    max-width:min(360px, calc(100vw - 36px));
+    display:none; align-items:center; gap:4px; padding:6px 6px 6px 8px;
+    background:var(--surface); border:1px solid var(--accent); border-radius:18px;
+    box-shadow:var(--shadow-lg);
   }
-  #viewer.show{display:flex}
-  .viewer-top{display:flex; align-items:center; gap:12px; padding:14px 16px; flex-wrap:wrap}
-  .viewer-top .grow{flex:1; min-width:0}
-  .viewer-top .vname{font-weight:700; font-size:15.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .viewer-top .vmeta{color:var(--muted); font-size:12.5px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .viewer-stage{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:4px 12px; position:relative}
-  .viewer-stage img{max-width:100%; max-height:100%; object-fit:contain; border-radius:8px; box-shadow:var(--shadow)}
-  .viewer-loading{color:var(--muted); font-size:15px}
-  .nav-arrow{
-    position:absolute; top:50%; transform:translateY(-50%); width:48px; height:48px; border-radius:50%;
-    border:1px solid var(--line); background:rgba(26,23,18,.85); color:var(--text);
-    display:flex; align-items:center; justify-content:center; z-index:2;
+  #clipPill.show{display:flex}
+  #clipPillBtn{
+    display:flex; align-items:center; gap:10px; min-height:48px; min-width:0;
+    padding:2px 4px; border:none; border-radius:13px; background:transparent;
+    color:var(--text); text-align:left;
   }
-  .nav-arrow svg{width:22px;height:22px}
-  .nav-arrow:hover{border-color:var(--gold)}
-  #prevBtn{left:14px} #nextBtn{right:14px}
-  .viewer-bottom{
-    display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;
-    padding:14px 16px calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-  }
-  #viewerCount{color:var(--muted); font-size:13.5px; min-width:64px; text-align:center}
+  #clipPillBtn:hover{background:var(--accent-soft)}
+  #clipPillThumb{width:42px;height:42px;border-radius:10px;object-fit:cover;flex:none;background:var(--surface-2)}
+  #clipPillText{font-size:13.5px; font-weight:650; line-height:1.35}
+  #clipPillDismiss{width:40px;height:40px;min-height:40px;color:var(--muted)}
+  #clipPillDismiss svg{width:18px;height:18px}
 
-  /* ---------- modal & toast ---------- */
+  /* status tambah foto, melayang ringkas */
+  #addStatus{
+    position:fixed; left:14px; z-index:47; display:none;
+    bottom:calc(90px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    max-width:min(430px, calc(100vw - 28px));
+    padding:12px 15px; border-radius:15px; font-size:13.5px; line-height:1.55;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    box-shadow:var(--shadow-lg); cursor:pointer;
+  }
+  #addStatus.show{display:block}
+  #addStatus.err{border-color:var(--danger); background:var(--danger-bg); color:var(--danger)}
+  #addStatus.ok{border-color:var(--ok); background:var(--ok-bg); color:var(--ok)}
+
+  /* ---------- bottom sheet tambah foto ---------- */
   .overlay{
-    position:fixed; inset:0; z-index:70; background:rgba(6,5,4,.78);
-    display:none; align-items:center; justify-content:center; padding:18px;
+    position:fixed; inset:0; z-index:70; background:rgba(18,17,16,.55);
+    display:none; align-items:flex-end; justify-content:center;
   }
   .overlay.show{display:flex}
+  .sheet{
+    width:100%; max-width:520px; min-width:0; background:var(--surface);
+    border-radius:24px 24px 0 0; padding:12px 18px calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    max-height:92dvh; overflow:auto; box-shadow:var(--shadow-lg);
+  }
+  .sheet .grab{width:42px;height:5px;border-radius:999px;background:var(--border);margin:2px auto 14px}
+  .sheet h2{margin:0 0 4px; font-size:19px}
+  .sheet .sheet-hint{margin:0 0 14px; color:var(--muted); font-size:13px; line-height:1.55}
+  .sheet-opt{
+    width:100%; min-height:62px; padding:10px 12px; margin:0 0 8px;
+    display:flex; align-items:center; gap:14px; text-align:left;
+    border:1px solid var(--border); border-radius:16px; background:var(--surface);
+    transition:border-color .15s, background .15s;
+  }
+  .sheet-opt:hover{border-color:var(--accent); background:var(--accent-soft)}
+  .sheet-opt .opt-ic{
+    width:44px;height:44px;border-radius:50%;flex:none;
+    background:var(--accent-soft); color:var(--accent-strong);
+    display:flex;align-items:center;justify-content:center;
+  }
+  html.dark .sheet-opt .opt-ic{color:var(--accent)}
+  .sheet-opt .opt-txt{min-width:0}
+  .sheet-opt .opt-txt strong{display:block; font-size:15.5px}
+  .sheet-opt .opt-txt span{display:block; color:var(--muted); font-size:12.5px; line-height:1.45}
+  .url-row{display:flex; gap:8px; margin:2px 0 8px}
+  .url-row .field{flex:1}
+  .url-row .btn{flex:none; min-height:48px}
+  @media (min-width:720px){
+    .overlay{align-items:center; padding:18px}
+    .sheet{border-radius:22px; padding-bottom:20px}
+    .sheet .grab{display:none}
+  }
+
+  /* ---------- modal ---------- */
   .modal{
-    width:100%; max-width:420px; background:linear-gradient(180deg,var(--panel2),var(--panel));
-    border:1px solid var(--line); border-radius:20px; padding:24px; box-shadow:var(--shadow);
-    max-height:calc(100dvh - 40px); overflow:auto;
+    width:100%; max-width:420px; min-width:0; background:var(--surface);
+    border-radius:24px 24px 0 0; padding:24px 20px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    box-shadow:var(--shadow-lg); max-height:92dvh; overflow:auto;
   }
   .modal h2{margin:0 0 8px; font-size:21px}
   .modal p{margin:0 0 14px; color:var(--muted); font-size:14px; line-height:1.65}
   .modal .row{display:flex; gap:10px; margin-top:18px}
-  .modal .row .btn{flex:1; height:48px; border-radius:13px}
+  .modal .row .btn{flex:1; min-height:52px; border-radius:14px; min-width:0}
   .modal .stack{display:flex; flex-direction:column; gap:14px; margin-top:6px}
   .modal .err{color:var(--danger); font-size:13.5px; min-height:20px; margin:10px 0 0; line-height:1.5}
+  #confirmOkBtn.danger{background:#b42318; border-color:#b42318; color:#fff}
+  #confirmOkBtn.danger:hover{background:#912018; border-color:#912018}
+  @media (min-width:720px){
+    .modal{border-radius:20px; padding:24px; border:1px solid var(--border)}
+  }
+
+  /* ---------- penampil ---------- */
+  #viewer{
+    position:fixed; inset:0; z-index:60; background:rgba(10,9,8,.97); color:#f5f3f0;
+    display:none; flex-direction:column;
+  }
+  #viewer.show{display:flex}
+  .viewer-top{display:flex; align-items:center; gap:12px; padding:12px 14px}
+  .viewer-top .grow{flex:1; min-width:0}
+  .viewer-top .vname{font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .viewer-top .vmeta{color:#a8a29e; font-size:12.5px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #viewer .btn{background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.22); color:#f5f3f0}
+  #viewer .btn:hover{background:rgba(255,255,255,.16); border-color:var(--accent)}
+  #viewer .btn.danger{color:#fda29b}
+  #viewer .btn.danger:hover{background:rgba(180,35,24,.25); border-color:#fda29b}
+  .viewer-stage{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:4px 12px; position:relative}
+  .viewer-stage img{max-width:100%; max-height:100%; object-fit:contain; border-radius:8px}
+  .viewer-loading{color:#a8a29e; font-size:15px; display:flex; align-items:center; gap:12px}
+  .viewer-loading::before{
+    content:""; width:22px; height:22px; flex:none; border-radius:50%;
+    border:3px solid rgba(255,255,255,.2); border-top-color:var(--accent);
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .nav-arrow{
+    position:absolute; top:50%; transform:translateY(-50%); width:46px; height:46px; min-height:46px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.22); background:rgba(30,29,27,.85); color:#f5f3f0;
+    display:flex; align-items:center; justify-content:center; z-index:2;
+  }
+  .nav-arrow:hover{border-color:var(--accent)}
+  #prevBtn{left:10px} #nextBtn{right:10px}
+  .viewer-bottom{
+    display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;
+    padding:12px 14px calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  #viewerCount{color:#a8a29e; font-size:13.5px; min-width:58px; text-align:center}
+
   #toast{
     position:fixed; left:50%; transform:translate(-50%, 20px); z-index:80;
-    bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-    background:#2a2317; border:1px solid var(--gold-dark); color:var(--text);
-    padding:12px 18px; border-radius:999px; font-size:14px; font-weight:600;
+    bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:var(--text); color:var(--bg);
+    padding:12px 18px; border-radius:20px; font-size:14px; font-weight:600; line-height:1.45;
     opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;
-    max-width:calc(100vw - 32px); text-align:center; box-shadow:var(--shadow);
+    width:max-content; max-width:calc(100vw - 32px); text-align:center; box-shadow:var(--shadow-lg);
   }
   #toast.show{opacity:1; transform:translate(-50%,0)}
 
   #dropOverlay{
     position:fixed; inset:0; z-index:65; display:none; align-items:center; justify-content:center;
-    background:rgba(13,12,10,.88); padding:24px;
+    background:color-mix(in srgb, var(--bg) 88%, transparent); padding:24px;
   }
   #dropOverlay.show{display:flex}
   #dropOverlay .box{
-    border:2px dashed var(--gold); border-radius:24px; padding:52px 40px; text-align:center;
-    color:var(--gold-2); font-size:19px; font-weight:700; background:rgba(201,164,92,.06);
+    border:2px dashed var(--accent); border-radius:24px; padding:52px 40px; text-align:center;
+    color:var(--accent-strong); font-size:19px; font-weight:700; background:var(--accent-soft);
+    max-width:100%;
   }
+  html.dark #dropOverlay .box{color:var(--accent)}
 
-  @media (max-width:760px){
-    .add-grid{grid-template-columns:1fr}
-    .grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr)); gap:10px}
-    .brand h1{font-size:21px}
-    .search{max-width:none; flex-basis:100%}
-    .top-actions .btn{padding:8px 12px; font-size:13px}
-    .nav-arrow{width:42px;height:42px}
-    #prevBtn{left:8px} #nextBtn{right:8px}
-    section.add{padding:16px}
-  }
   @media (prefers-reduced-motion:reduce){
     *{animation:none !important; transition:none !important}
   }
@@ -293,11 +423,19 @@
     <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></symbol>
     <symbol id="i-restore" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2.3 6"/><path d="M4 16v-6h6"/></symbol>
     <symbol id="i-select" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></symbol>
   </defs>
 </svg>
 
 <!-- ================= LAYAR KUNCI ================= -->
 <div id="lockScreen" class="hidden">
+  <button class="icon-btn theme-toggle" id="lockThemeBtn" type="button" aria-label="Ganti tema terang/gelap" title="Ganti tema terang/gelap">
+    <svg class="ic icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+    <svg class="ic icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+  </button>
   <form class="lock-card" id="lockForm" autocomplete="off">
     <div class="lock-badge"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></div>
     <h1>Galeri Pribadi</h1>
@@ -324,117 +462,122 @@
     <p class="lock-msg" id="lockMsg" role="status"></p>
     <p class="lock-note">
       PIN tidak pernah disimpan — PIN dipakai untuk membuka kunci enkripsi foto.
-      <strong>Lupa PIN berarti foto tidak bisa dipulihkan</strong>, jadi simpan PIN baik-baik
-      dan buat cadangan berkala.
+      <strong>Lupa PIN berarti foto tidak bisa dipulihkan.</strong>
     </p>
   </form>
 </div>
 
 <!-- ================= APLIKASI ================= -->
 <div id="app" class="hidden">
-  <div class="wrap">
-    <header class="top">
+  <header class="top">
+    <div class="header-inner">
       <div class="brand">
-        <div class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg></div>
-        <div>
-          <h1>Galeri Pribadi</h1>
-          <p id="photoCount">Memuat…</p>
-        </div>
+        <h1>Galeri Pribadi</h1>
+        <p id="photoCount">Memuat…</p>
       </div>
-      <div class="top-actions">
-        <button class="btn small" id="changePinBtn" type="button">
-          <svg class="ic" aria-hidden="true"><use href="#i-key"/></svg> Ganti PIN
+      <button class="icon-btn" id="searchToggleBtn" type="button" aria-label="Cari foto" title="Cari foto" aria-expanded="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button class="icon-btn theme-toggle" id="themeBtn" type="button" aria-label="Ganti tema terang/gelap" title="Ganti tema terang/gelap">
+        <svg class="ic icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="ic icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
+      <button class="icon-btn" id="lockBtn" type="button" aria-label="Kunci galeri" title="Kunci galeri">
+        <svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>
+      </button>
+      <button class="icon-btn" id="menuBtn" type="button" aria-label="Menu lainnya" title="Menu lainnya" aria-haspopup="true" aria-expanded="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg>
+      </button>
+      <div id="menuPanel" class="hidden" role="menu" aria-label="Menu lainnya">
+        <button type="button" id="selectModeBtn" role="menuitem">
+          <svg class="ic" aria-hidden="true"><use href="#i-select"/></svg><span>Pilih</span>
         </button>
-        <button class="btn small" id="lockBtn" type="button">
-          <svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg> Kunci
+        <button type="button" id="changePinBtn" role="menuitem">
+          <svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span>Ganti PIN</span>
         </button>
+        <button type="button" id="backupBtn" role="menuitem">
+          <svg class="ic" aria-hidden="true"><use href="#i-archive"/></svg><span>Cadangkan</span>
+        </button>
+        <button type="button" id="restoreBtn" role="menuitem">
+          <svg class="ic" aria-hidden="true"><use href="#i-restore"/></svg><span>Pulihkan</span>
+        </button>
+        <p id="storageInfo"></p>
       </div>
-    </header>
-
-    <div class="warn-banner hidden" id="defaultPinBanner" role="alert">
-      <svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>
-      <div class="grow">
-        <strong>PIN masih bawaan: 123456</strong>
-        <p>Siapa pun yang tahu PIN bawaan ini bisa membuka galerimu. Ganti sekarang dengan PIN rahasiamu sendiri (4–12 angka).</p>
-      </div>
-      <button class="btn primary" id="bannerChangePinBtn" type="button">Ganti PIN Sekarang</button>
     </div>
-
-    <section class="add" aria-labelledby="addTitle">
-      <h2 id="addTitle">Tambah Foto</h2>
-      <p class="hint">Foto langsung dienkripsi di perangkat ini sebelum disimpan — yang tersimpan hanya data acak (ciphertext), bukan file gambar yang bisa dibuka dari file explorer.</p>
-      <div class="add-grid">
-        <div class="add-cell">
-          <h3><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg> Dari URL</h3>
-          <p>Tempel alamat gambar (https://…), lalu simpan. Sebagian situs memblokir pengambilan gambar dari situs lain — kalau gagal, ada jalan pintasnya di bawah.</p>
-          <form class="url-row" id="urlForm">
-            <input class="field" id="urlInput" type="url" inputmode="url" placeholder="https://contoh.com/foto.jpg" aria-label="URL gambar" />
-            <button class="btn primary" type="submit" id="urlBtn">Simpan</button>
-          </form>
-        </div>
-        <div class="add-cell">
-          <h3><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg> Dari Clipboard</h3>
-          <p>Salin gambar dari aplikasi mana pun, lalu tekan tombol ini — atau cukup tekan <strong>Ctrl+V</strong> di halaman ini (menempel teks URL gambar juga bisa).</p>
-          <button class="btn" id="pasteBtn" type="button">
-            <svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg> Tempel dari Clipboard
-          </button>
-        </div>
-        <div class="add-cell">
-          <h3><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg> Upload Manual</h3>
-          <p>Pilih satu atau banyak file gambar sekaligus. Bisa juga seret &amp; letakkan file ke halaman ini.</p>
-          <button class="btn" id="uploadBtn" type="button">
-            <svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg> Pilih File Gambar
-          </button>
-          <input type="file" id="fileInput" accept="image/*" multiple class="hidden" />
-        </div>
-      </div>
-      <div id="addStatus" role="status"></div>
-    </section>
-
-    <div class="toolbar">
+    <div id="searchRow" class="hidden">
       <div class="search">
         <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
         <input class="field" id="searchInput" type="search" placeholder="Cari nama foto…" aria-label="Cari nama foto" />
       </div>
-      <div class="spacer"></div>
-      <button class="btn small" id="selectModeBtn" type="button">
-        <svg class="ic" aria-hidden="true"><use href="#i-select"/></svg> Pilih
-      </button>
-      <button class="btn small" id="backupBtn" type="button">
-        <svg class="ic" aria-hidden="true"><use href="#i-archive"/></svg> Cadangkan
-      </button>
-      <button class="btn small" id="restoreBtn" type="button">
-        <svg class="ic" aria-hidden="true"><use href="#i-restore"/></svg> Pulihkan
-      </button>
-      <input type="file" id="restoreInput" accept="application/json,.json" class="hidden" />
     </div>
+  </header>
 
-    <div id="selectBar">
-      <span class="grow" id="selectCount">0 foto dipilih</span>
-      <button class="btn small danger" id="deleteSelectedBtn" type="button">
-        <svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg> Hapus Terpilih
-      </button>
-      <button class="btn small ghost" id="cancelSelectBtn" type="button">Batal</button>
+  <div class="warn-banner hidden" id="defaultPinBanner" role="alert">
+    <svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>
+    <span class="grow"><strong>PIN bawaan 123456</strong> masih aktif.</span>
+    <button class="btn primary" id="bannerChangePinBtn" type="button">Ganti PIN</button>
+  </div>
+
+  <div id="selectBar">
+    <span class="grow" id="selectCount">0 foto dipilih</span>
+    <button class="btn small danger" id="deleteSelectedBtn" type="button">
+      <svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg> Hapus
+    </button>
+    <button class="btn small" id="cancelSelectBtn" type="button">Batal</button>
+  </div>
+
+  <main class="wrap" id="galleryMain">
+    <div class="grid" id="grid"></div>
+    <div class="empty hidden" id="emptyState">
+      <svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>
+      <h3 id="emptyTitle">Galeri masih kosong</h3>
+      <p id="emptyText">Ketuk tombol + untuk menambah foto dari clipboard, file, atau URL. Bisa juga tekan Ctrl+V atau seret file gambar ke sini.</p>
     </div>
+  </main>
 
-    <main id="galleryMain">
-      <div class="grid" id="grid"></div>
-      <div class="empty hidden" id="emptyState">
-        <svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>
-        <h3 id="emptyTitle">Galeri masih kosong</h3>
-        <p id="emptyText">Tambahkan foto pertama lewat URL, clipboard (Ctrl+V), upload manual, atau seret &amp; letakkan file gambar ke sini.</p>
-      </div>
-    </main>
+  <!-- pill tawaran gambar dari clipboard -->
+  <div id="clipPill" role="status">
+    <button type="button" id="clipPillBtn">
+      <img id="clipPillThumb" class="hidden" alt="" />
+      <span id="clipPillText">Gambar di clipboard — ketuk untuk simpan</span>
+    </button>
+    <button type="button" class="icon-btn" id="clipPillDismiss" aria-label="Abaikan gambar di clipboard" title="Abaikan">
+      <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>
+    </button>
+  </div>
 
-    <footer class="notes">
-      <strong>Cara penyimpanannya, biar jelas:</strong>
-      <ul>
-        <li>Setiap foto, thumbnail, dan keterangan (nama/ukuran/sumber) dienkripsi AES-GCM 256-bit di perangkat ini. Kunci enkripsinya dibungkus oleh kunci turunan PIN (PBKDF2). PIN sendiri tidak pernah disimpan — PIN salah, foto tidak bisa dibuka. Membuka folder profil browser lewat file explorer hanya menemukan data acak, bukan gambar.</li>
-        <li>Foto tersimpan <strong>per browser dan per alamat situs ini</strong> (di IndexedDB browser). Ganti browser/perangkat, atau membersihkan data situs, membuat galeri tampak kosong. Karena itu <strong>cadangkan berkala</strong> lewat tombol Cadangkan — file cadangannya tetap terenkripsi dan butuh PIN yang berlaku saat cadangan dibuat.</li>
-        <li>Galeri terkunci otomatis setelah ±5 menit tidak ada aktivitas. File hasil unduhan dari penampil foto <strong>tidak terenkripsi</strong> — hati-hati menyimpannya.</li>
-      </ul>
-      <p id="storageInfo"></p>
-    </footer>
+  <button type="button" id="addFabBtn" aria-label="Tambah foto" title="Tambah foto">
+    <svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>
+    <span id="fabBadge" aria-hidden="true"></span>
+  </button>
+
+  <div id="addStatus" role="status" title="Ketuk untuk menutup"></div>
+  <input type="file" id="fileInput" accept="image/*" multiple class="hidden" />
+  <input type="file" id="restoreInput" accept="application/json,.json" class="hidden" />
+</div>
+
+<!-- ================= SHEET TAMBAH FOTO ================= -->
+<div class="overlay" id="addOverlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <div class="grab" aria-hidden="true"></div>
+    <h2 id="addTitle">Tambah Foto</h2>
+    <p class="sheet-hint">Foto langsung dienkripsi di perangkat ini sebelum disimpan.</p>
+    <button type="button" class="sheet-opt" id="pasteBtn">
+      <span class="opt-ic"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg></span>
+      <span class="opt-txt"><strong>Dari Clipboard</strong><span>Tempel gambar yang sudah disalin (atau tekan Ctrl+V)</span></span>
+    </button>
+    <button type="button" class="sheet-opt" id="uploadBtn">
+      <span class="opt-ic"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></span>
+      <span class="opt-txt"><strong>Upload Foto</strong><span>Pilih satu atau banyak file gambar</span></span>
+    </button>
+    <button type="button" class="sheet-opt" id="urlToggleBtn" aria-expanded="false">
+      <span class="opt-ic"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg></span>
+      <span class="opt-txt"><strong>Dari URL</strong><span>Simpan gambar dari alamat https://…</span></span>
+    </button>
+    <form class="url-row hidden" id="urlForm">
+      <input class="field" id="urlInput" type="url" inputmode="url" placeholder="https://contoh.com/foto.jpg" aria-label="URL gambar" />
+      <button class="btn primary" type="submit" id="urlBtn">Simpan</button>
+    </form>
   </div>
 </div>
 
@@ -535,16 +678,17 @@
   var selected = new Set();
   var viewerList = [], viewerIndex = -1, viewerUrl = null, viewerBlob = null;
   var autoLockTimer = null;
-  var toastTimer = null;
+  var toastTimer = null, addStatusTimer = null;
   var confirmResolve = null;
   var busy = false;
 
+  /* tawaran clipboard: gambar/URL yang sedang ditawarkan + sidik yang
+     sudah disimpan/diabaikan selama sesi ini (tidak ditawarkan ulang) */
+  var clipOffer = null;          // {kind:"image", blob, hash, thumbUrl} | {kind:"url", url, hash}
+  var handledClipHashes = new Set();
+  var clipCheckInFlight = false;
+
   /* ================= util ================= */
-  function esc(s){
-    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
-      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
-    });
-  }
   function fmtBytes(n){
     if (!n && n !== 0) return "";
     if (n < 1024) return n + " B";
@@ -565,11 +709,14 @@
     toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3400);
   }
   function setAddStatus(msg, kind){
+    clearTimeout(addStatusTimer);
     if (!msg){ addStatus.className = ""; addStatus.textContent = ""; return; }
     addStatus.className = "show " + (kind || "");
     addStatus.textContent = msg;
-    addStatus.scrollIntoView({behavior:"smooth", block:"nearest"});
+    if (kind === "ok") addStatusTimer = setTimeout(function(){ setAddStatus(""); }, 4500);
+    else if (kind === "err") addStatusTimer = setTimeout(function(){ setAddStatus(""); }, 14000);
   }
+  addStatus.addEventListener("click", function(){ setAddStatus(""); });
   function uid(){
     if (crypto.randomUUID) return crypto.randomUUID();
     var b = crypto.getRandomValues(new Uint8Array(16));
@@ -590,6 +737,13 @@
   function extFromType(type){
     var map = {"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","image/avif":"avif","image/svg+xml":"svg","image/bmp":"bmp"};
     return map[type] || "jpg";
+  }
+  function sha256Hex(bytes){
+    return crypto.subtle.digest("SHA-256", bytes).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(x){
+        return x.toString(16).padStart(2, "0");
+      }).join("");
+    });
   }
 
   /* ================= IndexedDB =================
@@ -680,8 +834,12 @@
     selected.clear();
     setSelectMode(false);
     closeViewer();
+    closeMenu();
+    closeSearch();
+    closeAddSheet();
+    hideClipOffer();
+    setAddStatus("");
     grid.innerHTML = "";
-    searchInput.value = "";
     appEl.classList.add("hidden");
     lockScreen.classList.remove("hidden");
     pinInput.value = "";
@@ -699,7 +857,7 @@
     $("defaultPinBanner").classList.toggle("hidden", !isDefaultPin);
     resetAutoLock();
     updateStorageInfo();
-    return loadPhotos();
+    return loadPhotos().then(function(){ checkClipboardAuto(); });
   }
 
   function resetAutoLock(){
@@ -761,6 +919,90 @@
     showLock("Galeri terkunci. Sampai jumpa.", true);
   });
 
+  /* ================= tema terang/gelap ================= */
+  function syncThemeButtons(){
+    var dark = document.documentElement.classList.contains("dark");
+    ["themeBtn", "lockThemeBtn"].forEach(function(id){
+      $(id).setAttribute("aria-pressed", dark ? "true" : "false");
+    });
+  }
+  function toggleTheme(){
+    var dark = document.documentElement.classList.toggle("dark");
+    try { localStorage.setItem("galeri-pribadi-tema", dark ? "dark" : "light"); } catch(e){}
+    syncThemeButtons();
+  }
+  $("themeBtn").addEventListener("click", toggleTheme);
+  $("lockThemeBtn").addEventListener("click", toggleTheme);
+  syncThemeButtons();
+
+  /* ================= menu ⋮, pencarian, sheet tambah ================= */
+  function closeMenu(){
+    $("menuPanel").classList.add("hidden");
+    $("menuBtn").setAttribute("aria-expanded", "false");
+    $("menuBtn").classList.remove("active");
+  }
+  $("menuBtn").addEventListener("click", function(e){
+    e.stopPropagation();
+    var open = $("menuPanel").classList.toggle("hidden") === false;
+    $("menuBtn").setAttribute("aria-expanded", open ? "true" : "false");
+    $("menuBtn").classList.toggle("active", open);
+    if (open) updateStorageInfo();
+  });
+  $("menuPanel").addEventListener("click", function(e){
+    if (e.target.closest("button")) closeMenu();
+  });
+  document.addEventListener("click", function(e){
+    if (!$("menuPanel").classList.contains("hidden") &&
+        !e.target.closest("#menuPanel") && !e.target.closest("#menuBtn")) closeMenu();
+  });
+
+  function closeSearch(){
+    if ($("searchRow").classList.contains("hidden")) return;
+    $("searchRow").classList.add("hidden");
+    $("searchToggleBtn").setAttribute("aria-expanded", "false");
+    $("searchToggleBtn").classList.remove("active");
+    if (searchInput.value){ searchInput.value = ""; render(); }
+  }
+  $("searchToggleBtn").addEventListener("click", function(){
+    if ($("searchRow").classList.contains("hidden")){
+      $("searchRow").classList.remove("hidden");
+      $("searchToggleBtn").setAttribute("aria-expanded", "true");
+      $("searchToggleBtn").classList.add("active");
+      setTimeout(function(){ searchInput.focus(); }, 40);
+    } else {
+      closeSearch();
+    }
+  });
+  searchInput.addEventListener("keydown", function(e){
+    if (e.key === "Escape"){ e.stopPropagation(); closeSearch(); }
+  });
+
+  function openAddSheet(){
+    $("addOverlay").classList.add("show");
+  }
+  function closeAddSheet(){
+    $("addOverlay").classList.remove("show");
+    $("urlForm").classList.add("hidden");
+    $("urlToggleBtn").setAttribute("aria-expanded", "false");
+  }
+  $("addFabBtn").addEventListener("click", openAddSheet);
+  $("addOverlay").addEventListener("click", function(e){
+    if (e.target === $("addOverlay")) closeAddSheet();
+  });
+  $("urlToggleBtn").addEventListener("click", function(){
+    var show = $("urlForm").classList.toggle("hidden") === false;
+    $("urlToggleBtn").setAttribute("aria-expanded", show ? "true" : "false");
+    if (show) setTimeout(function(){ $("urlInput").focus(); }, 40);
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (e.key !== "Escape") return;
+    if ($("addOverlay").classList.contains("show")) closeAddSheet();
+    else if (!$("menuPanel").classList.contains("hidden")) closeMenu();
+    else if (!$("searchRow").classList.contains("hidden") &&
+             !$("viewer").classList.contains("show")) closeSearch();
+  });
+
   /* ================= muat & render ================= */
   function loadPhotos(){
     $("photoCount").textContent = "Membuka enkripsi foto…";
@@ -794,8 +1036,10 @@
     var list = filteredPhotos();
     var total = photos.length;
     $("photoCount").textContent = total === 0
-      ? "Belum ada foto tersimpan"
-      : total + " foto tersimpan terenkripsi" + (list.length !== total ? " • " + list.length + " cocok dengan pencarian" : "");
+      ? "Belum ada foto"
+      : (list.length !== total
+          ? list.length + " dari " + total + " foto"
+          : total + " foto tersimpan terenkripsi");
 
     grid.innerHTML = "";
     list.forEach(function(p){
@@ -803,13 +1047,16 @@
       card.type = "button";
       card.className = "card" + (selected.has(p.id) ? " selected" : "");
       card.setAttribute("aria-label", (selectMode ? "Pilih foto " : "Buka foto ") + p.meta.name);
-      card.innerHTML =
-        '<span class="check"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>' +
-        '<div class="thumb"><img alt="" loading="lazy" /></div>' +
-        '<div class="meta"><div class="name">' + esc(p.meta.name) + '</div>' +
-        '<div class="sub">' + esc(p.meta.source || "") + " • " + esc(fmtBytes(p.meta.size)) +
-        (p.meta.width ? " • " + p.meta.width + "×" + p.meta.height : "") + '</div></div>';
-      card.querySelector("img").src = p.thumbUrl;
+      card.title = p.meta.name;
+      var check = document.createElement("span");
+      check.className = "check";
+      check.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>';
+      var img = document.createElement("img");
+      img.alt = "";
+      img.loading = "lazy";
+      img.src = p.thumbUrl;
+      card.appendChild(img);
+      card.appendChild(check);
       card.addEventListener("click", function(){
         if (selectMode){
           if (selected.has(p.id)) selected.delete(p.id); else selected.add(p.id);
@@ -829,7 +1076,7 @@
         $("emptyText").textContent = "Tidak ada foto bernama seperti itu. Coba kata kunci lain, atau kosongkan pencarian.";
       } else {
         $("emptyTitle").textContent = "Galeri masih kosong";
-        $("emptyText").textContent = "Tambahkan foto pertama lewat URL, clipboard (Ctrl+V), upload manual, atau seret & letakkan file gambar ke sini.";
+        $("emptyText").textContent = "Ketuk tombol + untuk menambah foto dari clipboard, file, atau URL. Bisa juga tekan Ctrl+V atau seret file gambar ke sini.";
       }
     } else {
       emptyState.classList.add("hidden");
@@ -845,8 +1092,8 @@
     document.body.classList.toggle("selecting", on);
     $("selectBar").classList.toggle("show", on);
     $("selectModeBtn").innerHTML = on
-      ? '<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg> Selesai'
-      : '<svg class="ic" aria-hidden="true"><use href="#i-select"/></svg> Pilih';
+      ? '<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span>Selesai memilih</span>'
+      : '<svg class="ic" aria-hidden="true"><use href="#i-select"/></svg><span>Pilih</span>';
     if (!on) selected.clear();
     updateSelectBar();
   }
@@ -893,7 +1140,7 @@
     var canvas = document.createElement("canvas");
     canvas.width = w; canvas.height = h;
     var ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#14110d";
+    ctx.fillStyle = "#282623";
     ctx.fillRect(0, 0, w, h);
     ctx.drawImage(bitmap, 0, 0, w, h);
     return new Promise(function(resolve, reject){
@@ -956,7 +1203,6 @@
       updateStorageInfo();
       if (ok && !failed.length){
         setAddStatus(ok + " foto tersimpan terenkripsi" + (sourceLabel ? " dari " + sourceLabel : "") + ".", "ok");
-        toast(ok + " foto tersimpan.");
       } else if (ok && failed.length){
         setAddStatus(ok + " foto tersimpan. " + failed.length + " gagal (bukan gambar yang valid / format tidak didukung browser ini): " + failed.join(", "), "err");
       } else {
@@ -978,6 +1224,7 @@
   function addFromUrl(url){
     if (busy) return;
     busy = true;
+    closeAddSheet();
     setAddStatus("Mengambil gambar dari URL…", "");
     $("urlBtn").disabled = true;
     fetch(url, {mode:"cors", credentials:"omit"}).then(function(res){
@@ -1013,8 +1260,113 @@
     addFromUrl(url);
   });
 
-  /* --- clipboard --- */
+  /* ================= clipboard: deteksi otomatis =================
+     Pemeriksaan senyap hanya bila izin clipboard-read sudah "granted"
+     (tidak pernah memaksa prompt). Gambar TIDAK pernah disimpan otomatis:
+     hanya ditawarkan lewat pill di atas FAB, simpan atas ketukan pengguna.
+     Gambar yang sudah disimpan/diabaikan tidak ditawarkan lagi (sidik
+     SHA-256 selama sesi). Semua kegagalan ditelan senyap. */
+  function hideClipOffer(){
+    if (clipOffer && clipOffer.thumbUrl) URL.revokeObjectURL(clipOffer.thumbUrl);
+    clipOffer = null;
+    $("clipPill").classList.remove("show");
+    $("addFabBtn").classList.remove("has-clip");
+  }
+  function showClipOffer(offer){
+    hideClipOffer();
+    clipOffer = offer;
+    var thumb = $("clipPillThumb");
+    if (offer.kind === "image" && offer.thumbUrl){
+      thumb.src = offer.thumbUrl;
+      thumb.classList.remove("hidden");
+      $("clipPillText").textContent = "Gambar di clipboard — ketuk untuk simpan";
+    } else {
+      thumb.removeAttribute("src");
+      thumb.classList.add("hidden");
+      $("clipPillText").textContent = "URL gambar di clipboard — ketuk untuk simpan";
+    }
+    $("clipPill").classList.add("show");
+    $("addFabBtn").classList.add("has-clip");
+  }
+  function rememberHandledBlob(blob){
+    return blob.arrayBuffer().then(sha256Hex).then(function(hash){
+      handledClipHashes.add(hash);
+      if (clipOffer && clipOffer.hash === hash) hideClipOffer();
+    }).catch(function(){});
+  }
+
+  function checkClipboardAuto(){
+    if (!masterKey || busy || clipCheckInFlight) return;
+    if (!navigator.clipboard || !navigator.clipboard.read) return;
+    if (!navigator.permissions || !navigator.permissions.query) return;
+    clipCheckInFlight = true;
+    navigator.permissions.query({name:"clipboard-read"}).then(function(status){
+      if (!status || status.state !== "granted") return null; // jangan paksa prompt
+      return navigator.clipboard.read();
+    }).then(function(items){
+      if (!items || !masterKey) return null;
+      var imgItem = null, imgType = null, textItem = null;
+      items.forEach(function(item){
+        var t = item.types.filter(function(x){ return x.indexOf("image/") === 0; })[0];
+        if (t && !imgItem){ imgItem = item; imgType = t; }
+        if (!textItem && item.types.indexOf("text/plain") !== -1) textItem = item;
+      });
+      if (imgItem){
+        return imgItem.getType(imgType).then(function(blob){
+          return blob.arrayBuffer().then(sha256Hex).then(function(hash){
+            if (handledClipHashes.has(hash)) return;
+            if (clipOffer && clipOffer.hash === hash) return;
+            showClipOffer({kind:"image", blob:blob, hash:hash, thumbUrl:URL.createObjectURL(blob)});
+          });
+        });
+      }
+      if (textItem){
+        return textItem.getType("text/plain").then(function(blob){ return blob.text(); })
+          .then(function(text){
+            text = (text || "").trim();
+            if (!/^https?:\/\/\S+$/i.test(text)) return null;
+            return sha256Hex(new TextEncoder().encode(text)).then(function(hash){
+              if (handledClipHashes.has(hash)) return;
+              if (clipOffer && clipOffer.hash === hash) return;
+              showClipOffer({kind:"url", url:text, hash:hash});
+            });
+          });
+      }
+      return null;
+    }).catch(function(){
+      /* izin ditolak / tidak didukung: senyap, tanpa toast berulang */
+    }).then(function(){
+      clipCheckInFlight = false;
+    });
+  }
+  window.addEventListener("focus", checkClipboardAuto);
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "visible") checkClipboardAuto();
+  });
+
+  $("clipPillBtn").addEventListener("click", function(){
+    if (!clipOffer || busy) return;
+    var offer = clipOffer;
+    handledClipHashes.add(offer.hash);
+    hideClipOffer();
+    if (offer.kind === "image"){
+      addMany([{
+        blob: offer.blob,
+        name: "tempelan-clipboard-" + new Date().toISOString().slice(0,19).replace(/[:T]/g,"-") + "." + extFromType(offer.blob.type),
+        source: "Clipboard"
+      }], "clipboard");
+    } else {
+      addFromUrl(offer.url);
+    }
+  });
+  $("clipPillDismiss").addEventListener("click", function(){
+    if (clipOffer) handledClipHashes.add(clipOffer.hash);
+    hideClipOffer();
+  });
+
+  /* --- clipboard manual (atas ketukan pengguna di sheet) --- */
   $("pasteBtn").addEventListener("click", function(){
+    closeAddSheet();
     if (!navigator.clipboard || !navigator.clipboard.read){
       setAddStatus("Browser ini tidak mengizinkan tombol tempel membaca clipboard. Tekan Ctrl+V saja di halaman ini — itu tetap berfungsi.", "err");
       return;
@@ -1025,6 +1377,7 @@
         var imgType = item.types.filter(function(t){ return t.indexOf("image/") === 0; })[0];
         if (imgType){
           jobs.push(item.getType(imgType).then(function(blob){
+            rememberHandledBlob(blob);
             return {blob:blob, name:"tempelan-clipboard-" + new Date().toISOString().slice(0,19).replace(/[:T]/g,"-") + "." + extFromType(blob.type), source:"Clipboard"};
           }));
         }
@@ -1058,6 +1411,7 @@
     }
     if (files.length){
       e.preventDefault();
+      files.forEach(rememberHandledBlob);
       addMany(files.map(function(f){
         return {blob:f, name:f.name && f.name !== "image.png" ? f.name : "tempelan-clipboard-" + Date.now() + "." + extFromType(f.type), source:"Clipboard"};
       }), "clipboard");
@@ -1071,7 +1425,10 @@
   });
 
   /* --- upload & seret-letakkan --- */
-  $("uploadBtn").addEventListener("click", function(){ $("fileInput").click(); });
+  $("uploadBtn").addEventListener("click", function(){
+    closeAddSheet();
+    $("fileInput").click();
+  });
   $("fileInput").addEventListener("change", function(e){
     var files = Array.prototype.slice.call(e.target.files || []);
     e.target.value = "";
@@ -1156,6 +1513,7 @@
   });
   document.addEventListener("keydown", function(e){
     if (!$("viewer").classList.contains("show")) return;
+    if ($("confirmOverlay").classList.contains("show") || $("pinOverlay").classList.contains("show")) return;
     if (e.key === "Escape") closeViewer();
     else if (e.key === "ArrowLeft") viewerStep(-1);
     else if (e.key === "ArrowRight") viewerStep(1);
@@ -1239,6 +1597,11 @@
   $("pinCancelBtn").addEventListener("click", closePinModal);
   $("pinOverlay").addEventListener("click", function(e){
     if (e.target === $("pinOverlay")) closePinModal();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key !== "Escape") return;
+    if ($("pinOverlay").classList.contains("show")) closePinModal();
+    else if ($("confirmOverlay").classList.contains("show")) settleConfirm(false);
   });
 
   $("pinForm").addEventListener("submit", function(e){
@@ -1380,9 +1743,9 @@
       return;
     }
     navigator.storage.estimate().then(function(est){
-      var txt = "Pemakaian penyimpanan situs ini di browser: ±" + fmtBytes(est.usage || 0);
+      var txt = "Penyimpanan situs ini: ±" + fmtBytes(est.usage || 0);
       if (est.quota) txt += " dari kuota ±" + fmtBytes(est.quota);
-      txt += ".";
+      txt += ". Foto terenkripsi per browser & alamat situs ini — cadangkan berkala.";
       el.textContent = txt;
     }).catch(function(){ el.textContent = ""; });
   }
@@ -1405,7 +1768,7 @@
     }).then(function(meta){
       if (!meta){
         // Pertama kali dibuka: buat brankas dengan PIN bawaan, langsung masuk
-        // dengan peringatan mencolok untuk segera menggantinya.
+        // dengan peringatan ringkas untuk segera menggantinya.
         return createVaultDefault().then(enterApp).then(function(){
           toast("Galeri baru dibuat. PIN awal 123456 — segera ganti ya.");
         });
