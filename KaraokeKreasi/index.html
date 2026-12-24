@@ -96,11 +96,6 @@ main{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px
 .score .num{font-size:clamp(4rem,12vw,7.5rem);font-weight:900;line-height:1;color:var(--accent2);text-shadow:0 10px 40px rgba(234,88,12,.65)}
 .score .stars{font-size:1.7rem;letter-spacing:.25em;color:var(--accent2)}
 .score p{margin:.4em 0 1em;font-weight:700}
-.nowbar{display:flex;align-items:center;gap:12px;padding:13px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
-.nowbar .meta{min-width:0;flex:1}
-.nowbar .meta small{color:var(--accent2);font-weight:850;letter-spacing:.12em;font-size:.68rem}
-.nowbar .meta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nowbar .meta span{color:var(--muted);font-size:.85rem}
 
 /* ---------- genre ---------- */
 .genre-head{display:flex;align-items:baseline;gap:12px;margin:22px 2px 12px;flex-wrap:wrap}
@@ -243,8 +238,7 @@ body.tv .rail,body.tv .genres-wrap,body.tv footer,body.tv .brand small{display:n
 body.tv .shell{margin-left:0}
 body.tv main{grid-template-columns:minmax(0,2.3fr) minmax(300px,1fr)}
 body.tv .transport{left:0}
-body.tv .nowbar .meta b{font-size:1.25rem}
-
+body.tv 
 /* ---------- APK TV (D-pad) ---------- */
 body.apktv{font-size:18px}
 body.apktv #tvBtn{display:none}
@@ -370,15 +364,6 @@ body.apktv .tvhint b{color:var(--accent2)}
               <button class="btn primary" id="scoreClose">Siap, lanjut!</button>
             </div>
           </div>
-        </div>
-        <div class="nowbar">
-          <div class="meta">
-            <small id="nowLabel">SEDANG SIAGA</small>
-            <b id="nowTitle">Belum ada lagu dipilih</b>
-            <span id="nowChannel">Pilih dari pencarian, genre, atau Buku Lagu.</span>
-          </div>
-          <button class="btn small" id="favNowBtn" disabled>♡ Favorit</button>
-          <button class="btn small" id="scoreBtn" disabled>★ Nilai penampilan</button>
         </div>
       </section>
 
@@ -576,6 +561,10 @@ body.apktv .tvhint b{color:var(--accent2)}
       <button class="roundbtn" id="rNext" aria-label="Lagu berikutnya">⏭</button>
     </div>
     <div class="seekrow"><span>🔈</span><input type="range" id="rVol" min="0" max="100" value="90" aria-label="Volume layar"><span>🔊</span></div>
+    <div class="qrow" style="margin-top:12px">
+      <button class="btn small" id="rFavBtn">♡ Favorit lagu ini</button>
+      <button class="btn small" id="rScoreBtn">★ Nilai penampilan</button>
+    </div>
   </section>
   <section class="card remote-card">
     <h2>🎤 Mikrofon</h2>
@@ -883,19 +872,12 @@ function togglePlay(){
   if(!playerReady)return;
   if(isPlaying)player.pauseVideo();else player.playVideo();
 }
-function renderNow(){
-  const v=nowPlaying;
-  $("#nowLabel").textContent=v?("SEDANG DIPUTAR"+(v.singer?" · 🎤 "+v.singer.toUpperCase():"")):"SEDANG SIAGA";
-  $("#nowTitle").textContent=v?v.title:"Belum ada lagu dipilih";
-  $("#nowChannel").textContent=v?(v.channel||"YouTube"):"Pilih dari pencarian, genre, atau Buku Lagu.";
-  $("#favNowBtn").disabled=!v;
-  $("#favNowBtn").textContent=v&&isFav(v.id)?"♥ Favorit":"♡ Favorit";
-  $("#scoreBtn").disabled=!v;
-  renderTransport();
-}
+function renderNow(){renderTransport()}
 function renderTransport(){
   $("#tStatus").textContent=!nowPlaying?"SIAGA":(isPlaying?"▶ MEMUTAR":"⏸ JEDA");
-  $("#tTitle").textContent=nowPlaying?nowPlaying.title:"Belum ada lagu dipilih";
+  $("#tTitle").textContent=nowPlaying
+    ?nowPlaying.title+(nowPlaying.singer?" · 🎤 "+nowPlaying.singer:"")
+    :"Belum ada lagu dipilih";
   $("#tHint").textContent=queue.length?("Berikutnya: "+queue[0].title):(nowPlaying?"Antrean kosong setelah lagu ini.":"Cari lagu, lalu putar atau masukkan antrean.");
   $("#playBtn").textContent=isPlaying?"⏸":"▶";
   const r=$("#repeatBtn");
@@ -924,6 +906,7 @@ function showScore(){
   $("#scoreStars").textContent="★".repeat(n>=97?5:n>=92?4:3)+"☆".repeat(n>=97?0:n>=92?1:2);
   $("#scoreText").textContent=n>=97?"Bintang panggung! Penonton berdiri!":n>=92?"Penampilan yang memukau!":n>=88?"Merdu! Sedikit lagi sempurna.":"Berani tampil itu yang utama — gas lagi!";
   $("#scoreBox").classList.add("show");
+  if(document.body.classList.contains("apktv"))setTimeout(()=>$("#scoreClose").focus(),80);
 }
 
 /* ---------- modal ---------- */
@@ -1161,8 +1144,6 @@ $("#shuffleBtn").onclick=()=>{
   for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}
   saveAll();renderQueue();broadcastState();toast(queue.length?"Antrean diacak":"Antrean kosong");
 };
-$("#favNowBtn").onclick=()=>{if(nowPlaying)toggleFav(nowPlaying)};
-$("#scoreBtn").onclick=showScore;
 $("#scoreClose").onclick=hideScore;
 
 /* ---------- QR Remote (PeerJS) ----------
@@ -1238,6 +1219,8 @@ function handleRemoteCommand(msg,fromPeer){
   }
   else if(msg.type==="playNow"&&msg.video)playVideo({...msg.video,singer:msg.singer||""});
   else if(msg.type==="toggle")togglePlay();
+  else if(msg.type==="favNow"){if(nowPlaying)toggleFav(nowPlaying);else toast("Belum ada lagu yang diputar")}
+  else if(msg.type==="score"){if(nowPlaying)showScore();else toast("Putar lagu dulu, baru dinilai penampilannya")}
   else if(msg.type==="next")nextSong();
   else if(msg.type==="restart"){if(playerReady&&player&&nowPlaying){player.seekTo(0,true);player.playVideo()}}
   else if(msg.type==="volume"){settings.volume=Math.min(100,Math.max(0,+msg.value||0));saveAll();$("#vol").value=settings.volume;$("#volOut").textContent=settings.volume;if(playerReady&&player)player.setVolume(settings.volume)}
@@ -1459,6 +1442,8 @@ function initRemoteClient(){
     }catch(e){}
   }
   micBtn.onclick=()=>{micStream?stopMic():startMic()};
+  $("#rFavBtn").onclick=()=>sendRemote({type:"favNow"});
+  $("#rScoreBtn").onclick=()=>sendRemote({type:"score"});
   $("#rToggle").onclick=()=>sendRemote({type:"toggle"});
   $("#rNext").onclick=()=>sendRemote({type:"next"});
   $("#rRestart").onclick=()=>sendRemote({type:"restart"});
