@@ -213,6 +213,20 @@ footer summary{cursor:pointer;font-weight:750;color:var(--text);padding:6px 0}
   box-shadow:var(--shadow);transition:.25s;max-width:min(92vw,560px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* ---------- mikrofon HP ---------- */
+.micpanel{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.micpanel h3{margin:0 0 4px;font-size:1rem}
+.micstatus{color:var(--muted);font-size:.87rem;line-height:1.5;margin:0 0 10px}
+.micstatus .live{color:var(--good);font-weight:850}
+.microw{display:flex;align-items:center;gap:9px;font-size:.85rem;font-weight:700;margin:8px 0}
+.microw span:first-child{width:86px;flex:none;color:var(--muted)}
+.microw input[type=range]{flex:1;accent-color:var(--accent);min-height:32px}
+.miclevel{height:14px;border-radius:999px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin:12px 0}
+.miclevel i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--good),var(--accent2),var(--bad));transition:width .07s linear}
+.micbtn{width:100%;min-height:60px;font-size:1.05rem}
+.micbtn.live{background:linear-gradient(145deg,#dc2626,#991b1b);color:#fff;border-color:transparent;animation:micpulse 1.6s ease-in-out infinite}
+@keyframes micpulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.45)}50%{box-shadow:0 0 0 12px rgba(220,38,38,0)}}
+
 /* ---------- mode remote HP ---------- */
 #remoteApp{display:none;max-width:680px;margin:0 auto;padding:18px 16px 40px}
 body.remote{padding-bottom:0}
@@ -405,6 +419,17 @@ body.apktv .tvhint b{color:var(--accent2)}
           <button class="btn small" id="clearBtn">Kosongkan</button>
         </div>
       </div>
+      <div class="micpanel" id="micPanel">
+        <h3>🎤 Mikrofon HP</h3>
+        <p class="micstatus" id="micStatus">Belum ada mic tersambung. Pindai QR Remote, lalu di HP tekan <b>Gunakan HP ini sebagai Mic</b>.</p>
+        <div class="microw"><span>Volume mic</span><input type="range" id="micVol" min="0" max="150" value="90" aria-label="Volume mikrofon HP"></div>
+        <div class="microw"><span>Echo</span><input type="range" id="micEcho" min="0" max="80" value="22" aria-label="Echo mikrofon"></div>
+        <div class="qrow">
+          <button class="btn small" id="micMuteBtn">Bisukan mic</button>
+          <button class="btn small" id="micAudioBtn" style="display:none">Aktifkan suara mic</button>
+        </div>
+        <p class="hint" style="margin:10px 0 0">Suara mic lewat Wi-Fi ada jeda kecil dari musiknya. Paling enak: mic dekat mulut, HP agak jauh dari speaker TV, atau pakai headset biar tidak dengung (feedback).</p>
+      </div>
     </aside>
   </main>
 </div>
@@ -551,6 +576,13 @@ body.apktv .tvhint b{color:var(--accent2)}
       <button class="roundbtn" id="rNext" aria-label="Lagu berikutnya">⏭</button>
     </div>
     <div class="seekrow"><span>🔈</span><input type="range" id="rVol" min="0" max="100" value="90" aria-label="Volume layar"><span>🔊</span></div>
+  </section>
+  <section class="card remote-card">
+    <h2>🎤 Mikrofon</h2>
+    <p class="hint" id="rMicStatus">HP ini bisa jadi mic karaoke — suaramu keluar dari speaker TV/layar utama.</p>
+    <div class="miclevel" aria-hidden="true"><i id="rMicLevel"></i></div>
+    <button class="btn primary micbtn" id="rMicBtn">🎤 Gunakan HP ini sebagai Mic</button>
+    <p class="hint">Izinkan akses mikrofon saat diminta. Biar tidak dengung: mic dekat mulut, HP jangan dekat speaker TV, lebih enak lagi pakai headset. Ada jeda kecil khas Wi-Fi — anggap saja efek panggung.</p>
   </section>
   <section class="card remote-card">
     <h2>Cari lagu</h2>
@@ -1171,8 +1203,15 @@ function initHostPeer(){
     peer.on("connection",conn=>{
       hostConns.push(conn);
       conn.on("open",()=>{setRoomStatus(hostConns.length+" HP terhubung sebagai remote.",true);toast("📱 HP terhubung sebagai remote");sendState(conn)});
-      conn.on("data",handleRemoteCommand);
+      conn.on("data",msg=>handleRemoteCommand(msg,conn.peer));
       conn.on("close",()=>{hostConns=hostConns.filter(c=>c!==conn);setRoomStatus(hostConns.length?hostConns.length+" HP terhubung sebagai remote.":"Ruangan siap — pindai QR dengan kamera HP.",hostConns.length>0)});
+    });
+    peer.on("call",call=>{
+      /* HP remote menelepon sebagai mikrofon (WebRTC, tanpa video) */
+      call.answer();
+      call.on("stream",stream=>attachMic(call.peer,stream,call));
+      call.on("close",()=>detachMic(call.peer));
+      call.on("error",()=>detachMic(call.peer));
     });
     peer.on("error",err=>{
       if(err.type==="unavailable-id"){roomCode=genRoomCode();sessionStorage.setItem("kk-room",roomCode);initHostPeer();refreshRemoteModal()}
@@ -1185,8 +1224,14 @@ function statePayload(){
 }
 function sendState(conn){try{conn.send(statePayload())}catch(e){}}
 function broadcastState(){if(!isRemote)hostConns.forEach(sendState)}
-function handleRemoteCommand(msg){
+function handleRemoteCommand(msg,fromPeer){
   if(!msg||typeof msg!=="object")return;
+  if(msg.type==="micName"&&fromPeer){
+    micNames.set(fromPeer,String(msg.name||"Mic HP").slice(0,24));
+    const m=micPeers.get(fromPeer);
+    if(m){m.label=micNames.get(fromPeer);renderMicPanel()}
+    return;
+  }
   if(msg.type==="add"&&msg.video){
     if(!nowPlaying){playVideo({...msg.video,singer:msg.singer||""});toast("📱 Diputar dari remote"+(msg.singer?" untuk "+msg.singer:""))}
     else addToQueue(msg.video,!!msg.priority,msg.singer||"");
@@ -1199,6 +1244,101 @@ function handleRemoteCommand(msg){
   else if(msg.type==="removeQueue"&&Number.isInteger(msg.index)){queue.splice(msg.index,1);saveAll();renderQueue()}
   broadcastState();
 }
+/* ---------- mikrofon HP -> speaker layar ini ----------
+   Stream WebRTC dari HP masuk WebAudio: gain per mic, echo,
+   reverb ruangan kecil, lalu limiter supaya tidak meledak. */
+let micCtx=null,micMaster=null,micEchoSend=null,micMuted=false;
+const micPeers=new Map(); /* peerId -> {gain, el, label} */
+const micNames=new Map();
+function ensureMicAudio(){
+  if(micCtx)return micCtx;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return null;
+  micCtx=new AC();
+  const comp=micCtx.createDynamicsCompressor();
+  comp.threshold.value=-14;comp.knee.value=18;comp.ratio.value=12;
+  comp.attack.value=0.003;comp.release.value=0.24;
+  comp.connect(micCtx.destination);
+  micMaster=micCtx.createGain();
+  micMaster.gain.value=micMuted?0:(+$("#micVol").value)/100;
+  micMaster.connect(comp);
+  /* echo */
+  micEchoSend=micCtx.createGain();
+  micEchoSend.gain.value=(+$("#micEcho").value)/100;
+  const delay=micCtx.createDelay(1);delay.delayTime.value=0.16;
+  const fb=micCtx.createGain();fb.gain.value=0.34;
+  const echoOut=micCtx.createGain();echoOut.gain.value=0.7;
+  micEchoSend.connect(delay);delay.connect(fb);fb.connect(delay);
+  delay.connect(echoOut);echoOut.connect(micMaster);
+  /* reverb ruangan dari impulse noise */
+  const conv=micCtx.createConvolver();
+  const len=Math.floor(micCtx.sampleRate*1.7);
+  const ir=micCtx.createBuffer(2,len,micCtx.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
+  conv.buffer=ir;
+  const revIn=micCtx.createGain();revIn.gain.value=0.5;
+  revIn.connect(conv);conv.connect(micMaster);
+  micCtx._revIn=revIn;
+  return micCtx;
+}
+function attachMic(peerId,stream,call){
+  const ctx=ensureMicAudio();
+  if(!ctx){toast("Browser layar ini tidak mendukung audio mic.");return}
+  detachMic(peerId,true);
+  /* elemen audio senyap: sebagian browser baru mengalirkan WebRTC
+     ke WebAudio bila stream juga menempel di elemen media */
+  const el=document.createElement("audio");
+  el.autoplay=true;el.muted=true;el.playsInline=true;el.srcObject=stream;
+  el.style.display="none";document.body.appendChild(el);
+  el.play().catch(()=>{});
+  const src=ctx.createMediaStreamSource(stream);
+  const gain=ctx.createGain();gain.gain.value=1;
+  src.connect(gain);gain.connect(micMaster);
+  gain.connect(micEchoSend);gain.connect(ctx._revIn);
+  const label=micNames.get(peerId)||("Mic HP "+(micPeers.size+1));
+  micPeers.set(peerId,{gain,el,label,call});
+  if(ctx.state==="suspended"){
+    $("#micAudioBtn").style.display="";
+    toast("🎤 Mic tersambung — tekan Aktifkan suara mic di panel Mikrofon HP");
+  }else toast("🎤 "+label+" tersambung — silakan nyanyi!");
+  renderMicPanel();
+}
+function detachMic(peerId,silent){
+  const m=micPeers.get(peerId);
+  if(!m)return;
+  try{m.gain.disconnect()}catch(e){}
+  try{m.el.srcObject=null;m.el.remove()}catch(e){}
+  micPeers.delete(peerId);
+  if(!silent)toast("🎤 "+m.label+" terputus");
+  renderMicPanel();
+}
+function renderMicPanel(){
+  const box=$("#micStatus");if(!box)return;
+  if(!micPeers.size){
+    box.innerHTML='Belum ada mic tersambung. Pindai QR Remote, lalu di HP tekan <b>Gunakan HP ini sebagai Mic</b>.';
+  }else{
+    box.innerHTML=[...micPeers.values()].map(m=>'<span class="live">● LIVE</span> '+esc(m.label)).join("<br>")
+      +(micMuted?'<br><b>Sedang dibisukan dari layar ini.</b>':"");
+  }
+  $("#micMuteBtn").textContent=micMuted?"Bunyikan mic lagi":"Bisukan mic";
+}
+$("#micVol").addEventListener("input",e=>{
+  if(micMaster&&!micMuted)micMaster.gain.value=(+e.target.value)/100;
+});
+$("#micEcho").addEventListener("input",e=>{
+  if(micEchoSend)micEchoSend.gain.value=(+e.target.value)/100;
+});
+$("#micMuteBtn").onclick=()=>{
+  micMuted=!micMuted;
+  if(micMaster)micMaster.gain.value=micMuted?0:(+$("#micVol").value)/100;
+  renderMicPanel();
+  toast(micMuted?"Mic dibisukan":"Mic dibunyikan lagi");
+};
+$("#micAudioBtn").onclick=()=>{
+  const ctx=ensureMicAudio();
+  if(ctx)ctx.resume().then(()=>{$("#micAudioBtn").style.display="none";toast("🎤 Suara mic aktif")});
+};
 function refreshRemoteModal(){
   const url=remoteUrl();
   $("#remoteLink").value=url;
@@ -1222,13 +1362,14 @@ $("#newCodeBtn").onclick=()=>{
 };
 
 /* ---------- mode remote di HP ---------- */
-let remoteConn=null;
+let remoteConn=null,remotePeer=null,remoteCall=null,micStream=null,micWakeLock=null,micLevelRaf=0;
 function initRemoteClient(){
   document.body.classList.add("remote");
   document.title="Remote KaraokeKreasi — Ruangan "+remoteCode;
   const status=t=>{$("#rStatus").textContent=t};
   loadPeerJs().then(()=>{
     const p=new Peer();
+    remotePeer=p;
     p.on("open",()=>{
       status("Menghubungkan ke ruangan "+remoteCode+"…");
       remoteConn=p.connect("karaokekreasi-"+remoteCode.toLowerCase(),{reliable:true});
@@ -1259,6 +1400,65 @@ function initRemoteClient(){
     else toast("Belum terhubung ke layar karaoke");
   }
   window.sendRemote=sendRemote;
+  /* --- HP sebagai mikrofon --- */
+  const micBtn=$("#rMicBtn"), micStatus=t=>{$("#rMicStatus").textContent=t};
+  async function stopMic(silent){
+    if(remoteCall){try{remoteCall.close()}catch(e){}remoteCall=null}
+    if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}
+    cancelAnimationFrame(micLevelRaf);
+    $("#rMicLevel").style.width="0%";
+    if(micWakeLock){try{await micWakeLock.release()}catch(e){}micWakeLock=null}
+    micBtn.classList.remove("live");
+    micBtn.textContent="🎤 Gunakan HP ini sebagai Mic";
+    if(!silent)micStatus("Mic dimatikan. Tekan tombolnya lagi kalau mau nyanyi lagi.");
+  }
+  async function startMic(){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      micStatus("Browser HP ini tidak mendukung akses mikrofon dari web. Coba Chrome/Safari terbaru lewat tautan QR (https).");
+      return;
+    }
+    if(!remotePeer||remotePeer.destroyed||!remotePeer.open){
+      micStatus("Koneksi remote belum siap. Tunggu status Terhubung, lalu coba lagi.");
+      return;
+    }
+    micStatus("Meminta izin mikrofon…");
+    try{
+      micStream=await navigator.mediaDevices.getUserMedia({audio:{
+        echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1
+      }});
+    }catch(err){
+      micStatus(err&&err.name==="NotAllowedError"
+        ?"Izin mikrofon ditolak. Izinkan mikrofon untuk situs ini di pengaturan browser, lalu coba lagi."
+        :"Mikrofon tidak bisa dibuka ("+(err&&err.name||"error")+"). Pastikan tidak dipakai aplikasi lain.");
+      return;
+    }
+    const singer=($("#rSinger").value||"").trim();
+    sendRemote({type:"micName",name:singer?("Mic "+singer):"Mic HP"});
+    remoteCall=remotePeer.call("karaokekreasi-"+remoteCode.toLowerCase(),micStream);
+    if(!remoteCall){micStatus("Panggilan mic gagal dibuat. Muat ulang halaman remote ini.");stopMic(true);return}
+    micBtn.classList.add("live");
+    micBtn.textContent="⏹ Matikan Mic";
+    micStatus("🔴 Mic LIVE — suaramu keluar dari speaker layar utama. Nyanyi yang lepas!");
+    remoteCall.on("close",()=>{if(micStream)stopMic()});
+    remoteCall.on("error",()=>{micStatus("Koneksi mic terputus. Tekan tombol mic untuk menyambung lagi.");stopMic(true)});
+    try{micWakeLock=await navigator.wakeLock.request("screen")}catch(e){}
+    /* meter level lokal */
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;
+      const ctx=new AC(),src=ctx.createMediaStreamSource(micStream),an=ctx.createAnalyser();
+      an.fftSize=512;src.connect(an);
+      const buf=new Uint8Array(an.frequencyBinCount);
+      const tick=()=>{
+        if(!micStream)return;
+        an.getByteTimeDomainData(buf);
+        let peak=0;for(const v of buf)peak=Math.max(peak,Math.abs(v-128)/128);
+        $("#rMicLevel").style.width=Math.min(100,Math.round(peak*160))+"%";
+        micLevelRaf=requestAnimationFrame(tick);
+      };
+      tick();
+    }catch(e){}
+  }
+  micBtn.onclick=()=>{micStream?stopMic():startMic()};
   $("#rToggle").onclick=()=>sendRemote({type:"toggle"});
   $("#rNext").onclick=()=>sendRemote({type:"next"});
   $("#rRestart").onclick=()=>sendRemote({type:"restart"});
