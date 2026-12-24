@@ -302,6 +302,69 @@ body.apktv .tvhint b{color:var(--accent2)}
   .idle h2{font-size:1.45rem;margin:.25em 0 .45em}
   .toast{bottom:calc(var(--transport) + 84px)}
 }
+/* ================= UI v2 — app shell satu layar =================
+   Desktop/TV: tanpa scroll halaman. Rel menu kiri, panggung
+   memenuhi ruang, genre satu baris geser, antrean+mic kanan
+   dengan scroll internal, transport nempel di bawah panggung. */
+.topsearch{display:flex;gap:8px;flex:1;max-width:560px;margin:0 auto}
+.topsearch input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);
+  border-radius:999px;padding:11px 18px;min-height:48px;font-size:1rem}
+.topsearch input::placeholder{color:var(--muted)}
+button.chip{cursor:pointer;font:inherit}
+button.chip:hover{border-color:var(--accent)}
+.genres{display:flex;overflow-x:auto;gap:10px;padding:2px 2px 8px;scrollbar-width:thin}
+.genre{flex:0 0 150px;min-height:82px}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
+  outline:3px solid var(--accent2);outline-offset:2px}
+.rail button.nav{border-radius:18px}
+.stage-card{border-radius:22px}
+.queue{border-radius:22px}
+.transport{border-radius:20px 20px 0 0}
+@media (min-width:1025px){
+  body:not(.remote){padding-bottom:0;height:100dvh;overflow:hidden;
+    display:grid;grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  body:not(.remote) .rail{position:static;grid-row:1/3;width:auto}
+  body:not(.remote) .shell{margin-left:0;min-height:0;display:flex;flex-direction:column}
+  body.tv:not(.remote){grid-template-columns:minmax(0,1fr)}
+  body.tv .shell,body.tv .transport{grid-column:1}
+  header.top{flex:none;padding:10px 18px}
+  main{flex:1;min-height:0;width:100%;max-width:none;margin:0;
+    grid-template-columns:minmax(0,1fr) 388px;gap:14px;padding:14px 18px 10px;align-items:stretch}
+  main>div:first-child{display:flex;flex-direction:column;min-height:0;gap:10px}
+  .stage-card{flex:1;min-height:0;display:flex}
+  .stage{flex:1;width:100%;aspect-ratio:auto;min-height:0}
+  .genres-wrap{flex:none}
+  .genre-head{margin:0 2px 7px}
+  .genre-head h2{font-size:1.05rem}
+  .genre-head p{font-size:.84rem}
+  footer{display:none}
+  .queue{position:static;height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:15px}
+  .queue .sub{margin-bottom:10px}
+  #queueList{flex:1;min-height:64px;display:flex;flex-direction:column;overflow:hidden}
+  .qlist{flex:1;max-height:none;min-height:0}
+  .qempty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .qactions{flex:none}
+  .micpanel{flex:none;margin-top:12px;padding-top:11px}
+  .micpanel .hint{display:none}
+  .transport{position:static;left:auto;margin:0 18px 14px;border:1px solid var(--line);
+    border-radius:20px;box-shadow:var(--shadow);padding:9px 18px}
+  .tvhint{left:calc(var(--rail) + 18px);bottom:122px}
+  body.tv .tvhint{left:18px}
+}
+@media (max-height:820px) and (min-width:1025px){
+  .idle p,.idle .feats{display:none}
+  .idle h2{font-size:clamp(1.6rem,3.4vw,2.5rem)}
+  .genre{flex-basis:136px;min-height:70px}
+  .queue .sub{display:none}
+}
+@media (max-width:1240px){.brand small{display:none}.clock{display:none}}
+@media (max-width:1024px){
+  .genre{flex-basis:138px;min-height:78px}
+}
+@media (max-width:860px){
+  .topsearch{display:none}
+  .genre{flex-basis:128px;min-height:76px}
+}
 @media (max-width:430px){
   .genres{grid-template-columns:repeat(2,1fr)}
   .rrow img{width:88px}
@@ -324,9 +387,10 @@ body.apktv .tvhint b{color:var(--accent2)}
   <button class="nav" data-nav="top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Populer</button>
   <button class="nav" data-nav="played"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.7-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.6 6.7C19.5 16.3 12 21 12 21z" transform="scale(.92) translate(1 0)"/></svg>Favorit</button>
   <button class="nav" data-nav="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>Buku Lagu</button>
-  <button class="nav" data-nav="remote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>QR Remote</button>
+  <button class="nav" data-nav="remote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>QR &amp; Mic</button>
   <button class="nav" data-nav="audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10v4h4l5 5V5L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>Audio</button>
   <div class="spacer"></div>
+  <button class="nav" data-nav="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5A2.5 2.5 0 1 1 12 12.5V14"/><path d="M12 17.5v.01"/></svg>Bantuan</button>
   <button class="nav" id="themeBtn" aria-label="Ganti tema terang/gelap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>Tema</button>
 </aside>
 
@@ -336,9 +400,12 @@ body.apktv .tvhint b{color:var(--accent2)}
       <span class="mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="27" y="8" width="10" height="25" rx="5" fill="#fff7ed"/><path d="M17 27a15 15 0 0 0 30 0h-5a10 10 0 0 1-20 0z" fill="#fff7ed"/><rect x="29" y="42" width="6" height="10" fill="#fff7ed"/><rect x="19" y="52" width="26" height="4" rx="2" fill="#fff7ed"/></svg></span>
       <h1>Karaoke<span>Kreasi</span><small>NYANYI BARENG · ANTREAN RAPI · TANPA LOGIN</small></h1>
     </div>
-    <span class="chip" id="roomChip" title="Kode ruangan untuk QR Remote"><span class="dot" id="roomDot"></span>Ruangan <b id="roomCode">······</b></span>
+    <form class="topsearch" id="topSearchForm" role="search">
+      <input type="search" id="topSearchInput" placeholder="Cari lagu karaoke… (judul / artis / tempel tautan YouTube)" autocomplete="off" enterkeyhint="search" aria-label="Cari lagu karaoke">
+      <button class="btn primary" type="submit">Cari</button>
+    </form>
+    <button type="button" class="chip" id="roomChip" title="Buka QR Remote & Mikrofon HP"><span class="dot" id="roomDot"></span>QR · Ruangan <b id="roomCode">······</b></button>
     <span class="clock" id="clock">--.--.--</span>
-    <span class="grow"></span>
     <button class="btn small" id="audioBtn">Audio &amp; Tempo</button>
     <button class="btn primary small tvbtn" id="tvBtn">TV Layar Penuh</button>
   </header>
@@ -541,6 +608,31 @@ body.apktv .tvhint b{color:var(--accent2)}
       <p class="hint">Kalau aktif, pencarian menambahkan kata “vocal guide” supaya hasil yang ada contoh nyanyinya naik ke atas.</p>
       <h3>Volume</h3>
       <div class="seekrow"><span>🔈</span><input type="range" id="vol" min="0" max="100" value="90" aria-label="Volume"><span id="volOut">90</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- modal bantuan -->
+<div class="overlay" id="helpOverlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="modal small">
+    <div class="mhead">
+      <div><h2 id="helpTitle">Bantuan KaraokeKreasi</h2><p>Nyanyi bareng, antrean rapi — tanpa login, gratis.</p></div>
+      <button class="iconbtn x" data-close aria-label="Tutup">✕</button>
+    </div>
+    <div class="mbody">
+      <h3>Cara karaoke</h3>
+      <p class="hint">1. Cari lagu (kotak pencarian di atas, genre, Populer, atau Buku Lagu).<br>
+      2. Tekan <b>▶ Putar</b> untuk langsung, <b>+ Antrean</b> untuk giliran berikutnya, <b>⚡ Prioritas</b> untuk menyalip antrean.<br>
+      3. Isi nama penyanyi di panel antrean supaya gilirannya jelas.</p>
+      <h3>HP jadi remote &amp; mikrofon</h3>
+      <p class="hint">Tekan <b>QR &amp; Mic</b>, pindai kodenya dengan kamera HP. Dari HP bisa cari lagu, isi antrean, kontrol putaran, favorit, nilai penampilan — dan HP-nya bisa jadi <b>mikrofon</b> yang suaranya keluar dari speaker layar ini. Mic dekat mulut dan jauhkan HP dari speaker TV supaya tidak dengung; headset paling enak. Ada jeda kecil khas Wi-Fi.</p>
+      <h3>Remote TV</h3>
+      <p class="hint">▲▼◀▶ pindah fokus, OK memilih, Back menutup jendela. Tombol Menu = QR Remote, tombol warna: merah Cari, hijau QR, kuning Prioritas, biru Buku Lagu.</p>
+      <h3>Keyboard</h3>
+      <p class="hint">Spasi putar/jeda · N lagu berikutnya · / cari · Q QR Remote · B Buku Lagu · F mode TV.</p>
+      <h3>Kenapa sebagian video tidak bisa diputar?</h3>
+      <p class="hint">Sebagian pemilik video melarang pemutaran di luar YouTube. KaraokeKreasi memberi tahu lalu melompat ke antrean berikutnya. Video diputar dengan player resmi YouTube dan tidak disimpan di server mana pun; antrean, favorit, dan riwayat tersimpan di browser ini saja.</p>
+      <p class="hint">KaraokeKreasi — bagian dari <a href="https://kreasiapps.github.io/" target="_blank" rel="noopener">Kreasi Apps</a> oleh Budijoi. Tidak berafiliasi dengan YouTube.</p>
     </div>
   </div>
 </div>
@@ -954,6 +1046,8 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="n"||e.key==="N")nextSong();
   else if(e.key==="/"){e.preventDefault();openSearch("queue")}
   else if(e.key==="f"||e.key==="F")toggleTV();
+  else if(e.key==="q"||e.key==="Q")openRemoteModal();
+  else if(e.key==="b"||e.key==="B")window.kkBook&&kkBook();
 });
 
 /* ---------- pencarian (modal) ---------- */
@@ -1116,8 +1210,15 @@ $$(".rail .nav[data-nav]").forEach(b=>b.onclick=()=>{
   if(n==="book"){renderBook($("#bookFilter").value);openOverlay("#bookOverlay")}
   if(n==="remote")openRemoteModal();
   if(n==="audio")openOverlay("#audioOverlay");
+  if(n==="help")openOverlay("#helpOverlay");
 });
 $("#idleSearch").onclick=()=>openSearch("queue");
+$("#roomChip").onclick=()=>openRemoteModal();
+$("#topSearchForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const q=$("#topSearchInput").value.trim();
+  openSearch("queue",q);
+});
 $("#addSongBtn").onclick=()=>openSearch("queue");
 $("#priorityBtn").onclick=()=>openSearch("priority");
 $("#tSearchBtn").onclick=()=>openSearch("queue");
