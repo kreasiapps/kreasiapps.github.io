@@ -312,7 +312,16 @@ body.apktv .tvhint b{color:var(--accent2)}
 .topsearch input::placeholder{color:var(--muted)}
 button.chip{cursor:pointer;font:inherit}
 button.chip:hover{border-color:var(--accent)}
-.genres{display:flex;overflow-x:auto;gap:10px;padding:2px 2px 8px;scrollbar-width:thin}
+.genres{display:flex;overflow-x:auto;gap:10px;padding:2px 2px 8px;scrollbar-width:thin;
+  scrollbar-color:rgba(234,88,12,.65) transparent;
+  -webkit-mask-image:linear-gradient(90deg,#000 94%,transparent);mask-image:linear-gradient(90deg,#000 94%,transparent)}
+.genres::-webkit-scrollbar{height:8px}
+.genres::-webkit-scrollbar-track{background:transparent}
+.genres::-webkit-scrollbar-thumb{background:rgba(234,88,12,.55);border-radius:999px}
+.idle::after{content:"";position:absolute;right:3%;top:50%;transform:translateY(-50%) rotate(8deg);
+  width:min(290px,30%);aspect-ratio:1;opacity:.15;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23fff7ed' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='25' y='5' width='14' height='30' rx='7'/%3E%3Cpath d='M15 27a17 17 0 0 0 34 0'/%3E%3Cpath d='M32 44v9'/%3E%3Cpath d='M21 57h22'/%3E%3C/svg%3E") center/contain no-repeat}
+.idle>*{position:relative;z-index:1}
 .genre{flex:0 0 150px;min-height:82px}
 button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
   outline:3px solid var(--accent2);outline-offset:2px}
