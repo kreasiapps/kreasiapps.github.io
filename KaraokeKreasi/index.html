@@ -231,6 +231,13 @@ body.tv main{grid-template-columns:minmax(0,2.3fr) minmax(300px,1fr)}
 body.tv .transport{left:0}
 body.tv .nowbar .meta b{font-size:1.25rem}
 
+/* ---------- APK TV (D-pad) ---------- */
+body.apktv{font-size:18px}
+body.apktv #tvBtn{display:none}
+body.apktv button:focus,body.apktv input:focus,body.apktv a:focus,body.apktv summary:focus{
+  outline:4px solid var(--accent2);outline-offset:3px;box-shadow:0 0 0 7px rgba(234,88,12,.35)}
+body.apktv .rail button.nav:focus{background:linear-gradient(145deg,var(--accent),#c2410c);color:#fff}
+
 /* ---------- responsif ---------- */
 @media (max-width:1024px){.tright{display:none}.transport{grid-template-columns:minmax(160px,1fr) minmax(280px,1.4fr)}}
 @media (max-width:1100px){
@@ -866,6 +873,11 @@ function showScore(){
 }
 
 /* ---------- modal ---------- */
+window.kkBack=function(){
+  if($("#scoreBox").classList.contains("show")){hideScore();return true}
+  if(document.querySelector(".overlay.open")){closeOverlays();return true}
+  return false;
+};
 function openOverlay(id){$(id).classList.add("open")}
 function closeOverlays(){$$(".overlay").forEach(o=>o.classList.remove("open"))}
 $$(".overlay").forEach(o=>o.addEventListener("click",e=>{if(e.target===o)closeOverlays()}));
@@ -1222,6 +1234,10 @@ applyTheme();
 if(isRemote){
   initRemoteClient();
 }else{
+  if(/KaraokeKreasiTV/.test(navigator.userAgent)){
+    document.body.classList.add("apktv");
+    setTimeout(()=>{const b=$("#idleSearch");if(b)b.focus()},700);
+  }
   renderGenres();
   renderQueue();
   renderNow();
