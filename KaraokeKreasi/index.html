@@ -97,17 +97,6 @@ main{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px
 .score .stars{font-size:1.7rem;letter-spacing:.25em;color:var(--accent2)}
 .score p{margin:.4em 0 1em;font-weight:700}
 
-/* ---------- genre ---------- */
-.genre-head{display:flex;align-items:baseline;gap:12px;margin:22px 2px 12px;flex-wrap:wrap}
-.genre-head h2{margin:0;font-size:1.35rem;letter-spacing:-.02em}
-.genre-head p{margin:0;color:var(--muted);font-size:.9rem}
-.genres{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
-.genre{position:relative;overflow:hidden;border:0;border-radius:16px;min-height:104px;padding:14px;text-align:left;color:#fff;
-  display:flex;flex-direction:column;justify-content:flex-end;gap:2px;box-shadow:0 12px 26px rgba(0,0,0,.28)}
-.genre::after{content:attr(data-letter);position:absolute;right:-6px;top:-24px;font-size:5.2rem;font-weight:900;opacity:.22;line-height:1}
-.genre b{font-size:1.02rem;position:relative;z-index:1}
-.genre span{font-size:.76rem;opacity:.88;position:relative;z-index:1}
-.genre:hover{filter:brightness(1.1)}
 footer{padding:24px 4px 8px;color:var(--muted);font-size:.86rem;line-height:1.6}
 footer details{margin-top:8px}
 footer summary{cursor:pointer;font-weight:750;color:var(--text);padding:6px 0}
@@ -234,7 +223,7 @@ body.remote #remoteApp{display:block}
 .rcontrols .roundbtn{width:54px;height:54px}
 
 /* ---------- mode TV ---------- */
-body.tv .rail,body.tv .genres-wrap,body.tv footer,body.tv .brand small{display:none}
+body.tv .rail,body.tv footer,body.tv .brand small{display:none}
 body.tv .shell{margin-left:0}
 body.tv main{grid-template-columns:minmax(0,2.3fr) minmax(300px,1fr)}
 body.tv .transport{left:0}
@@ -248,8 +237,7 @@ body.apktv .rail button.nav:focus{background:linear-gradient(145deg,var(--accent
 body.apktv .btn{min-height:52px;padding:12px 20px}
 body.apktv .btn.small{min-height:46px}
 body.apktv .iconbtn{width:50px;height:50px}
-body.apktv .genre{min-height:126px}
-body.apktv .genre:focus,body.apktv .artist:focus{transform:scale(1.04)}
+body.apktv .artist:focus{transform:scale(1.04)}
 body.apktv .rail button.nav{min-height:74px;font-size:.8rem}
 body.apktv .opt{min-height:48px;padding:10px 16px}
 body.apktv .rrow .btn{min-height:50px}
@@ -262,7 +250,6 @@ body.apktv .tvhint b{color:var(--accent2)}
 /* ---------- responsif ---------- */
 @media (max-width:1024px){.tright{display:none}.transport{grid-template-columns:minmax(160px,1fr) minmax(280px,1.4fr)}}
 @media (max-width:1100px){
-  .genres{grid-template-columns:repeat(4,1fr)}
   main{grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr)}
   .tright .btn{padding:9px 12px}
 }
@@ -284,8 +271,6 @@ body.apktv .tvhint b{color:var(--accent2)}
   header.top .btn{padding:8px 11px;min-height:40px;font-size:.82rem}
   main{grid-template-columns:1fr;padding:12px}
   .queue{position:static}
-  .genres{grid-template-columns:repeat(3,1fr);gap:9px}
-  .genre{min-height:88px;padding:11px}
   .transport{left:0;bottom:68px;grid-template-columns:1fr;gap:4px;padding:8px 14px}
   .tmeta{display:flex;align-items:center;gap:9px}
   .tmeta .status{margin:0}
@@ -304,25 +289,14 @@ body.apktv .tvhint b{color:var(--accent2)}
 }
 /* ================= UI v2 — app shell satu layar =================
    Desktop/TV: tanpa scroll halaman. Rel menu kiri, panggung
-   memenuhi ruang, genre satu baris geser, antrean+mic kanan
+   memenuhi ruang, antrean+mic kanan
    dengan scroll internal, transport nempel di bawah panggung. */
-.topsearch{display:flex;gap:8px;flex:1;max-width:560px;margin:0 auto}
-.topsearch input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);
-  border-radius:999px;padding:11px 18px;min-height:48px;font-size:1rem}
-.topsearch input::placeholder{color:var(--muted)}
 button.chip{cursor:pointer;font:inherit}
 button.chip:hover{border-color:var(--accent)}
-.genres{display:flex;overflow-x:auto;gap:10px;padding:2px 2px 8px;scrollbar-width:thin;
-  scrollbar-color:rgba(234,88,12,.65) transparent;
-  -webkit-mask-image:linear-gradient(90deg,#000 94%,transparent);mask-image:linear-gradient(90deg,#000 94%,transparent)}
-.genres::-webkit-scrollbar{height:8px}
-.genres::-webkit-scrollbar-track{background:transparent}
-.genres::-webkit-scrollbar-thumb{background:rgba(234,88,12,.55);border-radius:999px}
 .idle::after{content:"";position:absolute;right:3%;top:50%;transform:translateY(-50%) rotate(8deg);
   width:min(290px,30%);aspect-ratio:1;opacity:.15;pointer-events:none;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23fff7ed' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='25' y='5' width='14' height='30' rx='7'/%3E%3Cpath d='M15 27a17 17 0 0 0 34 0'/%3E%3Cpath d='M32 44v9'/%3E%3Cpath d='M21 57h22'/%3E%3C/svg%3E") center/contain no-repeat}
 .idle>*{position:relative;z-index:1}
-.genre{flex:0 0 150px;min-height:82px}
 button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
   outline:3px solid var(--accent2);outline-offset:2px}
 .rail button.nav{border-radius:18px}
@@ -342,10 +316,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
   main>div:first-child{display:flex;flex-direction:column;min-height:0;gap:10px}
   .stage-card{flex:1;min-height:0;display:flex}
   .stage{flex:1;width:100%;aspect-ratio:auto;min-height:0}
-  .genres-wrap{flex:none}
-  .genre-head{margin:0 2px 7px}
-  .genre-head h2{font-size:1.05rem}
-  .genre-head p{font-size:.84rem}
   footer{display:none}
   .queue{position:static;height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:15px}
   .queue .sub{margin-bottom:10px}
@@ -363,7 +333,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
 @media (max-height:820px) and (min-width:861px){
   .idle p,.idle .feats{display:none}
   .idle h2{font-size:clamp(1.6rem,3.4vw,2.5rem)}
-  .genre{flex-basis:136px;min-height:70px}
   .queue .sub{display:none}
 }
 @media (min-width:861px){
@@ -383,12 +352,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
 @media (min-width:861px) and (max-width:1100px){
   :root{--rail:88px}
   main{grid-template-columns:minmax(0,1fr) 332px;gap:12px;padding:12px 14px 8px}
-  .brand h1{display:none}
-  .topsearch{max-width:none}
   header.top{padding:8px 14px;gap:9px}
   header.top .btn{white-space:nowrap;padding:9px 13px}
-  .genre{flex-basis:126px;min-height:74px}
-  .genre-head p{display:none}
   .queue{padding:13px}
   .queue .sub{display:none}
   .transport{margin:0 14px 12px;padding:8px 14px;grid-template-columns:minmax(190px,1fr) minmax(320px,1.35fr)}
@@ -396,14 +361,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
 }
 @media (max-width:1240px){.brand small{display:none}.clock{display:none}}
 @media (max-width:1024px){
-  .genre{flex-basis:138px;min-height:78px}
 }
 @media (max-width:860px){
-  .topsearch{display:none}
-  .genre{flex-basis:128px;min-height:76px}
 }
 @media (max-width:430px){
-  .genres{grid-template-columns:repeat(2,1fr)}
   .rrow img{width:88px}
   .qitem img{width:68px}
   header.top .btn.tvbtn{display:none}
@@ -437,10 +398,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
       <span class="mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="27" y="8" width="10" height="25" rx="5" fill="#fff7ed"/><path d="M17 27a15 15 0 0 0 30 0h-5a10 10 0 0 1-20 0z" fill="#fff7ed"/><rect x="29" y="42" width="6" height="10" fill="#fff7ed"/><rect x="19" y="52" width="26" height="4" rx="2" fill="#fff7ed"/></svg></span>
       <h1>Karaoke<span>Kreasi</span><small>NYANYI BARENG · ANTREAN RAPI · TANPA LOGIN</small></h1>
     </div>
-    <form class="topsearch" id="topSearchForm" role="search">
-      <input type="search" id="topSearchInput" placeholder="Cari lagu karaoke…" autocomplete="off" enterkeyhint="search" aria-label="Cari lagu karaoke">
-      <button class="btn primary" type="submit">Cari</button>
-    </form>
+    <span class="grow"></span>
     <button type="button" class="chip" id="roomChip" title="Buka QR Remote & Mikrofon HP"><span class="dot" id="roomDot"></span>QR · Ruangan <b id="roomCode">······</b></button>
     <span class="clock" id="clock">--.--.--</span>
     <button class="btn small" id="audioBtn">Audio &amp; Tempo</button>
@@ -471,14 +429,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
         </div>
       </section>
 
-      <div class="genres-wrap">
-        <div class="genre-head">
-          <h2>Pilih suasana nyanyinya</h2>
-          <p>Satu ketuk langsung mencari versi karaokenya.</p>
-        </div>
-        <div class="genres" id="genres"></div>
-      </div>
-
       <footer>
         <b>KaraokeKreasi</b> — bagian dari <a href="https://kreasiapps.github.io/" target="_blank" rel="noopener">Kreasi Apps</a>.
         Video diputar memakai player resmi YouTube; KaraokeKreasi tidak menyimpan video di server mana pun.
@@ -493,9 +443,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
     <aside class="card queue" id="queuePanel" aria-label="Antrean lagu">
       <h2>Antrean Lagu <span class="badge" id="queueCount">0 lagu</span></h2>
       <p class="sub">Lagu berikutnya jalan sendiri begitu lagu sekarang selesai.</p>
-      <div class="singer">
-        <input id="singerName" type="text" maxlength="24" placeholder="Nama penyanyi (opsional)" autocomplete="off">
-      </div>
       <div id="queueList"></div>
       <div class="qactions">
         <button class="btn primary" id="addSongBtn">＋ Tambah lagu ke antrean</button>
@@ -658,9 +605,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
     </div>
     <div class="mbody">
       <h3>Cara karaoke</h3>
-      <p class="hint">1. Cari lagu (kotak pencarian di atas, genre, Populer, atau Buku Lagu).<br>
+      <p class="hint">1. Cari lagu lewat menu <b>Cari Lagu</b>, Populer, atau Buku Lagu.<br>
       2. Tekan <b>▶ Putar</b> untuk langsung, <b>+ Antrean</b> untuk giliran berikutnya, <b>⚡ Prioritas</b> untuk menyalip antrean.<br>
-      3. Isi nama penyanyi di panel antrean supaya gilirannya jelas.</p>
+      3. Nama penyanyi bisa diisi dari HP remote supaya gilirannya jelas.</p>
       <h3>HP jadi remote &amp; mikrofon</h3>
       <p class="hint">Tekan <b>QR &amp; Mic</b>, pindai kodenya dengan kamera HP. Dari HP bisa cari lagu, isi antrean, kontrol putaran, favorit, nilai penampilan — dan HP-nya bisa jadi <b>mikrofon</b> yang suaranya keluar dari speaker layar ini. Mic dekat mulut dan jauhkan HP dari speaker TV supaya tidak dengung; headset paling enak. Ada jeda kecil khas Wi-Fi.</p>
       <h3>Remote TV</h3>
@@ -737,20 +684,6 @@ let toastTimer=null;
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3200)}
 
 /* ---------- data kurasi ---------- */
-const GENRES=[
-  ["Pop Indonesia","hits karaoke pop indonesia","linear-gradient(145deg,#ea580c,#9a3412)"],
-  ["Dangdut","karaoke dangdut","linear-gradient(145deg,#b45309,#78350f)"],
-  ["Koplo","karaoke koplo","linear-gradient(145deg,#dc2626,#7f1d1d)"],
-  ["Nostalgia","karaoke lagu nostalgia indonesia","linear-gradient(145deg,#a16207,#713f12)"],
-  ["Duet","karaoke duet indonesia","linear-gradient(145deg,#be185d,#831843)"],
-  ["Barat","karaoke pop barat hits","linear-gradient(145deg,#0f766e,#134e4a)"],
-  ["Jawa","karaoke campursari jawa","linear-gradient(145deg,#65a30d,#365314)"],
-  ["Sunda","karaoke pop sunda","linear-gradient(145deg,#15803d,#14532d)"],
-  ["Batak","karaoke lagu batak","linear-gradient(145deg,#0369a1,#0c2d48)"],
-  ["Melayu","karaoke lagu melayu","linear-gradient(145deg,#7c2d12,#431407)"],
-  ["Rohani","karaoke lagu rohani","linear-gradient(145deg,#b98a1c,#6b4e08)"],
-  ["Islami","karaoke lagu islami sholawat","linear-gradient(145deg,#047857,#064e3b)"]
-];
 const TOP_SONGS=[
   ["Dewa 19","Kangen"],["Sheila On 7","Dan"],["Peterpan","Mungkin Nanti"],["Chrisye","Pergilah Kasih"],
   ["Iwan Fals","Bento"],["Armada","Asal Kau Bahagia"],["Judika","Aku Yang Tersakiti"],["Rossa","Tegar"],
@@ -1148,14 +1081,6 @@ $$("#nadaOpts .opt").forEach(b=>b.onclick=()=>{
   if($("#searchInput").value.trim())runSearch();
 });
 
-/* ---------- genre ---------- */
-function renderGenres(){
-  $("#genres").innerHTML=GENRES.map(([name,q,bg])=>
-    '<button class="genre" data-q="'+esc(q)+'" data-letter="'+esc(name[0])+'" style="background:'+bg+'"><b>'+esc(name)+'</b><span>karaoke '+esc(name.toLowerCase())+'</span></button>'
-  ).join("");
-  $$("#genres .genre").forEach(b=>b.onclick=()=>openSearch("queue",b.dataset.q.replace(/^karaoke\s+/,"")));
-}
-
 /* ---------- daftar populer & favorit ---------- */
 function openTop(){
   $("#listTitle").textContent="Populer di Indonesia";
@@ -1251,11 +1176,6 @@ $$(".rail .nav[data-nav]").forEach(b=>b.onclick=()=>{
 });
 $("#idleSearch").onclick=()=>openSearch("queue");
 $("#roomChip").onclick=()=>openRemoteModal();
-$("#topSearchForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  const q=$("#topSearchInput").value.trim();
-  openSearch("queue",q);
-});
 $("#addSongBtn").onclick=()=>openSearch("queue");
 $("#priorityBtn").onclick=()=>openSearch("priority");
 $("#tSearchBtn").onclick=()=>openSearch("queue");
@@ -1674,7 +1594,6 @@ if(isRemote){
     setTimeout(()=>{const b=$("#idleSearch");if(b)b.focus()},700);
     setTimeout(()=>{const h=$("#tvHint");if(h)h.classList.add("hide")},20000);
   }
-  renderGenres();
   renderQueue();
   renderNow();
   applyTempo();
