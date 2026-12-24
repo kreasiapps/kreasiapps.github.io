@@ -92,7 +92,21 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 details p,details li{color:var(--muted)}
 .privacy{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 65%,transparent);outline-offset:2px}
-@media(max-width:520px){.viewer{aspect-ratio:4/3}.bar p{display:none}}
+.gen{margin-top:18px;padding:18px;scroll-margin-top:84px}
+.gen h2{font-size:19px;margin:0 0 4px}
+.gen .sub{color:var(--muted);margin:0 0 6px;font-size:14px;max-width:780px}
+.gen-grid{display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,1.25fr);gap:20px;align-items:start}
+@media(max-width:860px){.gen-grid{grid-template-columns:1fr}}
+input[type=text]{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:0 12px;font:inherit}
+textarea{width:100%;border-radius:12px;border:1px solid var(--border);background:var(--surface2);color:var(--text);padding:12px;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical}
+#promptOut{min-height:230px}
+#negativeOut{min-height:84px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btnrow .btn{flex:1;min-width:150px}
+.charcount{color:var(--muted);font-size:12.5px;text-align:right;margin-top:4px}
+.tips{margin:14px 0 0;padding-left:19px;color:var(--muted);font-size:13.5px;display:grid;gap:5px}
+.navlink{min-height:44px}
+@media(max-width:520px){.viewer{aspect-ratio:4/3}.bar p{display:none}.navlink{padding:0 12px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -101,9 +115,10 @@ details p,details li{color:var(--muted)}
     <div class="logo" aria-hidden="true">360°</div>
     <div>
       <h1>360 Kreasi</h1>
-      <p>Viewer panorama + EXIF/XMP fixer untuk Facebook</p>
+      <p>Viewer panorama + EXIF/XMP fixer untuk Facebook · v1.1</p>
     </div>
     <div class="spacer"></div>
+    <a class="btn ghost navlink" href="#generator">✨ Generator Prompt</a>
     <button class="iconbtn" id="themeBtn" type="button" aria-label="Ganti tema terang/gelap">◐</button>
   </div>
 </header>
@@ -217,7 +232,79 @@ details p,details li{color:var(--muted)}
     </aside>
   </div>
 
-  <p class="privacy">🔒 Semua proses berjalan lokal di browser-mu. Tidak ada server, tidak ada unggahan. · 360 Kreasi — bagian dari Kreasi Apps</p>
+  <section class="card gen" id="generator" aria-label="Generator prompt foto 360">
+    <h2>✨ Generator Prompt Foto 360</h2>
+    <p class="sub">Belum punya foto 360? Buat prompt-nya di sini, tempel ke generator gambar AI favoritmu (Gemini, ChatGPT, Midjourney, Stable Diffusion, dll), lalu hasil gambarnya seret ke viewer di atas dan perbaiki metadata-nya sebelum posting ke Facebook. Bagian teknis equirectangular-nya sudah dituliskan otomatis — itu kunci supaya AI tidak menghasilkan foto lebar biasa.</p>
+    <div class="gen-grid">
+      <div>
+        <label class="f" for="genTheme">Tema</label>
+        <select id="genTheme"></select>
+
+        <label class="f" for="genLocation">Lokasi</label>
+        <select id="genLocation"></select>
+
+        <label class="f" for="genCustomLocation">Lokasi custom <span style="color:var(--muted);font-weight:400">(opsional, menggantikan pilihan di atas)</span></label>
+        <input type="text" id="genCustomLocation" placeholder="mis. alun-alun kota kecil di Jawa Barat, ada menara jam dan pasar malam" autocomplete="off">
+
+        <label class="f" for="genTime">Waktu</label>
+        <select id="genTime"></select>
+
+        <label class="f" for="genMood">Suasana</label>
+        <select id="genMood"></select>
+
+        <label class="f" for="genStyle">Gaya gambar</label>
+        <select id="genStyle"></select>
+
+        <label class="f" for="genDetail">Detail tambahan <span style="color:var(--muted);font-weight:400">(opsional)</span></label>
+        <input type="text" id="genDetail" placeholder="mis. ada perahu nelayan warna-warni dan burung camar beterbangan" autocomplete="off">
+      </div>
+      <div>
+        <label class="f" for="genPlatform">Target generator AI</label>
+        <select id="genPlatform">
+          <option value="umum" selected>Umum — Gemini / ChatGPT / lainnya</option>
+          <option value="midjourney">Midjourney (ditambah --ar 2:1 --style raw)</option>
+          <option value="sd">Stable Diffusion (prompt + negative terpisah)</option>
+        </select>
+
+        <label class="f" for="genLang">Bahasa prompt</label>
+        <select id="genLang">
+          <option value="en" selected>English (paling dipahami AI gambar)</option>
+          <option value="id">Bahasa Indonesia</option>
+        </select>
+
+        <label class="f" for="genRes">Ukuran target</label>
+        <select id="genRes">
+          <option value="6000x3000" selected>6000 × 3000 (2:1, pas untuk Facebook)</option>
+          <option value="4096x2048">4096 × 2048 (2:1)</option>
+          <option value="8192x4096">8192 × 4096 (2:1, detail tinggi)</option>
+          <option value="2048x1024">2048 × 1024 (2:1, ringan)</option>
+        </select>
+
+        <label class="f" for="promptOut">Prompt siap tempel</label>
+        <textarea id="promptOut" readonly></textarea>
+        <div class="charcount" id="promptCount"></div>
+
+        <div id="negativeWrap" hidden>
+          <label class="f" for="negativeOut">Negative prompt</label>
+          <textarea id="negativeOut" readonly></textarea>
+        </div>
+
+        <div class="btnrow">
+          <button class="btn" id="copyPromptBtn" type="button">📋 Salin Prompt</button>
+          <button class="btn ghost" id="randomGenBtn" type="button">🎲 Acak Tema &amp; Lokasi</button>
+          <button class="btn ghost" id="downloadPromptBtn" type="button">Unduh .txt</button>
+        </div>
+
+        <ul class="tips">
+          <li><strong>Lokasi custom</strong> bebas: tulis tempat nyata atau karangan, makin spesifik makin bagus — sebutkan penanda khasnya (gedung, gunung, sungai).</li>
+          <li>Hasil AI sering belum persis 2:1 atau tepinya belum nyambung sempurna. Cek di viewer di atas: kalau garis sambungan kelihatan, generate ulang atau pilih tema alam yang tepinya gampang menyatu.</li>
+          <li>Gambar hasil AI <strong>tidak punya metadata 360</strong> — jangan langsung posting. Seret ke viewer di atas, klik <strong>Perbaiki &amp; Unduh</strong>, baru unggah ke Facebook.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <p class="privacy">🔒 Semua proses berjalan lokal di browser-mu. Tidak ada server, tidak ada unggahan. · 360 Kreasi v1.1 — bagian dari Kreasi Apps</p>
 </main>
 
 <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/*" hidden>
@@ -787,6 +874,154 @@ function setMode(m){
 }
 $("mode360").addEventListener("click",()=>setMode("360"));
 $("modeFlat").addEventListener("click",()=>setMode("flat"));
+
+/* ---------- generator prompt foto 360 ---------- */
+const GEN_THEMES=[
+ {label:"🏔️ Pegunungan & lembah",en:"majestic mountain peaks and a green valley with a winding river",id:"puncak gunung megah dan lembah hijau dengan sungai berkelok"},
+ {label:"🏖️ Pantai tropis",en:"a tropical beach with white sand, turquoise sea, coconut palms and gentle waves",id:"pantai tropis berpasir putih, laut toska, pohon kelapa dan ombak lembut"},
+ {label:"🌆 Kota modern",en:"a modern city with skyscrapers, busy streets, bridges and city lights",id:"kota modern dengan gedung pencakar langit, jalanan ramai, jembatan dan lampu kota"},
+ {label:"🌾 Desa & sawah terasering",en:"a peaceful village surrounded by terraced rice fields, coconut trees and a small river",id:"desa yang tenang dikelilingi sawah terasering, pohon kelapa dan sungai kecil"},
+ {label:"🍃 Kebun teh",en:"rolling green tea plantation hills with soft mist between the rows",id:"perbukitan kebun teh hijau bergelombang dengan kabut tipis di antara barisannya"},
+ {label:"🌳 Hutan tropis",en:"a lush tropical rainforest with tall trees, ferns and sun rays through the canopy",id:"hutan hujan tropis rimbun dengan pohon tinggi, pakis dan sinar matahari menembus tajuk"},
+ {label:"🏞️ Danau pegunungan",en:"a calm mountain lake with mirror-like reflections and a pine forest shoreline",id:"danau pegunungan yang tenang dengan pantulan seperti cermin dan tepi hutan pinus"},
+ {label:"💦 Air terjun",en:"a waterfall cascading into a clear natural pool surrounded by rocks and jungle",id:"air terjun yang mengalir ke kolam alami jernih dikelilingi batu dan hutan"},
+ {label:"🌋 Gunung berapi",en:"a volcano with a smoke plume, sea of sand and dramatic clouds",id:"gunung berapi dengan kepulan asap, lautan pasir dan awan dramatis"},
+ {label:"🏜️ Gurun pasir",en:"vast desert dunes with rippled sand patterns and a small oasis in the distance",id:"hamparan bukit pasir gurun berpola riak dengan oasis kecil di kejauhan"},
+ {label:"❄️ Salju & danau beku",en:"a snowy alpine landscape with a frozen lake and snow-covered pine trees",id:"lanskap pegunungan bersalju dengan danau beku dan pohon pinus tertutup salju"},
+ {label:"🐠 Bawah laut",en:"an underwater coral reef with colorful fish, a sea turtle and sun rays through blue water",id:"terumbu karang bawah laut dengan ikan warna-warni, penyu dan sinar matahari menembus air biru",
+  enTop:"the bright water surface",idTop:"permukaan air yang terang",enBottom:"the sandy ocean floor with coral",idBottom:"dasar laut berpasir dengan karang"},
+ {label:"🌕 Permukaan bulan",en:"the surface of the moon with craters and grey regolith, Earth visible in the black starry sky",id:"permukaan bulan dengan kawah dan tanah abu-abu, Bumi terlihat di langit hitam berbintang",
+  enTop:"black starry space",idTop:"ruang angkasa hitam berbintang",enBottom:"the grey lunar surface",idBottom:"permukaan bulan yang abu-abu"},
+ {label:"🛋️ Interior ruang tamu",en:"a cozy modern living room with a sofa, wooden floor, large windows and warm lamps",id:"ruang tamu modern yang nyaman dengan sofa, lantai kayu, jendela besar dan lampu hangat",
+  enTop:"the ceiling",idTop:"langit-langit ruangan",enBottom:"the wooden floor",idBottom:"lantai kayu"},
+ {label:"☕ Kafe",en:"a charming cafe interior with wooden tables, hanging lamps, plants and large windows",id:"interior kafe yang menawan dengan meja kayu, lampu gantung, tanaman dan jendela besar",
+  enTop:"the cafe ceiling with hanging lamps",idTop:"langit-langit kafe dengan lampu gantung",enBottom:"the cafe floor",idBottom:"lantai kafe"},
+ {label:"🧺 Pasar tradisional",en:"a traditional Indonesian market with colorful stalls, spices, fruits and woven baskets",id:"pasar tradisional Indonesia dengan lapak warna-warni, rempah, buah-buahan dan keranjang anyaman"},
+ {label:"⛲ Taman kota",en:"a beautiful city park with flower gardens, a fountain, benches and big shady trees",id:"taman kota yang indah dengan kebun bunga, air mancur, bangku dan pohon rindang besar"},
+ {label:"⚓ Pelabuhan & mercusuar",en:"a harbor with fishing boats, a lighthouse and a calm sea",id:"pelabuhan dengan perahu nelayan, mercusuar dan laut yang tenang"},
+ {label:"🏰 Kastil fantasi",en:"a fantasy castle on a hill above a magical glowing forest and a lake",id:"kastil fantasi di atas bukit di atas hutan ajaib bercahaya dan sebuah danau"},
+ {label:"🌌 Padang rumput & galaksi",en:"an open grassland under the Milky Way with a lone tree and distant hills",id:"padang rumput terbuka di bawah Bima Sakti dengan sebatang pohon dan perbukitan jauh"},
+];
+const GEN_LOCATIONS=[
+ {label:"— Tanpa lokasi spesifik —",en:"",id:""},
+ {label:"Bandung — Gedung Sate",en:"in Bandung, Indonesia, with the Gedung Sate building and green mountains in the distance",id:"di Bandung, Indonesia, dengan Gedung Sate dan pegunungan hijau di kejauhan"},
+ {label:"Jakarta — Monas",en:"in Jakarta, Indonesia, with the Monas monument and the city skyline around",id:"di Jakarta, Indonesia, dengan Monumen Monas dan skyline kota di sekelilingnya"},
+ {label:"Bali — gerbang pura & pantai",en:"in Bali, Indonesia, with a Balinese split temple gate and frangipani trees",id:"di Bali, Indonesia, dengan gerbang candi bentar dan pohon kamboja"},
+ {label:"Yogyakarta — Malioboro & Merapi",en:"in Yogyakarta, Indonesia, near Malioboro street with Mount Merapi in the distance",id:"di Yogyakarta, Indonesia, dekat Jalan Malioboro dengan Gunung Merapi di kejauhan"},
+ {label:"Bromo, Jawa Timur",en:"at Mount Bromo, East Java, Indonesia, with the sea of sand and volcanic cones",id:"di Gunung Bromo, Jawa Timur, Indonesia, dengan lautan pasir dan kerucut vulkanik"},
+ {label:"Raja Ampat, Papua",en:"in Raja Ampat, Papua, Indonesia, with limestone islands and turquoise lagoons",id:"di Raja Ampat, Papua, Indonesia, dengan pulau-pulau karst dan laguna toska"},
+ {label:"Danau Toba, Sumatra Utara",en:"at Lake Toba, North Sumatra, Indonesia, with Samosir island across the water",id:"di Danau Toba, Sumatra Utara, Indonesia, dengan Pulau Samosir di seberang air"},
+ {label:"Labuan Bajo, Flores",en:"in Labuan Bajo, Flores, Indonesia, with the harbor and Komodo island hills",id:"di Labuan Bajo, Flores, Indonesia, dengan pelabuhan dan perbukitan Pulau Komodo"},
+ {label:"Lombok — Rinjani",en:"in Lombok, Indonesia, with Mount Rinjani in the background",id:"di Lombok, Indonesia, dengan Gunung Rinjani di latar belakang"},
+ {label:"Kawah Putih, Ciwidey",en:"at Kawah Putih crater lake, Ciwidey, Indonesia, with milky turquoise water and pale crater walls",id:"di danau kawah Kawah Putih, Ciwidey, Indonesia, dengan air toska susu dan dinding kawah pucat"},
+ {label:"Paris — Menara Eiffel",en:"in Paris, France, with the Eiffel Tower and the Seine river",id:"di Paris, Prancis, dengan Menara Eiffel dan Sungai Seine"},
+ {label:"Kyoto — kuil & sakura",en:"in Kyoto, Japan, with a pagoda, cherry blossom trees and a quiet river",id:"di Kyoto, Jepang, dengan pagoda, pohon sakura dan sungai yang tenang"},
+];
+const GEN_TIMES=[
+ {label:"🌅 Pagi — golden hour",en:"at golden sunrise with soft warm light and long shadows",id:"saat matahari terbit keemasan dengan cahaya lembut hangat dan bayangan panjang"},
+ {label:"☀️ Siang cerah",en:"at bright midday under a clear blue sky",id:"di siang hari yang cerah di bawah langit biru bersih"},
+ {label:"🌇 Sore — matahari terbenam",en:"at sunset with an orange and purple sky",id:"saat matahari terbenam dengan langit oranye dan ungu"},
+ {label:"🌆 Blue hour",en:"at blue hour dusk, deep blue sky with warm lights turning on",id:"saat blue hour senja, langit biru tua dengan lampu-lampu hangat mulai menyala"},
+ {label:"🌌 Malam berbintang",en:"at night under a starry sky with the Milky Way",id:"di malam hari di bawah langit berbintang dengan Bima Sakti"},
+ {label:"☁️ Mendung syahdu",en:"on an overcast moody day with soft diffused light and low clouds",id:"di hari mendung yang syahdu dengan cahaya lembut menyebar dan awan rendah"},
+];
+const GEN_MOODS=[
+ {label:"Tenang & damai",en:"peaceful and serene atmosphere",id:"suasana tenang dan damai"},
+ {label:"Ramai & hidup",en:"lively atmosphere with people enjoying the scene at a distance",id:"suasana ramai dan hidup dengan orang-orang menikmati pemandangan dari kejauhan"},
+ {label:"Dramatis & epik",en:"dramatic and epic atmosphere",id:"suasana dramatis dan epik"},
+ {label:"Dreamy & magis",en:"dreamy, magical atmosphere with a soft glow",id:"suasana dreamy dan magis dengan pendaran lembut"},
+ {label:"Sinematik",en:"cinematic atmosphere with rich color grading",id:"suasana sinematik dengan pewarnaan yang kaya"},
+];
+const GEN_STYLES=[
+ {label:"📷 Fotorealistik",en:"ultra photorealistic, shot on a 360 camera, sharp details, natural colors",id:"sangat fotorealistik, seperti diambil kamera 360, detail tajam, warna alami"},
+ {label:"🎬 Sinematik",en:"cinematic film still, rich contrast, film grain",id:"seperti potongan film sinematik, kontras kaya, grain film"},
+ {label:"🎨 Ilustrasi digital",en:"detailed digital illustration, vibrant colors",id:"ilustrasi digital detail, warna cerah"},
+ {label:"🌸 Anime",en:"anime style inspired by classic Japanese animation, lush detailed background art",id:"gaya anime terinspirasi animasi Jepang klasik, latar sangat detail"},
+ {label:"🖌️ Cat air",en:"watercolor painting, soft edges and gentle color washes",id:"lukisan cat air, tepi lembut dan sapuan warna halus"},
+ {label:"🧊 Render 3D",en:"high quality 3D render, soft global illumination",id:"render 3D berkualitas tinggi, pencahayaan global lembut"},
+];
+
+/* Penyusun prompt murni (tanpa DOM) supaya gampang diuji. */
+function buildPrompt360(o){
+  const place=o.place?(", "+o.place):"";
+  const detail=o.detail?(" "+o.detail.replace(/\.+$/,"")+"."):"";
+  const style=o.style.charAt(0).toUpperCase()+o.style.slice(1);
+  let prompt,negative;
+  if(o.lang==="id"){
+    prompt=`Foto panorama 360 derajat equirectangular penuh: ${o.scene}${place}, ${o.time}, ${o.mood}.${detail} ${style}. Proyeksi bola 360x180 dengan rasio persis 2:1 (${o.res}), tepi kiri dan kanan menyambung mulus tanpa garis sambungan yang terlihat, horizon lurus sempurna melintasi tengah gambar, ${o.top} memenuhi tepi atas, ${o.bottom} memenuhi tepi bawah, pencahayaan konsisten ke segala arah, subjek utama di dekat tengah, tidak ada objek terpotong di tepi. Bukan foto lebar datar, tanpa lingkaran fisheye, tanpa tripod, tanpa teks, tanpa watermark, tanpa logo.`;
+    negative="foto datar, lingkaran fisheye, garis sambungan terlihat, horizon miring, bangunan melengkung aneh, buram, kualitas rendah, teks, watermark, logo, tripod, orang terlalu dekat kamera, wajah cacat, objek dobel di tepi";
+  }else{
+    prompt=`Full 360-degree equirectangular panorama photo of ${o.scene}${place}, ${o.time}, ${o.mood}.${detail} ${style}. Spherical 360x180 projection in exact 2:1 aspect ratio (${o.res}), seamless wrap-around left and right edges with no visible seam, perfectly level horizon across the center, ${o.top} filling the top edge, ${o.bottom} filling the bottom edge, consistent lighting all around, main subject near the center, no objects cut off at the edges. Not a flat wide-angle photo, no fisheye circle, no tripod, no text, no watermark, no logo.`;
+    negative="flat photo, fisheye circle, visible seam, tilted horizon, warped buildings, blurry, low quality, text, watermark, logo, tripod, people close to camera, deformed faces, duplicate objects at the edges";
+  }
+  if(o.platform==="midjourney") prompt+=" --ar 2:1 --style raw";
+  return {prompt,negative};
+}
+
+function fillSelect(id,items){
+  const sel=$(id);
+  sel.innerHTML=items.map((it,i)=>`<option value="${i}">${it.label}</option>`).join("");
+}
+fillSelect("genTheme",GEN_THEMES);
+fillSelect("genLocation",GEN_LOCATIONS);
+fillSelect("genTime",GEN_TIMES);
+fillSelect("genMood",GEN_MOODS);
+fillSelect("genStyle",GEN_STYLES);
+
+function regeneratePrompt(){
+  const lang=$("genLang").value;
+  const theme=GEN_THEMES[+$("genTheme").value]||GEN_THEMES[0];
+  const loc=GEN_LOCATIONS[+$("genLocation").value]||GEN_LOCATIONS[0];
+  const custom=$("genCustomLocation").value.trim();
+  const out=buildPrompt360({
+    lang,
+    scene:theme[lang],
+    place:custom||loc[lang],
+    time:(GEN_TIMES[+$("genTime").value]||GEN_TIMES[0])[lang],
+    mood:(GEN_MOODS[+$("genMood").value]||GEN_MOODS[0])[lang],
+    style:(GEN_STYLES[+$("genStyle").value]||GEN_STYLES[0])[lang],
+    detail:$("genDetail").value.trim(),
+    top:theme[lang+"Top"]||(lang==="id"?"langit":"the sky"),
+    bottom:theme[lang+"Bottom"]||(lang==="id"?"tanah":"the ground"),
+    res:$("genRes").value,
+    platform:$("genPlatform").value,
+  });
+  $("promptOut").value=out.prompt;
+  $("negativeOut").value=out.negative;
+  $("negativeWrap").hidden=$("genPlatform").value!=="sd";
+  $("promptCount").textContent=out.prompt.length+" karakter";
+}
+for(const id of ["genTheme","genLocation","genCustomLocation","genTime","genMood","genStyle","genDetail","genPlatform","genLang","genRes"]){
+  $(id).addEventListener("input",regeneratePrompt);
+  $(id).addEventListener("change",regeneratePrompt);
+}
+regeneratePrompt();
+
+$("copyPromptBtn").addEventListener("click",async e=>{
+  const btn=e.currentTarget, text=$("promptOut").value;
+  try{ await navigator.clipboard.writeText(text); }
+  catch(err){ $("promptOut").select(); document.execCommand("copy"); }
+  const old=btn.textContent; btn.textContent="Tersalin ✓";
+  setTimeout(()=>btn.textContent=old,1600);
+});
+$("randomGenBtn").addEventListener("click",()=>{
+  const pick=(id,n)=>{ $(id).value=String(Math.floor(Math.random()*n)); };
+  pick("genTheme",GEN_THEMES.length);
+  pick("genLocation",GEN_LOCATIONS.length);
+  pick("genTime",GEN_TIMES.length);
+  pick("genMood",GEN_MOODS.length);
+  $("genCustomLocation").value="";
+  regeneratePrompt();
+});
+$("downloadPromptBtn").addEventListener("click",()=>{
+  let text=$("promptOut").value;
+  if($("genPlatform").value==="sd") text+="\n\nNegative prompt:\n"+$("negativeOut").value;
+  const url=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));
+  const a=document.createElement("a");
+  a.href=url; a.download="prompt-foto-360.txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+});
 </script>
 </body>
 </html>
