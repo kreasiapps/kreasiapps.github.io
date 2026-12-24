@@ -749,6 +749,26 @@
               <input class="input" id="customGenreInput" type="text" data-i18n-ph="customGenrePh" placeholder="Masukkan nama genre kustom…" maxlength="80" hidden style="margin-top:8px">
             </div>
 
+            <div class="field" id="eraSection">
+              <label class="label" for="eraSelect" data-i18n="eraLabel">Era Rekaman</label>
+              <div class="select-wrap">
+                <select class="input" id="eraSelect">
+                  <option value="none" data-i18n="eraNone">Tanpa Era (Bebas)</option>
+                  <option value="1930s" data-i18n="era1930">1930-an — Piringan Hitam &amp; Radio Tabung</option>
+                  <option value="1950s" data-i18n="era1950">1950-an — Vinyl Awal &amp; Tape Mono</option>
+                  <option value="1960s" data-i18n="era1960">1960-an — Radio Transistor AM</option>
+                  <option value="1970s" data-i18n="era1970">1970-an — Tape Analog &amp; Vinyl Hangat</option>
+                  <option value="1980s" data-i18n="era1980">1980-an — Kaset &amp; Gated Reverb</option>
+                  <option value="1990s" data-i18n="era1990">1990-an — CD &amp; Konsol Analog</option>
+                  <option value="2000s" data-i18n="era2000">2000-an — Digital Polished</option>
+                  <option value="2010s" data-i18n="era2010">2010-an — Streaming Modern</option>
+                  <option value="2020s" data-i18n="era2020">2020-an — Hi-Res Bersih</option>
+                </select>
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+              <div class="hint-row"><span id="eraHint"></span></div>
+            </div>
+
             <div class="field grid-2" id="moodTempoSection">
               <div>
                 <label class="label" for="moodSelect"><span data-i18n="moodLabel">3. Mood</span> <span class="req" aria-hidden="true">*</span></label>
@@ -850,6 +870,7 @@
               <span class="badge-pill accent" id="badgeSongType">Vokal</span>
               <span class="badge-pill accent" id="badgeCoverStyle" hidden></span>
               <span class="badge-pill" id="badgeGenre">Pop</span>
+              <span class="badge-pill" id="badgeEra" hidden></span>
               <span class="badge-pill" id="badgeMood">Mood</span>
             </div>
             <h3 class="result-title" id="resultSongTitle">Judul Lagu</h3>
@@ -1482,6 +1503,17 @@ pkg install ollama -y</pre>
         genreEdm: 'EDM / Melodic House',
         genreCustomOpt: 'Genre Lainnya (Tulis Sendiri)',
         customGenrePh: 'Masukkan nama genre kustom…',
+        eraLabel: 'Era Rekaman',
+        eraNone: 'Tanpa Era (Bebas)',
+        era1930: '1930-an — Piringan Hitam & Radio Tabung',
+        era1950: '1950-an — Vinyl Awal & Tape Mono',
+        era1960: '1960-an — Radio Transistor AM',
+        era1970: '1970-an — Tape Analog & Vinyl Hangat',
+        era1980: '1980-an — Kaset & Gated Reverb',
+        era1990: '1990-an — CD & Konsol Analog',
+        era2000: '2000-an — Digital Polished',
+        era2010: '2010-an — Streaming Modern',
+        era2020: '2020-an — Hi-Res Bersih',
         moodLabel: '3. Mood',
         moodUplifting: 'Semangat & Harapan',
         moodSad: 'Galau & Melankolis',
@@ -1668,6 +1700,7 @@ pkg install ollama -y</pre>
         sheetSubtitle: 'SUBTITLE',
         sheetType: 'TIPE',
         sheetGenre: 'GENRE',
+        sheetEra: 'ERA',
         sheetMood: 'MOOD',
         sheetVocal: 'VOKAL',
         sheetVoiceCharacter: 'KARAKTER SUARA',
@@ -1804,6 +1837,17 @@ pkg install ollama -y</pre>
         genreEdm: 'EDM / Melodic House',
         genreCustomOpt: 'Other Genre (Write Your Own)',
         customGenrePh: 'Enter a custom genre name…',
+        eraLabel: 'Recording Era',
+        eraNone: 'No Era (Free)',
+        era1930: '1930s — Shellac & Tube Radio',
+        era1950: '1950s — Early Vinyl & Mono Tape',
+        era1960: '1960s — AM Transistor Radio',
+        era1970: '1970s — Analog Tape & Warm Vinyl',
+        era1980: '1980s — Cassette & Gated Reverb',
+        era1990: '1990s — CD & Analog Console',
+        era2000: '2000s — Polished Digital',
+        era2010: '2010s — Modern Streaming',
+        era2020: '2020s — Clean Hi-Res',
         moodLabel: '3. Mood',
         moodUplifting: 'Uplifting & Hopeful',
         moodSad: 'Sad & Melancholic',
@@ -1990,6 +2034,7 @@ pkg install ollama -y</pre>
         sheetSubtitle: 'SUBTITLE',
         sheetType: 'TYPE',
         sheetGenre: 'GENRE',
+        sheetEra: 'ERA',
         sheetMood: 'MOOD',
         sheetVocal: 'VOCAL',
         sheetVoiceCharacter: 'VOICE CHARACTER',
@@ -2061,6 +2106,97 @@ pkg install ollama -y</pre>
       return s;
     }
 
+    /* ================= Era rekaman =================
+       Satu sumber kebenaran untuk pilihan Era: label, keterangan UI,
+       penjelasan karakter suara untuk prompt AI (promptId), dan frasa
+       efek suara/noise Inggris yang wajib masuk style prompt (styleEn). */
+    var ERA_PROFILES = {
+      '1930s': {
+        labelId: '1930-an — Piringan Hitam & Radio Tabung', labelEn: '1930s — Shellac & Tube Radio',
+        hintId: 'Mono sempit ala piringan hitam 78rpm & radio tabung: kresek permukaan, letupan kecil, goyangan pitch, tanpa bass dalam dan treble terang.',
+        hintEn: 'Narrow mono shellac 78rpm & tube-radio sound: surface crackle, small pops, pitch wobble, no deep bass or bright highs.',
+        styleEn: 'mono 1930s shellac 78rpm and tube-radio recording, narrow warm midrange around 300Hz-3.4kHz, gentle surface crackle and pops, slight pitch wobble, distant room reverb, no deep bass or bright highs',
+        promptId: 'rekaman mono 1930-an ala piringan hitam shellac 78rpm dan radio tabung: frekuensi sempit hangat di kisaran 300Hz-3,4kHz, kresek permukaan dan letupan kecil yang lembut, goyangan pitch ringan, reverb ruang yang jauh, tanpa bass dalam dan tanpa treble terang'
+      },
+      '1950s': {
+        labelId: '1950-an — Vinyl Awal & Tape Mono', labelEn: '1950s — Early Vinyl & Mono Tape',
+        hintId: 'Mono hangat mikrofon ribbon: desis tape ringan, treble lembut menggulung, echo slapback pendek, suasana ruang kecil yang intim.',
+        hintEn: 'Warm mono ribbon-microphone sound: light tape hiss, soft rolled-off highs, short slapback echo, intimate small-room ambience.',
+        styleEn: 'mono 1950s early-vinyl and tape recording, warm ribbon-microphone vocals, soft rolled-off highs, light tape hiss, short slapback echo, intimate small-room ambience',
+        promptId: 'rekaman mono 1950-an ala vinyl awal dan tape: vokal hangat mikrofon ribbon, treble lembut menggulung turun, desis tape ringan, echo slapback pendek, ambience ruang kecil yang intim'
+      },
+      '1960s': {
+        labelId: '1960-an — Radio Transistor AM', labelEn: '1960s — AM Transistor Radio',
+        hintId: 'Suara radio AM transistor: kebanyakan mono, hangat terbatas pita frekuensi, desis AM lembut, reverb pegas, saturasi tabung ringan.',
+        hintEn: 'AM transistor-radio sound: mostly mono, band-limited warmth, soft AM hiss, spring reverb, mild tube saturation.',
+        styleEn: '1960s AM transistor-radio sound, mostly mono, band-limited warmth, soft AM hiss, spring reverb, mild tube saturation, narrow stereo image',
+        promptId: 'suara radio transistor AM 1960-an: kebanyakan mono, kehangatan terbatas pita frekuensi, desis AM lembut, reverb pegas (spring), saturasi tabung ringan, citra stereo sempit'
+      },
+      '1970s': {
+        labelId: '1970-an — Tape Analog & Vinyl Hangat', labelEn: '1970s — Analog Tape & Warm Vinyl',
+        hintId: 'Tape analog hangat: low-mid tebal, treble lembut, desis dan saturasi tape halus, reverb plate, stereo santai melebar.',
+        hintEn: 'Warm analog tape: thick low-mids, soft highs, gentle tape hiss and saturation, plate reverb, relaxed wide stereo.',
+        styleEn: '1970s analog tape recording, warm low-mids, soft highs, gentle tape hiss and saturation, plate reverb, relaxed wide stereo, vinyl warmth',
+        promptId: 'rekaman tape analog 1970-an: low-mid hangat, treble lembut, desis dan saturasi tape yang halus, reverb plate, stereo santai melebar, kehangatan vinyl'
+      },
+      '1980s': {
+        labelId: '1980-an — Kaset & Gated Reverb', labelEn: '1980s — Cassette & Gated Reverb',
+        hintId: 'Kaset yang terasa: desis pita terdengar, wow & flutter halus, drum gated reverb, kilau chorus, synth terang, EQ V-shape.',
+        hintEn: 'Audible cassette character: tape hiss, subtle wow and flutter, gated-reverb drums, chorus sheen, bright synths, V-shaped EQ.',
+        styleEn: '1980s cassette recording, audible tape hiss, subtle wow and flutter, gated-reverb drums, chorus sheen, bright synths, scooped V-shaped EQ',
+        promptId: 'rekaman kaset 1980-an: desis pita terdengar jelas, wow dan flutter halus, drum gated reverb, kilau chorus, synth terang, EQ V-shape dengan mid dicekungkan'
+      },
+      '1990s': {
+        labelId: '1990-an — CD & Konsol Analog', labelEn: '1990s — CD & Analog Console',
+        hintId: 'Jernih era CD tapi tetap hangat konsol analog: treble jelas tidak kasar, kompresi menendang, reverb digital lapang, nyaris tanpa noise tape.',
+        hintEn: 'CD-era clarity with analog-console warmth: clear but not harsh highs, punchy compression, spacious digital reverb, almost no tape noise.',
+        styleEn: '1990s CD-era production with analog-console warmth, clear but not harsh highs, punchy compression, spacious digital reverb, almost no tape noise',
+        promptId: 'produksi era CD 1990-an dengan kehangatan konsol analog: treble jernih tetapi tidak kasar, kompresi menendang, reverb digital lapang, nyaris tanpa noise tape'
+      },
+      '2000s': {
+        labelId: '2000-an — Digital Polished', labelEn: '2000s — Polished Digital',
+        hintId: 'Digital dipoles rapi: treble renyah, low end ketat menendang, kompresi modern keras, latar bersih tanpa noise analog.',
+        hintEn: 'Polished digital production: crisp highs, tight punchy low end, loud modern compression, clean background with no analog noise.',
+        styleEn: '2000s polished digital production, crisp highs, tight punchy low end, loud modern compression, clean background with no analog noise',
+        promptId: 'produksi digital 2000-an yang dipoles rapi: treble renyah, low end ketat dan menendang, kompresi modern yang keras, latar bersih tanpa noise analog'
+      },
+      '2010s': {
+        labelId: '2010-an — Streaming Modern', labelEn: '2010s — Modern Streaming',
+        hintId: 'Siap streaming: sub bass dalam, denyut sidechain, transient renyah, stereo lebar bersih, senyap digital murni di sela bunyi.',
+        hintEn: 'Streaming-ready production: deep sub bass, sidechain pulse, crisp transients, wide clean stereo, pristine digital silence between sounds.',
+        styleEn: '2010s streaming-ready production, deep sub bass, sidechain pulse, crisp transients, wide clean stereo, pristine digital silence between sounds',
+        promptId: 'produksi 2010-an siap streaming: sub bass dalam, denyut sidechain, transient renyah, stereo lebar dan bersih, senyap digital murni di sela-sela bunyi'
+      },
+      '2020s': {
+        labelId: '2020-an — Hi-Res Bersih', labelEn: '2020s — Clean Hi-Res',
+        hintId: 'Hi-res murni: mix bersih jernih, sub terkendali dalam, vokal dekat intim, stereo lebar, sama sekali tanpa desis, kresek, atau noise analog.',
+        hintEn: 'Pristine hi-res recording: clean mix, deep controlled sub, intimate close-miked vocal, wide stereo, absolutely no hiss, crackle or analog noise.',
+        styleEn: '2020s hi-res recording, pristine clean mix, deep controlled sub, intimate close-miked vocal, wide stereo, absolutely no hiss, crackle or analog noise',
+        promptId: 'rekaman hi-res 2020-an: mix murni dan bersih, sub dalam yang terkendali, vokal dekat dan intim, stereo lebar, sama sekali tanpa desis, kresek, atau noise analog'
+      }
+    };
+    function getEraProfile(eraId) {
+      return (eraId && ERA_PROFILES[eraId]) ? ERA_PROFILES[eraId] : null;
+    }
+    function eraLabel(eraId) {
+      var profile = getEraProfile(eraId);
+      if (!profile) return '';
+      return currentLang === 'en' ? profile.labelEn : profile.labelId;
+    }
+    function updateEraHint() {
+      var sel = document.getElementById('eraSelect');
+      var hint = document.getElementById('eraHint');
+      if (!sel || !hint) return;
+      var profile = getEraProfile(sel.value);
+      if (!profile) {
+        hint.textContent = currentLang === 'en'
+          ? 'Free recording character. Pick an era and its sound effects and noise will be spelled out in the style prompt.'
+          : 'Karakter rekaman bebas. Pilih era, maka efek suara dan noise khas era itu akan dijelaskan eksplisit di prompt style.';
+        return;
+      }
+      hint.textContent = currentLang === 'en' ? profile.hintEn : profile.hintId;
+    }
+
     function applyUiLang(lang) {
       currentLang = (lang === 'en') ? 'en' : 'id';
       store.set(UI_LANG_STORAGE_KEY, currentLang);
@@ -2092,6 +2228,7 @@ pkg install ollama -y</pre>
       }
       // Pilihan gaya Cover dibangun ulang mengikuti bahasa UI (nama pilihan tetap sama).
       if (typeof populateCoverStyleSelect === 'function') { try { populateCoverStyleSelect(); } catch (e) { /* data gaya belum siap saat panggilan pertama */ } }
+      if (typeof updateEraHint === 'function') { try { updateEraHint(); } catch (e) { /* pilihan era belum siap */ } }
       if (typeof updateExtraPromptCount === 'function' && typeof extraPromptInput !== 'undefined' && extraPromptInput) {
         updateExtraPromptCount();
       }
@@ -2564,6 +2701,7 @@ pkg install ollama -y</pre>
 
     /* ================= Kontrol formulir ================= */
     var genreSelect = $('#genreSelect');
+    var eraSelect = $('#eraSelect');
     var customGenreInput = $('#customGenreInput');
     var moodSelect = $('#moodSelect');
     var customMoodInput = $('#customMoodInput');
@@ -2598,6 +2736,15 @@ pkg install ollama -y</pre>
       return selectEl.value;
     }
     genreSelect.addEventListener('change', function () { syncCustomInput(genreSelect, customGenreInput); });
+    if (eraSelect) {
+      var savedEra = store.get('LK_ERA', 'none');
+      if (savedEra === 'none' || getEraProfile(savedEra)) eraSelect.value = savedEra;
+      eraSelect.addEventListener('change', function () {
+        store.set('LK_ERA', eraSelect.value);
+        updateEraHint();
+      });
+      updateEraHint();
+    }
     moodSelect.addEventListener('change', function () { syncCustomInput(moodSelect, customMoodInput); });
     voiceCharacterSelect.addEventListener('change', function () { syncCustomInput(voiceCharacterSelect, customVoiceCharacterInput); });
     syncCustomInput(genreSelect, customGenreInput);
@@ -2837,6 +2984,7 @@ pkg install ollama -y</pre>
       // disembunyikan sepenuhnya — semuanya mengikuti gaya artis/band terpilih.
       var coverHiddenFields = [
         { section: $('#genreSection'), inputs: [genreSelect, customGenreInput] },
+        { section: $('#eraSection'), inputs: [eraSelect] },
         { section: $('#moodTempoSection'), inputs: [moodSelect, customMoodInput, $('#tempoSelect')] },
         { section: $('#songTitleSection'), inputs: [songTitleInput] },
         { section: $('#extraPromptSection'), inputs: [extraPromptInput] }
@@ -3188,15 +3336,24 @@ pkg install ollama -y</pre>
           '}';
         return { systemPrompt: systemPrompt, promptMessage: coverPromptMessage };
       }
+      var eraProfile = getEraProfile(userConfig.era);
+      var eraLines = eraProfile
+        ? '- Era Rekaman: ' + eraProfile.labelId + '\n' +
+          '- Karakter Suara Era (WAJIB diterapkan dan dijelaskan eksplisit, bukan sekadar menyebut dekadenya): ' + eraProfile.promptId + '.\n' +
+          '  Terapkan karakter suara era itu pada pilihan instrumen, "instrumentation", "instrumentalGuide" tiap bagian, dan "productionTips" — sebutkan medium rekaman, lebar frekuensi/EQ, mono/stereo, jenis dan tingkat noise, wow/flutter atau saturasi, serta reverb/echo khas era tersebut. ' +
+          'Genre, mood, dan tempo tetap mengikuti pilihan pengguna di atas; perlakukan sebagai reinterpretasi genre itu dalam karakter suara era terpilih. ' +
+          'Diksi dan dunia lirik menyesuaikan masa itu secara wajar dan anti-anakronisme (era lama tidak menyebut ponsel, media sosial, atau teknologi yang belum ada).\n'
+        : '';
       var promptMessage =
         'Buatkan konsep lagu orisinal lengkap dengan spesifikasi berikut:\n' +
         '- Tipe Karya: ' + userConfig.songType.toUpperCase() + ' (' + (userConfig.songType === 'vocal' ? 'Lagu dengan Vokal dan Lirik' : 'Komposisi Murni Instrumental') + ')' + vocalLines + '\n' +
         '- Genre Musik: ' + userConfig.genre + '\n' +
         '- Mood / Suasana: ' + userConfig.mood + '\n' +
-        '- Tempo yang Diinginkan: ' + userConfig.tempo + '\n' +
+        '- Tempo yang Diinginkan: ' + userConfig.tempo + '\n' + eraLines +
         '- Judul yang Diinginkan: ' + (userConfig.title || 'Berikan judul orisinal yang paling puitis dan cocok') + '\n' +
         '- Instruksi Khusus: ' + (userConfig.extraPrompt || 'Buat seindah dan seprofesional mungkin') + '\n' +
-        '- Bahasa Lirik: ' + userConfig.lyricsLang + '\n\n' +
+        '- Bahasa Lirik: ' + userConfig.lyricsLang + '\n' +
+        '- Jangan menyebut nama orang di dalam lirik, kecuali nama itu memang dicantumkan pengguna di judul atau instruksi khusus.\n\n' +
         'BATAS KERAS HASIL: Total jawaban JSON harus ringkas — target maksimal sekitar 2.500 karakter. ' +
         'Tulis struktur maksimal 6 bagian. Setiap "content" maksimal 6 baris pendek; total semua "content" usahakan di bawah 1.800 karakter. ' +
         '"instrumentation" maksimal 5 item pendek. "productionTips", "songMeaning", dan "dynamics" masing-masing maksimal 1–2 kalimat pendek. Jangan bertele-tele.\n\n' +
@@ -3209,6 +3366,7 @@ pkg install ollama -y</pre>
         '  "voiceCharacter": "' + (userConfig.songType === 'vocal' ? (userConfig.voiceCharacter || '') : '') + '",\n' +
         '  "genre": "' + userConfig.genre + '",\n' +
         '  "mood": "' + userConfig.mood + '",\n' +
+        '  "era": "' + (eraProfile ? userConfig.era : 'none') + '",\n' +
         '  "key": "C Mayor",\n' +
         '  "bpm": 95,\n' +
         '  "timeSignature": "4/4",\n' +
@@ -3529,6 +3687,7 @@ pkg install ollama -y</pre>
       lines.push(t('sheetTitle') + ': ' + String(data.title || t('sheetUntitled')).toUpperCase());
       if (data.subtitle) lines.push(t('sheetSubtitle') + ': ' + data.subtitle);
       lines.push(t('sheetType') + ': ' + String(data.songType || '').toUpperCase() + ' | ' + t('sheetGenre') + ': ' + (data.genre || '-') + ' | ' + t('sheetMood') + ': ' + (data.mood || '-'));
+      if (getEraProfile(data.era)) lines.push(t('sheetEra') + ': ' + eraLabel(data.era));
       if (data.mode === 'cover') {
         // Hanya label gaya generik yang dicetak — nama artis/band tidak pernah ikut ke lembar lagu.
         var coverLabel = coverDisplayLabel(data);
@@ -3648,7 +3807,7 @@ pkg install ollama -y</pre>
         var top = document.createElement('div');
         var genre = document.createElement('span');
         genre.className = 'badge-pill';
-        genre.textContent = (data.mode === 'cover' ? 'Cover • ' : '') + (data.genre || t('musicWord'));
+        genre.textContent = (data.mode === 'cover' ? 'Cover • ' : '') + (data.genre || t('musicWord')) + (getEraProfile(data.era) ? ' • ' + eraLabel(data.era) : '');
         var when = document.createElement('span');
         when.className = 'when';
         when.textContent = item.createdAt || '';
@@ -3842,8 +4001,10 @@ pkg install ollama -y</pre>
     function buildTrebloStylePrompt(data) {
       var d = data || {};
       var covStyleForCorpus = d.mode === 'cover' ? getCoverStyleProfile(d.coverStyleId) : null;
+      var eraProfileForStyle = getEraProfile(d.era);
       var corpus = [
         d.genre, d.mood, d.vibeDescription,
+        eraProfileForStyle ? eraProfileForStyle.styleEn : '',
         covStyleForCorpus ? covStyleForCorpus.profile : '',
         Array.isArray(d.instrumentation) ? d.instrumentation.join(' ') : '',
         Array.isArray(d.sections) ? d.sections.map(function (sec) { return sec.instrumentalGuide || ''; }).join(' ') : ''
@@ -3876,6 +4037,8 @@ pkg install ollama -y</pre>
       var parts = [];
       var genreText = genreMap[d.genre] || truncateText(String(d.genre || '').trim(), 60);
       if (genreText) parts.push(genreText);
+      // Efek suara & noise era ditaruh di depan agar tidak terpotong batas prompt.
+      if (eraProfileForStyle) parts.push(eraProfileForStyle.styleEn);
       if (d.mode === 'cover') {
         var covStyle = getCoverStyleProfile(d.coverStyleId);
         var covLabel = covStyle ? covStyle.labelEn : String(d.coverStyleLabel || '').trim();
@@ -3949,6 +4112,11 @@ pkg install ollama -y</pre>
         }
       }
       $('#badgeGenre').textContent = d.genre || t('defaultGenre');
+      var eraBadge = $('#badgeEra');
+      if (eraBadge) {
+        if (getEraProfile(d.era)) { eraBadge.textContent = eraLabel(d.era); eraBadge.hidden = false; }
+        else { eraBadge.textContent = ''; eraBadge.hidden = true; }
+      }
       $('#badgeMood').textContent = d.mood || t('defaultMood');
       $('#resultSongTitle').textContent = d.title || t('defaultTitle');
       $('#resultSongSubtitle').textContent = d.subtitle || d.vibeDescription || t('originalComposition');
@@ -4322,6 +4490,7 @@ if (typeof window !== 'undefined') window.KreasiTrial = { limit: KS_TRIAL_LIMIT,
         genre: genre,
         mood: mood,
         tempo: $('#tempoSelect').value,
+        era: eraSelect ? eraSelect.value : 'none',
         title: songTitleInput.value.trim(),
         extraPrompt: extraPromptInput.value.trim(),
         lyricsLang: lyricsLang || 'Bahasa Indonesia',
@@ -4388,6 +4557,11 @@ if (typeof window !== 'undefined') window.KreasiTrial = { limit: KS_TRIAL_LIMIT,
         if (userConfig.songType === 'vocal' && result && typeof result === 'object') {
           result.vocalGender = userConfig.vocalGender || result.vocalGender || '';
           result.voiceCharacter = userConfig.voiceCharacter || result.voiceCharacter || '';
+        }
+        // Era selalu dari pilihan formulir (mode Cover tidak memakai era),
+        // supaya badge, riwayat, dan prompt style selalu sesuai pilihan pengguna.
+        if (result && typeof result === 'object') {
+          result.era = userConfig.mode === 'cover' ? '' : (getEraProfile(userConfig.era) ? userConfig.era : 'none');
         }
 
         if (userConfig.mode === 'cover' && result && typeof result === 'object') {
