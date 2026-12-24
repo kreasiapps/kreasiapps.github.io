@@ -14,7 +14,7 @@
   --accent:#ea580c; --accent2:#f59e0b; --accent-ink:#fff7ed;
   --good:#4ade80; --bad:#f87171; --radius:18px;
   --shadow:0 18px 44px rgba(0,0,0,.42);
-  --rail:96px; --transport:96px;
+  --rail:96px;
 }
 body.light{
   --bg:#fff8f0; --bg2:#ffedd5; --panel:#ffffff; --panel2:#fff3e4;
@@ -26,7 +26,7 @@ html{scroll-behavior:smooth}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:
   radial-gradient(900px 480px at 85% -10%,rgba(234,88,12,.22),transparent 60%),
   radial-gradient(700px 420px at -10% 30%,rgba(245,158,11,.12),transparent 60%),var(--bg);
-  color:var(--text);padding-bottom:calc(var(--transport) + 18px)}
+  color:var(--text);padding-bottom:18px}
 button{font:inherit;cursor:pointer;color:inherit}
 input,select{font:inherit;color:inherit}
 a{color:var(--accent2)}
@@ -122,24 +122,13 @@ footer summary{cursor:pointer;font-weight:750;color:var(--text);padding:6px 0}
 .qrow{display:flex;gap:9px}
 .qrow .btn{flex:1}
 
-/* ---------- transport ---------- */
-.transport{position:fixed;left:var(--rail);right:0;bottom:0;z-index:35;background:color-mix(in srgb,var(--panel) 92%,transparent);
-  backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:10px 20px calc(10px + env(safe-area-inset-bottom));
-  display:grid;grid-template-columns:minmax(180px,1fr) minmax(300px,1.4fr) auto;gap:16px;align-items:center}
-.tmeta{min-width:0}
-.tmeta .status{display:inline-block;font-size:.68rem;font-weight:900;letter-spacing:.12em;color:var(--accent2);
-  border:1px solid rgba(234,88,12,.5);border-radius:999px;padding:2px 9px;margin-bottom:4px}
-.tmeta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tmeta span{color:var(--muted);font-size:.8rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tcenter{display:flex;flex-direction:column;gap:5px}
-.tbtns{display:flex;justify-content:center;align-items:center;gap:12px}
+/* tombol putaran bundar (dipakai HP remote) */
 .playbtn{width:56px;height:56px;border-radius:50%;border:0;background:linear-gradient(145deg,var(--accent),#c2410c);color:#fff;
   font-size:1.25rem;box-shadow:0 12px 28px rgba(234,88,12,.42);display:grid;place-items:center}
 .roundbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);display:grid;place-items:center;font-size:1rem}
-.roundbtn.on{border-color:var(--accent);color:var(--accent2);box-shadow:inset 0 0 0 1px var(--accent)}
+/* baris slider (dipakai volume di HP remote) */
 .seekrow{display:flex;align-items:center;gap:9px;font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .seekrow input{flex:1;accent-color:var(--accent);min-height:28px}
-.tright{display:flex;gap:8px}
 
 /* ---------- modal ---------- */
 .overlay{position:fixed;inset:0;z-index:60;background:rgba(8,4,2,.66);backdrop-filter:blur(6px);display:none;place-items:center;padding:16px}
@@ -189,7 +178,7 @@ footer summary{cursor:pointer;font-weight:750;color:var(--text);padding:6px 0}
 .stepper output{font-size:1.35rem;font-weight:900;min-width:86px;text-align:center;font-variant-numeric:tabular-nums}
 .mbody h3{margin:18px 0 6px;font-size:1rem}
 .mbody h3:first-child{margin-top:4px}
-.toast{position:fixed;left:50%;bottom:calc(var(--transport) + 18px);transform:translate(-50%,16px);z-index:80;opacity:0;pointer-events:none;
+.toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,16px);z-index:80;opacity:0;pointer-events:none;
   background:#241407;color:#fff7ed;border:1px solid rgba(245,158,11,.55);border-radius:999px;padding:11px 18px;font-weight:750;
   box-shadow:var(--shadow);transition:.25s;max-width:min(92vw,560px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -211,7 +200,7 @@ footer summary{cursor:pointer;font-weight:750;color:var(--text);padding:6px 0}
 /* ---------- mode remote HP ---------- */
 #remoteApp{display:none;max-width:680px;margin:0 auto;padding:18px 16px 40px}
 body.remote{padding-bottom:0}
-body.remote .rail,body.remote .shell,body.remote .transport{display:none}
+body.remote .rail,body.remote .shell{display:none}
 body.remote #remoteApp{display:block}
 .remote-card{padding:18px;margin-bottom:14px}
 .remote-card h2{margin:.2em 0 .3em}
@@ -223,7 +212,6 @@ body.remote #remoteApp{display:block}
 body.tv .rail,body.tv footer,body.tv .brand small{display:none}
 body.tv .shell{margin-left:0}
 body.tv main{grid-template-columns:minmax(0,2.3fr) minmax(300px,1fr)}
-body.tv .transport{left:0}
 body.tv 
 /* ---------- APK TV (D-pad) ---------- */
 body.apktv{font-size:18px}
@@ -239,20 +227,18 @@ body.apktv .rail button.nav{min-height:74px;font-size:.8rem}
 body.apktv .opt{min-height:48px;padding:10px 16px}
 body.apktv .rrow .btn{min-height:50px}
 .tvhint{display:none}
-body.apktv .tvhint{display:block;position:fixed;left:calc(var(--rail) + 16px);bottom:calc(var(--transport) + 12px);z-index:34;
+body.apktv .tvhint{display:block;position:fixed;left:calc(var(--rail) + 16px);bottom:16px;z-index:34;
   background:rgba(12,7,4,.82);color:#ffe9d2;border:1px solid rgba(245,158,11,.5);border-radius:999px;
   padding:8px 16px;font-size:.85rem;font-weight:700;backdrop-filter:blur(8px);pointer-events:none}
 body.apktv .tvhint b{color:var(--accent2)}
 
 /* ---------- responsif ---------- */
-@media (max-width:1024px){.tright{display:none}.transport{grid-template-columns:minmax(160px,1fr) minmax(280px,1.4fr)}}
 @media (max-width:1100px){
   main{grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr)}
-  .tright .btn{padding:9px 12px}
 }
 @media (max-width:860px){
-  :root{--rail:0px;--transport:148px}
-  body{padding-bottom:calc(var(--transport) + 76px)}
+  :root{--rail:0px}
+  body{padding-bottom:84px}
   .rail{inset:auto 0 0 0;width:auto;height:68px;flex-direction:row;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));
     border-right:0;border-top:1px solid var(--line);z-index:45}
   .rail .spacer,.rail button.nav[data-nav=audio]{display:none}
@@ -268,12 +254,6 @@ body.apktv .tvhint b{color:var(--accent2)}
   header.top .btn{padding:8px 11px;min-height:40px;font-size:.82rem}
   main{grid-template-columns:1fr;padding:12px}
   .queue{position:static}
-  .transport{left:0;bottom:68px;grid-template-columns:1fr;gap:4px;padding:8px 14px}
-  .tmeta{display:flex;align-items:center;gap:9px}
-  .tmeta .status{margin:0}
-  .tmeta span{display:none}
-  .tright{display:none}
-  .playbtn{width:48px;height:48px}
   .rrow img{width:104px}
   .rrow{align-items:flex-start}
   .rrow .ract{flex-direction:column}
@@ -282,12 +262,12 @@ body.apktv .tvhint b{color:var(--accent2)}
   .idle p,.idle .feats{display:none}
   .idle{padding:16px}
   .idle h2{font-size:1.45rem;margin:.25em 0 .45em}
-  .toast{bottom:calc(var(--transport) + 84px)}
+  .toast{bottom:84px}
 }
 /* ================= UI v2 — app shell satu layar =================
    Desktop/TV: tanpa scroll halaman. Rel menu kiri, panggung
    memenuhi ruang, antrean+mic kanan
-   dengan scroll internal, transport nempel di bawah panggung. */
+   dengan scroll internal. */
 button.chip{cursor:pointer;font:inherit}
 button.chip:hover{border-color:var(--accent)}
 .idle::after{content:"";position:absolute;right:3%;top:50%;transform:translateY(-50%) rotate(8deg);
@@ -299,17 +279,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
 .rail button.nav{border-radius:18px}
 .stage-card{border-radius:22px}
 .queue{border-radius:22px}
-.transport{border-radius:20px 20px 0 0}
 @media (min-width:861px){
   body:not(.remote){padding-bottom:0;height:100dvh;overflow:hidden;
-    display:grid;grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
-  body:not(.remote) .rail{position:static;grid-row:1/3;width:auto}
+    display:grid;grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  body:not(.remote) .rail{position:static;width:auto}
   body:not(.remote) .shell{margin-left:0;min-height:0;display:flex;flex-direction:column}
   body.tv:not(.remote){grid-template-columns:minmax(0,1fr)}
-  body.tv .shell,body.tv .transport{grid-column:1}
+  body.tv .shell{grid-column:1}
   header.top{flex:none;padding:10px 18px}
   main{flex:1;min-height:0;width:100%;max-width:none;margin:0;
-    grid-template-columns:minmax(0,1fr) 388px;gap:14px;padding:14px 18px 10px;align-items:stretch}
+    grid-template-columns:minmax(0,1fr) 388px;gap:14px;padding:14px 18px;align-items:stretch}
   main>div:first-child{display:flex;flex-direction:column;min-height:0;gap:10px}
   .stage-card{flex:1;min-height:0;display:flex}
   .stage{flex:1;width:100%;aspect-ratio:auto;min-height:0}
@@ -322,9 +301,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
   .qactions{flex:none}
   .micpanel{flex:none;margin-top:12px;padding-top:11px}
   .micpanel .hint{display:none}
-  .transport{position:static;left:auto;margin:0 18px 14px;border:1px solid var(--line);
-    border-radius:20px;box-shadow:var(--shadow);padding:9px 18px}
-  .tvhint{left:calc(var(--rail) + 18px);bottom:122px}
+  .tvhint{left:calc(var(--rail) + 18px);bottom:18px}
   body.tv .tvhint{left:18px}
 }
 @media (max-height:820px) and (min-width:861px){
@@ -353,8 +330,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
   header.top .btn{white-space:nowrap;padding:9px 13px}
   .queue{padding:13px}
   .queue .sub{display:none}
-  .transport{margin:0 14px 12px;padding:8px 14px;grid-template-columns:minmax(190px,1fr) minmax(320px,1.35fr)}
-  .tvhint{left:calc(var(--rail) + 14px);bottom:112px;font-size:.8rem;padding:7px 13px}
+  .tvhint{left:calc(var(--rail) + 14px);bottom:16px;font-size:.8rem;padding:7px 13px}
 }
 @media (max-width:1240px){.brand small{display:none}.clock{display:none}}
 @media (max-width:1024px){
@@ -454,32 +430,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
       </div>
     </aside>
   </main>
-</div>
-
-<div class="transport" aria-label="Kontrol putaran">
-  <div class="tmeta">
-    <span class="status" id="tStatus">SIAGA</span>
-    <b id="tTitle">Belum ada lagu dipilih</b>
-    <span id="tHint">Cari lagu, lalu putar atau masukkan antrean.</span>
-  </div>
-  <div class="tcenter">
-    <div class="tbtns">
-      <button class="roundbtn" id="restartBtn" aria-label="Ulang dari awal" title="Ulang dari awal">↺</button>
-      <button class="playbtn" id="playBtn" aria-label="Putar atau jeda">▶</button>
-      <button class="roundbtn" id="nextBtn" aria-label="Lagu berikutnya" title="Lagu berikutnya">⏭</button>
-      <button class="roundbtn" id="repeatBtn" aria-label="Mode ulang" title="Ulang: mati">🔁</button>
-    </div>
-    <div class="seekrow">
-      <span id="tCur">00:00</span>
-      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posisi lagu">
-      <span id="tDur">00:00</span>
-    </div>
-  </div>
-  <div class="tright">
-    <button class="btn small" id="tSearchBtn">Cari</button>
-    <button class="btn small" id="tPriorityBtn">⚡ Prioritas</button>
-    <button class="btn small" id="tClearBtn">Bersihkan</button>
-  </div>
 </div>
 
 <!-- modal pencarian -->
@@ -597,7 +547,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
       <h3>HP jadi remote &amp; mikrofon</h3>
       <p class="hint">Tekan <b>QR &amp; Mic</b>, pindai kodenya dengan kamera HP. Dari HP bisa cari lagu, isi antrean, kontrol putaran, favorit, nilai penampilan — dan HP-nya bisa jadi <b>mikrofon</b> yang suaranya keluar dari speaker layar ini. Mic dekat mulut dan jauhkan HP dari speaker TV supaya tidak dengung; headset paling enak. Ada jeda kecil khas Wi-Fi.</p>
       <h3>Remote TV</h3>
-      <p class="hint">▲▼◀▶ pindah fokus, OK memilih, Back menutup jendela. Tombol Menu = QR Remote, tombol warna: merah Cari, hijau QR, kuning Prioritas, biru Buku Lagu.</p>
+      <p class="hint">▲▼◀▶ pindah fokus, OK memilih, Back menutup jendela. Tombol media remote = putar/jeda &amp; lagu berikutnya. Tombol Menu = QR Remote, tombol warna: merah Cari, hijau QR, kuning Prioritas, biru Buku Lagu. Kontrol putaran lengkap juga ada di HP remote.</p>
       <h3>Keyboard</h3>
       <p class="hint">Spasi putar/jeda · N lagu berikutnya · / cari · Q QR Remote · B Buku Lagu · F mode TV.</p>
       <h3>Kenapa sebagian video tidak bisa diputar?</h3>
@@ -704,7 +654,7 @@ const ARTISTS=[
 let queue=store.get("kk-queue",[]);
 let favorites=store.get("kk-favorites",[]);
 let historyList=store.get("kk-history",[]);
-let settings=Object.assign({tempo:100,vocalGuide:false,theme:"dark",repeat:0,volume:90},store.get("kk-settings",{}));
+let settings=Object.assign({tempo:100,vocalGuide:false,theme:"dark",volume:90},store.get("kk-settings",{}));
 let nowPlaying=null, isPlaying=false, player=null, playerReady=false, pendingVideo=null, fallbackMode=false;
 let searchMode="queue"; /* queue | priority */
 let nadaFilter="";
@@ -857,8 +807,8 @@ window.onYouTubeIframeAPIReady=function(){
       onReady(){playerReady=true;player.setVolume(settings.volume);applyTempo();
         if(pendingVideo){const v=pendingVideo;pendingVideo=null;loadIntoPlayer(v)}},
       onStateChange(e){
-        if(e.data===YT.PlayerState.PLAYING){isPlaying=true;renderTransport();broadcastState()}
-        if(e.data===YT.PlayerState.PAUSED){isPlaying=false;renderTransport();broadcastState()}
+        if(e.data===YT.PlayerState.PLAYING){isPlaying=true;broadcastState()}
+        if(e.data===YT.PlayerState.PAUSED){isPlaying=false;broadcastState()}
         if(e.data===YT.PlayerState.ENDED)onSongEnded();
       },
       onError(e){
@@ -894,7 +844,7 @@ function playVideo(video){
   recordHistory(nowPlaying);
   renderNow();renderQueue();broadcastState();
   if(fromModal&&document.body.classList.contains("apktv"))
-    setTimeout(()=>$("#playBtn").focus(),120);
+    setTimeout(()=>$("#addSongBtn").focus(),120);
 }
 function nextSong(){
   if(!queue.length){toast("Antrean kosong — cari lagu dulu yuk");openSearch("queue");return}
@@ -902,11 +852,9 @@ function nextSong(){
 }
 function onSongEnded(){
   isPlaying=false;
-  if(settings.repeat===1&&nowPlaying){loadIntoPlayer(nowPlaying);toast("🔁 Mengulang lagu ini");renderTransport();return}
   if(queue.length){nextSong();return}
-  if(settings.repeat===2&&historyList.length){playVideo(historyList[historyList.length-1]);return}
   toast("Lagu selesai. Antrean kosong — giliran siapa berikutnya?");
-  renderTransport();broadcastState();
+  broadcastState();
 }
 function stopToIdle(){
   nowPlaying=null;isPlaying=false;
@@ -920,31 +868,11 @@ function togglePlay(){
   if(!playerReady)return;
   if(isPlaying)player.pauseVideo();else player.playVideo();
 }
-function renderNow(){renderTransport()}
-function renderTransport(){
-  $("#tStatus").textContent=!nowPlaying?"SIAGA":(isPlaying?"▶ MEMUTAR":"⏸ JEDA");
-  $("#tTitle").textContent=nowPlaying
-    ?nowPlaying.title+(nowPlaying.singer?" · 🎤 "+nowPlaying.singer:"")
-    :"Belum ada lagu dipilih";
-  $("#tHint").textContent=queue.length?("Berikutnya: "+queue[0].title):(nowPlaying?"Antrean kosong setelah lagu ini.":"Cari lagu, lalu putar atau masukkan antrean.");
-  $("#playBtn").textContent=isPlaying?"⏸":"▶";
-  const r=$("#repeatBtn");
-  r.classList.toggle("on",settings.repeat>0);
-  r.textContent=settings.repeat===1?"🔂":"🔁";
-  r.title="Ulang: "+["mati","lagu ini","semua"][settings.repeat];
-}
+function renderNow(){} /* judul/status kini tampil di panggung & HP remote */
 function applyTempo(){
   if(playerReady&&player&&player.setPlaybackRate)player.setPlaybackRate(settings.tempo/100);
   $("#tempoOut").textContent=settings.tempo+"%";
 }
-setInterval(()=>{
-  if(isRemote||!playerReady||!player||!nowPlaying)return;
-  try{
-    const d=player.getDuration()||0,c=player.getCurrentTime()||0;
-    $("#tCur").textContent=fmt(c);$("#tDur").textContent=fmt(d);
-    if(d>0&&document.activeElement!==$("#seek"))$("#seek").value=Math.round(c/d*1000);
-  }catch(e){}
-},600);
 
 /* ---------- skor penampilan (seru-seruan) ---------- */
 function hideScore(){$("#scoreBox").classList.remove("show")}
@@ -983,7 +911,7 @@ function closeOverlays(){
   $$(".overlay").forEach(o=>o.classList.remove("open"));
   if(wasOpen&&document.body.classList.contains("apktv")){
     const back=(lastFocusBeforeModal&&document.contains(lastFocusBeforeModal))
-      ?lastFocusBeforeModal:(nowPlaying?$("#playBtn"):$("#idleSearch"));
+      ?lastFocusBeforeModal:(nowPlaying?$("#addSongBtn"):$("#idleSearch"));
     lastFocusBeforeModal=null;
     if(back)setTimeout(()=>back.focus(),60);
   }
@@ -1163,24 +1091,8 @@ $$(".rail .nav[data-nav]").forEach(b=>b.onclick=()=>{
 $("#idleSearch").onclick=()=>openSearch("queue");
 $("#roomChip").onclick=()=>openRemoteModal();
 $("#addSongBtn").onclick=()=>openSearch("queue");
-$("#tSearchBtn").onclick=()=>openSearch("queue");
-$("#tPriorityBtn").onclick=()=>openSearch("priority");
 $("#audioBtn").onclick=()=>openOverlay("#audioOverlay");
 $("#tvBtn").onclick=toggleTV;
-$("#playBtn").onclick=togglePlay;
-$("#nextBtn").onclick=nextSong;
-$("#restartBtn").onclick=()=>{if(playerReady&&player&&nowPlaying){player.seekTo(0,true);player.playVideo()}};
-$("#repeatBtn").onclick=()=>{settings.repeat=settings.repeat===1?0:1;saveAll();renderTransport();toast("Mode ulang: "+(settings.repeat?"lagu ini":"mati"))};
-$("#seek").addEventListener("change",e=>{
-  if(playerReady&&player&&nowPlaying){const d=player.getDuration()||0;if(d>0)player.seekTo(d*(+e.target.value)/1000,true)}
-});
-let clearArmed=false,clearTimer=null;
-function clearQueue(){
-  if(!queue.length){toast("Antrean sudah kosong");return}
-  if(!clearArmed){clearArmed=true;toast("Tekan sekali lagi untuk mengosongkan "+queue.length+" lagu");clearTimer=setTimeout(()=>clearArmed=false,3500);return}
-  clearTimeout(clearTimer);clearArmed=false;queue=[];saveAll();renderQueue();broadcastState();toast("Antrean dikosongkan");
-}
-$("#tClearBtn").onclick=clearQueue;
 $("#scoreClose").onclick=hideScore;
 
 /* ---------- QR Remote (PeerJS) ----------
@@ -1538,7 +1450,7 @@ function moveTvFocus(dir){
   const ae=document.activeElement;
   const cands=tvFocusables();
   if(!ae||ae===document.body||!cands.includes(ae)){
-    const first=(nowPlaying?$("#playBtn"):$("#idleSearch"))||cands[0];
+    const first=(nowPlaying?$("#addSongBtn"):$("#idleSearch"))||cands[0];
     if(first)first.focus();
     return;
   }
