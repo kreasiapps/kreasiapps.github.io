@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="360 Kreasi — viewer foto 360° dan EXIF/XMP fixer agar foto panorama dikenali Facebook sebagai foto 360 interaktif. Semua proses lokal di browser.">
+<title>360 Kreasi — Viewer &amp; EXIF Fixer Facebook</title>
+<style>
+:root{
+  --accent:#ea580c; --accent-ink:#fff; --accent-soft:rgba(234,88,12,.12);
+  --bg:#faf7f4; --surface:#ffffff; --surface2:#f3ede8; --text:#1c1917; --muted:#6b625c;
+  --border:#e7ddd4; --ok:#15803d; --warn:#b45309; --bad:#dc2626;
+  --shadow:0 10px 30px rgba(60,35,15,.10); --radius:16px;
+}
+html[data-theme="dark"]{
+  --bg:#141110; --surface:#201b18; --surface2:#2a2320; --text:#f5efe9; --muted:#b3a69c;
+  --border:#3a312c; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171;
+  --shadow:0 10px 30px rgba(0,0,0,.45); --accent-soft:rgba(234,88,12,.20);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--border)}
+.bar{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none;box-shadow:var(--shadow)}
+.bar h1{font-size:19px;margin:0;line-height:1.15}
+.bar p{margin:0;color:var(--muted);font-size:12.5px}
+.spacer{flex:1}
+.iconbtn{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-size:18px}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+.intro{margin:4px 0 16px;color:var(--muted);max-width:760px}
+.intro strong{color:var(--text)}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.layout{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.viewer-card{overflow:hidden;position:sticky;top:76px}
+@media(max-width:860px){.viewer-card{position:static}}
+.viewer{position:relative;aspect-ratio:16/10;background:#0b0e13;overflow:hidden;touch-action:none}
+.viewer:fullscreen{aspect-ratio:auto;width:100%;height:100%}
+.viewer canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;outline:none}
+.viewer canvas:active{cursor:grabbing}
+#flatImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b0e13;display:none}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#e8e2da;padding:24px;background:radial-gradient(120% 120% at 50% 0%,#31435c 0%,#16202e 55%,#0b0e13 100%)}
+.empty .big{font-size:54px;line-height:1}
+.empty h2{margin:10px 0 4px;font-size:21px}
+.empty p{margin:0 auto 16px;color:#b9c2cc;max-width:430px;font-size:14px}
+.empty .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.viewer.dragover{outline:3px dashed var(--accent);outline-offset:-10px}
+.hud{position:absolute;left:10px;right:10px;bottom:10px;display:none;align-items:center;gap:8px;flex-wrap:wrap}
+.hud.on{display:flex}
+.hud .hint{color:#fff;background:rgba(0,0,0,.45);padding:6px 10px;border-radius:999px;font-size:12px;backdrop-filter:blur(6px)}
+.hud button{min-height:40px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(10,12,16,.55);color:#fff;cursor:pointer;font:inherit;font-size:13px;backdrop-filter:blur(6px)}
+.hud button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.seg{position:absolute;top:10px;right:10px;display:none;background:rgba(10,12,16,.55);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px;backdrop-filter:blur(6px)}
+.seg.on{display:flex}
+.seg button{border:0;background:transparent;color:#fff;padding:7px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:13px;min-height:36px}
+.seg button[aria-pressed="true"]{background:var(--accent)}
+.fileline{display:flex;gap:10px;align-items:center;padding:12px 14px;flex-wrap:wrap}
+.fileline .name{font-weight:650;word-break:break-all}
+.fileline .meta{color:var(--muted);font-size:13px}
+.panel{padding:16px}
+.panel h2{font-size:16px;margin:0 0 10px}
+.panel h2:not(:first-child){margin-top:22px}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.checks li{display:flex;gap:10px;align-items:flex-start;background:var(--surface2);border-radius:12px;padding:9px 11px;font-size:14px}
+.dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:13px;font-weight:800;background:var(--border);color:var(--muted)}
+li.ok .dot{background:var(--ok);color:#fff}
+li.warn .dot{background:var(--warn);color:#fff}
+li.bad .dot{background:var(--bad);color:#fff}
+.checks small{display:block;color:var(--muted)}
+label.f{display:block;font-size:13.5px;font-weight:650;margin:14px 0 6px}
+select{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:0 10px;font:inherit}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:36px}
+.range-row{display:flex;align-items:center;gap:12px}
+.range-row output{font-variant-numeric:tabular-nums;font-weight:700;min-width:58px;text-align:right}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--accent);flex:none;margin-top:2px}
+.check small{display:block;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);background:var(--accent-soft);border-radius:12px;padding:10px 12px;margin-top:14px}
+.btn{appearance:none;border:0;border-radius:13px;min-height:50px;padding:0 18px;font:inherit;font-weight:750;cursor:pointer;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn.light{background:#fff;color:#1c1917}
+.btn.outline-light{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55)}
+#fixBtn{width:100%;margin-top:16px;font-size:16px}
+.result{display:none;margin-top:14px;border:1px solid var(--ok);border-radius:12px;padding:12px;font-size:14px}
+.result.on{display:block}
+.result a{color:var(--accent);font-weight:750}
+.steps{margin:0;padding-left:20px;display:grid;gap:7px;font-size:14px}
+details{margin-top:12px;font-size:14px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+details p,details li{color:var(--muted)}
+.privacy{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 65%,transparent);outline-offset:2px}
+@media(max-width:520px){.viewer{aspect-ratio:4/3}.bar p{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo" aria-hidden="true">360°</div>
+    <div>
+      <h1>360 Kreasi</h1>
+      <p>Viewer panorama + EXIF/XMP fixer untuk Facebook</p>
+    </div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Ganti tema terang/gelap">◐</button>
+  </div>
+</header>
+
+<main>
+  <p class="intro">Facebook mengenali foto 360 dari <strong>rasio 2:1 equirectangular + metadata GPano (XMP) + EXIF kamera</strong>. Kalau salah satunya hilang habis diedit, foto tampil datar. Alat ini memeriksa, memperbaiki, dan membiarkanmu <strong>melihat hasilnya dulu</strong> — semua lokal di browser, foto tidak diunggah ke mana pun.</p>
+
+  <div class="layout">
+    <section class="card viewer-card" aria-label="Penampil foto 360">
+      <div class="viewer" id="viewer">
+        <canvas id="gl" tabindex="0" aria-label="Canvas panorama 360. Seret untuk melihat sekeliling, roda mouse atau cubit untuk zoom."></canvas>
+        <img id="flatImg" alt="Foto panorama dalam tampilan datar (equirectangular)">
+        <div class="empty" id="empty">
+          <div>
+            <div class="big" aria-hidden="true">🌐</div>
+            <h2>Seret foto panorama ke sini</h2>
+            <p>JPG hasil kamera 360, drone, render, atau panorama AI. PNG/WebP juga bisa — hasilnya selalu JPG siap Facebook.</p>
+            <div class="row">
+              <button class="btn light" id="pickBtn" type="button">Pilih Foto</button>
+              <button class="btn outline-light" id="sampleBtn" type="button">Coba Contoh Panorama</button>
+            </div>
+          </div>
+        </div>
+        <div class="seg" id="modeSeg" role="group" aria-label="Mode tampilan">
+          <button type="button" id="mode360" aria-pressed="true">360°</button>
+          <button type="button" id="modeFlat" aria-pressed="false">Datar</button>
+        </div>
+        <div class="hud" id="hud">
+          <span class="hint">Seret untuk melihat sekeliling · cubit/roda untuk zoom</span>
+          <div class="spacer"></div>
+          <button type="button" id="resetBtn">Reset arah</button>
+          <button type="button" id="spinBtn" aria-pressed="false">Putar otomatis</button>
+          <button type="button" id="fsBtn">Layar penuh</button>
+        </div>
+      </div>
+      <div class="fileline">
+        <span class="name" id="fileName">Belum ada foto</span>
+        <span class="meta" id="fileMeta"></span>
+        <div class="spacer"></div>
+        <button class="btn ghost" id="pickBtn2" type="button" style="min-height:44px">Ganti foto</button>
+      </div>
+    </section>
+
+    <aside class="card panel" aria-label="Pemeriksaan dan perbaikan metadata">
+      <h2>Pemeriksaan file</h2>
+      <ul class="checks" id="checks">
+        <li><span class="dot">–</span><div>Menunggu foto<small>Pilih atau seret foto panorama untuk mulai.</small></div></li>
+      </ul>
+
+      <h2>Perbaikan</h2>
+      <label class="f" for="ratioMode">Kalau rasio belum 2:1</label>
+      <select id="ratioMode">
+        <option value="pad" selected>Tambah latar buram sampai 2:1 (tidak memotong)</option>
+        <option value="crop">Potong tengah jadi 2:1</option>
+        <option value="stretch">Regangkan jadi 2:1 (bisa distorsi)</option>
+      </select>
+
+      <label class="f" for="maxWidth">Ukuran output</label>
+      <select id="maxWidth">
+        <option value="0" selected>Pertahankan ukuran asli</option>
+        <option value="12000">Maksimal 12.000 × 6.000 (aman untuk upload FB)</option>
+        <option value="8192">Maksimal 8.192 × 4.096</option>
+        <option value="6000">Maksimal 6.000 × 3.000 (paling ringan)</option>
+      </select>
+
+      <label class="f" for="heading">Arah kompas tengah foto</label>
+      <div class="range-row">
+        <input type="range" id="heading" min="0" max="359" step="1" value="0">
+        <output id="headingOut" for="heading">0°</output>
+      </div>
+
+      <label class="f" for="quality">Kualitas JPG <span style="color:var(--muted);font-weight:400">(hanya bila encode ulang)</span></label>
+      <div class="range-row">
+        <input type="range" id="quality" min="70" max="98" step="1" value="92">
+        <output id="qualityOut" for="quality">92</output>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" id="fakeExif" checked>
+        <span>Tulis EXIF kamera 360 (RICOH THETA Z1)
+          <small>Membantu deteksi Facebook versi lama. EXIF asli termasuk GPS lokasi ikut terhapus.</small>
+        </span>
+      </label>
+
+      <label class="check">
+        <input type="checkbox" id="shiftView">
+        <span>Jadikan arah yang sedang dilihat sebagai tampilan awal
+          <small>Foto digeser memutar (encode ulang) supaya arah di viewer jadi tengah saat dibuka di Facebook.</small>
+        </span>
+      </label>
+
+      <div class="note" id="planNote">Pilih foto dulu — di sini akan dijelaskan apakah perbaikan bisa <strong>lossless</strong> (tanpa encode ulang, kualitas utuh) atau perlu encode ulang.</div>
+
+      <button class="btn" id="fixBtn" type="button" disabled>Perbaiki &amp; Unduh JPG 360</button>
+
+      <div class="result" id="result" role="status"></div>
+
+      <h2>Cara posting ke Facebook</h2>
+      <ol class="steps">
+        <li>Unduh hasil perbaikan (nama berakhiran <strong>_360.jpg</strong>).</li>
+        <li>Di Facebook, buat postingan lalu tambahkan file itu sebagai <strong>foto biasa</strong> — jangan lewat editor/filter Facebook, itu bisa membuang metadata.</li>
+        <li>Tunggu unggahan selesai diproses. Foto yang dikenali akan punya ikon 360 dan bisa diseret/digeser.</li>
+        <li>Kalau masih datar: coba unggah lewat <strong>Chrome desktop</strong> atau aplikasi Facebook Android, dan pastikan file tidak terkirim lewat WhatsApp/Telegram dulu (kompresi di sana membuang metadata).</li>
+      </ol>
+
+      <details>
+        <summary>Kenapa foto 360-ku tampil datar di Facebook?</summary>
+        <p>Facebook tidak menebak dari bentuk gambar. Ia membaca blok <strong>GPano</strong> di metadata XMP JPEG — terutama <code>ProjectionType=equirectangular</code> dan <code>UsePanoramaViewer=True</code> — plus dimensi panorama, dan pada jalur lama juga EXIF Make/Model kamera. Export dari Photoshop/Lightroom, konversi ke PNG, atau kirim lewat aplikasi chat sering membuang blok itu. Alat ini menuliskannya kembali, dan kalau JPG-mu sudah 2:1, penulisannya <strong>lossless</strong>: piksel tidak disentuh sama sekali.</p>
+        <p>Catatan jujur: metadata hanya memberi tahu Facebook cara membungkus gambar. Kalau fotonya sendiri bukan panorama equirectangular 360×180 sungguhan (misalnya foto lebar biasa), hasilnya tetap bisa terlihat melengkung aneh — periksa dulu di viewer di samping.</p>
+      </details>
+    </aside>
+  </div>
+
+  <p class="privacy">🔒 Semua proses berjalan lokal di browser-mu. Tidak ada server, tidak ada unggahan. · 360 Kreasi — bagian dari Kreasi Apps</p>
+</main>
+
+<input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/*" hidden>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b)=>Math.min(b,Math.max(a,v));
+const fmtBytes = n => n<1024 ? n+" B" : n<1048576 ? (n/1024).toFixed(1)+" KB" : (n/1048576).toFixed(2)+" MB";
+
+/* ---------- tema ---------- */
+const root=document.documentElement;
+function applyTheme(t){ root.dataset.theme=t; try{localStorage.setItem("360kreasi-theme",t)}catch(e){} }
+applyTheme((()=>{ try{return localStorage.getItem("360kreasi-theme")}catch(e){return null} })()
+  || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$("themeBtn").addEventListener("click",()=>applyTheme(root.dataset.theme==="dark"?"light":"dark"));
+
+/* ---------- analisis JPEG / metadata ---------- */
+function parseJpegSegments(b){
+  if(b.length<4 || b[0]!==0xFF || b[1]!==0xD8) return null;
+  const segs=[]; let i=2;
+  while(i+1<b.length){
+    if(b[i]!==0xFF){ i++; continue; }
+    let marker=b[i+1];
+    while(marker===0xFF && i+2<b.length){ i++; marker=b[i+1]; }
+    if(marker===0xDA){ segs.push({marker,start:i,end:b.length,sos:true}); break; } // SOS: sisanya data gambar
+    if(marker===0xD9){ segs.push({marker,start:i,end:i+2}); break; }
+    if(marker>=0xD0 && marker<=0xD7 || marker===0x01){ segs.push({marker,start:i,end:i+2}); i+=2; continue; }
+    if(i+3>=b.length) break;
+    const len=(b[i+2]<<8)|b[i+3];
+    if(len<2 || i+2+len>b.length) break;
+    segs.push({marker,start:i,end:i+2+len,dataStart:i+4});
+    i+=2+len;
+  }
+  return segs;
+}
+const segId=(b,s)=>{ let t=""; for(let i=s.dataStart;i<Math.min(s.end,s.dataStart+40);i++){ if(b[i]===0)break; t+=String.fromCharCode(b[i]); } return t; };
+const isXmpSeg=(b,s)=>s.marker===0xE1 && segId(b,s)==="http://ns.adobe.com/xap/1.0/";
+const isExifSeg=(b,s)=>s.marker===0xE1 && segId(b,s)==="Exif";
+
+function readExif(b,segs){
+  const out={make:"",model:"",orientation:1};
+  const s=segs && segs.find(x=>isExifSeg(b,x));
+  if(!s) return out;
+  try{
+    const t=s.dataStart+6; // lewati "Exif\0\0"
+    const le=b[t]===0x49 && b[t+1]===0x49;
+    const u16=o=>le ? b[t+o]|(b[t+o+1]<<8) : (b[t+o]<<8)|b[t+o+1];
+    const u32=o=>le ? (b[t+o]|(b[t+o+1]<<8)|(b[t+o+2]<<16)|(b[t+o+3]<<24))>>>0
+                     : ((b[t+o]<<24)|(b[t+o+1]<<16)|(b[t+o+2]<<8)|b[t+o+3])>>>0;
+    if(u16(2)!==42) return out;
+    const ifd=u32(4), n=u16(ifd);
+    const typeSize={1:1,2:1,3:2,4:4,5:8,7:1,9:4,10:8};
+    for(let k=0;k<n;k++){
+      const e=ifd+2+k*12, tag=u16(e), type=u16(e+2), count=u32(e+4);
+      const size=(typeSize[type]||1)*count;
+      const valOff=size<=4 ? e+8 : u32(e+8);
+      if(type===2){ // ASCII
+        let str=""; for(let j=0;j<count && b[t+valOff+j];j++) str+=String.fromCharCode(b[t+valOff+j]);
+        if(tag===0x010F) out.make=str.trim();
+        if(tag===0x0110) out.model=str.trim();
+      } else if(tag===0x0112 && type===3){ out.orientation=u16(valOff); }
+    }
+  }catch(e){/* EXIF rusak: anggap tidak ada */}
+  return out;
+}
+
+function analyzeBytes(b){
+  const segs=parseJpegSegments(b);
+  const info={isJpeg:!!segs,hasGPano:false,projection:"",useViewer:false,make:"",model:"",orientation:1};
+  if(!segs) return info;
+  for(const s of segs){
+    if(isXmpSeg(b,s)){
+      const txt=new TextDecoder("utf-8",{fatal:false}).decode(b.subarray(s.dataStart,s.end));
+      const m=txt.match(/GPano:ProjectionType\s*=\s*"([^"]+)"/) || txt.match(/<GPano:ProjectionType>([^<]+)</);
+      if(m){ info.hasGPano=true; info.projection=m[1].trim(); }
+      if(/GPano:UsePanoramaViewer\s*=\s*"True"/i.test(txt) || /<GPano:UsePanoramaViewer>True</i.test(txt)) info.useViewer=true;
+    }
+  }
+  Object.assign(info,readExif(b,segs));
+  return info;
+}
+
+/* ---------- penulisan metadata ---------- */
+function buildXmp(w,h,heading){
+  return `<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="360 Kreasi">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:GPano="http://ns.google.com/photos/1.0/panorama/"
+    GPano:UsePanoramaViewer="True"
+    GPano:ProjectionType="equirectangular"
+    GPano:PoseHeadingDegrees="${heading}"
+    GPano:InitialViewHeadingDegrees="${heading}"
+    GPano:InitialViewPitchDegrees="0"
+    GPano:InitialViewRollDegrees="0"
+    GPano:InitialHorizontalFOVDegrees="90"
+    GPano:FullPanoWidthPixels="${w}"
+    GPano:FullPanoHeightPixels="${h}"
+    GPano:CroppedAreaImageWidthPixels="${w}"
+    GPano:CroppedAreaImageHeightPixels="${h}"
+    GPano:CroppedAreaLeftPixels="0"
+    GPano:CroppedAreaTopPixels="0"
+    GPano:CaptureSoftware="360 Kreasi"/>
+ </rdf:RDF>
+</x:xmpmeta>
+<?xpacket end="w"?>`;
+}
+
+function app1Segment(payload){ // payload: Uint8Array sesudah penanda
+  const len=payload.length+2;
+  if(len>65535) throw new Error("Segmen metadata terlalu besar");
+  const out=new Uint8Array(2+len);
+  out[0]=0xFF; out[1]=0xE1; out[2]=(len>>8)&255; out[3]=len&255;
+  out.set(payload,4);
+  return out;
+}
+function xmpSegment(w,h,heading){
+  const id=new TextEncoder().encode("http://ns.adobe.com/xap/1.0/\0");
+  const body=new TextEncoder().encode(buildXmp(w,h,heading));
+  const p=new Uint8Array(id.length+body.length); p.set(id); p.set(body,id.length);
+  return app1Segment(p);
+}
+
+/* EXIF minimal: Make/Model kamera 360 + dimensi. TIFF little-endian. */
+function exifSegment(w,h){
+  const enc=s=>{ const a=new TextEncoder().encode(s+"\0"); return a; };
+  const now=new Date(), pad=n=>String(n).padStart(2,"0");
+  const dt=`${now.getFullYear()}:${pad(now.getMonth()+1)}:${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  const u16arr=v=>new Uint8Array([v&255,(v>>8)&255]);
+  const u32arr=v=>new Uint8Array([v&255,(v>>8)&255,(v>>16)&255,(v>>24)&255]);
+  const rational=(n,d)=>{ const a=new Uint8Array(8); a.set(u32arr(n)); a.set(u32arr(d),4); return a; };
+  // entri: [tag, type, count, bytesNilai]
+  const ifd0=[
+    [0x010F,2,6,enc("RICOH")],
+    [0x0110,2,15,enc("RICOH THETA Z1")],
+    [0x0112,3,1,u16arr(1)],
+    [0x011A,5,1,rational(72,1)],
+    [0x011B,5,1,rational(72,1)],
+    [0x0128,3,1,u16arr(2)],
+    [0x0131,2,11,enc("360 Kreasi")],
+    [0x0132,2,20,enc(dt)],
+    [0x8769,4,1,null], // penunjuk ExifIFD, diisi belakangan
+  ];
+  const exifIfd=[
+    [0x9000,7,4,new TextEncoder().encode("0232")],
+    [0xA001,3,1,u16arr(1)],
+    [0xA002,4,1,u32arr(w)],
+    [0xA003,4,1,u32arr(h)],
+  ];
+  const ifdSize=n=>2+n*12+4;
+  const dataSize=entries=>entries.reduce((sum,e)=>sum+(e[3]&&e[3].length>4 ? e[3].length+(e[3].length%2) : 0),0);
+  const ifd0Off=8, data0Off=ifd0Off+ifdSize(ifd0.length);
+  const exifOff=data0Off+dataSize(ifd0);
+  const total=exifOff+ifdSize(exifIfd.length)+dataSize(exifIfd);
+  ifd0[ifd0.length-1][3]=u32arr(exifOff);
+  const tiff=new Uint8Array(total);
+  const dv=new DataView(tiff.buffer);
+  tiff.set([0x49,0x49,42,0],0); dv.setUint32(4,ifd0Off,true);
+  function writeIfd(entries,off){
+    dv.setUint16(off,entries.length,true);
+    let dataOff=off+ifdSize(entries.length);
+    entries.forEach((e,k)=>{
+      const p=off+2+k*12;
+      dv.setUint16(p,e[0],true); dv.setUint16(p+2,e[1],true); dv.setUint32(p+4,e[2],true);
+      if(e[3].length<=4){ tiff.set(e[3],p+8); }
+      else { dv.setUint32(p+8,dataOff,true); tiff.set(e[3],dataOff); dataOff+=e[3].length+(e[3].length%2); }
+    });
+    dv.setUint32(off+2+entries.length*12,0,true);
+  }
+  writeIfd(ifd0,ifd0Off);
+  writeIfd(exifIfd,exifOff);
+  const id=new TextEncoder().encode("Exif\0\0");
+  const p=new Uint8Array(id.length+tiff.length); p.set(id); p.set(tiff,id.length);
+  return app1Segment(p);
+}
+
+/* Sisipkan XMP GPano (+EXIF bila diminta) ke JPEG tanpa menyentuh piksel. */
+function injectMetadata(bytes,{w,h,heading,replaceExif}){
+  const segs=parseJpegSegments(bytes);
+  if(!segs) throw new Error("File bukan JPEG yang valid");
+  const parts=[bytes.subarray(0,2)];
+  const fresh=[];
+  if(replaceExif) fresh.push(exifSegment(w,h));
+  fresh.push(xmpSegment(w,h,heading));
+  let inserted=false;
+  const insertFresh=()=>{ if(!inserted){ parts.push(...fresh); inserted=true; } };
+  for(const s of segs){
+    if(s.sos){ insertFresh(); parts.push(bytes.subarray(s.start)); break; }
+    if(isXmpSeg(bytes,s)) continue;                    // buang XMP lama
+    if(replaceExif && isExifSeg(bytes,s)) continue;    // buang EXIF lama
+    parts.push(bytes.subarray(s.start,s.end));
+    if(s.marker===0xE0) insertFresh();                 // sesudah JFIF APP0
+  }
+  insertFresh();
+  const total=parts.reduce((n,p)=>n+p.length,0);
+  const out=new Uint8Array(total); let o=0;
+  for(const p of parts){ out.set(p,o); o+=p.length; }
+  return out;
+}
+
+/* ---------- state & pemuatan foto ---------- */
+let cur=null; // {file,name,bytes,img,w,h,info,url}
+let resultUrl=null;
+
+async function loadFile(file){
+  if(!file) return;
+  if(!/^image\//.test(file.type) && !/\.(jpe?g|png|webp)$/i.test(file.name)){
+    alert("File itu bukan gambar. Pilih JPG, PNG, atau WebP panorama.");
+    return;
+  }
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  const url=URL.createObjectURL(file);
+  const img=new Image();
+  img.src=url;
+  try{ await img.decode(); }
+  catch(e){ URL.revokeObjectURL(url); alert("Gambar tidak bisa dibaca browser. Coba export ulang sebagai JPG."); return; }
+  if(cur) URL.revokeObjectURL(cur.url);
+  cur={file,name:file.name,bytes,img,url,w:img.naturalWidth,h:img.naturalHeight,info:analyzeBytes(bytes)};
+  $("empty").style.display="none";
+  $("hud").classList.add("on"); $("modeSeg").classList.add("on");
+  $("flatImg").src=url;
+  setMode("360");
+  loadTexture(img);
+  yaw=0; pitch=0; fov=75;
+  const hd=parseHeading(bytes);
+  if(hd!==null){ $("heading").value=hd; syncOutputs(); }
+  updateUI();
+}
+function parseHeading(b){
+  const segs=parseJpegSegments(b); if(!segs) return null;
+  for(const s of segs) if(isXmpSeg(b,s)){
+    const txt=new TextDecoder().decode(b.subarray(s.dataStart,s.end));
+    const m=txt.match(/GPano:PoseHeadingDegrees\s*=\s*"?([\d.]+)/);
+    if(m) return Math.round(parseFloat(m[1]))%360;
+  }
+  return null;
+}
+
+/* ---------- UI pemeriksaan & rencana ---------- */
+function targetSize(){
+  const {w,h}=cur, mode=$("ratioMode").value;
+  let tw,th;
+  if(w===2*h){ tw=w; th=h; }
+  else if(mode==="crop"){
+    if(w>2*h){ th=h; tw=2*h; } else { tw=w; th=Math.floor(w/2); }
+  } else if(mode==="stretch"){
+    if(w<2*h){ tw=2*h; th=h; } else { tw=w; th=Math.round(w/2); }
+  } else { // pad
+    if(w>2*h){ tw=w; th=Math.round(w/2); } else { th=h; tw=2*h; }
+  }
+  const maxW=parseInt($("maxWidth").value,10);
+  if(maxW && tw>maxW){ tw=maxW; }
+  tw-=tw%2; th=tw/2;
+  return {tw,th};
+}
+function plan(){
+  const {tw,th}=targetSize();
+  const shift=$("shiftView").checked && Math.abs(((yaw%(2*Math.PI))+2*Math.PI)%(2*Math.PI))>0.001;
+  const reasons=[];
+  if(!cur.info.isJpeg) reasons.push("format bukan JPG");
+  if(cur.w!==2*cur.h) reasons.push("rasio belum 2:1");
+  if(tw!==cur.w || th!==cur.h) reasons.push("ukuran output berubah");
+  if(cur.info.orientation!==1) reasons.push("orientasi EXIF perlu dibakukan");
+  if(shift) reasons.push("tampilan awal digeser");
+  return {tw,th,shift,reencode:reasons.length>0,reasons};
+}
+function checkItem(cls,mark,title,sub){
+  return `<li class="${cls}"><span class="dot">${mark}</span><div>${title}${sub?`<small>${sub}</small>`:""}</div></li>`;
+}
+function updateUI(){
+  if(!cur) return;
+  const {w,h,info}=cur, ratio=w/h;
+  $("fileName").textContent=cur.name;
+  $("fileMeta").textContent=`${w.toLocaleString("id")} × ${h.toLocaleString("id")} px · ${fmtBytes(cur.bytes.length)}`;
+  const items=[];
+  items.push(info.isJpeg
+    ? checkItem("ok","✓","Format JPG","Format yang dibaca Facebook untuk foto 360.")
+    : checkItem("bad","✕","Bukan JPG","Facebook hanya mengenali 360 dari JPEG — hasil perbaikan akan jadi JPG."));
+  items.push(w===2*h
+    ? checkItem("ok","✓","Rasio 2:1 equirectangular","Bentuk penuh 360° × 180°.")
+    : checkItem("warn","!","Rasio "+ratio.toFixed(2)+":1, belum 2:1","Akan disesuaikan dengan cara yang dipilih di bawah."));
+  items.push(info.hasGPano && info.projection==="equirectangular" && info.useViewer
+    ? checkItem("ok","✓","Metadata GPano lengkap","ProjectionType=equirectangular, UsePanoramaViewer=True.")
+    : info.hasGPano
+      ? checkItem("warn","!","GPano ada tapi belum lengkap","ProjectionType: "+(info.projection||"—")+" · UsePanoramaViewer: "+(info.useViewer?"True":"hilang")+". Akan ditulis ulang.")
+      : checkItem("bad","✕","Metadata GPano hilang","Inilah penyebab utama foto tampil datar di Facebook. Akan dituliskan."));
+  items.push(info.make||info.model
+    ? checkItem("ok","✓","EXIF kamera: "+[info.make,info.model].filter(Boolean).join(" "),"Membantu deteksi jalur lama Facebook.")
+    : checkItem("warn","!","EXIF Make/Model kosong","Akan diisi kamera 360 bila opsi di bawah aktif."));
+  items.push(w>12000
+    ? checkItem("warn","!",`Lebar ${w.toLocaleString("id")} px cukup besar`,"Sebagian unggahan Facebook gagal di atas ±12.000 px — pertimbangkan batas ukuran output.")
+    : checkItem("ok","✓","Ukuran dalam batas wajar","Lebar "+w.toLocaleString("id")+" px."));
+  $("checks").innerHTML=items.join("");
+  const p=plan();
+  $("planNote").innerHTML=p.reencode
+    ? `Perbaikan perlu <strong>encode ulang</strong> (${p.reasons.join(", ")}). Output <strong>${p.tw.toLocaleString("id")} × ${p.th.toLocaleString("id")} px</strong> kualitas JPG ${$("quality").value}, lalu metadata GPano${$("fakeExif").checked?" + EXIF kamera":""} dituliskan.`
+    : `Kabar baik: JPG sudah 2:1, jadi perbaikan <strong>lossless</strong> — metadata GPano${$("fakeExif").checked?" + EXIF kamera":""} disisipkan tanpa encode ulang. Kualitas piksel utuh 100%.`;
+  $("fixBtn").disabled=false;
+}
+
+/* ---------- proses perbaikan ---------- */
+function renderCanvas(tw,th){
+  const {img,w,h}=cur, mode=$("ratioMode").value;
+  const c=document.createElement("canvas"); c.width=tw; c.height=th;
+  const ctx=c.getContext("2d");
+  ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
+  if(w===2*h && tw===w && th===h){
+    ctx.drawImage(img,0,0,tw,th);
+  } else if(mode==="crop" && w!==2*h){
+    let sw,sh,sx,sy;
+    if(w>2*h){ sh=h; sw=2*h; sx=(w-sw)/2; sy=0; } else { sw=w; sh=w/2; sx=0; sy=(h-sh)/2; }
+    ctx.drawImage(img,sx,sy,sw,sh,0,0,tw,th);
+  } else if(mode==="stretch" && w!==2*h){
+    ctx.drawImage(img,0,0,tw,th);
+  } else if(w!==2*h){ // pad latar buram
+    const cover=Math.max(tw/w,th/h);
+    ctx.save();
+    try{ ctx.filter="blur(40px) brightness(.82) saturate(1.15)"; }catch(e){}
+    ctx.drawImage(img,(tw-w*cover)/2,(th-h*cover)/2,w*cover,h*cover);
+    ctx.restore();
+    const fit=Math.min(tw/w,th/h);
+    ctx.drawImage(img,(tw-w*fit)/2,(th-h*fit)/2,w*fit,h*fit);
+  } else {
+    ctx.drawImage(img,0,0,tw,th); // resize saja
+  }
+  return c;
+}
+function shiftCanvas(src,yawRad){
+  const W=src.width,H=src.height;
+  const shiftPx=Math.round(((yawRad%(2*Math.PI))+2*Math.PI)%(2*Math.PI)/(2*Math.PI)*W);
+  if(!shiftPx) return src;
+  const c=document.createElement("canvas"); c.width=W; c.height=H;
+  const ctx=c.getContext("2d");
+  ctx.drawImage(src,-shiftPx,0);
+  ctx.drawImage(src,W-shiftPx,0);
+  return c;
+}
+const canvasBlob=(c,q)=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("Encode JPG gagal")),"image/jpeg",q));
+
+async function fix(){
+  if(!cur) return;
+  const btn=$("fixBtn"); btn.disabled=true; btn.textContent="Memproses…";
+  try{
+    const p=plan(), heading=parseInt($("heading").value,10)||0;
+    let outBytes;
+    if(!p.reencode){
+      outBytes=injectMetadata(cur.bytes,{w:p.tw,h:p.th,heading,replaceExif:$("fakeExif").checked});
+    } else {
+      let c=renderCanvas(p.tw,p.th);
+      if(p.shift) c=shiftCanvas(c,yaw);
+      const blob=await canvasBlob(c,parseInt($("quality").value,10)/100);
+      const raw=new Uint8Array(await blob.arrayBuffer());
+      outBytes=injectMetadata(raw,{w:p.tw,h:p.th,heading,replaceExif:$("fakeExif").checked});
+    }
+    // verifikasi hasil sebelum diunduh
+    const v=analyzeBytes(outBytes);
+    if(!v.hasGPano || v.projection!=="equirectangular") throw new Error("Verifikasi metadata hasil gagal");
+    const base=cur.name.replace(/\.[^.]+$/,"").replace(/_360$/i,"");
+    const outName=base+"_360.jpg";
+    const outBlob=new Blob([outBytes],{type:"image/jpeg"});
+    if(resultUrl) URL.revokeObjectURL(resultUrl);
+    resultUrl=URL.createObjectURL(outBlob);
+    const a=document.createElement("a");
+    a.href=resultUrl; a.download=outName; document.body.appendChild(a); a.click(); a.remove();
+    const r=$("result");
+    r.className="result on";
+    r.innerHTML=`✅ <strong>${outName}</strong> siap — ${p.tw.toLocaleString("id")} × ${p.th.toLocaleString("id")} px, ${fmtBytes(outBytes.length)}, GPano equirectangular terverifikasi${$("fakeExif").checked?", EXIF RICOH THETA Z1 tertulis":""}${p.reencode?"":" (lossless, piksel asli utuh)"}.<br>Kalau unduhan tidak mulai otomatis, <a href="${resultUrl}" download="${outName}">ketuk di sini untuk mengunduh</a>. Hasilnya sekarang dimuat di viewer — unggah file ini ke Facebook sebagai foto biasa.`;
+    await loadFile(new File([outBlob],outName,{type:"image/jpeg"}));
+    r.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }catch(err){
+    alert("Gagal memperbaiki: "+err.message);
+  }finally{
+    btn.disabled=false; btn.textContent="Perbaiki & Unduh JPG 360";
+    if(cur) updateUI();
+  }
+}
+$("fixBtn").addEventListener("click",fix);
+
+/* ---------- kontrol ---------- */
+function syncOutputs(){
+  $("headingOut").textContent=$("heading").value+"°";
+  $("qualityOut").textContent=$("quality").value;
+}
+for(const id of ["ratioMode","maxWidth","heading","quality","fakeExif","shiftView"]){
+  $(id).addEventListener("input",()=>{ syncOutputs(); if(cur) updateUI(); });
+  $(id).addEventListener("change",()=>{ syncOutputs(); if(cur) updateUI(); });
+}
+syncOutputs();
+
+const fileInput=$("fileInput");
+$("pickBtn").addEventListener("click",()=>fileInput.click());
+$("pickBtn2").addEventListener("click",()=>fileInput.click());
+fileInput.addEventListener("change",()=>{ loadFile(fileInput.files[0]); fileInput.value=""; });
+const viewer=$("viewer");
+for(const ev of ["dragenter","dragover"]) viewer.addEventListener(ev,e=>{e.preventDefault();viewer.classList.add("dragover")});
+for(const ev of ["dragleave","drop"]) viewer.addEventListener(ev,e=>{e.preventDefault();viewer.classList.remove("dragover")});
+viewer.addEventListener("drop",e=>loadFile(e.dataTransfer.files[0]));
+addEventListener("paste",e=>{
+  const f=[...(e.clipboardData||[]).files||[]][0] || [...(e.clipboardData?.items||[])].find(i=>i.type.startsWith("image/"))?.getAsFile();
+  if(f) loadFile(f);
+});
+
+/* ---------- contoh panorama ---------- */
+$("sampleBtn").addEventListener("click",async()=>{
+  const W=2048,H=1024,c=document.createElement("canvas"); c.width=W;c.height=H;
+  const x=c.getContext("2d");
+  const sky=x.createLinearGradient(0,0,0,H*0.52);
+  sky.addColorStop(0,"#1d3a5f"); sky.addColorStop(.55,"#5b93c4"); sky.addColorStop(1,"#f6c177");
+  x.fillStyle=sky; x.fillRect(0,0,W,H*0.52);
+  const gnd=x.createLinearGradient(0,H*0.52,0,H);
+  gnd.addColorStop(0,"#7a9a52"); gnd.addColorStop(.35,"#4c6b34"); gnd.addColorStop(1,"#22331a");
+  x.fillStyle=gnd; x.fillRect(0,H*0.52,W,H*0.48);
+  // matahari di timur (x=3/4 W) + awan yang membungkus tepi
+  const wrapDraw=fn=>{ for(const dx of[-W,0,W]){ x.save(); x.translate(dx,0); fn(); x.restore(); } };
+  wrapDraw(()=>{ const s=x.createRadialGradient(W*.75,H*.34,10,W*.75,H*.34,190);
+    s.addColorStop(0,"rgba(255,240,200,1)"); s.addColorStop(.18,"rgba(255,205,120,.95)"); s.addColorStop(1,"rgba(255,180,90,0)");
+    x.fillStyle=s; x.beginPath(); x.arc(W*.75,H*.34,190,0,7); x.fill(); });
+  x.fillStyle="rgba(255,255,255,.85)";
+  for(let i=0;i<26;i++){ const cx=(i*173)%W, cy=60+((i*97)%260), r=26+((i*41)%46);
+    wrapDraw(()=>{ x.beginPath(); x.ellipse(cx,cy,r*1.9,r*.55,0,0,7); x.fill(); }); }
+  // pegunungan periodik (nyambung di tepi kiri-kanan)
+  x.fillStyle="#3d5a44"; x.beginPath(); x.moveTo(0,H*.52);
+  for(let px=0;px<=W;px+=8){ const t=px/W*Math.PI*2;
+    x.lineTo(px,H*.52-70-Math.abs(Math.sin(t*3))*120-Math.abs(Math.sin(t*7+1))*46); }
+  x.lineTo(W,H*.52); x.closePath(); x.fill();
+  x.fillStyle="#2c4634"; x.beginPath(); x.moveTo(0,H*.52);
+  for(let px=0;px<=W;px+=8){ const t=px/W*Math.PI*2;
+    x.lineTo(px,H*.52-16-Math.abs(Math.sin(t*5+2))*54); }
+  x.lineTo(W,H*.52); x.closePath(); x.fill();
+  // pohon & rumah di garis horizon
+  for(let i=0;i<70;i++){ const px=(i*149)%W, s=14+((i*37)%30);
+    wrapDraw(()=>{ x.fillStyle="#5a4028"; x.fillRect(px-2,H*.52-s*.5,4,s*.5);
+      x.fillStyle=i%3?"#2f5d33":"#3d7340"; x.beginPath();
+      x.moveTo(px,H*.52-s*1.7); x.lineTo(px-s*.55,H*.52-s*.4); x.lineTo(px+s*.55,H*.52-s*.4); x.closePath(); x.fill(); }); }
+  const house=(px,col)=>wrapDraw(()=>{ x.fillStyle=col; x.fillRect(px-42,H*.52-52,84,52);
+    x.fillStyle="#8a4b2a"; x.beginPath(); x.moveTo(px-52,H*.52-52); x.lineTo(px,H*.52-88); x.lineTo(px+52,H*.52-52); x.closePath(); x.fill();
+    x.fillStyle="#ffe9a8"; x.fillRect(px-26,H*.52-38,16,16); x.fillRect(px+12,H*.52-38,16,16); });
+  house(W*.5,"#f3e2c7"); house(W*.08,"#e8d8f0"); house(W*.92,"#d8ecf3");
+  // label arah mata angin
+  x.textAlign="center"; x.font="700 44px system-ui,sans-serif";
+  const labels=[[0,"SELATAN"],[.25,"BARAT"],[.5,"UTARA"],[.75,"TIMUR"]];
+  for(const [f,t] of labels) wrapDraw(()=>{ x.fillStyle="rgba(0,0,0,.35)"; x.fillText(t,W*f+2,H*.44+2);
+    x.fillStyle="#fff"; x.fillText(t,W*f,H*.44); });
+  x.font="600 25px system-ui,sans-serif"; x.fillStyle="rgba(255,255,255,.92)";
+  wrapDraw(()=>x.fillText("Contoh panorama 360 Kreasi — seret untuk melihat sekeliling",W*.5,H*.60));
+  const blob=await canvasBlob(c,.92);
+  loadFile(new File([blob],"contoh-panorama.jpg",{type:"image/jpeg"}));
+});
+
+/* ---------- viewer WebGL equirectangular ---------- */
+const canvas=$("gl");
+const gl=canvas.getContext("webgl",{antialias:true});
+let yaw=0,pitch=0,fov=75,autoSpin=false,texReady=false,prog=null,uLoc={};
+if(gl){
+  const vs=`attribute vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }`;
+  const fs=`precision highp float;
+    uniform sampler2D tex; uniform vec2 res; uniform float yaw,pitch,fov;
+    void main(){
+      vec2 uv=(gl_FragCoord.xy/res)*2.-1.;
+      float t=tan(fov*.5);
+      vec3 d=normalize(vec3(uv.x*(res.x/res.y)*t, uv.y*t, -1.));
+      float cp=cos(pitch),sp=sin(pitch);
+      d=vec3(d.x, d.y*cp-d.z*sp, d.y*sp+d.z*cp);          // pitch ke atas
+      float cy=cos(-yaw),sy=sin(-yaw);
+      d=vec3(d.x*cy+d.z*sy, d.y, -d.x*sy+d.z*cy);          // yaw ke timur
+      float lon=atan(d.x,-d.z);
+      float lat=asin(clamp(d.y,-1.,1.));
+      vec2 tc=vec2(.5+lon/6.28318530718, .5-lat/3.14159265359);
+      gl_FragColor=texture2D(tex,tc);
+    }`;
+  const sh=(type,src)=>{ const s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); return s; };
+  prog=gl.createProgram();
+  gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));
+  gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  const buf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(prog,"p");
+  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  for(const n of["tex","res","yaw","pitch","fov"]) uLoc[n]=gl.getUniformLocation(prog,n);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+}
+function loadTexture(img){
+  if(!gl){ setMode("flat"); return; }
+  const maxW=Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);
+  const scale=Math.min(1,maxW/img.naturalWidth);
+  const c=document.createElement("canvas");
+  c.width=Math.max(2,Math.round(img.naturalWidth*scale));
+  c.height=Math.max(2,Math.round(img.naturalHeight*scale));
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  const tex=gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+  texReady=true;
+}
+function resizeCanvas(){
+  const r=viewer.getBoundingClientRect(), dpr=Math.min(2,devicePixelRatio||1);
+  const w=Math.max(2,Math.round(r.width*dpr)), h=Math.max(2,Math.round(r.height*dpr));
+  if(canvas.width!==w||canvas.height!==h){ canvas.width=w; canvas.height=h; if(gl) gl.viewport(0,0,w,h); }
+}
+new ResizeObserver(resizeCanvas).observe(viewer);
+let lastT=performance.now();
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(.05,(now-lastT)/1000); lastT=now;
+  if(autoSpin && pointers.size===0) yaw+=dt*.12;
+  if(!gl||!texReady) return;
+  resizeCanvas();
+  gl.uniform1i(uLoc.tex,0);
+  gl.uniform2f(uLoc.res,canvas.width,canvas.height);
+  gl.uniform1f(uLoc.yaw,yaw);
+  gl.uniform1f(uLoc.pitch,pitch);
+  gl.uniform1f(uLoc.fov,fov*Math.PI/180);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+}
+requestAnimationFrame(frame);
+
+const pointers=new Map(); let pinchDist=0;
+canvas.addEventListener("pointerdown",e=>{ canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2){ const [a,b]=[...pointers.values()]; pinchDist=Math.hypot(a.x-b.x,a.y-b.y); } });
+canvas.addEventListener("pointermove",e=>{
+  if(!pointers.has(e.pointerId)) return;
+  const prev=pointers.get(e.pointerId);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===1){
+    const k=(fov*Math.PI/180)/Math.max(1,viewer.clientHeight);
+    yaw-=(e.clientX-prev.x)*k;               // seret kanan = melihat ke kiri (grab)
+    pitch=clamp(pitch+(e.clientY-prev.y)*k,-1.45,1.45);
+    if($("shiftView").checked && cur) updateUI();
+  } else if(pointers.size===2){
+    const [a,b]=[...pointers.values()], d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(pinchDist>0) fov=clamp(fov*pinchDist/d,35,105);
+    pinchDist=d;
+  }
+});
+const endPointer=e=>{ pointers.delete(e.pointerId); pinchDist=0; };
+canvas.addEventListener("pointerup",endPointer);
+canvas.addEventListener("pointercancel",endPointer);
+canvas.addEventListener("wheel",e=>{ e.preventDefault(); fov=clamp(fov+e.deltaY*.04,35,105); },{passive:false});
+canvas.addEventListener("keydown",e=>{
+  const step=.12;
+  if(e.key==="ArrowLeft") yaw-=step; else if(e.key==="ArrowRight") yaw+=step;
+  else if(e.key==="ArrowUp") pitch=clamp(pitch+step,-1.45,1.45);
+  else if(e.key==="ArrowDown") pitch=clamp(pitch-step,-1.45,1.45);
+  else return;
+  e.preventDefault();
+});
+$("resetBtn").addEventListener("click",()=>{ yaw=0;pitch=0;fov=75; });
+$("spinBtn").addEventListener("click",e=>{ autoSpin=!autoSpin; e.currentTarget.setAttribute("aria-pressed",autoSpin); });
+$("fsBtn").addEventListener("click",()=>{
+  if(document.fullscreenElement) document.exitFullscreen();
+  else viewer.requestFullscreen?.();
+});
+function setMode(m){
+  const flat=m==="flat"||!gl;
+  $("flatImg").style.display=flat?"block":"none";
+  canvas.style.visibility=flat?"hidden":"visible";
+  $("mode360").setAttribute("aria-pressed",!flat);
+  $("modeFlat").setAttribute("aria-pressed",flat);
+}
+$("mode360").addEventListener("click",()=>setMode("360"));
+$("modeFlat").addEventListener("click",()=>setMode("flat"));
+</script>
+</body>
+</html>
