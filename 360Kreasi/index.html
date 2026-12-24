@@ -55,6 +55,23 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
 .seg.on{display:flex}
 .seg button{border:0;background:transparent;color:#fff;padding:7px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:13px;min-height:36px}
 .seg button[aria-pressed="true"]{background:var(--accent)}
+.viewer.wallpaper{position:fixed;inset:0;z-index:80;aspect-ratio:auto;background:#000}
+.viewer.wallpaper .hud,.viewer.wallpaper .seg{display:none}
+#wallpaperHud{position:absolute;inset:0;display:none;pointer-events:none;color:#fff}
+.viewer.wallpaper #wallpaperHud{display:block}
+.wp-clock{position:absolute;left:28px;bottom:92px;text-shadow:0 2px 18px rgba(0,0,0,.7)}
+.wp-clock .time{font-size:clamp(46px,8vw,88px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.wp-clock .date{font-size:clamp(14px,2vw,20px);opacity:.94;margin-top:8px}
+.wp-controls{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;pointer-events:auto;background:rgba(10,12,16,.52);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:7px 12px;backdrop-filter:blur(8px);transition:opacity .35s;max-width:calc(100vw - 24px)}
+.wp-controls button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(10,12,16,.35);color:#fff;cursor:pointer;font:inherit;font-size:13px}
+.wp-controls button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.wp-controls label{font-size:12.5px;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.wp-controls input[type=range]{width:110px;min-height:32px}
+.wp-controls input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.wp-controls output{font-variant-numeric:tabular-nums;min-width:52px}
+.viewer.wallpaper.hide-ui{cursor:none}
+.viewer.wallpaper.hide-ui .wp-controls{opacity:0;pointer-events:none}
+@media(max-width:640px){.wp-clock{left:18px;bottom:132px}.wp-controls{border-radius:22px}}
 .fileline{display:flex;gap:10px;align-items:center;padding:12px 14px;flex-wrap:wrap}
 .fileline .name{font-weight:650;word-break:break-all}
 .fileline .meta{color:var(--muted);font-size:13px}
@@ -115,7 +132,7 @@ textarea{width:100%;border-radius:12px;border:1px solid var(--border);background
     <div class="logo" aria-hidden="true">360°</div>
     <div>
       <h1>360 Kreasi</h1>
-      <p>Viewer panorama + EXIF/XMP fixer untuk Facebook · v1.1</p>
+      <p>Viewer panorama + EXIF/XMP fixer untuk Facebook · v1.2</p>
     </div>
     <div class="spacer"></div>
     <a class="btn ghost navlink" href="#generator">✨ Generator Prompt</a>
@@ -139,6 +156,7 @@ textarea{width:100%;border-radius:12px;border:1px solid var(--border);background
             <div class="row">
               <button class="btn light" id="pickBtn" type="button">Pilih Foto</button>
               <button class="btn outline-light" id="sampleBtn" type="button">Coba Contoh Panorama</button>
+              <button class="btn outline-light" id="wallpaperSampleBtn" type="button">🖼️ Wallpaper 360 Berputar</button>
             </div>
           </div>
         </div>
@@ -151,7 +169,24 @@ textarea{width:100%;border-radius:12px;border:1px solid var(--border);background
           <div class="spacer"></div>
           <button type="button" id="resetBtn">Reset arah</button>
           <button type="button" id="spinBtn" aria-pressed="false">Putar otomatis</button>
+          <button type="button" id="wallpaperBtn">🖼️ Wallpaper 360</button>
           <button type="button" id="fsBtn">Layar penuh</button>
+        </div>
+        <div id="wallpaperHud">
+          <div class="wp-clock" id="wpClock">
+            <div class="time" id="wpTime">--:--</div>
+            <div class="date" id="wpDate"></div>
+          </div>
+          <div class="wp-controls" id="wpControls">
+            <button type="button" id="wpPauseBtn" aria-pressed="false">⏸ Jeda</button>
+            <label>Kecepatan
+              <input type="range" id="wpSpeed" min="0.5" max="10" step="0.5" value="2" aria-label="Kecepatan putar wallpaper, derajat per detik">
+              <output id="wpSpeedOut" for="wpSpeed">2°/dtk</output>
+            </label>
+            <label><input type="checkbox" id="wpClockToggle" checked> Jam</label>
+            <button type="button" id="wpChangeBtn">Ganti foto</button>
+            <button type="button" id="wpExitBtn">Keluar ✕</button>
+          </div>
         </div>
       </div>
       <div class="fileline">
@@ -304,7 +339,7 @@ textarea{width:100%;border-radius:12px;border:1px solid var(--border);background
     </div>
   </section>
 
-  <p class="privacy">🔒 Semua proses berjalan lokal di browser-mu. Tidak ada server, tidak ada unggahan. · 360 Kreasi v1.1 — bagian dari Kreasi Apps</p>
+  <p class="privacy">🔒 Semua proses berjalan lokal di browser-mu. Tidak ada server, tidak ada unggahan. · 360 Kreasi v1.2 — bagian dari Kreasi Apps</p>
 </main>
 
 <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/*" hidden>
@@ -709,7 +744,7 @@ addEventListener("paste",e=>{
 });
 
 /* ---------- contoh panorama ---------- */
-$("sampleBtn").addEventListener("click",async()=>{
+async function makeSample(){
   const W=2048,H=1024,c=document.createElement("canvas"); c.width=W;c.height=H;
   const x=c.getContext("2d");
   const sky=x.createLinearGradient(0,0,0,H*0.52);
@@ -752,13 +787,16 @@ $("sampleBtn").addEventListener("click",async()=>{
   x.font="600 25px system-ui,sans-serif"; x.fillStyle="rgba(255,255,255,.92)";
   wrapDraw(()=>x.fillText("Contoh panorama 360 Kreasi — seret untuk melihat sekeliling",W*.5,H*.60));
   const blob=await canvasBlob(c,.92);
-  loadFile(new File([blob],"contoh-panorama.jpg",{type:"image/jpeg"}));
-});
+  await loadFile(new File([blob],"contoh-panorama.jpg",{type:"image/jpeg"}));
+}
+$("sampleBtn").addEventListener("click",makeSample);
 
 /* ---------- viewer WebGL equirectangular ---------- */
 const canvas=$("gl");
 const gl=canvas.getContext("webgl",{antialias:true});
 let yaw=0,pitch=0,fov=75,autoSpin=false,texReady=false,prog=null,uLoc={};
+let wallpaperOn=false,wallpaperPaused=false;
+let wallpaperSpeed=(()=>{ try{return clamp(parseFloat(localStorage.getItem("360kreasi-wp-speed"))||2,.5,10)}catch(e){return 2} })();
 if(gl){
   const vs=`attribute vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }`;
   const fs=`precision highp float;
@@ -816,7 +854,10 @@ let lastT=performance.now();
 function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(.05,(now-lastT)/1000); lastT=now;
-  if(autoSpin && pointers.size===0) yaw+=dt*.12;
+  if(wallpaperOn && !wallpaperPaused && pointers.size===0){
+    yaw+=dt*wallpaperSpeed*Math.PI/180;                 // putar pelan ala wallpaper
+    pitch=Math.sin(now/9000)*.035;                      // ayunan horizon sangat halus
+  } else if(autoSpin && pointers.size===0) yaw+=dt*.12;
   if(!gl||!texReady) return;
   resizeCanvas();
   gl.uniform1i(uLoc.tex,0);
@@ -874,6 +915,83 @@ function setMode(m){
 }
 $("mode360").addEventListener("click",()=>setMode("360"));
 $("modeFlat").addEventListener("click",()=>setMode("flat"));
+
+/* ---------- mode wallpaper 360 berputar ---------- */
+let wpHideTimer=null,wpClockTimer=null,wpWakeLock=null,wpWasFullscreen=false;
+function updateWpClock(){
+  const now=new Date();
+  $("wpTime").textContent=now.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",hour12:false});
+  $("wpDate").textContent=now.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+}
+function showWpUi(){
+  viewer.classList.remove("hide-ui");
+  clearTimeout(wpHideTimer);
+  wpHideTimer=setTimeout(()=>{ if(wallpaperOn) viewer.classList.add("hide-ui"); },3500);
+}
+async function requestWpWakeLock(){
+  try{ wpWakeLock=await navigator.wakeLock?.request("screen"); }catch(e){ wpWakeLock=null; }
+}
+async function enterWallpaper(){
+  if(!cur) return;
+  setMode("360");
+  wallpaperOn=true; wallpaperPaused=false;
+  $("wpPauseBtn").textContent="⏸ Jeda";
+  $("wpPauseBtn").setAttribute("aria-pressed","false");
+  viewer.classList.add("wallpaper");
+  updateWpClock();
+  clearInterval(wpClockTimer);
+  wpClockTimer=setInterval(updateWpClock,1000);
+  showWpUi();
+  resizeCanvas();
+  try{ await viewer.requestFullscreen(); wpWasFullscreen=true; }
+  catch(e){ wpWasFullscreen=false; /* fallback: viewer fixed memenuhi jendela */ }
+  requestWpWakeLock();
+  resizeCanvas();
+}
+function exitWallpaper(){
+  if(!wallpaperOn) return;
+  wallpaperOn=false;
+  viewer.classList.remove("wallpaper","hide-ui");
+  clearTimeout(wpHideTimer); clearInterval(wpClockTimer);
+  try{ wpWakeLock?.release(); }catch(e){}
+  wpWakeLock=null; wpWasFullscreen=false;
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  resizeCanvas();
+}
+$("wallpaperBtn").addEventListener("click",enterWallpaper);
+$("wallpaperSampleBtn").addEventListener("click",async()=>{ await makeSample(); enterWallpaper(); });
+$("wpExitBtn").addEventListener("click",exitWallpaper);
+$("wpPauseBtn").addEventListener("click",e=>{
+  wallpaperPaused=!wallpaperPaused;
+  e.currentTarget.textContent=wallpaperPaused?"▶ Putar":"⏸ Jeda";
+  e.currentTarget.setAttribute("aria-pressed",wallpaperPaused);
+  showWpUi();
+});
+$("wpChangeBtn").addEventListener("click",()=>{ showWpUi(); fileInput.click(); });
+$("wpClockToggle").addEventListener("change",e=>{
+  $("wpClock").style.display=e.target.checked?"block":"none";
+  showWpUi();
+});
+$("wpSpeed").value=wallpaperSpeed;
+$("wpSpeedOut").textContent=wallpaperSpeed+"°/dtk";
+$("wpSpeed").addEventListener("input",e=>{
+  wallpaperSpeed=parseFloat(e.target.value)||2;
+  $("wpSpeedOut").textContent=wallpaperSpeed+"°/dtk";
+  try{ localStorage.setItem("360kreasi-wp-speed",wallpaperSpeed); }catch(err){}
+  showWpUi();
+});
+viewer.addEventListener("pointermove",()=>{ if(wallpaperOn) showWpUi(); });
+viewer.addEventListener("pointerdown",()=>{ if(wallpaperOn) showWpUi(); });
+document.addEventListener("fullscreenchange",()=>{
+  if(wallpaperOn && wpWasFullscreen && !document.fullscreenElement) exitWallpaper();
+  resizeCanvas();
+});
+document.addEventListener("visibilitychange",()=>{
+  if(wallpaperOn && document.visibilityState==="visible") requestWpWakeLock();
+});
+addEventListener("keydown",e=>{
+  if(wallpaperOn && e.key==="Escape" && !document.fullscreenElement) exitWallpaper();
+});
 
 /* ---------- generator prompt foto 360 ---------- */
 const GEN_THEMES=[
