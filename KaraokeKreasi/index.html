@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17100c">
+<meta name="description" content="KaraokeKreasi — karaoke dari YouTube tanpa login. Cari lagu, susun antrean, dan kendalikan dari HP lewat QR Remote.">
+<title>KaraokeKreasi — Karaoke Tanpa Login, Antrean Rapi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ea580c'/%3E%3Crect x='27' y='10' width='10' height='24' rx='5' fill='%23fff7ed'/%3E%3Cpath d='M18 28a14 14 0 0 0 28 0h-5a9 9 0 0 1-18 0z' fill='%23fff7ed'/%3E%3Crect x='29' y='42' width='6' height='10' fill='%23fff7ed'/%3E%3Crect x='20' y='52' width='24' height='4' rx='2' fill='%23fff7ed'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#17100c; --bg2:#201611; --panel:#241a13; --panel2:#2c2016;
+  --text:#fff7ed; --muted:#cbb59f; --line:#453322;
+  --accent:#ea580c; --accent2:#f59e0b; --accent-ink:#fff7ed;
+  --good:#4ade80; --bad:#f87171; --radius:18px;
+  --shadow:0 18px 44px rgba(0,0,0,.42);
+  --rail:96px; --transport:96px;
+}
+body.light{
+  --bg:#fff8f0; --bg2:#ffedd5; --panel:#ffffff; --panel2:#fff3e4;
+  --text:#2a1a0e; --muted:#7c5a3d; --line:#f0d9bd;
+  --shadow:0 16px 36px rgba(154,84,20,.16);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:
+  radial-gradient(900px 480px at 85% -10%,rgba(234,88,12,.22),transparent 60%),
+  radial-gradient(700px 420px at -10% 30%,rgba(245,158,11,.12),transparent 60%),var(--bg);
+  color:var(--text);padding-bottom:calc(var(--transport) + 18px)}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select{font:inherit;color:inherit}
+a{color:var(--accent2)}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+
+/* ---------- rel navigasi ---------- */
+.rail{position:fixed;inset:0 auto 0 0;width:var(--rail);z-index:40;display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:16px 10px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-right:1px solid var(--line)}
+.rail .logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,var(--accent),var(--accent2));
+  display:grid;place-items:center;box-shadow:0 10px 24px rgba(234,88,12,.4);margin-bottom:12px;border:0}
+.rail .logo svg{width:30px;height:30px}
+.rail button.nav{width:76px;min-height:62px;border:0;border-radius:16px;background:transparent;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.72rem;font-weight:650;line-height:1.15;padding:6px 2px}
+.rail button.nav svg{width:23px;height:23px}
+.rail button.nav:hover{background:var(--panel2);color:var(--text)}
+.rail button.nav.active{background:linear-gradient(145deg,var(--accent),#c2410c);color:#fff;box-shadow:0 8px 20px rgba(234,88,12,.35)}
+.rail .spacer{flex:1}
+
+/* ---------- kerangka ---------- */
+.shell{margin-left:var(--rail)}
+header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:12px 22px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand .mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,var(--accent),var(--accent2));display:grid;place-items:center;flex:none}
+.brand .mark svg{width:24px;height:24px}
+.brand h1{font-size:1.22rem;margin:0;letter-spacing:-.02em;white-space:nowrap}
+.brand h1 span{color:var(--accent2)}
+.brand small{display:block;color:var(--muted);font-size:.74rem;font-weight:600;letter-spacing:.04em}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);
+  border-radius:999px;padding:7px 12px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);flex:none}
+.chip .dot.on{background:var(--good)}
+.clock{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:700;font-size:.9rem}
+.top .grow{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:10px 16px;font-weight:750;min-height:44px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--text)}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:linear-gradient(145deg,var(--accent),#c2410c);border-color:transparent;color:#fff;box-shadow:0 10px 24px rgba(234,88,12,.32)}
+.btn.small{padding:7px 12px;min-height:38px;font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+main{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px;padding:18px 22px;max-width:1600px;margin:0 auto;align-items:start}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+/* ---------- panggung ---------- */
+.stage-card{overflow:hidden}
+.stage{position:relative;aspect-ratio:16/9;background:#0b0705}
+.stage iframe,.stage #player{position:absolute;inset:0;width:100%;height:100%;border:0}
+.idle{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:clamp(18px,4vw,46px);
+  background:
+   radial-gradient(circle at 82% 18%,rgba(245,158,11,.35),transparent 34%),
+   radial-gradient(circle at 12% 88%,rgba(234,88,12,.32),transparent 40%),
+   repeating-radial-gradient(circle at 88% 82%,rgba(255,247,237,.07) 0 2px,transparent 2px 26px),
+   linear-gradient(140deg,#2b1708,#17100c 62%)}
+.idle .kicker{color:var(--accent2);font-weight:850;letter-spacing:.16em;font-size:.76rem;text-transform:uppercase}
+.idle h2{font-size:clamp(1.7rem,4.4vw,3.2rem);line-height:1.04;margin:.35em 0 .3em;letter-spacing:-.03em;color:#fff7ed;max-width:12em}
+.idle p{color:#e7d3ba;max-width:34em;margin:0 0 20px;font-size:clamp(.95rem,1.6vw,1.08rem)}
+.idle .feats{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.idle .feats span{border:1px solid rgba(255,247,237,.28);color:#ffe9d2;border-radius:999px;padding:6px 11px;font-size:.78rem;font-weight:700;background:rgba(0,0,0,.22)}
+.upnext{position:absolute;left:14px;bottom:14px;z-index:5;max-width:min(78%,520px);display:none;gap:10px;align-items:center;
+  background:rgba(12,7,4,.78);color:#fff7ed;border:1px solid rgba(255,247,237,.22);border-radius:14px;padding:9px 12px;backdrop-filter:blur(8px)}
+.upnext.show{display:flex}
+.upnext img{width:74px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none}
+.upnext small{display:block;color:var(--accent2);font-weight:850;letter-spacing:.1em;font-size:.66rem}
+.upnext b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.88rem;line-height:1.25}
+.score{position:absolute;inset:0;z-index:6;display:none;place-items:center;background:rgba(10,5,2,.55);backdrop-filter:blur(3px);text-align:center;color:#fff7ed}
+.score.show{display:grid}
+.score .num{font-size:clamp(4rem,12vw,7.5rem);font-weight:900;line-height:1;color:var(--accent2);text-shadow:0 10px 40px rgba(234,88,12,.65)}
+.score .stars{font-size:1.7rem;letter-spacing:.25em;color:var(--accent2)}
+.score p{margin:.4em 0 1em;font-weight:700}
+.nowbar{display:flex;align-items:center;gap:12px;padding:13px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.nowbar .meta{min-width:0;flex:1}
+.nowbar .meta small{color:var(--accent2);font-weight:850;letter-spacing:.12em;font-size:.68rem}
+.nowbar .meta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nowbar .meta span{color:var(--muted);font-size:.85rem}
+
+/* ---------- genre ---------- */
+.genre-head{display:flex;align-items:baseline;gap:12px;margin:22px 2px 12px;flex-wrap:wrap}
+.genre-head h2{margin:0;font-size:1.35rem;letter-spacing:-.02em}
+.genre-head p{margin:0;color:var(--muted);font-size:.9rem}
+.genres{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.genre{position:relative;overflow:hidden;border:0;border-radius:16px;min-height:104px;padding:14px;text-align:left;color:#fff;
+  display:flex;flex-direction:column;justify-content:flex-end;gap:2px;box-shadow:0 12px 26px rgba(0,0,0,.28)}
+.genre::after{content:attr(data-letter);position:absolute;right:-6px;top:-24px;font-size:5.2rem;font-weight:900;opacity:.22;line-height:1}
+.genre b{font-size:1.02rem;position:relative;z-index:1}
+.genre span{font-size:.76rem;opacity:.88;position:relative;z-index:1}
+.genre:hover{filter:brightness(1.1)}
+footer{padding:24px 4px 8px;color:var(--muted);font-size:.86rem;line-height:1.6}
+footer details{margin-top:8px}
+footer summary{cursor:pointer;font-weight:750;color:var(--text);padding:6px 0}
+
+/* ---------- antrean ---------- */
+.queue{padding:16px;position:sticky;top:82px}
+.queue h2{margin:0;font-size:1.18rem;display:flex;align-items:center;gap:9px}
+.badge{background:linear-gradient(145deg,var(--accent),#c2410c);color:#fff;border-radius:999px;padding:3px 10px;font-size:.76rem;font-weight:850}
+.queue .sub{color:var(--muted);font-size:.86rem;margin:6px 0 14px}
+.singer{display:flex;gap:8px;margin-bottom:12px}
+.singer input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-height:44px}
+.qempty{border:1.5px dashed var(--line);border-radius:16px;padding:26px 16px;text-align:center;color:var(--muted)}
+.qempty b{color:var(--text);display:block;margin-bottom:5px}
+.qlist{display:flex;flex-direction:column;gap:9px;max-height:46vh;overflow:auto;padding-right:2px}
+.qitem{display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:8px}
+.qitem img{width:82px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;flex:none;background:#000}
+.qitem .qm{min-width:0;flex:1}
+.qitem .qm b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.88rem;line-height:1.3}
+.qitem .qm span{color:var(--muted);font-size:.78rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.singertag{display:inline-block;background:rgba(234,88,12,.18);color:var(--accent2);border:1px solid rgba(234,88,12,.45);
+  border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:800;margin-top:3px}
+.iconbtn{width:40px;height:40px;flex:none;border-radius:11px;border:1px solid var(--line);background:var(--panel);
+  display:grid;place-items:center;font-size:.95rem}
+.iconbtn:hover{border-color:var(--accent)}
+.qactions{display:grid;gap:9px;margin-top:14px}
+.qrow{display:flex;gap:9px}
+.qrow .btn{flex:1}
+
+/* ---------- transport ---------- */
+.transport{position:fixed;left:var(--rail);right:0;bottom:0;z-index:35;background:color-mix(in srgb,var(--panel) 92%,transparent);
+  backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:10px 20px calc(10px + env(safe-area-inset-bottom));
+  display:grid;grid-template-columns:minmax(180px,1fr) minmax(300px,1.4fr) auto;gap:16px;align-items:center}
+.tmeta{min-width:0}
+.tmeta .status{display:inline-block;font-size:.68rem;font-weight:900;letter-spacing:.12em;color:var(--accent2);
+  border:1px solid rgba(234,88,12,.5);border-radius:999px;padding:2px 9px;margin-bottom:4px}
+.tmeta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tmeta span{color:var(--muted);font-size:.8rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tcenter{display:flex;flex-direction:column;gap:5px}
+.tbtns{display:flex;justify-content:center;align-items:center;gap:12px}
+.playbtn{width:56px;height:56px;border-radius:50%;border:0;background:linear-gradient(145deg,var(--accent),#c2410c);color:#fff;
+  font-size:1.25rem;box-shadow:0 12px 28px rgba(234,88,12,.42);display:grid;place-items:center}
+.roundbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);display:grid;place-items:center;font-size:1rem}
+.roundbtn.on{border-color:var(--accent);color:var(--accent2);box-shadow:inset 0 0 0 1px var(--accent)}
+.seekrow{display:flex;align-items:center;gap:9px;font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.seekrow input{flex:1;accent-color:var(--accent);min-height:28px}
+.tright{display:flex;gap:8px}
+
+/* ---------- modal ---------- */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(8,4,2,.66);backdrop-filter:blur(6px);display:none;place-items:center;padding:16px}
+.overlay.open{display:grid}
+.modal{width:min(860px,100%);max-height:min(88dvh,900px);display:flex;flex-direction:column;background:var(--panel);
+  border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.modal.small{width:min(520px,100%)}
+.mhead{display:flex;align-items:flex-start;gap:12px;padding:18px 20px 12px}
+.mhead h2{margin:0;font-size:1.3rem;letter-spacing:-.02em}
+.mhead p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+.mhead .x{margin-left:auto}
+.mbody{padding:6px 20px 20px;overflow:auto}
+.searchrow{display:flex;gap:9px;flex-wrap:wrap}
+.searchrow input[type=search]{flex:1;min-width:200px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:13px 14px;min-height:50px;font-size:1rem}
+.opts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 4px}
+.opt{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 13px;font-weight:750;font-size:.85rem;min-height:40px}
+.opt.on{background:linear-gradient(145deg,var(--accent),#c2410c);color:#fff;border-color:transparent}
+.switch{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;cursor:pointer;min-height:40px}
+.switch input{width:20px;height:20px;accent-color:var(--accent)}
+.results{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.rrow{display:flex;gap:12px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:9px}
+.rrow .thumb{position:relative;flex:none}
+.rrow img{width:142px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;background:#000}
+.rrow .dur{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.78);color:#fff;font-size:.72rem;font-weight:800;border-radius:6px;padding:2px 6px}
+.rrow .rm{min-width:0;flex:1}
+.rrow .rm b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.32}
+.rrow .rm span{color:var(--muted);font-size:.83rem}
+.rrow .ract{display:flex;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.rank{width:34px;text-align:center;font-weight:900;color:var(--accent2);flex:none;font-size:1.05rem}
+.hint{color:var(--muted);font-size:.88rem;line-height:1.55}
+.loading{text-align:center;padding:34px 10px;color:var(--muted);font-weight:700}
+.spin{width:38px;height:38px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--accent);margin:0 auto 12px;animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.bookgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.artist{border:1px solid var(--line);background:var(--panel2);border-radius:15px;padding:14px;text-align:left;min-height:92px}
+.artist:hover{border-color:var(--accent)}
+.artist .ava{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:900;color:#fff;margin-bottom:9px;
+  background:linear-gradient(145deg,var(--accent),var(--accent2))}
+.artist b{display:block;line-height:1.25}
+.artist span{color:var(--muted);font-size:.8rem}
+.qrwrap{text-align:center}
+.qrwrap img{width:min(280px,78vw);aspect-ratio:1;background:#fff;border-radius:18px;padding:12px}
+.copyrow{display:flex;gap:8px;margin-top:14px}
+.copyrow input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.stepper{display:flex;align-items:center;gap:14px;margin:8px 0 18px}
+.stepper button{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);font-size:1.3rem;font-weight:900}
+.stepper output{font-size:1.35rem;font-weight:900;min-width:86px;text-align:center;font-variant-numeric:tabular-nums}
+.mbody h3{margin:18px 0 6px;font-size:1rem}
+.mbody h3:first-child{margin-top:4px}
+.toast{position:fixed;left:50%;bottom:calc(var(--transport) + 18px);transform:translate(-50%,16px);z-index:80;opacity:0;pointer-events:none;
+  background:#241407;color:#fff7ed;border:1px solid rgba(245,158,11,.55);border-radius:999px;padding:11px 18px;font-weight:750;
+  box-shadow:var(--shadow);transition:.25s;max-width:min(92vw,560px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- mode remote HP ---------- */
+#remoteApp{display:none;max-width:680px;margin:0 auto;padding:18px 16px 40px}
+body.remote{padding-bottom:0}
+body.remote .rail,body.remote .shell,body.remote .transport{display:none}
+body.remote #remoteApp{display:block}
+.remote-card{padding:18px;margin-bottom:14px}
+.remote-card h2{margin:.2em 0 .3em}
+.rcontrols{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.rcontrols .playbtn{width:68px;height:68px;font-size:1.5rem}
+.rcontrols .roundbtn{width:54px;height:54px}
+
+/* ---------- mode TV ---------- */
+body.tv .rail,body.tv .genres-wrap,body.tv footer,body.tv .brand small{display:none}
+body.tv .shell{margin-left:0}
+body.tv main{grid-template-columns:minmax(0,2.3fr) minmax(300px,1fr)}
+body.tv .transport{left:0}
+body.tv .nowbar .meta b{font-size:1.25rem}
+
+/* ---------- responsif ---------- */
+@media (max-width:1024px){.tright{display:none}.transport{grid-template-columns:minmax(160px,1fr) minmax(280px,1.4fr)}}
+@media (max-width:1100px){
+  .genres{grid-template-columns:repeat(4,1fr)}
+  main{grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr)}
+  .tright .btn{padding:9px 12px}
+}
+@media (max-width:860px){
+  :root{--rail:0px;--transport:148px}
+  body{padding-bottom:calc(var(--transport) + 76px)}
+  .rail{inset:auto 0 0 0;width:auto;height:68px;flex-direction:row;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+    border-right:0;border-top:1px solid var(--line);z-index:45}
+  .rail .logo,.rail .spacer,.rail button.nav[data-nav=audio]{display:none}
+  .rail button.nav{width:auto;flex:1;min-height:54px;font-size:.66rem}
+  .rail button.nav svg{width:21px;height:21px}
+  .shell{margin-left:0}
+  header.top{padding:10px 14px;gap:8px}
+  .brand .mark{display:none}
+  .brand h1{font-size:1.05rem}
+  .brand small{display:none}
+  .clock{display:none}
+  .chip{padding:6px 9px;font-size:.74rem}
+  header.top .btn{padding:8px 11px;min-height:40px;font-size:.82rem}
+  main{grid-template-columns:1fr;padding:12px}
+  .queue{position:static}
+  .genres{grid-template-columns:repeat(3,1fr);gap:9px}
+  .genre{min-height:88px;padding:11px}
+  .transport{left:0;bottom:68px;grid-template-columns:1fr;gap:4px;padding:8px 14px}
+  .tmeta{display:flex;align-items:center;gap:9px}
+  .tmeta .status{margin:0}
+  .tmeta span{display:none}
+  .tright{display:none}
+  .playbtn{width:48px;height:48px}
+  .rrow img{width:104px}
+  .rrow{align-items:flex-start}
+  .rrow .ract{flex-direction:column}
+  .overlay{padding:0;place-items:end center}
+  .modal{width:100%;max-height:94dvh;border-radius:22px 22px 0 0}
+  .idle p,.idle .feats{display:none}
+  .idle{padding:16px}
+  .idle h2{font-size:1.45rem;margin:.25em 0 .45em}
+  .toast{bottom:calc(var(--transport) + 84px)}
+}
+@media (max-width:430px){
+  .genres{grid-template-columns:repeat(2,1fr)}
+  .rrow img{width:88px}
+  .qitem img{width:68px}
+  header.top .btn.tvbtn{display:none}
+  .brand h1{font-size:.98rem}
+  .chip{font-size:.68rem;padding:5px 8px}
+  header.top .btn{padding:7px 9px;font-size:.76rem}
+}
+</style>
+</head>
+<body>
+
+<aside class="rail" aria-label="Navigasi utama">
+  <button class="logo" data-nav="home" aria-label="KaraokeKreasi — beranda">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="27" y="8" width="10" height="25" rx="5" fill="#fff7ed"/><path d="M17 27a15 15 0 0 0 30 0h-5a10 10 0 0 1-20 0z" fill="#fff7ed"/><rect x="29" y="42" width="6" height="10" fill="#fff7ed"/><rect x="19" y="52" width="26" height="4" rx="2" fill="#fff7ed"/></svg>
+  </button>
+  <button class="nav active" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>Beranda</button>
+  <button class="nav" data-nav="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Cari Lagu</button>
+  <button class="nav" data-nav="top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Populer</button>
+  <button class="nav" data-nav="played"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.7-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.6 6.7C19.5 16.3 12 21 12 21z" transform="scale(.92) translate(1 0)"/></svg>Favorit</button>
+  <button class="nav" data-nav="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>Buku Lagu</button>
+  <button class="nav" data-nav="remote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>QR Remote</button>
+  <button class="nav" data-nav="audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10v4h4l5 5V5L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>Audio</button>
+  <div class="spacer"></div>
+  <button class="nav" id="themeBtn" aria-label="Ganti tema terang/gelap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>Tema</button>
+</aside>
+
+<div class="shell">
+  <header class="top">
+    <div class="brand">
+      <span class="mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="27" y="8" width="10" height="25" rx="5" fill="#fff7ed"/><path d="M17 27a15 15 0 0 0 30 0h-5a10 10 0 0 1-20 0z" fill="#fff7ed"/><rect x="29" y="42" width="6" height="10" fill="#fff7ed"/><rect x="19" y="52" width="26" height="4" rx="2" fill="#fff7ed"/></svg></span>
+      <h1>Karaoke<span>Kreasi</span><small>NYANYI BARENG · ANTREAN RAPI · TANPA LOGIN</small></h1>
+    </div>
+    <span class="chip" id="roomChip" title="Kode ruangan untuk QR Remote"><span class="dot" id="roomDot"></span>Ruangan <b id="roomCode">······</b></span>
+    <span class="clock" id="clock">--.--.--</span>
+    <span class="grow"></span>
+    <button class="btn small" id="audioBtn">Audio &amp; Tempo</button>
+    <button class="btn primary small tvbtn" id="tvBtn">TV Layar Penuh</button>
+  </header>
+
+  <main>
+    <div>
+      <section class="card stage-card" aria-label="Panggung karaoke">
+        <div class="stage" id="stage">
+          <div id="player"></div>
+          <div class="idle" id="idle">
+            <div class="kicker">KaraokeKreasi · Kreasi Apps</div>
+            <h2 id="idleTitle">Mau nyanyi apa malam ini?</h2>
+            <p>Cari lagu karaoke dari YouTube, susun antreannya, lalu biarkan semua orang kebagian giliran. Tanpa daftar, tanpa login — buka, cari, nyanyi.</p>
+            <div><button class="btn primary" id="idleSearch">Cari lagu sekarang</button></div>
+            <div class="feats"><span>Antrean + prioritas</span><span>Remote dari HP</span><span>Buku lagu artis</span><span>Gratis untuk semua</span></div>
+          </div>
+          <div class="upnext" id="upnext"></div>
+          <div class="score" id="scoreBox">
+            <div>
+              <div class="stars" id="scoreStars">★★★★★</div>
+              <div class="num" id="scoreNum">95</div>
+              <p id="scoreText">Penampilan yang memukau!</p>
+              <button class="btn primary" id="scoreClose">Siap, lanjut!</button>
+            </div>
+          </div>
+        </div>
+        <div class="nowbar">
+          <div class="meta">
+            <small id="nowLabel">SEDANG SIAGA</small>
+            <b id="nowTitle">Belum ada lagu dipilih</b>
+            <span id="nowChannel">Pilih dari pencarian, genre, atau Buku Lagu.</span>
+          </div>
+          <button class="btn small" id="favNowBtn" disabled>♡ Favorit</button>
+          <button class="btn small" id="scoreBtn" disabled>★ Nilai penampilan</button>
+        </div>
+      </section>
+
+      <div class="genres-wrap">
+        <div class="genre-head">
+          <h2>Pilih suasana nyanyinya</h2>
+          <p>Satu ketuk langsung mencari versi karaokenya.</p>
+        </div>
+        <div class="genres" id="genres"></div>
+      </div>
+
+      <footer>
+        <b>KaraokeKreasi</b> — bagian dari <a href="https://kreasiapps.github.io/" target="_blank" rel="noopener">Kreasi Apps</a>.
+        Video diputar memakai player resmi YouTube; KaraokeKreasi tidak menyimpan video di server mana pun.
+        Antrean, favorit, dan riwayat tersimpan di browser ini saja. KaraokeKreasi tidak berafiliasi dengan YouTube.
+        <details><summary>Perlu login atau daftar?</summary>Tidak. Buka halaman ini dan langsung cari lagu, tanpa akun.</details>
+        <details><summary>Apakah gratis?</summary>Ya, gratis. Kamu hanya menanggung kuota internet sendiri.</details>
+        <details><summary>Bagaimana cara remote dari HP?</summary>Tekan QR Remote, pindai kodenya dengan kamera HP, lalu HP itu bisa mencari lagu, mengisi antrean, dan mengontrol putaran di layar ini.</details>
+        <details><summary>Kenapa sebagian video tidak bisa diputar?</summary>Sebagian pemilik video melarang pemutaran di luar YouTube. Kalau itu terjadi, KaraokeKreasi memberi tahu lalu melompat ke antrean berikutnya.</details>
+      </footer>
+    </div>
+
+    <aside class="card queue" id="queuePanel" aria-label="Antrean lagu">
+      <h2>Antrean Lagu <span class="badge" id="queueCount">0 lagu</span></h2>
+      <p class="sub">Lagu berikutnya jalan sendiri begitu lagu sekarang selesai.</p>
+      <div class="singer">
+        <input id="singerName" type="text" maxlength="24" placeholder="Nama penyanyi (opsional)" autocomplete="off">
+      </div>
+      <div id="queueList"></div>
+      <div class="qactions">
+        <button class="btn primary" id="addSongBtn">＋ Tambah lagu ke antrean</button>
+        <div class="qrow">
+          <button class="btn" id="priorityBtn">⚡ Prioritas</button>
+          <button class="btn" id="bookBtn">Buku Lagu</button>
+        </div>
+        <div class="qrow">
+          <button class="btn small" id="shuffleBtn">Acak antrean</button>
+          <button class="btn small" id="clearBtn">Kosongkan</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div class="transport" aria-label="Kontrol putaran">
+  <div class="tmeta">
+    <span class="status" id="tStatus">SIAGA</span>
+    <b id="tTitle">Belum ada lagu dipilih</b>
+    <span id="tHint">Cari lagu, lalu putar atau masukkan antrean.</span>
+  </div>
+  <div class="tcenter">
+    <div class="tbtns">
+      <button class="roundbtn" id="restartBtn" aria-label="Ulang dari awal" title="Ulang dari awal">↺</button>
+      <button class="playbtn" id="playBtn" aria-label="Putar atau jeda">▶</button>
+      <button class="roundbtn" id="nextBtn" aria-label="Lagu berikutnya" title="Lagu berikutnya">⏭</button>
+      <button class="roundbtn" id="repeatBtn" aria-label="Mode ulang" title="Ulang: mati">🔁</button>
+    </div>
+    <div class="seekrow">
+      <span id="tCur">00:00</span>
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posisi lagu">
+      <span id="tDur">00:00</span>
+    </div>
+  </div>
+  <div class="tright">
+    <button class="btn small" id="tSearchBtn">Cari</button>
+    <button class="btn small" id="tPriorityBtn">⚡ Prioritas</button>
+    <button class="btn small" id="tClearBtn">Bersihkan</button>
+  </div>
+</div>
+
+<!-- modal pencarian -->
+<div class="overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-labelledby="searchTitle">
+  <div class="modal">
+    <div class="mhead">
+      <div><h2 id="searchTitle">Cari Lagu Karaoke</h2><p id="searchDesc">Hasil disaring ke versi karaoke. Bisa juga tempel tautan YouTube langsung.</p></div>
+      <button class="iconbtn x" data-close aria-label="Tutup">✕</button>
+    </div>
+    <div class="mbody">
+      <form class="searchrow" id="searchForm">
+        <input type="search" id="searchInput" placeholder="Judul lagu atau nama artis…" autocomplete="off" enterkeyhint="search">
+        <button class="btn primary" type="submit">Cari</button>
+      </form>
+      <div class="opts" id="nadaOpts" aria-label="Pilihan nada">
+        <button type="button" class="opt on" data-nada="">Semua nada</button>
+        <button type="button" class="opt" data-nada="nada pria">Nada pria</button>
+        <button type="button" class="opt" data-nada="nada wanita">Nada wanita</button>
+        <button type="button" class="opt" data-nada="duet">Duet</button>
+        <label class="switch"><input type="checkbox" id="karaokeOnly" checked> Karaoke saja</label>
+      </div>
+      <div id="searchResults"></div>
+    </div>
+  </div>
+</div>
+
+<!-- modal daftar (populer / favorit) -->
+<div class="overlay" id="listOverlay" role="dialog" aria-modal="true" aria-labelledby="listTitle">
+  <div class="modal">
+    <div class="mhead">
+      <div><h2 id="listTitle">Populer</h2><p id="listDesc"></p></div>
+      <button class="iconbtn x" data-close aria-label="Tutup">✕</button>
+    </div>
+    <div class="mbody"><div id="listBody"></div></div>
+  </div>
+</div>
+
+<!-- modal buku lagu -->
+<div class="overlay" id="bookOverlay" role="dialog" aria-modal="true" aria-labelledby="bookTitle">
+  <div class="modal">
+    <div class="mhead">
+      <div><h2 id="bookTitle">Buku Lagu</h2><p id="bookDesc">Pilih artis, langsung dicarikan versi karaokenya.</p></div>
+      <button class="iconbtn x" data-close aria-label="Tutup">✕</button>
+    </div>
+    <div class="mbody">
+      <div class="searchrow"><input type="search" id="bookFilter" placeholder="Saring nama artis…" autocomplete="off"></div>
+      <div class="bookgrid" id="bookGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- modal QR remote -->
+<div class="overlay" id="remoteOverlay" role="dialog" aria-modal="true" aria-labelledby="remoteTitle">
+  <div class="modal small">
+    <div class="mhead">
+      <div><h2 id="remoteTitle">QR Remote</h2><p>Pindai dengan kamera HP — HP itu jadi remote untuk layar ini: cari lagu, isi antrean, putar/jeda, dan lompat lagu.</p></div>
+      <button class="iconbtn x" data-close aria-label="Tutup">✕</button>
+    </div>
+    <div class="mbody qrwrap">
+      <img id="qrImg" alt="Kode QR untuk membuka remote di HP">
+      <p class="hint" id="remoteStatus">Menyiapkan ruangan…</p>
+      <div class="copyrow">
+        <input id="remoteLink" readonly aria-label="Tautan remote">
+        <button class="btn" id="copyRemoteBtn">Salin</button>
+      </div>
+      <p class="hint">Kode ruangan: <b id="remoteCodeText">—</b>. Kalau tautan ini tersebar ke orang yang tidak diinginkan, buat kode baru — tautan lama langsung tidak berlaku.</p>
+      <button class="btn" id="newCodeBtn">Buat kode baru</button>
+    </div>
+  </div>
+</div>
+
+<!-- modal audio -->
+<div class="overlay" id="audioOverlay" role="dialog" aria-modal="true" aria-labelledby="audioTitle">
+  <div class="modal small">
+    <div class="mhead">
+      <div><h2 id="audioTitle">Audio &amp; Tempo</h2><p>Atur kecepatan putaran dan cara pencarian nada.</p></div>
+      <button class="iconbtn x" data-close aria-label="Tutup">✕</button>
+    </div>
+    <div class="mbody">
+      <h3>Tempo putaran</h3>
+      <div class="stepper">
+        <button id="tempoDown" aria-label="Tempo lebih lambat">−</button>
+        <output id="tempoOut">100%</output>
+        <button id="tempoUp" aria-label="Tempo lebih cepat">＋</button>
+      </div>
+      <p class="hint">Tempo memakai kecepatan resmi player YouTube (75%–125%). Nada suara ikut berubah mengikuti tempo, seperti kaset yang dipercepat.</p>
+      <h3>Ganti nada lagu</h3>
+      <p class="hint">Player resmi YouTube tidak mengizinkan penggeseran nada (pitch) langsung. Cara yang bersih: cari versi karaoke dengan nada lain untuk lagu yang sedang dipilih.</p>
+      <div class="opts">
+        <button class="opt" data-renada="nada pria">Cari nada pria</button>
+        <button class="opt" data-renada="nada wanita">Cari nada wanita</button>
+        <button class="opt" data-renada="duet">Cari versi duet</button>
+      </div>
+      <h3>Panduan vokal</h3>
+      <label class="switch"><input type="checkbox" id="vocalGuide"> Utamakan versi dengan panduan vokal saat mencari</label>
+      <p class="hint">Kalau aktif, pencarian menambahkan kata “vocal guide” supaya hasil yang ada contoh nyanyinya naik ke atas.</p>
+      <h3>Volume</h3>
+      <div class="seekrow"><span>🔈</span><input type="range" id="vol" min="0" max="100" value="90" aria-label="Volume"><span id="volOut">90</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- aplikasi remote di HP -->
+<div id="remoteApp">
+  <section class="card remote-card">
+    <div class="brand">
+      <span class="mark"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="27" y="8" width="10" height="25" rx="5" fill="#fff7ed"/><path d="M17 27a15 15 0 0 0 30 0h-5a10 10 0 0 1-20 0z" fill="#fff7ed"/><rect x="29" y="42" width="6" height="10" fill="#fff7ed"/><rect x="19" y="52" width="26" height="4" rx="2" fill="#fff7ed"/></svg></span>
+      <h1 style="margin:0;font-size:1.25rem">Remote <span style="color:var(--accent2)">KaraokeKreasi</span></h1>
+    </div>
+    <p class="hint" id="rStatus">Menghubungkan ke layar karaoke…</p>
+    <p style="margin:10px 0 2px"><small style="color:var(--accent2);font-weight:850;letter-spacing:.12em">SEDANG DIPUTAR</small><br>
+    <b id="rNow">—</b></p>
+    <div class="rcontrols">
+      <button class="roundbtn" id="rRestart" aria-label="Ulang dari awal">↺</button>
+      <button class="playbtn" id="rToggle" aria-label="Putar atau jeda">▶</button>
+      <button class="roundbtn" id="rNext" aria-label="Lagu berikutnya">⏭</button>
+    </div>
+    <div class="seekrow"><span>🔈</span><input type="range" id="rVol" min="0" max="100" value="90" aria-label="Volume layar"><span>🔊</span></div>
+  </section>
+  <section class="card remote-card">
+    <h2>Cari lagu</h2>
+    <form class="searchrow" id="rSearchForm">
+      <input type="search" id="rSearchInput" placeholder="Judul atau artis…" autocomplete="off" enterkeyhint="search">
+      <button class="btn primary" type="submit">Cari</button>
+    </form>
+    <div class="singer" style="margin-top:10px"><input id="rSinger" type="text" maxlength="24" placeholder="Namamu sebagai penyanyi (opsional)" autocomplete="off"></div>
+    <div id="rResults"></div>
+  </section>
+  <section class="card remote-card">
+    <h2>Antrean di layar</h2>
+    <div id="rQueue"><p class="hint">Antrean kosong.</p></div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= KaraokeKreasi =================
+   Karaoke dari YouTube tanpa login: cari, antre, prioritas,
+   Buku Lagu, dan QR Remote (PeerJS) — ciri khas Kreasi Apps. */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const thumb=id=>"https://i.ytimg.com/vi/"+id+"/mqdefault.jpg";
+const fmt=s=>{s=Math.max(0,Math.round(s||0));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+let toastTimer=null;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3200)}
+
+/* ---------- data kurasi ---------- */
+const GENRES=[
+  ["Pop Indonesia","hits karaoke pop indonesia","linear-gradient(145deg,#ea580c,#9a3412)"],
+  ["Dangdut","karaoke dangdut","linear-gradient(145deg,#b45309,#78350f)"],
+  ["Koplo","karaoke koplo","linear-gradient(145deg,#dc2626,#7f1d1d)"],
+  ["Nostalgia","karaoke lagu nostalgia indonesia","linear-gradient(145deg,#a16207,#713f12)"],
+  ["Duet","karaoke duet indonesia","linear-gradient(145deg,#be185d,#831843)"],
+  ["Barat","karaoke pop barat hits","linear-gradient(145deg,#0f766e,#134e4a)"],
+  ["Jawa","karaoke campursari jawa","linear-gradient(145deg,#65a30d,#365314)"],
+  ["Sunda","karaoke pop sunda","linear-gradient(145deg,#15803d,#14532d)"],
+  ["Batak","karaoke lagu batak","linear-gradient(145deg,#0369a1,#0c2d48)"],
+  ["Melayu","karaoke lagu melayu","linear-gradient(145deg,#7c2d12,#431407)"],
+  ["Rohani","karaoke lagu rohani","linear-gradient(145deg,#b98a1c,#6b4e08)"],
+  ["Islami","karaoke lagu islami sholawat","linear-gradient(145deg,#047857,#064e3b)"]
+];
+const TOP_SONGS=[
+  ["Dewa 19","Kangen"],["Sheila On 7","Dan"],["Peterpan","Mungkin Nanti"],["Chrisye","Pergilah Kasih"],
+  ["Iwan Fals","Bento"],["Armada","Asal Kau Bahagia"],["Judika","Aku Yang Tersakiti"],["Rossa","Tegar"],
+  ["Glenn Fredly","Kasih Putih"],["Tulus","Hati-Hati di Jalan"],["Hindia","Evaluasi"],["Nadin Amizah","Bertaut"],
+  ["Virgoun","Surat Cinta Untuk Starla"],["D'Masiv","Cinta Ini Membunuhku"],["ST12","Puspa"],["Wali","Cari Jodoh"],
+  ["Rhoma Irama","Begadang"],["Via Vallen","Sayang"],["Nella Kharisma","Jaran Goyang"],["Denny Caknan","Kartonyono Medot Janji"],
+  ["Happy Asmara","Rungkad"],["Adele","Someone Like You"],["Ed Sheeran","Perfect"],["Bruno Mars","Just The Way You Are"],
+  ["Westlife","My Love"],["Backstreet Boys","I Want It That Way"],["Celine Dion","My Heart Will Go On"],
+  ["Whitney Houston","I Will Always Love You"],["Queen","Bohemian Rhapsody"],["Bon Jovi","Always"],
+  ["Ebiet G. Ade","Berita Kepada Kawan"],["Koes Plus","Kolam Susu"],["Broery Marantika","Widuri"],
+  ["Tetty Kadi","Pergi Untuk Kembali"],["Didi Kempot","Suket Teki"],["Yuni Shara","Mengapa Tiada Maaf"]
+];
+const ARTISTS=[
+  ["Dewa 19","Pop / Rock"],["Sheila On 7","Pop"],["Peterpan / Noah","Pop"],["Chrisye","Pop nostalgia"],
+  ["Iwan Fals","Balada"],["Armada","Pop"],["Judika","Pop"],["Rossa","Pop"],["Glenn Fredly","Pop / R&B"],
+  ["Tulus","Pop"],["Hindia","Indie"],["Nadin Amizah","Indie"],["Virgoun","Pop"],["D'Masiv","Pop"],
+  ["ST12 / Setia Band","Pop melayu"],["Wali","Pop"],["Rhoma Irama","Dangdut"],["Elvy Sukaesih","Dangdut"],
+  ["Via Vallen","Koplo"],["Nella Kharisma","Koplo"],["Denny Caknan","Koplo / Jawa"],["Happy Asmara","Koplo"],
+  ["Didi Kempot","Campursari"],["Koes Plus","Nostalgia"],["Broery Marantika","Nostalgia"],["Ebiet G. Ade","Balada"],
+  ["Adele","Barat"],["Ed Sheeran","Barat"],["Bruno Mars","Barat"],["Westlife","Barat"],["Celine Dion","Barat"],
+  ["Whitney Houston","Barat"],["Queen","Rock barat"],["Bon Jovi","Rock barat"],["MLTR","Barat"],
+  ["Maher Zain","Islami"],["Opick","Islami"],["Sabyan","Islami"],["Raisa","Pop"],["Isyana Sarasvati","Pop"],
+  ["Andmesh","Pop"],["Budi Doremi","Pop"],["Fiersa Besari","Indie"],["Pamungkas","Indie"],["Ardhito Pramono","Jazz pop"],
+  ["Vina Panduwinata","Pop nostalgia"],["Fariz RM","Pop nostalgia"],["Dian Piesesha","Nostalgia"],["Pance Pondaag","Nostalgia"],
+  ["Charles Hutagalung","Batak / pop"],["Victor Hutabarat","Batak"],["Doel Sumbang","Sunda"],["Darso","Sunda"],
+  ["Ikke Nurjanah","Dangdut"],["Inul Daratista","Dangdut"],["Ayu Ting Ting","Dangdut"],["Lesti","Dangdut"],
+  ["Kangen Band","Pop melayu"],["Hijau Daun","Pop"],["Ungu","Pop"],["Nidji","Pop"],["Samsons","Pop"],
+  ["Letto","Pop"],["Kotak","Rock"],["Slank","Rock"],["God Bless","Rock"],["Jamrud","Rock"]
+];
+
+/* ---------- state ---------- */
+let queue=store.get("kk-queue",[]);
+let favorites=store.get("kk-favorites",[]);
+let historyList=store.get("kk-history",[]);
+let settings=Object.assign({tempo:100,vocalGuide:false,theme:"dark",repeat:0,volume:90},store.get("kk-settings",{}));
+let nowPlaying=null, isPlaying=false, player=null, playerReady=false, pendingVideo=null, fallbackMode=false;
+let searchMode="queue"; /* queue | priority */
+let nadaFilter="";
+const isRemote=/[#&]remote=([A-Z0-9]{4,10})/i.test(location.hash);
+const remoteCode=(location.hash.match(/remote=([A-Z0-9]{4,10})/i)||[])[1]?.toUpperCase()||"";
+function saveAll(){store.set("kk-queue",queue);store.set("kk-favorites",favorites);store.set("kk-history",historyList);store.set("kk-settings",settings)}
+function isFav(id){return favorites.some(v=>v.id===id)}
+
+/* ---------- pencarian YouTube tanpa API key ----------
+   Beberapa layanan publik (Piped / Invidious) yang mengizinkan
+   CORS dicoba berurutan — pola yang sama dengan YouTube Keluarga. */
+const SEARCH_ENDPOINTS=[
+  {type:"piped",base:"https://pipedapi.ducks.party"},
+  {type:"piped",base:"https://api.piped.private.coffee"},
+  {type:"invidious",base:"https://yt.chocolatemoo53.com"},
+  {type:"piped",base:"https://pipedapi.kavin.rocks"},
+  {type:"invidious",base:"https://inv.nadeko.net"}
+];
+function fetchJson(url,ms){
+  const ctrl=("AbortController" in window)?new AbortController():null;
+  const timer=ctrl?setTimeout(()=>ctrl.abort(),ms):null;
+  return fetch(url,ctrl?{signal:ctrl.signal}:{}).then(r=>{
+    if(timer)clearTimeout(timer);
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json();
+  }).catch(e=>{if(timer)clearTimeout(timer);throw e});
+}
+function parseYouTubeId(text){
+  const t=String(text||"").trim();
+  let m=t.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/);
+  if(m)return m[1];
+  if(/^[\w-]{11}$/.test(t))return t;
+  return "";
+}
+function searchVideos(rawQuery,opts={}){
+  const pastedId=parseYouTubeId(rawQuery);
+  if(pastedId){
+    return fetchJson("https://noembed.com/embed?url="+encodeURIComponent("https://www.youtube.com/watch?v="+pastedId),8000)
+      .then(d=>[{id:pastedId,title:d.title||"Video YouTube",channel:d.author_name||"",duration:0}])
+      .catch(()=>[{id:pastedId,title:"Video YouTube ("+pastedId+")",channel:"",duration:0}]);
+  }
+  let q=rawQuery.trim();
+  if(opts.karaoke!==false && !/karaoke/i.test(q))q+=" karaoke";
+  if(opts.nada)q+=" "+opts.nada;
+  if(settings.vocalGuide && !/vocal guide/i.test(q))q+=" vocal guide";
+  let idx=0;
+  function attempt(){
+    if(idx>=SEARCH_ENDPOINTS.length)return Promise.reject(new Error("Semua layanan pencarian sedang tidak merespons. Coba lagi sebentar, atau tempel tautan YouTube langsung."));
+    const ep=SEARCH_ENDPOINTS[idx++];
+    const url=ep.type==="piped"
+      ?ep.base+"/search?q="+encodeURIComponent(q)+"&filter=videos"
+      :ep.base+"/api/v1/search?q="+encodeURIComponent(q)+"&type=video&sort_by=relevance";
+    return fetchJson(url,9000).then(data=>{
+      const items=ep.type==="piped"?(data.items||[]):(Array.isArray(data)?data:[]);
+      const seen=new Set();
+      const videos=items.map(it=>{
+        if(ep.type==="piped"){
+          const m=/[?&]v=([\w-]{6,})/.exec(it.url||"");
+          return{id:m?m[1]:"",title:it.title||"",channel:it.uploaderName||"",duration:it.duration||0,isShort:!!it.isShort};
+        }
+        return{id:it.videoId||"",title:it.title||"",channel:it.author||"",duration:it.lengthSeconds||0,isShort:false};
+      }).filter(v=>{
+        if(!v.id||seen.has(v.id))return false;
+        seen.add(v.id);
+        if(v.isShort)return false;
+        if(v.duration>0&&v.duration<60)return false; /* buang Shorts/clip pendek */
+        if(/reaction|tutorial|review|behind the scene/i.test(v.title))return false;
+        return true;
+      });
+      videos.sort((a,b)=>(/karaoke/i.test(b.title)?1:0)-(/karaoke/i.test(a.title)?1:0));
+      if(!videos.length)throw new Error("hasil kosong");
+      return videos.slice(0,30);
+    }).catch(()=>attempt());
+  }
+  return attempt();
+}
+
+
+/* ---------- render antrean ---------- */
+function singerName(){return ($("#singerName")?.value||"").trim()}
+function renderQueue(){
+  $("#queueCount").textContent=queue.length+" lagu";
+  const box=$("#queueList");
+  if(!queue.length){
+    box.innerHTML='<div class="qempty"><b>Antrean masih kosong</b>Cari lagu lalu tekan “+ Antrean”, atau pindai QR Remote biar temanmu yang mengisi.<br><br><button class="btn primary small" id="qEmptySearch">Cari lagu</button></div>';
+    $("#qEmptySearch").onclick=()=>openSearch("queue");
+  }else{
+    box.innerHTML='<div class="qlist">'+queue.map((v,i)=>
+      '<div class="qitem"><img src="'+thumb(v.id)+'" alt="" loading="lazy">'+
+      '<div class="qm"><b>'+(i+1)+'. '+esc(v.title)+'</b><span>'+esc(v.channel||"")+(v.duration?" · "+fmt(v.duration):"")+'</span>'+
+      (v.singer?'<span class="singertag">🎤 '+esc(v.singer)+'</span>':"")+'</div>'+
+      '<button class="iconbtn" data-q="up" data-i="'+i+'" aria-label="Naikkan antrean" '+(i===0?"disabled style='opacity:.35'":"")+'>↑</button>'+
+      '<button class="iconbtn" data-q="play" data-i="'+i+'" aria-label="Putar sekarang">▶</button>'+
+      '<button class="iconbtn" data-q="del" data-i="'+i+'" aria-label="Hapus dari antrean">✕</button></div>'
+    ).join("")+"</div>";
+    box.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i, act=b.dataset.q;
+      if(act==="del"){const[v]=queue.splice(i,1);toast("Dihapus dari antrean: "+v.title)}
+      if(act==="up"&&i>0){[queue[i-1],queue[i]]=[queue[i],queue[i-1]]}
+      if(act==="play"){const[v]=queue.splice(i,1);playVideo(v)}
+      saveAll();renderQueue();broadcastState();
+    });
+  }
+  renderUpNext();
+}
+function renderUpNext(){
+  const up=$("#upnext"), v=queue[0];
+  if(v&&nowPlaying){
+    up.innerHTML='<img src="'+thumb(v.id)+'" alt=""><div><small>BERIKUTNYA'+(v.singer?" · "+esc(v.singer.toUpperCase()):"")+'</small><b>'+esc(v.title)+'</b></div>';
+    up.classList.add("show");
+  }else{up.classList.remove("show");up.innerHTML=""}
+}
+function addToQueue(video,priority=false,singer=""){
+  const item={id:video.id,title:video.title,channel:video.channel||"",duration:video.duration||0,singer:singer||singerName()};
+  if(priority){queue.unshift(item);toast("⚡ Prioritas — lagu ini jalan berikutnya")}
+  else{queue.push(item);toast("Masuk antrean nomor "+queue.length+(item.singer?" untuk "+item.singer:""))}
+  saveAll();renderQueue();broadcastState();
+  if(!nowPlaying&&!priority){/* tetap menunggu: biar pengguna yang menekan putar */}
+}
+function toggleFav(video){
+  const i=favorites.findIndex(v=>v.id===video.id);
+  if(i>=0){favorites.splice(i,1);toast("Dihapus dari favorit")}
+  else{favorites.unshift({id:video.id,title:video.title,channel:video.channel||"",duration:video.duration||0});toast("♡ Masuk favorit")}
+  saveAll();renderNow();
+}
+function recordHistory(video){
+  const ex=historyList.find(v=>v.id===video.id);
+  if(ex){ex.count=(ex.count||1)+1;ex.at=Date.now();historyList=[ex,...historyList.filter(v=>v.id!==video.id)]}
+  else historyList.unshift({id:video.id,title:video.title,channel:video.channel||"",duration:video.duration||0,count:1,at:Date.now()});
+  historyList=historyList.slice(0,60);saveAll();
+}
+
+/* ---------- player YouTube resmi ---------- */
+function loadYouTubeApi(){
+  const s=document.createElement("script");
+  s.src="https://www.youtube.com/iframe_api";
+  document.head.appendChild(s);
+  setTimeout(()=>{if(!playerReady&&pendingVideo)fallbackEmbed(pendingVideo)},7000);
+}
+window.onYouTubeIframeAPIReady=function(){
+  player=new YT.Player("player",{
+    width:"100%",height:"100%",
+    playerVars:{autoplay:1,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3},
+    events:{
+      onReady(){playerReady=true;player.setVolume(settings.volume);applyTempo();
+        if(pendingVideo){const v=pendingVideo;pendingVideo=null;loadIntoPlayer(v)}},
+      onStateChange(e){
+        if(e.data===YT.PlayerState.PLAYING){isPlaying=true;renderTransport();broadcastState()}
+        if(e.data===YT.PlayerState.PAUSED){isPlaying=false;renderTransport();broadcastState()}
+        if(e.data===YT.PlayerState.ENDED)onSongEnded();
+      },
+      onError(e){
+        const restricted=[101,150].includes(e.data);
+        toast(restricted?"Pemilik video melarang putar di luar YouTube. Melompat ke antrean berikutnya…":"Video ini tidak bisa diputar. Melompat ke antrean berikutnya…");
+        setTimeout(()=>{if(queue.length)nextSong();else stopToIdle()},2600);
+      }
+    }
+  });
+};
+function fallbackEmbed(video){
+  fallbackMode=true;
+  const stage=$("#stage");
+  const old=$("#player");if(old)old.remove();
+  const f=document.createElement("iframe");
+  f.id="player";f.allow="autoplay; encrypted-media; fullscreen; picture-in-picture";f.allowFullscreen=true;
+  f.src="https://www.youtube-nocookie.com/embed/"+video.id+"?autoplay=1&rel=0&playsinline=1";
+  stage.prepend(f);
+  toast("Player cadangan dipakai — kontrol jeda/seek terbatas, tombol Berikutnya tetap jalan.");
+}
+function loadIntoPlayer(video){
+  if(fallbackMode){fallbackEmbed(video);return}
+  if(playerReady&&player){player.loadVideoById(video.id);player.setVolume(settings.volume);applyTempo()}
+  else{pendingVideo=video;setTimeout(()=>{if(!playerReady&&pendingVideo&&pendingVideo.id===video.id){pendingVideo=null;fallbackEmbed(video)}},6000)}
+}
+function playVideo(video){
+  nowPlaying={id:video.id,title:video.title,channel:video.channel||"",duration:video.duration||0,singer:video.singer||""};
+  isPlaying=true;
+  $("#idle").style.display="none";
+  hideScore();
+  loadIntoPlayer(nowPlaying);
+  recordHistory(nowPlaying);
+  renderNow();renderQueue();broadcastState();
+}
+function nextSong(){
+  if(!queue.length){toast("Antrean kosong — cari lagu dulu yuk");openSearch("queue");return}
+  playVideo(queue.shift());saveAll();renderQueue();
+}
+function onSongEnded(){
+  isPlaying=false;
+  if(settings.repeat===1&&nowPlaying){loadIntoPlayer(nowPlaying);toast("🔁 Mengulang lagu ini");renderTransport();return}
+  if(queue.length){nextSong();return}
+  if(settings.repeat===2&&historyList.length){playVideo(historyList[historyList.length-1]);return}
+  toast("Lagu selesai. Antrean kosong — giliran siapa berikutnya?");
+  renderTransport();broadcastState();
+}
+function stopToIdle(){
+  nowPlaying=null;isPlaying=false;
+  if(playerReady&&player)player.stopVideo();
+  $("#idle").style.display="flex";
+  renderNow();renderQueue();broadcastState();
+}
+function togglePlay(){
+  if(!nowPlaying){if(queue.length)nextSong();else openSearch("queue");return}
+  if(fallbackMode){toast("Mode cadangan: gunakan tombol di dalam video untuk jeda/putar.");return}
+  if(!playerReady)return;
+  if(isPlaying)player.pauseVideo();else player.playVideo();
+}
+function renderNow(){
+  const v=nowPlaying;
+  $("#nowLabel").textContent=v?("SEDANG DIPUTAR"+(v.singer?" · 🎤 "+v.singer.toUpperCase():"")):"SEDANG SIAGA";
+  $("#nowTitle").textContent=v?v.title:"Belum ada lagu dipilih";
+  $("#nowChannel").textContent=v?(v.channel||"YouTube"):"Pilih dari pencarian, genre, atau Buku Lagu.";
+  $("#favNowBtn").disabled=!v;
+  $("#favNowBtn").textContent=v&&isFav(v.id)?"♥ Favorit":"♡ Favorit";
+  $("#scoreBtn").disabled=!v;
+  renderTransport();
+}
+function renderTransport(){
+  $("#tStatus").textContent=!nowPlaying?"SIAGA":(isPlaying?"▶ MEMUTAR":"⏸ JEDA");
+  $("#tTitle").textContent=nowPlaying?nowPlaying.title:"Belum ada lagu dipilih";
+  $("#tHint").textContent=queue.length?("Berikutnya: "+queue[0].title):(nowPlaying?"Antrean kosong setelah lagu ini.":"Cari lagu, lalu putar atau masukkan antrean.");
+  $("#playBtn").textContent=isPlaying?"⏸":"▶";
+  const r=$("#repeatBtn");
+  r.classList.toggle("on",settings.repeat>0);
+  r.textContent=settings.repeat===1?"🔂":"🔁";
+  r.title="Ulang: "+["mati","lagu ini","semua"][settings.repeat];
+}
+function applyTempo(){
+  if(playerReady&&player&&player.setPlaybackRate)player.setPlaybackRate(settings.tempo/100);
+  $("#tempoOut").textContent=settings.tempo+"%";
+}
+setInterval(()=>{
+  if(isRemote||!playerReady||!player||!nowPlaying)return;
+  try{
+    const d=player.getDuration()||0,c=player.getCurrentTime()||0;
+    $("#tCur").textContent=fmt(c);$("#tDur").textContent=fmt(d);
+    if(d>0&&document.activeElement!==$("#seek"))$("#seek").value=Math.round(c/d*1000);
+  }catch(e){}
+},600);
+
+/* ---------- skor penampilan (seru-seruan) ---------- */
+function hideScore(){$("#scoreBox").classList.remove("show")}
+function showScore(){
+  const n=84+Math.floor(Math.random()*17); /* 84–100 */
+  $("#scoreNum").textContent=n;
+  $("#scoreStars").textContent="★".repeat(n>=97?5:n>=92?4:3)+"☆".repeat(n>=97?0:n>=92?1:2);
+  $("#scoreText").textContent=n>=97?"Bintang panggung! Penonton berdiri!":n>=92?"Penampilan yang memukau!":n>=88?"Merdu! Sedikit lagi sempurna.":"Berani tampil itu yang utama — gas lagi!";
+  $("#scoreBox").classList.add("show");
+}
+
+/* ---------- modal ---------- */
+function openOverlay(id){$(id).classList.add("open")}
+function closeOverlays(){$$(".overlay").forEach(o=>o.classList.remove("open"))}
+$$(".overlay").forEach(o=>o.addEventListener("click",e=>{if(e.target===o)closeOverlays()}));
+$$("[data-close]").forEach(b=>b.onclick=closeOverlays);
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")closeOverlays();
+  if(isRemote)return;
+  const tag=(e.target.tagName||"").toLowerCase();
+  if(tag==="input"||tag==="textarea"||tag==="select")return;
+  if(e.code==="Space"){e.preventDefault();togglePlay()}
+  else if(e.key==="n"||e.key==="N")nextSong();
+  else if(e.key==="/"){e.preventDefault();openSearch("queue")}
+  else if(e.key==="f"||e.key==="F")toggleTV();
+});
+
+/* ---------- pencarian (modal) ---------- */
+function openSearch(mode="queue",prefill=""){
+  searchMode=mode;
+  $("#searchTitle").textContent=mode==="priority"?"⚡ Cari Lagu Prioritas":"Cari Lagu Karaoke";
+  $("#searchDesc").textContent=mode==="priority"
+    ?"Lagu pilihanmu menyalip antrean dan jalan tepat setelah lagu sekarang."
+    :"Hasil disaring ke versi karaoke. Bisa juga tempel tautan YouTube langsung.";
+  openOverlay("#searchOverlay");
+  if(prefill){$("#searchInput").value=prefill;runSearch()}
+  else setTimeout(()=>$("#searchInput").focus(),60);
+}
+function resultRow(v,context){
+  const fav=isFav(v.id);
+  return '<div class="rrow"><div class="thumb"><img src="'+thumb(v.id)+'" alt="" loading="lazy">'+
+    (v.duration?'<span class="dur">'+fmt(v.duration)+'</span>':"")+'</div>'+
+    '<div class="rm"><b>'+esc(v.title)+'</b><span>'+esc(v.channel||"YouTube")+'</span></div>'+
+    '<div class="ract">'+
+    '<button class="btn small" data-act="play">▶ Putar</button>'+
+    '<button class="btn small primary" data-act="queue">'+(context==="priority"?"⚡ Prioritas":"+ Antrean")+'</button>'+
+    '<button class="iconbtn" data-act="fav" aria-label="Favorit">'+(fav?"♥":"♡")+'</button>'+
+    '</div></div>';
+}
+function wireResults(box,videos,context,onDone){
+  box.innerHTML=videos.length?videos.map(v=>resultRow(v,context)).join("")
+    :'<p class="hint">Tidak ada hasil. Coba kata kunci lain, atau matikan “Karaoke saja”.</p>';
+  [...box.querySelectorAll(".rrow")].forEach((row,i)=>{
+    const v=videos[i];
+    row.querySelector('[data-act="play"]').onclick=()=>{playVideo({...v,singer:singerName()});closeOverlays();if(onDone)onDone()};
+    row.querySelector('[data-act="queue"]').onclick=()=>{
+      if(!nowPlaying){playVideo({...v,singer:singerName()});closeOverlays();toast("Langsung diputar — lagu berikutnya masuk antrean")}
+      else addToQueue(v,context==="priority");
+      if(onDone)onDone();
+    };
+    row.querySelector('[data-act="fav"]').onclick=e=>{toggleFav(v);e.currentTarget.textContent=isFav(v.id)?"♥":"♡"};
+  });
+}
+let searchSeq=0;
+function runSearch(){
+  const q=$("#searchInput").value.trim();
+  if(!q)return;
+  const box=$("#searchResults"), seq=++searchSeq;
+  box.innerHTML='<div class="loading"><div class="spin"></div>Mencari versi karaoke untuk “'+esc(q)+'”…</div>';
+  searchVideos(q,{karaoke:$("#karaokeOnly").checked,nada:nadaFilter})
+    .then(videos=>{
+      if(seq!==searchSeq)return;
+      box.innerHTML='<div class="results" id="searchList"></div>';
+      wireResults($("#searchList"),videos,searchMode);
+    })
+    .catch(err=>{if(seq===searchSeq)box.innerHTML='<p class="hint">⚠ '+esc(err.message)+'</p>'});
+}
+$("#searchForm").addEventListener("submit",e=>{e.preventDefault();runSearch()});
+$$("#nadaOpts .opt").forEach(b=>b.onclick=()=>{
+  $$("#nadaOpts .opt").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");nadaFilter=b.dataset.nada;
+  if($("#searchInput").value.trim())runSearch();
+});
+
+/* ---------- genre ---------- */
+function renderGenres(){
+  $("#genres").innerHTML=GENRES.map(([name,q,bg])=>
+    '<button class="genre" data-q="'+esc(q)+'" data-letter="'+esc(name[0])+'" style="background:'+bg+'"><b>'+esc(name)+'</b><span>karaoke '+esc(name.toLowerCase())+'</span></button>'
+  ).join("");
+  $$("#genres .genre").forEach(b=>b.onclick=()=>openSearch("queue",b.dataset.q.replace(/^karaoke\s+/,"")));
+}
+
+/* ---------- daftar populer & favorit ---------- */
+function openTop(){
+  $("#listTitle").textContent="Populer di Indonesia";
+  $("#listDesc").textContent="Pilihan lagu yang paling sering dicari buat karaoke. Tekan Cari untuk menemukan versi karaokenya.";
+  $("#listBody").innerHTML='<div class="results">'+TOP_SONGS.map(([artist,title],i)=>
+    '<div class="rrow"><span class="rank">'+(i+1)+'</span><div class="rm"><b>'+esc(artist)+' — '+esc(title)+'</b><span>versi karaoke</span></div>'+
+    '<div class="ract"><button class="btn small primary" data-top="'+i+'">Cari karaoke</button></div></div>').join("")+"</div>";
+  $$("#listBody [data-top]").forEach(b=>b.onclick=()=>{
+    const[artist,title]=TOP_SONGS[+b.dataset.top];
+    closeOverlays();openSearch("queue",artist+" "+title);
+  });
+  openOverlay("#listOverlay");
+}
+function openFavorites(){
+  $("#listTitle").textContent="Favorit & Sering Diputar";
+  $("#listDesc").textContent="Tersimpan di browser ini. Putar langsung atau masukkan antrean.";
+  const favs=favorites, hist=[...historyList].sort((a,b)=>(b.count||1)-(a.count||1)).slice(0,15);
+  let html="";
+  if(favs.length)html+='<h3 style="margin:6px 0">♡ Favorit</h3><div class="results" id="favList"></div>';
+  if(hist.length)html+='<h3 style="margin:16px 0 6px">Sering diputar di sini</h3><div class="results" id="histList"></div>';
+  if(!html)html='<p class="hint">Belum ada favorit atau riwayat. Cari lagu, putar, lalu tekan ♡ untuk menyimpannya di sini.</p>';
+  $("#listBody").innerHTML=html;
+  if(favs.length)wireResults($("#favList"),favs,"queue",()=>{});
+  if(hist.length)wireResults($("#histList"),hist,"queue",()=>{});
+  openOverlay("#listOverlay");
+}
+
+/* ---------- buku lagu ---------- */
+function renderBook(filter=""){
+  const list=ARTISTS.filter(([n,g])=>(n+" "+g).toLowerCase().includes(filter.toLowerCase()));
+  $("#bookDesc").textContent=list.length+" artis — pilih satu, langsung dicarikan versi karaokenya.";
+  $("#bookGrid").innerHTML=list.length?list.map(([n,g])=>
+    '<button class="artist" data-artist="'+esc(n)+'"><span class="ava">'+esc(n.replace(/[^A-Za-z]/g,"").slice(0,2).toUpperCase()||"♪")+'</span><b>'+esc(n)+'</b><span>'+esc(g)+'</span></button>'
+  ).join(""):'<p class="hint">Artis tidak ditemukan di buku ini. Coba cari langsung lewat Cari Lagu.</p>';
+  $$("#bookGrid .artist").forEach(b=>b.onclick=()=>{closeOverlays();openSearch("queue",b.dataset.artist.split(" / ")[0])});
+}
+$("#bookFilter").addEventListener("input",e=>renderBook(e.target.value));
+
+/* ---------- audio & tempo ---------- */
+function setTempo(v){
+  settings.tempo=Math.min(125,Math.max(75,v));
+  saveAll();applyTempo();
+}
+$("#tempoDown").onclick=()=>setTempo(settings.tempo-5);
+$("#tempoUp").onclick=()=>setTempo(settings.tempo+5);
+$("#vocalGuide").checked=!!settings.vocalGuide;
+$("#vocalGuide").onchange=e=>{settings.vocalGuide=e.target.checked;saveAll();toast(settings.vocalGuide?"Panduan vokal diutamakan saat mencari":"Panduan vokal dimatikan")};
+$("#vol").value=settings.volume;$("#volOut").textContent=settings.volume;
+$("#vol").oninput=e=>{settings.volume=+e.target.value;$("#volOut").textContent=settings.volume;saveAll();if(playerReady&&player)player.setVolume(settings.volume);broadcastState()};
+$$("[data-renada]").forEach(b=>b.onclick=()=>{
+  const base=nowPlaying?nowPlaying.title.replace(/karaoke.*$/i,"").trim():"";
+  closeOverlays();
+  nadaFilter=b.dataset.renada;
+  $$("#nadaOpts .opt").forEach(x=>x.classList.toggle("on",x.dataset.nada===nadaFilter));
+  openSearch("queue",base||"");
+  if(!base)toast("Ketik judul lagunya, nadanya sudah kupilihkan: "+nadaFilter);
+});
+
+/* ---------- TV layar penuh & tema ---------- */
+function toggleTV(){
+  const on=document.body.classList.toggle("tv");
+  if(on&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+  if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  toast(on?"Mode TV — tekan F atau Esc untuk keluar":"Mode TV dimatikan");
+}
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("tv")});
+function applyTheme(){document.body.classList.toggle("light",settings.theme==="light")}
+$("#themeBtn").onclick=()=>{settings.theme=settings.theme==="light"?"dark":"light";saveAll();applyTheme()};
+
+/* ---------- jam & sapaan ---------- */
+function tickClock(){
+  const d=new Date();
+  $("#clock").textContent=[d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,"0")).join(".");
+}
+setInterval(tickClock,1000);tickClock();
+(function greeting(){
+  const h=new Date().getHours();
+  $("#idleTitle").textContent=h<11?"Pagi-pagi karaoke? Gas!":h<15?"Siang ini mau nyanyi apa?":h<19?"Sore-sore enaknya nyanyi apa?":"Mau nyanyi apa malam ini?";
+})();
+
+/* ---------- tombol-tombol utama ---------- */
+function setActiveNav(name){$$(".rail .nav[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===name))}
+$$(".rail .nav[data-nav]").forEach(b=>b.onclick=()=>{
+  const n=b.dataset.nav;setActiveNav(n);
+  if(n==="home")window.scrollTo({top:0,behavior:"smooth"});
+  if(n==="search")openSearch("queue");
+  if(n==="top")openTop();
+  if(n==="played")openFavorites();
+  if(n==="book"){renderBook($("#bookFilter").value);openOverlay("#bookOverlay")}
+  if(n==="remote")openRemoteModal();
+  if(n==="audio")openOverlay("#audioOverlay");
+});
+$("#idleSearch").onclick=()=>openSearch("queue");
+$("#addSongBtn").onclick=()=>openSearch("queue");
+$("#priorityBtn").onclick=()=>openSearch("priority");
+$("#tSearchBtn").onclick=()=>openSearch("queue");
+$("#tPriorityBtn").onclick=()=>openSearch("priority");
+$("#bookBtn").onclick=()=>{renderBook($("#bookFilter").value);openOverlay("#bookOverlay")};
+$("#audioBtn").onclick=()=>openOverlay("#audioOverlay");
+$("#tvBtn").onclick=toggleTV;
+$("#playBtn").onclick=togglePlay;
+$("#nextBtn").onclick=nextSong;
+$("#restartBtn").onclick=()=>{if(playerReady&&player&&nowPlaying){player.seekTo(0,true);player.playVideo()}};
+$("#repeatBtn").onclick=()=>{settings.repeat=settings.repeat===1?0:1;saveAll();renderTransport();toast("Mode ulang: "+(settings.repeat?"lagu ini":"mati"))};
+$("#seek").addEventListener("change",e=>{
+  if(playerReady&&player&&nowPlaying){const d=player.getDuration()||0;if(d>0)player.seekTo(d*(+e.target.value)/1000,true)}
+});
+let clearArmed=false,clearTimer=null;
+function clearQueue(){
+  if(!queue.length){toast("Antrean sudah kosong");return}
+  if(!clearArmed){clearArmed=true;toast("Tekan sekali lagi untuk mengosongkan "+queue.length+" lagu");clearTimer=setTimeout(()=>clearArmed=false,3500);return}
+  clearTimeout(clearTimer);clearArmed=false;queue=[];saveAll();renderQueue();broadcastState();toast("Antrean dikosongkan");
+}
+$("#clearBtn").onclick=clearQueue;
+$("#tClearBtn").onclick=clearQueue;
+$("#shuffleBtn").onclick=()=>{
+  for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}
+  saveAll();renderQueue();broadcastState();toast(queue.length?"Antrean diacak":"Antrean kosong");
+};
+$("#favNowBtn").onclick=()=>{if(nowPlaying)toggleFav(nowPlaying)};
+$("#scoreBtn").onclick=showScore;
+$("#scoreClose").onclick=hideScore;
+
+/* ---------- QR Remote (PeerJS) ----------
+   Layar ini jadi "host" dengan kode ruangan; HP membuka
+   tautan #remote=KODE lalu mengirim perintah lewat PeerJS.
+   Tanpa server sendiri, tanpa login. */
+let roomCode=sessionStorage.getItem("kk-room")||"";
+let peer=null, peerReady=false, hostConns=[];
+function genRoomCode(){
+  const chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  let c="";for(let i=0;i<6;i++)c+=chars[Math.floor(Math.random()*chars.length)];
+  return c;
+}
+function remoteUrl(){return location.href.split("#")[0]+"#remote="+roomCode}
+function loadPeerJs(){
+  return new Promise((resolve,reject)=>{
+    if(window.Peer)return resolve();
+    const s=document.createElement("script");
+    s.src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+    s.onload=resolve;s.onerror=()=>reject(new Error("gagal memuat PeerJS"));
+    document.head.appendChild(s);
+  });
+}
+function setRoomStatus(text,connected){
+  $("#remoteStatus").textContent=text;
+  $("#roomDot").classList.toggle("on",!!connected);
+}
+function initHostPeer(){
+  if(isRemote)return;
+  if(!roomCode){roomCode=genRoomCode();sessionStorage.setItem("kk-room",roomCode)}
+  $("#roomCode").textContent=roomCode;
+  $("#remoteCodeText").textContent=roomCode;
+  loadPeerJs().then(()=>{
+    if(peer)try{peer.destroy()}catch(e){}
+    hostConns=[];peerReady=false;
+    peer=new Peer("karaokekreasi-"+roomCode.toLowerCase());
+    peer.on("open",()=>{peerReady=true;setRoomStatus(hostConns.length?hostConns.length+" HP terhubung sebagai remote.":"Ruangan siap — pindai QR dengan kamera HP.",hostConns.length>0)});
+    peer.on("connection",conn=>{
+      hostConns.push(conn);
+      conn.on("open",()=>{setRoomStatus(hostConns.length+" HP terhubung sebagai remote.",true);toast("📱 HP terhubung sebagai remote");sendState(conn)});
+      conn.on("data",handleRemoteCommand);
+      conn.on("close",()=>{hostConns=hostConns.filter(c=>c!==conn);setRoomStatus(hostConns.length?hostConns.length+" HP terhubung sebagai remote.":"Ruangan siap — pindai QR dengan kamera HP.",hostConns.length>0)});
+    });
+    peer.on("error",err=>{
+      if(err.type==="unavailable-id"){roomCode=genRoomCode();sessionStorage.setItem("kk-room",roomCode);initHostPeer();refreshRemoteModal()}
+      else setRoomStatus("Remote belum tersambung ("+err.type+"). Pencarian & antrean di layar ini tetap jalan normal.",false);
+    });
+  }).catch(()=>setRoomStatus("Layanan remote tidak termuat. Cek koneksi internet, lalu buka lagi jendela ini.",false));
+}
+function statePayload(){
+  return{type:"state",now:nowPlaying,queue:queue,playing:isPlaying,volume:settings.volume};
+}
+function sendState(conn){try{conn.send(statePayload())}catch(e){}}
+function broadcastState(){if(!isRemote)hostConns.forEach(sendState)}
+function handleRemoteCommand(msg){
+  if(!msg||typeof msg!=="object")return;
+  if(msg.type==="add"&&msg.video){
+    if(!nowPlaying){playVideo({...msg.video,singer:msg.singer||""});toast("📱 Diputar dari remote"+(msg.singer?" untuk "+msg.singer:""))}
+    else addToQueue(msg.video,!!msg.priority,msg.singer||"");
+  }
+  else if(msg.type==="playNow"&&msg.video)playVideo({...msg.video,singer:msg.singer||""});
+  else if(msg.type==="toggle")togglePlay();
+  else if(msg.type==="next")nextSong();
+  else if(msg.type==="restart"){if(playerReady&&player&&nowPlaying){player.seekTo(0,true);player.playVideo()}}
+  else if(msg.type==="volume"){settings.volume=Math.min(100,Math.max(0,+msg.value||0));saveAll();$("#vol").value=settings.volume;$("#volOut").textContent=settings.volume;if(playerReady&&player)player.setVolume(settings.volume)}
+  else if(msg.type==="removeQueue"&&Number.isInteger(msg.index)){queue.splice(msg.index,1);saveAll();renderQueue()}
+  broadcastState();
+}
+function refreshRemoteModal(){
+  const url=remoteUrl();
+  $("#remoteLink").value=url;
+  $("#remoteCodeText").textContent=roomCode;
+  $("#roomCode").textContent=roomCode;
+  $("#qrImg").src="https://api.qrserver.com/v1/create-qr-code/?size=560x560&margin=10&data="+encodeURIComponent(url);
+  if(location.protocol==="file:")setRoomStatus("Catatan: halaman ini masih dibuka dari file lokal. QR baru bisa dipindai HP setelah KaraokeKreasi dipasang online (mis. GitHub Pages).",false);
+}
+function openRemoteModal(){refreshRemoteModal();openOverlay("#remoteOverlay");if(!peerReady&&!peer)initHostPeer()}
+$("#copyRemoteBtn").onclick=()=>{
+  const input=$("#remoteLink");input.select();
+  (navigator.clipboard?navigator.clipboard.writeText(input.value):Promise.reject())
+    .then(()=>toast("Tautan remote disalin"))
+    .catch(()=>{document.execCommand("copy");toast("Tautan remote disalin")});
+};
+$("#newCodeBtn").onclick=()=>{
+  roomCode=genRoomCode();sessionStorage.setItem("kk-room",roomCode);
+  hostConns.forEach(c=>{try{c.close()}catch(e){}});hostConns=[];
+  initHostPeer();refreshRemoteModal();
+  toast("Kode ruangan baru dibuat — tautan lama tidak berlaku lagi");
+};
+
+/* ---------- mode remote di HP ---------- */
+let remoteConn=null;
+function initRemoteClient(){
+  document.body.classList.add("remote");
+  document.title="Remote KaraokeKreasi — Ruangan "+remoteCode;
+  const status=t=>{$("#rStatus").textContent=t};
+  loadPeerJs().then(()=>{
+    const p=new Peer();
+    p.on("open",()=>{
+      status("Menghubungkan ke ruangan "+remoteCode+"…");
+      remoteConn=p.connect("karaokekreasi-"+remoteCode.toLowerCase(),{reliable:true});
+      remoteConn.on("open",()=>{status("Terhubung ke layar karaoke ✓ Cari lagu lalu kirim ke antrean.");remoteConn.send({type:"requestState"})});
+      remoteConn.on("data",msg=>{
+        if(!msg||msg.type!=="state")return;
+        $("#rNow").textContent=msg.now?msg.now.title:"Belum ada lagu diputar";
+        $("#rToggle").textContent=msg.playing?"⏸":"▶";
+        if(typeof msg.volume==="number")$("#rVol").value=msg.volume;
+        const q=msg.queue||[];
+        $("#rQueue").innerHTML=q.length?q.map((v,i)=>
+          '<div class="qitem" style="margin-bottom:8px"><img src="'+thumb(v.id)+'" alt="">'+
+          '<div class="qm"><b>'+(i+1)+'. '+esc(v.title)+'</b><span>'+esc(v.channel||"")+'</span>'+
+          (v.singer?'<span class="singertag">🎤 '+esc(v.singer)+'</span>':"")+'</div>'+
+          '<button class="iconbtn" data-rdel="'+i+'" aria-label="Hapus dari antrean">✕</button></div>').join("")
+          :'<p class="hint">Antrean kosong. Kirim lagu pertamamu!</p>';
+        $$("#rQueue [data-rdel]").forEach(b=>b.onclick=()=>sendRemote({type:"removeQueue",index:+b.dataset.rdel}));
+      });
+      remoteConn.on("close",()=>status("Koneksi ke layar terputus. Muat ulang halaman ini untuk menyambung lagi."));
+      remoteConn.on("error",()=>status("Gagal terhubung. Pastikan layar karaoke masih membuka ruangan "+remoteCode+", lalu muat ulang."));
+    });
+    p.on("error",err=>status(err.type==="peer-unavailable"
+      ?"Ruangan "+remoteCode+" tidak ditemukan. Minta QR terbaru dari layar karaoke (kode mungkin sudah diganti)."
+      :"Koneksi remote bermasalah ("+err.type+"). Coba muat ulang."));
+  }).catch(()=>status("Layanan remote tidak termuat. Cek koneksi internet lalu muat ulang."));
+  function sendRemote(msg){
+    if(remoteConn&&remoteConn.open)remoteConn.send(msg);
+    else toast("Belum terhubung ke layar karaoke");
+  }
+  window.sendRemote=sendRemote;
+  $("#rToggle").onclick=()=>sendRemote({type:"toggle"});
+  $("#rNext").onclick=()=>sendRemote({type:"next"});
+  $("#rRestart").onclick=()=>sendRemote({type:"restart"});
+  $("#rVol").oninput=e=>sendRemote({type:"volume",value:+e.target.value});
+  $("#rSearchForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const q=$("#rSearchInput").value.trim();if(!q)return;
+    const box=$("#rResults");
+    box.innerHTML='<div class="loading"><div class="spin"></div>Mencari “'+esc(q)+'”…</div>';
+    searchVideos(q,{karaoke:true}).then(videos=>{
+      if(!videos.length){box.innerHTML='<p class="hint">Tidak ada hasil. Coba kata kunci lain.</p>';return}
+      box.innerHTML='<div class="results">'+videos.map(v=>resultRow(v,"queue")).join("")+"</div>";
+      [...box.querySelectorAll(".rrow")].forEach((row,i)=>{
+        const v=videos[i], singer=()=>($("#rSinger").value||"").trim();
+        row.querySelector('[data-act="play"]').onclick=()=>{sendRemote({type:"playNow",video:v,singer:singer()});toast("Diputar di layar: "+v.title)};
+        row.querySelector('[data-act="queue"]').onclick=()=>{sendRemote({type:"add",video:v,singer:singer()});toast("Terkirim ke antrean layar")};
+        row.querySelector('[data-act="fav"]').onclick=()=>toast("Favorit disimpan di layar utama, bukan di remote.");
+      });
+    }).catch(err=>{box.innerHTML='<p class="hint">⚠ '+esc(err.message)+'</p>'});
+  });
+}
+
+/* ---------- mulai ---------- */
+applyTheme();
+if(isRemote){
+  initRemoteClient();
+}else{
+  renderGenres();
+  renderQueue();
+  renderNow();
+  applyTempo();
+  loadYouTubeApi();
+  initHostPeer();
+}
+</script>
+</body>
+</html>
