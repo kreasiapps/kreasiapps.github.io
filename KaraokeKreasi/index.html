@@ -329,7 +329,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
 .stage-card{border-radius:22px}
 .queue{border-radius:22px}
 .transport{border-radius:20px 20px 0 0}
-@media (min-width:1025px){
+@media (min-width:861px){
   body:not(.remote){padding-bottom:0;height:100dvh;overflow:hidden;
     display:grid;grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
   body:not(.remote) .rail{position:static;grid-row:1/3;width:auto}
@@ -360,11 +360,39 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
   .tvhint{left:calc(var(--rail) + 18px);bottom:122px}
   body.tv .tvhint{left:18px}
 }
-@media (max-height:820px) and (min-width:1025px){
+@media (max-height:820px) and (min-width:861px){
   .idle p,.idle .feats{display:none}
   .idle h2{font-size:clamp(1.6rem,3.4vw,2.5rem)}
   .genre{flex-basis:136px;min-height:70px}
   .queue .sub{display:none}
+}
+@media (min-width:861px){
+  .queue .btn{min-height:44px;padding:8px 12px}
+  .qactions{gap:7px;margin-top:10px}
+  .singer{margin-bottom:9px}
+  .singer input{min-height:42px;padding:9px 12px}
+  .qempty{padding:14px 12px}
+  .micpanel{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+  .micpanel h3,.micpanel .micstatus,.micpanel .qrow{grid-column:1/3}
+  .microw{flex-direction:column;align-items:stretch;gap:1px;margin:3px 0}
+  .microw span:first-child{width:auto}
+  .microw input[type=range]{min-height:26px;width:100%}
+  .tvhint{transition:opacity .6s}
+  .tvhint.hide{opacity:0}
+}
+@media (min-width:861px) and (max-width:1100px){
+  :root{--rail:88px}
+  main{grid-template-columns:minmax(0,1fr) 332px;gap:12px;padding:12px 14px 8px}
+  .brand h1{display:none}
+  .topsearch{max-width:none}
+  header.top{padding:8px 14px;gap:9px}
+  header.top .btn{white-space:nowrap;padding:9px 13px}
+  .genre{flex-basis:126px;min-height:74px}
+  .genre-head p{display:none}
+  .queue{padding:13px}
+  .queue .sub{display:none}
+  .transport{margin:0 14px 12px;padding:8px 14px;grid-template-columns:minmax(190px,1fr) minmax(320px,1.35fr)}
+  .tvhint{left:calc(var(--rail) + 14px);bottom:112px;font-size:.8rem;padding:7px 13px}
 }
 @media (max-width:1240px){.brand small{display:none}.clock{display:none}}
 @media (max-width:1024px){
@@ -410,7 +438,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
       <h1>Karaoke<span>Kreasi</span><small>NYANYI BARENG · ANTREAN RAPI · TANPA LOGIN</small></h1>
     </div>
     <form class="topsearch" id="topSearchForm" role="search">
-      <input type="search" id="topSearchInput" placeholder="Cari lagu karaoke… (judul / artis / tempel tautan YouTube)" autocomplete="off" enterkeyhint="search" aria-label="Cari lagu karaoke">
+      <input type="search" id="topSearchInput" placeholder="Cari lagu karaoke…" autocomplete="off" enterkeyhint="search" aria-label="Cari lagu karaoke">
       <button class="btn primary" type="submit">Cari</button>
     </form>
     <button type="button" class="chip" id="roomChip" title="Buka QR Remote & Mikrofon HP"><span class="dot" id="roomDot"></span>QR · Ruangan <b id="roomCode">······</b></button>
@@ -689,7 +717,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
   </section>
 </div>
 
-<div class="tvhint"><b>▲▼◀▶</b> pindah &nbsp;·&nbsp; <b>OK</b> pilih &nbsp;·&nbsp; <b>Back</b> tutup &nbsp;·&nbsp; <b>Menu</b> QR Remote &nbsp;·&nbsp; <span style="color:#f87171">●</span> Cari <span style="color:#4ade80">●</span> QR <span style="color:#facc15">●</span> Prioritas <span style="color:#60a5fa">●</span> Buku Lagu</div>
+<div class="tvhint" id="tvHint"><b>▲▼◀▶</b> pindah · <b>OK</b> pilih · <b>Back</b> tutup · <b>Menu</b> QR &amp; Mic · <span style="color:#f87171">●</span><span style="color:#4ade80">●</span><span style="color:#facc15">●</span><span style="color:#60a5fa">●</span> tombol warna</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -1644,6 +1672,7 @@ if(isRemote){
   if(/KaraokeKreasiTV/.test(navigator.userAgent)){
     document.body.classList.add("apktv");
     setTimeout(()=>{const b=$("#idleSearch");if(b)b.focus()},700);
+    setTimeout(()=>{const h=$("#tvHint");if(h)h.classList.add("hide")},20000);
   }
   renderGenres();
   renderQueue();
