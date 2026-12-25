@@ -118,6 +118,8 @@ main{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px
 .stageBar .sbTime{flex:none;color:#eef4ff;font-size:.82rem;font-weight:750;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #000}
 .stageBar input.sbVol{flex:none;width:84px}
 body.apktv .stageBar{display:none}
+.stage.admode .stageTap{pointer-events:none;cursor:default}
+.stage.admode .stageBar,.stage.admode .stageIcon{opacity:0!important;pointer-events:none!important}
 @media (max-width:640px){.stageBar .sbVol{display:none}.stageIcon{width:76px;height:76px;margin:-38px 0 0 -38px;font-size:1.7rem}}
 
 footer{padding:24px 4px 8px;color:var(--muted);font-size:.86rem;line-height:1.6}
@@ -920,7 +922,7 @@ function playVideo(video){
   const fromModal=!!document.querySelector(".overlay.open");
   nowPlaying={id:video.id,title:video.title,channel:video.channel||"",duration:video.duration||0,singer:video.singer||""};
   isPlaying=true;
-  $("#idle").style.display="none";$("#stage").classList.add("hasvideo");syncStagePlayer();showStageBar();
+  $("#idle").style.display="none";adMode=false;adStreak=0;$("#stage").classList.remove("admode");$("#stage").classList.add("hasvideo");syncStagePlayer();showStageBar();
   hideScore();
   loadIntoPlayer(nowPlaying);
   recordHistory(nowPlaying);
@@ -939,7 +941,7 @@ function onSongEnded(){
   broadcastState();
 }
 function stopToIdle(){
-  nowPlaying=null;isPlaying=false;$("#stage").classList.remove("hasvideo");syncStagePlayer();
+  nowPlaying=null;isPlaying=false;adMode=false;adStreak=0;$("#stage").classList.remove("hasvideo","admode");syncStagePlayer();
   if(playerReady&&player)player.stopVideo();
   $("#idle").style.display="flex";
   renderNow();renderQueue();broadcastState();
@@ -951,7 +953,7 @@ function togglePlay(){
   if(isPlaying)player.pauseVideo();else player.playVideo();
 }
 /* ---------- player custom: klik video + bar auto-hide ---------- */
-let stageBarTimer=null, sbScrubbing=false, stageClickTimer=null;
+let stageBarTimer=null, sbScrubbing=false, stageClickTimer=null, adMode=false, adStreak=0;
 function syncStagePlayer(){
   const icon=$("#stageIcon"),btn=$("#sbPlay");
   if(!nowPlaying){icon.classList.remove("show","flash");$("#stageBar").classList.remove("show");return}
@@ -1011,6 +1013,14 @@ $("#sbVol").addEventListener("input",e=>{
 });
 setInterval(()=>{
   if(!nowPlaying||!playerReady||!player||!player.getCurrentTime)return;
+  /* Iklan YouTube tidak bisa dihilangkan dari embed, tapi tombol
+     "Lewati Iklan" harus bisa diklik: saat video_id player bukan
+     lagu kita, lapisan klik minggir. */
+  try{
+    const vid=player.getVideoData&&player.getVideoData().video_id;
+    if(vid&&vid!==nowPlaying.id){if(++adStreak>=2&&!adMode){adMode=true;$("#stage").classList.add("admode");toast("Iklan dari YouTube — klik Lewati Iklan di video bila tombolnya muncul")}}
+    else{adStreak=0;if(adMode){adMode=false;$("#stage").classList.remove("admode");syncStagePlayer();showStageBar()}}
+  }catch(e){}
   const d=player.getDuration()||0,t=player.getCurrentTime()||0;
   if(!sbScrubbing&&d>0)sbSeek.value=Math.round(t/d*1000);
   if(!sbScrubbing)$("#sbTime").textContent=fmt(t)+" / "+fmt(d);
