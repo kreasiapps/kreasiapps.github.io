@@ -567,6 +567,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
         <button id="tempoUp" aria-label="Tempo lebih cepat">＋</button>
       </div>
       <p class="hint">Tempo memakai kecepatan resmi player YouTube (75%–125%). Nada suara ikut berubah mengikuti tempo, seperti kaset yang dipercepat.</p>
+      <h3>Kualitas video</h3>
+      <div class="opts" id="qualityOpts">
+        <button class="opt" data-quality="large">480p · ringan</button>
+        <button class="opt" data-quality="hd720">720p · seimbang</button>
+        <button class="opt" data-quality="auto">Otomatis</button>
+      </div>
+      <p class="hint">Bawaan 720p biar TV dan koneksi tidak berat, lirik tetap terbaca. Pilihan ini diminta ke player resmi YouTube; kualitas akhir tetap ditentukan YouTube dari koneksi dan ukuran layar, jadi kadang bisa naik/turun sendiri.</p>
       <h3>Ganti nada lagu</h3>
       <p class="hint">Player resmi YouTube tidak mengizinkan penggeseran nada (pitch) langsung. Cara yang bersih: cari versi karaoke dengan nada lain untuk lagu yang sedang dipilih.</p>
       <div class="opts">
@@ -737,7 +744,7 @@ const ARTISTS=[
 let queue=store.get("kk-queue",[]);
 let favorites=store.get("kk-favorites",[]);
 let historyList=store.get("kk-history",[]);
-let settings=Object.assign({tempo:100,vocalGuide:false,theme:"dark",volume:90},store.get("kk-settings",{}));
+let settings=Object.assign({tempo:100,vocalGuide:false,theme:"dark",volume:90,quality:"hd720"},store.get("kk-settings",{}));
 let nowPlaying=null, isPlaying=false, player=null, playerReady=false, pendingVideo=null, fallbackMode=false;
 let searchMode="queue"; /* queue | priority */
 let nadaFilter="";
@@ -885,12 +892,12 @@ function loadYouTubeApi(){
 window.onYouTubeIframeAPIReady=function(){
   player=new YT.Player("player",{
     width:"100%",height:"100%",
-    playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3},
+    playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3,vq:settings.quality==="auto"?"hd720":settings.quality},
     events:{
       onReady(){playerReady=true;player.setVolume(settings.volume);applyTempo();
         if(pendingVideo){const v=pendingVideo;pendingVideo=null;loadIntoPlayer(v)}},
       onStateChange(e){
-        if(e.data===YT.PlayerState.PLAYING){isPlaying=true;syncStagePlayer();broadcastState()}
+        if(e.data===YT.PlayerState.PLAYING){isPlaying=true;applyQuality();syncStagePlayer();broadcastState()}
         if(e.data===YT.PlayerState.PAUSED){isPlaying=false;syncStagePlayer();broadcastState()}
         if(e.data===YT.PlayerState.BUFFERING)showStageBar();
         if(e.data===YT.PlayerState.ENDED)onSongEnded();
@@ -909,13 +916,13 @@ function fallbackEmbed(video){
   const old=$("#player");if(old)old.remove();
   const f=document.createElement("iframe");
   f.id="player";f.allow="autoplay; encrypted-media; fullscreen; picture-in-picture";f.allowFullscreen=true;
-  f.src="https://www.youtube-nocookie.com/embed/"+video.id+"?autoplay=1&controls=0&disablekb=1&fs=0&rel=0&playsinline=1";
+  f.src="https://www.youtube-nocookie.com/embed/"+video.id+"?autoplay=1&controls=0&disablekb=1&fs=0&rel=0&playsinline=1&vq="+(settings.quality==="auto"?"hd720":settings.quality);
   stage.prepend(f);
   toast("Player cadangan dipakai — klik video untuk jeda/putar, tombol Berikutnya tetap jalan.");
 }
 function loadIntoPlayer(video){
   if(fallbackMode){fallbackEmbed(video);return}
-  if(playerReady&&player){player.loadVideoById(video.id);player.setVolume(settings.volume);applyTempo()}
+  if(playerReady&&player){player.loadVideoById({videoId:video.id,suggestedQuality:settings.quality==="auto"?"hd720":settings.quality});player.setVolume(settings.volume);applyTempo();qualitySetFor=""}
   else{pendingVideo=video;setTimeout(()=>{if(!playerReady&&pendingVideo&&pendingVideo.id===video.id){pendingVideo=null;fallbackEmbed(video)}},6000)}
 }
 function playVideo(video){
@@ -953,7 +960,7 @@ function togglePlay(){
   if(isPlaying)player.pauseVideo();else player.playVideo();
 }
 /* ---------- player custom: klik video + bar auto-hide ---------- */
-let stageBarTimer=null, sbScrubbing=false, stageClickTimer=null, adMode=false, adStreak=0;
+let stageBarTimer=null, sbScrubbing=false, stageClickTimer=null, adMode=false, adStreak=0, qualitySetFor="";
 function syncStagePlayer(){
   const icon=$("#stageIcon"),btn=$("#sbPlay");
   if(!nowPlaying){icon.classList.remove("show","flash");$("#stageBar").classList.remove("show");return}
@@ -1026,6 +1033,19 @@ setInterval(()=>{
   if(!sbScrubbing)$("#sbTime").textContent=fmt(t)+" / "+fmt(d);
   const v=$("#sbVol");if(document.activeElement!==v)v.value=settings.volume;
 },500);
+function applyQuality(force){
+  if(!playerReady||!player||settings.quality==="auto"||!nowPlaying)return;
+  const key=nowPlaying.id+"|"+settings.quality;
+  if(!force&&qualitySetFor===key)return;
+  qualitySetFor=key;
+  try{if(player.setPlaybackQuality)player.setPlaybackQuality(settings.quality)}catch(e){}
+}
+function syncQualityOpts(){$$("#qualityOpts .opt").forEach(b=>b.classList.toggle("on",b.dataset.quality===settings.quality))}
+$$("#qualityOpts .opt").forEach(b=>b.onclick=()=>{
+  settings.quality=b.dataset.quality;saveAll();syncQualityOpts();applyQuality(true);
+  toast(settings.quality==="auto"?"Kualitas video: otomatis dari YouTube":"Kualitas video diminta: "+(settings.quality==="hd720"?"720p":"480p")+" (YouTube penentu akhir)");
+});
+syncQualityOpts();
 function renderNow(){} /* judul/status kini tampil di panggung & HP remote */
 function applyTempo(){
   if(playerReady&&player&&player.setPlaybackRate)player.setPlaybackRate(settings.tempo/100);
