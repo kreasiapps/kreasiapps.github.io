@@ -537,10 +537,25 @@ let eraIdx=0, trackIdx=0, playing=false, noiseOn=true, eqWanted=true, downloadin
 let audio=null, actx=null, graph=null, noiseNodes=null, humNodes=null;
 let mode=null; // "eq-blob" | "direct"
 const eqActive=()=>mode==="eq-blob";
+/* Playlist bawaan era 1938 (dari ekspor Studio Agus, 2026-12-25):
+   ditanam sekali ke browser yang playlist tabungnya masih kosong,
+   tidak menimpa playlist tersimpan, dan tidak muncul lagi sesudah
+   dihapus pengelola (penanda rlm-default-1938-v1). */
+const DEFAULT_TABUNG=[
+    {"title": "Dandy Surprise", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_97817a41-017c-438e-aa50-b45f4cb11872_0.ogg"},
+    {"title": "Dandy Surprise", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_97817a41-017c-438e-aa50-b45f4cb11872_1.ogg"},
+    {"title": "Lagu Treblo fe9a34", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_fe9a3488-28fe-41da-a3af-8fea82ae83ba_0.ogg"},
+    {"title": "Lagu Treblo fe9a34", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_fe9a3488-28fe-41da-a3af-8fea82ae83ba_1.ogg"}
+  ];
 let playlist={tabung:[],transistor:[],kaset:[],digital:[]};
 try{
   const saved=JSON.parse(localStorage.getItem("rlm-playlist")||"null");
   if(saved) for(const k in playlist) if(Array.isArray(saved[k])) playlist[k]=saved[k];
+  if(!localStorage.getItem("rlm-default-1938-v1")){
+    if(!playlist.tabung.length) playlist.tabung=DEFAULT_TABUNG.map(t=>({...t}));
+    localStorage.setItem("rlm-default-1938-v1","1");
+    localStorage.setItem("rlm-playlist",JSON.stringify(playlist));
+  }
 }catch(e){}
 function savePlaylist(){ try{localStorage.setItem("rlm-playlist",JSON.stringify(playlist));}catch(e){} }
 const era=()=>ERAS[eraIdx];
