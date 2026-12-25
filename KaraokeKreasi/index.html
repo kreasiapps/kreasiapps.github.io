@@ -120,12 +120,15 @@ main{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px
 body.apktv .stageBar{display:none}
 .stage.admode .stageTap{pointer-events:none;cursor:default}
 .stage.admode .stageBar,.stage.admode .stageIcon{opacity:0!important;pointer-events:none!important}
-.adHint{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:5;display:none;white-space:nowrap;
-  background:rgba(4,8,18,.86);color:#eef4ff;border:1px solid rgba(147,197,253,.4);border-radius:999px;
-  padding:8px 16px;font-size:.85rem;font-weight:750;pointer-events:none;backdrop-filter:blur(8px)}
+.adHint{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:5;display:none;max-width:min(92%,780px);
+  background:rgba(4,8,18,.9);color:#eef4ff;border:1.5px solid rgba(147,197,253,.65);border-radius:24px;line-height:1.4;
+  padding:13px 24px;font-size:1rem;font-weight:800;pointer-events:none;backdrop-filter:blur(8px);
+  box-shadow:0 14px 44px rgba(0,0,0,.55),0 0 0 6px rgba(37,99,235,.18);text-align:center}
+.stage.admode .adHint{animation:adPulse 1.6s ease-in-out infinite}
+@keyframes adPulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.035)}}
 .stage.admode .adHint{display:block;pointer-events:auto;cursor:pointer}
 .stageBar button.sbAd{width:auto;border-radius:999px;padding:0 14px;font-size:.8rem;font-weight:800;white-space:nowrap}
-@media (max-width:640px){.stageBar button.sbAd{padding:0 10px;font-size:.72rem}.adHint{font-size:.76rem;max-width:94vw;white-space:normal;text-align:center}}
+@media (max-width:640px){.stageBar button.sbAd{padding:0 10px;font-size:.72rem}.adHint{font-size:.88rem;max-width:92%;padding:11px 16px}}
 @media (max-width:640px){.stageBar .sbVol{display:none}.stageIcon{width:76px;height:76px;margin:-38px 0 0 -38px;font-size:1.7rem}}
 
 footer{padding:24px 4px 8px;color:var(--muted);font-size:.86rem;line-height:1.6}
