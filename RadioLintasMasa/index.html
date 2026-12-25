@@ -282,6 +282,10 @@ body[data-era="digital"] .overlay-bar .vol{color:rgba(43,38,32,.7)}
 body[data-era="digital"] .overlay-bar input[type=range]{background:rgba(60,45,30,.18)}
 body[data-era="digital"] #volume::-webkit-slider-thumb{background:#ff7a1a;border-color:#fff}
 body[data-era="digital"] #volume::-moz-range-thumb{background:#ff7a1a}
+
+/* visualizer mengikuti beat, jenisnya per era */
+.viz{flex:1 1 100%;width:100%;height:34px;display:block}
+@media(max-width:640px){.viz{grid-column:1/-1;height:32px}}
 </style>
 </head>
 <body data-era="tabung">
@@ -308,6 +312,7 @@ body[data-era="digital"] #volume::-moz-range-thumb{background:#ff7a1a}
     <div class="onair"><span class="dot" id="onairDot2"></span><span id="onairText2">STANDBY</span></div>
   <div class="overlay-bar">
     <div class="controls">
+      <canvas class="viz" id="viz" aria-hidden="true"></canvas>
       <div class="transport">
         <button class="tbtn" id="prevBtn" type="button" title="Lagu sebelumnya" aria-label="Lagu sebelumnya">⏮</button>
         <button class="tbtn primary" id="playBtn" type="button" title="Putar" aria-label="Putar">▶</button>
@@ -773,7 +778,7 @@ function ensureCtx(){
   verb.buffer=impulse(1.6,2.6);
   const comp=actx.createDynamicsCompressor();
   const master=actx.createGain();
-  const analyser=actx.createAnalyser(); analyser.fftSize=256;
+  const analyser=actx.createAnalyser(); analyser.fftSize=256; analyser.smoothingTimeConstant=.55;
   hp.connect(lp); lp.connect(low); low.connect(mid); mid.connect(high); high.connect(split);
   merge.connect(shaper); shaper.connect(dry); shaper.connect(verb); verb.connect(wet);
   dry.connect(comp); wet.connect(comp); comp.connect(master);
@@ -1654,6 +1659,117 @@ $("#lgKey").addEventListener("change", e => {
 });
 lgRenderHistory();
 
+
+/* ---------- visualizer per era ----------
+   Membaca AnalyserNode yang sama dengan jalur EQ, jadi geraknya
+   mengikuti beat lagu sungguhan. 1938 jarum VU analog, 1968 lampu
+   titik, 1987 bar spektrum neon, 2026 gelombang halus. */
+const vizCanvas=document.getElementById("viz");
+const vizCtx=vizCanvas.getContext("2d");
+const vizFreq=new Uint8Array(128), vizTime=new Uint8Array(256);
+const vizPeaks=new Float32Array(32);
+let vizNeedle=0, vizPulse=0, vizBassAvg=0, vizLastBeat=0;
+function vizResize(){
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=vizCanvas.clientWidth,h=vizCanvas.clientHeight;
+  if(!w||!h)return false;
+  if(vizCanvas.width!==Math.round(w*dpr)||vizCanvas.height!==Math.round(h*dpr)){
+    vizCanvas.width=Math.round(w*dpr); vizCanvas.height=Math.round(h*dpr);
+  }
+  vizCtx.setTransform(dpr,0,0,dpr,0,0);
+  return [w,h];
+}
+function vizSpectrum(i,n){
+  const bin=Math.min(110,Math.max(1,Math.floor(Math.exp(Math.log(2)+(Math.log(95)-Math.log(2))*i/(n-1)))));
+  return vizFreq[bin]/255;
+}
+function drawViz(){
+  requestAnimationFrame(drawViz);
+  if(document.hidden)return;
+  const size=vizResize(); if(!size)return;
+  const [w,h]=size, c=vizCtx, id=era().id;
+  const live=playing&&graph&&graph.analyser&&eqActive();
+  if(live){
+    graph.analyser.getByteFrequencyData(vizFreq);
+    graph.analyser.getByteTimeDomainData(vizTime);
+  }else{ vizFreq.fill(0); vizTime.fill(128); }
+  let rms=0; for(let i=0;i<vizTime.length;i++){const v=(vizTime[i]-128)/128; rms+=v*v;}
+  rms=Math.sqrt(rms/vizTime.length);
+  let fAvg=0; for(let i=1;i<70;i++)fAvg+=vizFreq[i]; fAvg/=69*255;
+  const level=live?Math.min(1,Math.max(rms*2.5,fAvg*1.6)):0;
+  let bass=0; for(let i=1;i<=6;i++)bass+=vizFreq[i]; bass/=6*255;
+  vizBassAvg=vizBassAvg*.92+bass*.08;
+  const now=performance.now();
+  if(live&&bass>vizBassAvg*1.28+.07&&now-vizLastBeat>190){ vizPulse=1; vizLastBeat=now; }
+  vizPulse*=.90;
+  c.clearRect(0,0,w,h);
+  if(id==="tabung"){
+    const target=level;
+    vizNeedle+=(target-vizNeedle)*(target>vizNeedle?.38:.07);
+    const cx=w/2, cy=h+16, r=h+6, sx=3.1;
+    c.lineWidth=1.4;
+    for(let i=0;i<=10;i++){
+      const a=(-50+i*10)*Math.PI/180;
+      const ox=cx+Math.sin(a)*r*sx, oy=cy-Math.cos(a)*r;
+      const dx=cx-ox, dy=cy-oy, len=Math.hypot(dx,dy);
+      c.strokeStyle=i>=8?"rgba(255,96,72,.95)":"rgba(243,223,174,.75)";
+      c.beginPath();
+      c.moveTo(ox+dx/len*6,oy+dy/len*6);
+      c.lineTo(ox,oy);
+      c.stroke();
+    }
+    const a=(-50+vizNeedle*100)*Math.PI/180;
+    c.strokeStyle="#f0c877"; c.lineWidth=2.2; c.lineCap="round";
+    c.shadowColor="rgba(255,180,84,.8)"; c.shadowBlur=4+vizPulse*10;
+    c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx+Math.sin(a)*(r-5)*sx,cy-Math.cos(a)*(r-5)); c.stroke();
+    c.shadowBlur=0;
+    c.fillStyle="#d9a84e"; c.beginPath(); c.arc(cx,cy,3.4,0,7); c.fill();
+    c.fillStyle="rgba(243,223,174,.65)"; c.font="700 9px Georgia,serif"; c.textAlign="center";
+    c.fillText("V U",cx,h-1);
+  }else if(id==="transistor"){
+    const cols=26,rows=5,cw=w/cols,rh=h/rows;
+    const colors=["#ff7847","#ffd166","#f2e7cf","#2ec4b6","#2ec4b6"];
+    for(let i=0;i<cols;i++){
+      const v=live?vizSpectrum(i,cols):0, lit=Math.round(v*rows);
+      for(let j=0;j<rows;j++){
+        const on=j>=rows-lit;
+        c.globalAlpha=on?.95:.13;
+        c.fillStyle=colors[j];
+        const rad=Math.min(cw,rh)*.30*(on?1+vizPulse*.18:1);
+        c.beginPath(); c.arc(cw*i+cw/2,rh*j+rh/2,rad,0,7); c.fill();
+      }
+    }
+    c.globalAlpha=1;
+  }else if(id==="kaset"){
+    const cols=30,gap=2,bw=(w-gap*(cols-1))/cols;
+    const grad=c.createLinearGradient(0,h,0,0);
+    grad.addColorStop(0,"#ff5da2"); grad.addColorStop(.65,"#b45cff"); grad.addColorStop(1,"#37e0ff");
+    c.fillStyle=grad; c.shadowColor="rgba(255,93,162,.65)"; c.shadowBlur=5+vizPulse*9;
+    for(let i=0;i<cols;i++){
+      const v=live?Math.pow(vizSpectrum(i,cols),.8):0;
+      const bh=Math.max(2,v*(h-5));
+      c.fillRect(i*(bw+gap),h-bh,bw,bh);
+      vizPeaks[i]=Math.max(v,vizPeaks[i]-.008);
+      c.fillStyle="rgba(255,255,255,.9)";
+      c.fillRect(i*(bw+gap),h-Math.max(2,vizPeaks[i]*(h-5))-2.4,bw,2);
+      c.fillStyle=grad;
+    }
+    c.shadowBlur=0;
+  }else{
+    const grad=c.createLinearGradient(0,0,w,0);
+    grad.addColorStop(0,"#ffb454"); grad.addColorStop(1,"#ff6a00");
+    c.beginPath();
+    const step=Math.max(1,Math.floor(vizTime.length/90));
+    for(let i=0,x=0;i<vizTime.length;i+=step,x+=w/90){
+      const y=h/2+((vizTime[i]-128)/128)*(h*.92)*(live?1:0);
+      if(i===0)c.moveTo(0,y); else c.lineTo(x,y);
+    }
+    c.strokeStyle=grad; c.lineWidth=2+vizPulse*1.6; c.lineJoin="round"; c.lineCap="round";
+    c.shadowColor="rgba(255,122,26,.75)"; c.shadowBlur=6+vizPulse*14;
+    c.globalAlpha=live?1:.4; c.stroke(); c.globalAlpha=1; c.shadowBlur=0;
+  }
+}
+requestAnimationFrame(drawViz);
 
 renderEra();
 if(location.hash==="#studio") openStudioGate();
