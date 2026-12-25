@@ -176,6 +176,14 @@ footer summary{cursor:pointer;font-weight:750;color:var(--text);padding:6px 0}
 .qrwrap img{width:min(280px,78vw);aspect-ratio:1;background:#fff;border-radius:18px;padding:12px}
 .copyrow{display:flex;gap:8px;margin-top:14px}
 .copyrow input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.donate-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.donate-card{border:1px solid var(--line);background:var(--panel2);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.donate-card .via{align-self:flex-start;font-weight:900;letter-spacing:.08em;font-size:.78rem;color:#fff;border-radius:8px;padding:4px 10px}
+.donate-card .via.dana{background:#108ee9}
+.donate-card .via.bni{background:#f15a29}
+.donate-card .num{font-size:1.28rem;font-weight:900;letter-spacing:.04em;font-variant-numeric:tabular-nums;word-break:break-all}
+.donate-card .btn{margin-top:auto;min-height:46px}
+@media (max-width:430px){.donate-grid{grid-template-columns:1fr}}
 .stepper{display:flex;align-items:center;gap:14px;margin:8px 0 18px}
 .stepper button{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);font-size:1.3rem;font-weight:900}
 .stepper output{font-size:1.35rem;font-weight:900;min-width:86px;text-align:center;font-variant-numeric:tabular-nums}
@@ -244,7 +252,7 @@ body.apktv .tvhint b{color:var(--accent2)}
   body{padding-bottom:84px}
   .rail{inset:auto 0 0 0;width:auto;height:68px;flex-direction:row;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));
     border-right:0;border-top:1px solid var(--line);z-index:45}
-  .rail .spacer,.rail button.nav[data-nav=audio]{display:none}
+  .rail .spacer,.rail button.nav[data-nav=audio],.rail button.nav#themeBtn{display:none}
   .rail button.nav{width:auto;flex:1;min-height:54px;font-size:.66rem}
   .rail button.nav svg{width:21px;height:21px}
   .shell{margin-left:0}
@@ -362,6 +370,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
   <button class="nav" data-nav="audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10v4h4l5 5V5L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>Audio</button>
   <div class="spacer"></div>
   <button class="nav" data-nav="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5A2.5 2.5 0 1 1 12 12.5V14"/><path d="M12 17.5v.01"/></svg>Bantuan</button>
+  <button class="nav" data-nav="donate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h13v6a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M7.5 2.5c0 1-.8 1.3-.8 2.3M11.5 2.5c0 1-.8 1.3-.8 2.3"/></svg>Donasi</button>
   <button class="nav" id="themeBtn" aria-label="Ganti tema terang/gelap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>Tema</button>
 </aside>
 
@@ -531,6 +540,31 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
       <p class="hint">Kalau aktif, pencarian menambahkan kata “vocal guide” supaya hasil yang ada contoh nyanyinya naik ke atas.</p>
       <h3>Volume</h3>
       <div class="seekrow"><span>🔈</span><input type="range" id="vol" min="0" max="100" value="90" aria-label="Volume"><span id="volOut">90</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- modal donasi -->
+<div class="overlay" id="donateOverlay" role="dialog" aria-modal="true" aria-labelledby="donateTitle">
+  <div class="modal small">
+    <div class="mhead">
+      <div><h2 id="donateTitle">☕ Traktir Kopi</h2><p>KaraokeKreasi gratis dan tanpa iklan. Kalau mau mendukung Kreasi Apps biar terus jalan, boleh lewat DANA atau BNI di bawah. Terima kasih banyak!</p></div>
+      <button class="iconbtn x" data-close aria-label="Tutup">✕</button>
+    </div>
+    <div class="mbody">
+      <div class="donate-grid">
+        <div class="donate-card">
+          <span class="via dana">DANA</span>
+          <span class="num">0882-2455-3181</span>
+          <button class="btn primary" data-copy="088224553181" data-copy-label="Nomor DANA">Salin nomor DANA</button>
+        </div>
+        <div class="donate-card">
+          <span class="via bni">BNI</span>
+          <span class="num">2027537451</span>
+          <button class="btn primary" data-copy="2027537451" data-copy-label="Nomor BNI">Salin nomor BNI</button>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:14px">Donasi sukarela, berapa pun berarti. Selamat karaokean! 🎤</p>
     </div>
   </div>
 </div>
@@ -1090,6 +1124,17 @@ $$(".rail .nav[data-nav]").forEach(b=>b.onclick=()=>{
   if(n==="remote")openRemoteModal();
   if(n==="audio")openOverlay("#audioOverlay");
   if(n==="help")openOverlay("#helpOverlay");
+  if(n==="donate")openOverlay("#donateOverlay");
+});
+$$("[data-copy]").forEach(b=>b.onclick=async()=>{
+  const text=b.dataset.copy,label=b.dataset.copyLabel||"Teks";
+  try{await navigator.clipboard.writeText(text);toast("✓ "+label+" tersalin: "+text)}
+  catch(e){
+    const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand("copy")}catch(_){}
+    ta.remove();toast(ok?"✓ "+label+" tersalin: "+text:label+": "+text);
+  }
 });
 $("#idleSearch").onclick=()=>openSearch("queue");
 $("#roomChip").onclick=()=>openRemoteModal();
