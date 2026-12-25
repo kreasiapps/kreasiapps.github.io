@@ -757,6 +757,7 @@ async function loadFolderPlaylists(){
   /* Sumber utama: manifest audio/playlist.json yang dibuat ulang
      GitHub Actions tiap ada upload ke folder era (raw, tanpa kuota
      API pendengar, query per menit menembus cache). */
+  let manifestOk=false;
   try{
     const res=await fetch("https://raw.githubusercontent.com/kreasiapps/Radio/main/audio/playlist.json?t="+stamp);
     if(res.ok){
@@ -764,10 +765,13 @@ async function loadFolderPlaylists(){
       for(const year in (data.eras||{}))
         (data.eras[year]||[]).forEach(name=>paths.push("audio/"+year+"/"+name));
       applyFolderPaths(paths);
-      return;
+      manifestOk=true;
     }
   }catch(e){/* manifest belum ada: lanjut listing jsDelivr */}
-  try{
+  /* Manifest bisa basi bila workflow-nya belum dibuat, jadi sesudah
+     manifest tetap dicek GitHub tree di bawah sebagai penentu akhir;
+     listing jsDelivr hanya bila manifest gagal. */
+  if(!manifestOk) try{
     const res=await fetch("https://data.jsdelivr.com/v1/packages/gh/kreasiapps/Radio@main?t="+stamp);
     if(!res.ok)throw new Error(res.status);
     const data=await res.json(), paths=[];
