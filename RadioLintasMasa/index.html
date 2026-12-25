@@ -352,11 +352,12 @@ body[data-era="tabung"] .viz{height:68px}
       <h3 id="plTitle">Playlist</h3>
       <p class="sub" id="plSub"></p>
       <div id="trackList"></div>
+      <p class="sub" style="margin-top:10px">Auto-update: upload file <b>.ogg</b>/<b>.m4a</b> ke folder <b>audio/1938</b>, <b>audio/1968</b>, <b>audio/1987</b>, atau <b>audio/2026</b> di repo <b>kreasiapps/Radio</b> — lagu otomatis masuk playlist era itu untuk semua pendengar (±1 menit). Judul diambil dari nama file, mis. <b>dandy-surprise-0.ogg</b> jadi “Dandy Surprise · varian 1”.</p>
     </section>
     <div style="display:grid;gap:16px;align-content:start">
       <section class="card admin-only studio-only">
         <h3>Tambah lagu Suno / Treblo ke era ini</h3>
-        <p class="sub">Tempel link <b>suno.com/song/…</b>, <b>treblo.com/song/…</b>, URL audio CDN Treblo (<b>cdn.treblo.com/generations3/audio_…ogg</b>), UUID lagu Suno, atau URL audio langsung. Lagu tersimpan di browser ini, masuk playlist era yang sedang aktif.</p>
+        <p class="sub">Tempel link <b>suno.com/song/…</b>, <b>treblo.com/song/…</b>, URL audio CDN Treblo (<b>cdn.treblo.com/generations3/audio_…ogg</b>), UUID lagu Suno, atau URL audio langsung. URL <b>slopspout.treblo.com/stream/…</b> bukan file audio (streaming khusus situs Treblo), jangan pakai yang itu. Lagu tersimpan di browser ini, masuk playlist era yang sedang aktif.</p>
         <form class="add" id="addForm">
           <input id="addUrl" placeholder="Link Suno / Treblo / URL audio…" autocomplete="off">
           <div class="row">
@@ -530,6 +531,7 @@ function attemptSignal(signal,ms){
 /* Sumber lagu dari URL-nya: Suno (mysuno), Treblo (CDN), atau audio langsung. */
 function sourceOf(url){
   const u=String(url||"").toLowerCase();
+  if(u.includes("jsdelivr.net/gh/kreasiapps/radio"))return "Folder GitHub";
   if(u.includes("treblo.com"))return "Treblo";
   if(u.includes("mysuno")||u.includes("suno.com"))return "Suno";
   return "URL audio";
@@ -688,9 +690,88 @@ try{
 }catch(e){}
 function savePlaylist(){ try{localStorage.setItem("rlm-playlist",JSON.stringify(playlist));}catch(e){} }
 const era=()=>ERAS[eraIdx];
-const tracks=()=>playlist[era().id]||[];
+const tracks=()=>{
+  const manual=playlist[era().id]||[];
+  const seen=new Set(manual.map(t=>t.url)), cores=new Set(manual.map(t=>coreKey(t.url)));
+  const extra=(folderTracks[era().id]||[]).filter(t=>
+    !folderHidden.has(t.url)&&!seen.has(t.url)&&!cores.has(coreKey(t.url)));
+  return manual.concat(extra);
+};
 const track=()=>tracks()[trackIdx];
 const vol=()=>$("#volume").value/100;
+
+/* ---------- playlist auto-update dari folder repo ----------
+   Upload file .ogg/.m4a/.mp3/.wav ke folder audio/1938, audio/1968,
+   audio/1987, atau audio/2026 di repo kreasiapps/Radio, lalu lagu itu
+   otomatis masuk playlist era-nya untuk semua pendengar — tanpa edit
+   kode. Daftar file dibaca dari API data jsDelivr (tanpa batas rate
+   GitHub API; query dibulatkan per menit supaya cache CDN tetap
+   membantu tapi upload baru terdeteksi ±1 menit), cadangan GitHub
+   tree API bila jsDelivr gagal. File diputar lewat jsDelivr juga
+   (CORS *), jadi EQ Blob tetap bekerja. Judul diambil dari nama file:
+   "dandy-surprise-0.ogg" -> "Dandy Surprise · varian 1".
+   Lagu folder tidak disimpan ke localStorage: file dihapus dari repo
+   = hilang dari playlist; lagu folder yang dihapus di Studio masuk
+   daftar sembunyi browser ini saja. */
+const ERA_FOLDER={tabung:"1938",transistor:"1968",kaset:"1987",digital:"2026"};
+let folderTracks={tabung:[],transistor:[],kaset:[],digital:[]};
+let folderHidden=new Set();
+try{ folderHidden=new Set(JSON.parse(localStorage.getItem("rlm-folder-hidden")||"[]")); }catch(e){}
+function saveFolderHidden(){ try{localStorage.setItem("rlm-folder-hidden",JSON.stringify([...folderHidden]));}catch(e){} }
+function coreKey(url){
+  let name=decodeURIComponent(String(url||"").split("/").pop()||"").toLowerCase();
+  name=name.replace(/\.(ogg|m4a|mp3|wav)$/,"").replace(/^(1938|1968|1987|2026)[-_ ]/,"");
+  return name;
+}
+function titleFromFilename(name){
+  let base=name.replace(/\.(ogg|m4a|mp3|wav)$/i,"").replace(/^(1938|1968|1987|2026)[-_ ]/,"");
+  let variant="";
+  const m=base.match(/[-_ ]([01])$/);
+  if(m){ variant=" · varian "+(+m[1]+1); base=base.slice(0,m.index); }
+  const words=base.split(/[-_ ]+/).filter(Boolean)
+    .map(w=>w.length<=2?w.toUpperCase():w[0].toUpperCase()+w.slice(1));
+  return (words.join(" ")||"Tanpa judul")+variant;
+}
+function folderTrack(year,name){
+  return {title:titleFromFilename(name),artist:"Folder GitHub",
+          url:AUDIO_BASE+year+"/"+encodeURIComponent(name),folder:true};
+}
+function applyFolderPaths(paths){
+  const next={tabung:[],transistor:[],kaset:[],digital:[]};
+  const byYear={}; for(const k in ERA_FOLDER) byYear[ERA_FOLDER[k]]=k;
+  paths.filter(p=>/^audio\/(1938|1968|1987|2026)\/[^/]+\.(ogg|m4a|mp3|wav)$/i.test(p))
+    .sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}))
+    .forEach(p=>{ const [,year,name]=p.split("/"); next[byYear[year]].push(folderTrack(year,name)); });
+  folderTracks=next;
+  try{localStorage.setItem("rlm-folder-cache",JSON.stringify({at:Date.now(),paths}));}catch(e){}
+  renderTracks(); renderNow();
+}
+async function loadFolderPlaylists(){
+  try{
+    const cache=JSON.parse(localStorage.getItem("rlm-folder-cache")||"null");
+    if(cache&&Array.isArray(cache.paths)) applyFolderPaths(cache.paths);
+  }catch(e){}
+  const stamp=Math.floor(Date.now()/60000);
+  try{
+    const res=await fetch("https://data.jsdelivr.com/v1/packages/gh/kreasiapps/Radio@main?t="+stamp);
+    if(!res.ok)throw new Error(res.status);
+    const data=await res.json(), paths=[];
+    (function walk(files,prefix){
+      (files||[]).forEach(f=>{
+        if(f.type==="directory") walk(f.files,prefix+f.name+"/");
+        else paths.push(prefix+f.name);
+      });
+    })(data.files,"");
+    applyFolderPaths(paths);
+    return;
+  }catch(e){/* lanjut cadangan GitHub */}
+  try{
+    const res=await fetch("https://api.github.com/repos/kreasiapps/Radio/git/trees/main?recursive=1");
+    if(!res.ok)return;
+    const data=await res.json();
+    if(Array.isArray(data.tree)) applyFolderPaths(data.tree.map(t=>t.path));
+  }catch(e){/* offline / rate limit: pakai cache terakhir */}
+}
 
 /* ---------- UI statis ---------- */
 $("#timeline").innerHTML=ERAS.map((e,i)=>`
@@ -732,7 +813,7 @@ function updateStudioBar(){
 }
 function renderTracks(){
   if(!tracks().length){
-    $("#trackList").innerHTML='<div class="empty">Playlist era ini masih kosong.<br>Tambahkan lagu Suno/Treblo lewat form di samping.</div>';
+    $("#trackList").innerHTML='<div class="empty">Playlist era ini masih kosong.<br>Tambahkan lagu Suno/Treblo lewat form di samping, atau upload .ogg/.m4a ke folder audio era ini di repo Radio.</div>';
     updateStudioBar();
     return;
   }
@@ -750,8 +831,10 @@ function renderTracks(){
     if(i===trackIdx) togglePlay(); else { trackIdx=i; loadTrack(true); }
   });
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
-    const i=+b.dataset.del, wasCurrent=i===trackIdx;
-    playlist[era().id].splice(i,1); savePlaylist();
+    const i=+b.dataset.del, wasCurrent=i===trackIdx, item=tracks()[i];
+    if(item&&item.folder){ folderHidden.add(item.url); saveFolderHidden(); }
+    else if(item){ const j=playlist[era().id].findIndex(t=>t.url===item.url);
+      if(j>=0)playlist[era().id].splice(j,1); savePlaylist(); }
     if(trackIdx>=tracks().length)trackIdx=Math.max(0,tracks().length-1);
     renderTracks(); renderNow();
     if(wasCurrent){ stopPlayback(); if(tracks().length)loadTrack(false); }
@@ -1096,6 +1179,10 @@ $("#addForm").onsubmit=async e=>{
       return;
     }
   }
+  else if(/slopspout\.treblo\.com\/stream\//i.test(raw)){
+    $("#addMsg").textContent="Itu URL streaming Treblo (slopspout…/stream/…), bukan file audionya — hanya bisa diputar di situs Treblo dengan sesi login, jadi tidak bisa dipakai di radio ini. Di tab Network filter \"ogg\", salin URL cdn.treblo.com/generations3/audio_…ogg-nya, atau tempel link treblo.com/song/…-nya.";
+    return;
+  }
   else if(/^https?:\/\/.+\.(mp3|m4a|mp4|wav|ogg)(\?|$)/i.test(raw)) url=raw;
   else if(uuid) url=AUDIO(uuid[0].toLowerCase());
   if(!url){
@@ -1110,7 +1197,7 @@ $("#addForm").onsubmit=async e=>{
   savePlaylist();
   $("#addUrl").value=""; $("#addTitle").value="";
   $("#addMsg").textContent="Masuk playlist "+era().name+" ("+era().year+"): "+item.title;
-  trackIdx=tracks().length-1;
+  trackIdx=Math.max(0,tracks().findIndex(t=>t.url===item.url));
   renderTracks(); loadTrack(true);
 };
 
@@ -1209,6 +1296,7 @@ $("#importFile").onchange=async e=>{
 $("#clearBtn").onclick=()=>{
   if(!tracks().length)return;
   if(!confirm("Kosongkan playlist "+era().name+" ("+era().year+")?"))return;
+  (folderTracks[era().id]||[]).forEach(t=>folderHidden.add(t.url)); saveFolderHidden();
   playlist[era().id]=[]; savePlaylist(); trackIdx=0;
   stopPlayback(); renderTracks(); renderNow();
 };
@@ -1831,6 +1919,7 @@ function drawViz(){
 requestAnimationFrame(drawViz);
 
 renderEra();
+loadFolderPlaylists();
 if(location.hash==="#studio") openStudioGate();
 </script>
 </body>
