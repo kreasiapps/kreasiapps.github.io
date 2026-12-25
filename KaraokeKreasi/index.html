@@ -123,7 +123,9 @@ body.apktv .stageBar{display:none}
 .adHint{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:5;display:none;white-space:nowrap;
   background:rgba(4,8,18,.86);color:#eef4ff;border:1px solid rgba(147,197,253,.4);border-radius:999px;
   padding:8px 16px;font-size:.85rem;font-weight:750;pointer-events:none;backdrop-filter:blur(8px)}
-.stage.admode .adHint{display:block}
+.stage.admode .adHint{display:block;pointer-events:auto;cursor:pointer}
+.stageBar button.sbAd{width:auto;border-radius:999px;padding:0 14px;font-size:.8rem;font-weight:800;white-space:nowrap}
+@media (max-width:640px){.stageBar button.sbAd{padding:0 10px;font-size:.72rem}.adHint{font-size:.76rem;max-width:94vw;white-space:normal;text-align:center}}
 @media (max-width:640px){.stageBar .sbVol{display:none}.stageIcon{width:76px;height:76px;margin:-38px 0 0 -38px;font-size:1.7rem}}
 
 footer{padding:24px 4px 8px;color:var(--muted);font-size:.86rem;line-height:1.6}
@@ -440,6 +442,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
             <input type="range" id="sbSeek" min="0" max="1000" value="0" aria-label="Geser posisi lagu">
             <span class="sbTime" id="sbTime">0:00 / 0:00</span>
             <input type="range" class="sbVol" id="sbVol" min="0" max="100" value="90" aria-label="Volume">
+            <button type="button" class="sbAd" id="sbAd" title="Ada iklan? Klik ini supaya tombol Lewati Iklan bisa diklik dan iklannya dibisukan">Lewati iklan ▸</button>
             <button type="button" id="sbFull" aria-label="Layar penuh">⛶</button>
           </div>
           <div class="adHint" id="adHint">🔇 Iklan YouTube dibisukan — klik <b>Lewati Iklan</b> di kanan bawah video bila muncul</div>
@@ -640,7 +643,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
       <h3>HP jadi remote &amp; mikrofon</h3>
       <p class="hint">Tekan <b>QR &amp; Mic</b>, pindai kodenya dengan kamera HP. Dari HP bisa cari lagu, isi antrean, kontrol putaran, favorit, nilai penampilan — dan HP-nya bisa jadi <b>mikrofon</b> yang suaranya keluar dari speaker layar ini. Mic dekat mulut dan jauhkan HP dari speaker TV supaya tidak dengung; headset paling enak. Ada jeda kecil khas Wi-Fi.</p>
       <h3>Klik video</h3>
-      <p class="hint">Klik/tap video untuk jeda atau putar lagi, klik dua kali untuk layar penuh. Bar kontrol di bawah video muncul saat mouse bergerak atau layar disentuh, lalu hilang sendiri.</p>
+      <p class="hint">Klik/tap video untuk jeda atau putar lagi, klik dua kali untuk layar penuh. Bar kontrol di bawah video muncul saat mouse bergerak atau layar disentuh, lalu hilang sendiri. Ada iklan? Klik <b>Lewati iklan ▸</b> di bar itu (atau tekan tombol <b>I</b>) — iklan dibisukan dan tombol Lewati Iklan bawaan YouTube jadi bisa diklik; sesudah iklan selesai klik pill petunjuk di atas video.</p>
       <h3>Remote TV</h3>
       <p class="hint">▲▼◀▶ pindah fokus, OK memilih, Back menutup jendela. Tombol media remote = putar/jeda &amp; lagu berikutnya. Tombol Menu = QR Remote, tombol warna: merah Cari, hijau QR, kuning Prioritas, biru Buku Lagu. Kontrol putaran lengkap juga ada di HP remote.</p>
       <h3>Keyboard</h3>
@@ -935,7 +938,7 @@ function playVideo(video){
   prevVideoId=nowPlaying?nowPlaying.id:"";
   nowPlaying={id:video.id,title:video.title,channel:video.channel||"",duration:video.duration||0,singer:video.singer||""};
   isPlaying=true;
-  $("#idle").style.display="none";adMode=false;adStreak=0;$("#stage").classList.remove("admode");if(playerReady&&player)try{player.setVolume(settings.volume)}catch(e){}$("#stage").classList.add("hasvideo");syncStagePlayer();showStageBar();
+  $("#idle").style.display="none";adMode=false;adManual=false;adStreak=0;observedDur=0;lastSongT=0;$("#stage").classList.remove("admode");if(playerReady&&player)try{player.unMute();player.setVolume(settings.volume)}catch(e){}$("#stage").classList.add("hasvideo");syncStagePlayer();showStageBar();
   hideScore();
   loadIntoPlayer(nowPlaying);
   recordHistory(nowPlaying);
@@ -954,7 +957,7 @@ function onSongEnded(){
   broadcastState();
 }
 function stopToIdle(){
-  nowPlaying=null;isPlaying=false;adMode=false;adStreak=0;$("#stage").classList.remove("hasvideo","admode");if(playerReady&&player)try{player.setVolume(settings.volume)}catch(e){}syncStagePlayer();
+  nowPlaying=null;isPlaying=false;adMode=false;adManual=false;adStreak=0;observedDur=0;lastSongT=0;$("#stage").classList.remove("hasvideo","admode");if(playerReady&&player)try{player.unMute();player.setVolume(settings.volume)}catch(e){}syncStagePlayer();
   if(playerReady&&player)player.stopVideo();
   $("#idle").style.display="flex";
   renderNow();renderQueue();broadcastState();
@@ -966,7 +969,7 @@ function togglePlay(){
   if(isPlaying)player.pauseVideo();else player.playVideo();
 }
 /* ---------- player custom: klik video + bar auto-hide ---------- */
-let stageBarTimer=null, sbScrubbing=false, stageClickTimer=null, adMode=false, adStreak=0, qualitySetFor="", prevVideoId="";
+let stageBarTimer=null, sbScrubbing=false, stageClickTimer=null, adMode=false, adManual=false, adStreak=0, qualitySetFor="", prevVideoId="", observedDur=0, lastSongT=0, lastSeekAt=0;
 function syncStagePlayer(){
   const icon=$("#stageIcon"),btn=$("#sbPlay");
   if(!nowPlaying){icon.classList.remove("show","flash");$("#stageBar").classList.remove("show");return}
@@ -1002,6 +1005,21 @@ $("#stage").addEventListener("mousemove",()=>showStageBar());
 $("#stage").addEventListener("touchstart",()=>showStageBar(),{passive:true});
 $("#sbPlay").onclick=()=>{if(isPlaying)togglePlay();else{flashStageIcon("▶");togglePlay()}showStageBar()};
 $("#sbNext").onclick=()=>nextSong();
+function enterAdMode(manual){
+  if(adMode&&!manual)return;
+  adMode=true;adManual=!!manual;$("#stage").classList.add("admode");
+  if(playerReady&&player)try{player.mute();player.setVolume(0)}catch(e){}
+  toast("🔇 Iklan dibisukan — klik Lewati Iklan di kanan bawah video bila tombolnya muncul");
+}
+function exitAdMode(){
+  if(!adMode)return;
+  adMode=false;adManual=false;adStreak=0;$("#stage").classList.remove("admode");
+  if(playerReady&&player)try{player.unMute();player.setVolume(settings.volume)}catch(e){}
+  syncStagePlayer();showStageBar();
+}
+function toggleAdManual(){if(!nowPlaying)return;if(adMode)exitAdMode();else enterAdMode(true)}
+$("#sbAd").onclick=()=>enterAdMode(true);
+$("#adHint").onclick=()=>exitAdMode();
 $("#sbFull").onclick=()=>{
   const st=$("#stage");
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
@@ -1017,12 +1035,13 @@ sbSeek.addEventListener("input",()=>{
 });
 sbSeek.addEventListener("change",()=>{
   sbScrubbing=false;
+  lastSeekAt=Date.now();
   if(playerReady&&player&&player.getDuration)player.seekTo((player.getDuration()||0)*sbSeek.value/1000,true);
   showStageBar();
 });
 $("#sbVol").addEventListener("input",e=>{
   settings.volume=+e.target.value;$("#vol").value=settings.volume;$("#volOut").textContent=settings.volume;
-  saveAll();if(playerReady&&player)player.setVolume(settings.volume);broadcastState();showStageBar();
+  saveAll();if(playerReady&&player&&!adMode)player.setVolume(settings.volume);broadcastState();showStageBar();
 });
 setInterval(()=>{
   if(!nowPlaying||!playerReady||!player||!player.getCurrentTime)return;
@@ -1030,17 +1049,36 @@ setInterval(()=>{
      "Lewati Iklan" harus bisa diklik: saat video_id player bukan
      lagu kita, lapisan klik minggir. */
   try{
+    /* YouTube sering tetap melaporkan video_id lagu selama iklan,
+       jadi deteksinya multi-sinyal: video_id beda, ATAU durasi
+       player menyimpang jauh dari durasi lagu, ATAU waktu putar
+       jatuh tiba-tiba disertai durasi berubah (iklan tengah). */
     const vid=player.getVideoData&&player.getVideoData().video_id;
-    if(vid&&vid!==nowPlaying.id&&vid!==prevVideoId){
-      if(++adStreak>=2&&!adMode){adMode=true;$("#stage").classList.add("admode");
-        try{player.setVolume(0)}catch(e){}
-        toast("🔇 Iklan YouTube dibisukan — klik Lewati Iklan bila tombolnya muncul")}
-      if(adMode){const ad=(player.getDuration()||0)-(player.getCurrentTime()||0);
-        $("#adHint").innerHTML="🔇 Iklan YouTube dibisukan"+(ad>0?" · sisa ±"+Math.ceil(ad)+" dtk":"")+" — klik <b>Lewati Iklan</b> di kanan bawah video bila muncul"}
+    const d0=player.getDuration()||0,t0=player.getCurrentTime()||0;
+    const expected=nowPlaying.duration||0;
+    const durKnown=observedDur||expected;
+    let adSignal=false;
+    if(vid&&vid!==nowPlaying.id&&vid!==prevVideoId)adSignal=true;
+    else if(d0>0&&durKnown>60&&Math.abs(d0-durKnown)>20&&Math.abs(d0-durKnown)/durKnown>0.18)adSignal=true;
+    else if(lastSongT>40&&t0<lastSongT-25&&Date.now()-lastSeekAt>4000&&d0>0&&durKnown>60&&Math.abs(d0-durKnown)>10)adSignal=true;
+    if(adSignal){
+      if(++adStreak>=2&&!adMode)enterAdMode(false);
+    }else{
+      adStreak=0;
+      if(adMode&&!adManual){
+        const backToSong=(!durKnown||Math.abs(d0-durKnown)<=20)&&(!vid||vid===nowPlaying.id);
+        if(backToSong)exitAdMode();
+      }
+      if(!adMode&&d0>0){
+        if(!expected||Math.abs(d0-expected)<=20)observedDur=d0;
+        lastSongT=t0;
+      }
     }
-    else{adStreak=0;if(adMode){adMode=false;$("#stage").classList.remove("admode");
-      try{player.setVolume(settings.volume)}catch(e){}
-      syncStagePlayer();showStageBar()}}
+    if(adMode){
+      const ad=d0-t0;
+      $("#adHint").innerHTML="🔇 Iklan dibisukan"+(ad>0&&durKnown&&d0<durKnown?" · sisa ±"+Math.ceil(ad)+" dtk":"")
+        +" — klik <b>Lewati Iklan</b> di kanan bawah video · klik pill ini sesudah iklan selesai";
+    }
   }catch(e){}
   const d=player.getDuration()||0,t=player.getCurrentTime()||0;
   if(!sbScrubbing&&d>0)sbSeek.value=Math.round(t/d*1000);
@@ -1124,6 +1162,7 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="f"||e.key==="F")toggleTV();
   else if(e.key==="q"||e.key==="Q")openRemoteModal();
   else if(e.key==="b"||e.key==="B")window.kkBook&&kkBook();
+  else if(e.key==="i"||e.key==="I")toggleAdManual();
 });
 
 /* ---------- pencarian (modal) ---------- */
