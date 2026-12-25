@@ -212,6 +212,36 @@ body.studio .scene,body.studio .status,body.studio .tagline{display:none}
 .lg-count{font-size:12px;color:var(--muted);text-align:right}
 .lg-count.over{color:#ff7a6b;font-weight:700}
 footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px;line-height:1.7}
+
+/* mobile: foto radio jangan tertutup caption + kontrol */
+@media(max-width:640px){
+  .wrap{padding:14px 12px 32px}
+  h1{font-size:29px}
+  .tagline{font-size:13.5px;line-height:1.45}
+  .timeline{margin-bottom:12px}
+  .scene{aspect-ratio:3/4.05;max-height:none;border-radius:22px}
+  .scene img.photo{object-position:center 40%}
+  .caption{left:10px;right:10px;top:10px;max-width:none;padding:9px 13px;border-radius:14px}
+  .caption .freq{font-size:10px;letter-spacing:1.8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .caption h2{font-size:20px;margin:2px 0 0}
+  .onair{display:none} /* ON AIR sudah ada di header */
+  .overlay-bar{left:10px;right:10px;bottom:10px;padding:10px 12px;border-radius:16px}
+  .controls{display:grid;grid-template-columns:auto 1fr;gap:7px 10px;align-items:center}
+  .transport{grid-column:1/-1;justify-content:center;gap:10px}
+  .tbtn{width:44px;height:44px;font-size:16px}
+  .tbtn.primary{width:52px;height:52px;font-size:19px}
+  .toggles{gap:2px}
+  .toggle{padding:6px 7px;font-size:12.5px}
+  .vol{margin-left:auto;gap:7px}
+  #volume{width:min(128px,32vw)}
+  .status{font-size:12.5px;margin-top:10px}
+}
+@media(max-width:380px){
+  .tbtn{width:41px;height:41px}
+  .tbtn.primary{width:49px;height:49px}
+  #volume{width:96px}
+  .caption h2{font-size:18.5px}
+}
 </style>
 </head>
 <body data-era="tabung">
