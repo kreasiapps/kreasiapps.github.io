@@ -284,8 +284,9 @@ body[data-era="digital"] #volume::-webkit-slider-thumb{background:#ff7a1a;border
 body[data-era="digital"] #volume::-moz-range-thumb{background:#ff7a1a}
 
 /* visualizer mengikuti beat, jenisnya per era */
-.viz{flex:1 1 100%;width:100%;height:34px;display:block}
-@media(max-width:640px){.viz{grid-column:1/-1;height:32px}}
+.viz{flex:1 1 100%;width:100%;height:34px;display:block;transition:height .45s ease}
+body[data-era="tabung"] .viz{height:68px}
+@media(max-width:640px){.viz{grid-column:1/-1;height:32px}body[data-era="tabung"] .viz{height:64px}}
 </style>
 </head>
 <body data-era="tabung">
@@ -1704,28 +1705,63 @@ function drawViz(){
   vizPulse*=.90;
   c.clearRect(0,0,w,h);
   if(id==="tabung"){
-    const target=level;
+    /* meter VU analog sungguhan: muka dial krem berlampu hangat,
+       skala melengkung berlabel dB, zona merah di kanan, jarum
+       meruncing dari poros kuningan yang terlihat di bawah. */
+    const target=Math.pow(level,.75);
     vizNeedle+=(target-vizNeedle)*(target>vizNeedle?.38:.07);
-    const cx=w/2, cy=h+16, r=h+6, sx=3.1;
-    c.lineWidth=1.4;
-    for(let i=0;i<=10;i++){
-      const a=(-50+i*10)*Math.PI/180;
-      const ox=cx+Math.sin(a)*r*sx, oy=cy-Math.cos(a)*r;
-      const dx=cx-ox, dy=cy-oy, len=Math.hypot(dx,dy);
-      c.strokeStyle=i>=8?"rgba(255,96,72,.95)":"rgba(243,223,174,.75)";
-      c.beginPath();
-      c.moveTo(ox+dx/len*6,oy+dy/len*6);
-      c.lineTo(ox,oy);
-      c.stroke();
+    const faceW=Math.min(196,w*.62), faceH=h-4, fx=(w-faceW)/2, fy=2;
+    const rr=(x,y,ww,hh,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+ww,y,x+ww,y+hh,r);
+      c.arcTo(x+ww,y+hh,x,y+hh,r);c.arcTo(x,y+hh,x,y,r);c.arcTo(x,y,x+ww,y,r);c.closePath();};
+    const faceGrad=c.createLinearGradient(0,fy,0,fy+faceH);
+    faceGrad.addColorStop(0,"#f8ead0"); faceGrad.addColorStop(.65,"#f0dcb2"); faceGrad.addColorStop(1,"#e2c892");
+    rr(fx,fy,faceW,faceH,9); c.fillStyle=faceGrad; c.fill();
+    const glow=c.createRadialGradient(w/2,fy+8,4,w/2,fy+8,faceW*.62);
+    glow.addColorStop(0,"rgba(255,196,96,"+(.34+vizPulse*.28)+")"); glow.addColorStop(1,"rgba(255,196,96,0)");
+    rr(fx,fy,faceW,faceH,9); c.fillStyle=glow; c.fill();
+    rr(fx+.75,fy+.75,faceW-1.5,faceH-1.5,8.5);
+    c.strokeStyle="rgba(122,79,32,.75)"; c.lineWidth=1.5; c.stroke();
+    rr(fx+4,fy+4,faceW-8,faceH-8,6);
+    c.strokeStyle="rgba(122,79,32,.28)"; c.lineWidth=1; c.stroke();
+    c.fillStyle="rgba(110,70,28,.8)";
+    [[fx+9,fy+9],[fx+faceW-9,fy+9],[fx+9,fy+faceH-9],[fx+faceW-9,fy+faceH-9]]
+      .forEach(([x,y])=>{c.beginPath();c.arc(x,y,1.7,0,7);c.fill();});
+    const cx=w/2, cy=fy+faceH-7, rx=faceW*.365, ry=faceH-17;
+    const pt=(v,scale)=>{const a=(-52+v*104)*Math.PI/180;
+      return [cx+Math.sin(a)*rx*scale, cy-Math.cos(a)*ry*scale];};
+    const arcSeg=(v0,v1,color,lw)=>{c.strokeStyle=color;c.lineWidth=lw;c.beginPath();
+      for(let i=0;i<=24;i++){const [x,y]=pt(v0+(v1-v0)*i/24,1); i?c.lineTo(x,y):c.moveTo(x,y);} c.stroke();};
+    arcSeg(0,.78,"rgba(74,48,20,.72)",1.3);
+    arcSeg(.78,1,"rgba(196,44,32,.92)",2.6);
+    for(let i=0;i<=20;i++){
+      const v=i/20, [ox,oy]=pt(v,1), dx=cx-ox, dy=cy-oy, len=Math.hypot(dx,dy);
+      const major=i%5===0;
+      c.strokeStyle=v>=.78?"rgba(196,44,32,.95)":"rgba(74,48,20,.85)";
+      c.lineWidth=major?1.5:1;
+      c.beginPath(); c.moveTo(ox+dx/len*(major?6:3.5),oy+dy/len*(major?6:3.5)); c.lineTo(ox,oy); c.stroke();
     }
-    const a=(-50+vizNeedle*100)*Math.PI/180;
-    c.strokeStyle="#f0c877"; c.lineWidth=2.2; c.lineCap="round";
-    c.shadowColor="rgba(255,180,84,.8)"; c.shadowBlur=4+vizPulse*10;
-    c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx+Math.sin(a)*(r-5)*sx,cy-Math.cos(a)*(r-5)); c.stroke();
-    c.shadowBlur=0;
-    c.fillStyle="#d9a84e"; c.beginPath(); c.arc(cx,cy,3.4,0,7); c.fill();
-    c.fillStyle="rgba(243,223,174,.65)"; c.font="700 9px Georgia,serif"; c.textAlign="center";
-    c.fillText("V U",cx,h-1);
+    c.font="700 7.5px Georgia,serif"; c.textAlign="center"; c.textBaseline="middle";
+    [[0,"-20"],[.25,"-10"],[.5,"-5"],[.63,"-3"],[.78,"0"],[1,"+3"]].forEach(([v,label])=>{
+      const [x,y]=pt(v,.76);
+      c.fillStyle=v>=.78?"rgba(196,44,32,.95)":"rgba(74,48,20,.88)";
+      c.fillText(label,x,y);
+    });
+    c.fillStyle="rgba(74,48,20,.78)"; c.font="700 10px Georgia,serif"; c.textAlign="left";
+    c.fillText("VU",fx+13,fy+faceH-10);
+    c.textAlign="right"; c.font="italic 700 8px Georgia,serif";
+    c.fillStyle="rgba(74,48,20,.55)"; c.fillText("1938",fx+faceW-13,fy+faceH-10);
+    const [tx,ty]=pt(vizNeedle,.94);
+    const ux=tx-cx, uy=ty-cy, ul=Math.hypot(ux,uy), nx=ux/ul, ny=uy/ul, px=-ny, py=nx;
+    c.fillStyle="#2b1a0c";
+    c.shadowColor="rgba(60,35,10,.45)"; c.shadowBlur=2; c.shadowOffsetY=1;
+    c.beginPath();
+    c.moveTo(cx+px*2.3,cy+py*2.3); c.lineTo(tx,ty); c.lineTo(cx-px*2.3,cy-py*2.3);
+    c.lineTo(cx-nx*7,cy-ny*7); c.closePath(); c.fill();
+    c.shadowBlur=0; c.shadowOffsetY=0;
+    const pivot=c.createRadialGradient(cx-1.5,cy-1.5,.5,cx,cy,5);
+    pivot.addColorStop(0,"#f4d488"); pivot.addColorStop(1,"#9a6a24");
+    c.fillStyle=pivot; c.beginPath(); c.arc(cx,cy,4.6,0,7); c.fill();
+    c.strokeStyle="rgba(90,58,18,.8)"; c.lineWidth=1; c.stroke();
   }else if(id==="transistor"){
     const cols=26,rows=5,cw=w/cols,rh=h/rows;
     const colors=["#ff7847","#ffd166","#f2e7cf","#2ec4b6","#2ec4b6"];
