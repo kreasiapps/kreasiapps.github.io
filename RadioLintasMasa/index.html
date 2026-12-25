@@ -557,6 +557,16 @@ const DEFAULT_TRANSISTOR=[
     {"title": "Lagu Treblo 6c27b6", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_6c27b6e1-1ceb-4c78-bbd7-8cebf75f8dfa_0.ogg"},
     {"title": "Lagu Treblo 6c27b6", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_6c27b6e1-1ceb-4c78-bbd7-8cebf75f8dfa_1.ogg"}
   ];
+/* Playlist bawaan era 1987 (URL dari Agus, 2026-12-25): ditanam sekali
+   ke browser yang playlist kasetnya kosong — atau masih berisi lagu tes
+   Dandy Surprise dari ekspor lama — lalu tidak muncul lagi sesudah
+   dihapus pengelola (penanda rlm-default-1987-v1). */
+const DEFAULT_KASET=[
+    {"title": "Lagu Treblo 980f3a", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_980f3a09-1174-4f42-ba0f-c5e0997b602f_0.ogg"},
+    {"title": "Lagu Treblo 980f3a", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_980f3a09-1174-4f42-ba0f-c5e0997b602f_1.ogg"},
+    {"title": "Lagu Treblo 8ce218", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_8ce218e3-966b-4374-a61e-de80218f56e0_0.ogg"},
+    {"title": "Lagu Treblo 8ce218", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_8ce218e3-966b-4374-a61e-de80218f56e0_1.ogg"}
+  ];
 let playlist={tabung:[],transistor:[],kaset:[],digital:[]};
 try{
   const saved=JSON.parse(localStorage.getItem("rlm-playlist")||"null");
@@ -570,6 +580,12 @@ try{
     const sisaTes=playlist.transistor.length>0&&playlist.transistor.every(t=>String(t.url||"").includes("audio_97817a41-"));
     if(!playlist.transistor.length||sisaTes) playlist.transistor=DEFAULT_TRANSISTOR.map(t=>({...t}));
     localStorage.setItem("rlm-default-1968-v1","1");
+    localStorage.setItem("rlm-playlist",JSON.stringify(playlist));
+  }
+  if(!localStorage.getItem("rlm-default-1987-v1")){
+    const sisaTesKaset=playlist.kaset.length>0&&playlist.kaset.every(t=>String(t.url||"").includes("audio_97817a41-"));
+    if(!playlist.kaset.length||sisaTesKaset) playlist.kaset=DEFAULT_KASET.map(t=>({...t}));
+    localStorage.setItem("rlm-default-1987-v1","1");
     localStorage.setItem("rlm-playlist",JSON.stringify(playlist));
   }
 }catch(e){}
