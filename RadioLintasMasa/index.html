@@ -728,6 +728,8 @@ function titleFromFilename(name){
   let variant="";
   const m=base.match(/[-_ ]([01])$/);
   if(m){ variant=" · varian "+(+m[1]+1); base=base.slice(0,m.index); }
+  const trebloId=base.match(/^audio_([0-9a-f]{6})[0-9a-f-]{30}$/i);
+  if(trebloId) return "Lagu Treblo "+trebloId[1].toLowerCase()+variant;
   const words=base.split(/[-_ ]+/).filter(Boolean)
     .map(w=>w.length<=2?w.toUpperCase():w[0].toUpperCase()+w.slice(1));
   return (words.join(" ")||"Tanpa judul")+variant;
@@ -763,14 +765,20 @@ async function loadFolderPlaylists(){
       });
     })(data.files,"");
     applyFolderPaths(paths);
-    return;
-  }catch(e){/* lanjut cadangan GitHub */}
+  }catch(e){/* jsDelivr gagal: lanjut GitHub */}
+  /* Listing jsDelivr bisa tertinggal beberapa menit sesudah upload,
+     jadi GitHub tree dicek juga sebagai sumber otoritatif (1 request,
+     di-throttle 2 menit per browser supaya tidak kena rate limit;
+     bila 403/offline, hasil jsDelivr/cache tetap dipakai). */
   try{
+    const lastGh=+localStorage.getItem("rlm-folder-gh-at")||0;
+    if(Date.now()-lastGh<120000)return;
+    localStorage.setItem("rlm-folder-gh-at",String(Date.now()));
     const res=await fetch("https://api.github.com/repos/kreasiapps/Radio/git/trees/main?recursive=1");
     if(!res.ok)return;
     const data=await res.json();
     if(Array.isArray(data.tree)) applyFolderPaths(data.tree.map(t=>t.path));
-  }catch(e){/* offline / rate limit: pakai cache terakhir */}
+  }catch(e){/* offline / rate limit: pakai hasil jsDelivr/cache */}
 }
 
 /* ---------- UI statis ---------- */
