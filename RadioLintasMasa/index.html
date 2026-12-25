@@ -615,36 +615,59 @@ const eqActive=()=>mode==="eq-blob";
    ditanam sekali ke browser yang playlist tabungnya masih kosong,
    tidak menimpa playlist tersimpan, dan tidak muncul lagi sesudah
    dihapus pengelola (penanda rlm-default-1938-v1). */
+/* Salinan permanen 12 lagu bawaan ada di folder audio/ repo
+   kreasiapps/Radio, disajikan jsDelivr (header CORS *, jadi unduhan
+   Blob untuk EQ tetap bekerja). Playlist tersimpan yang masih
+   menunjuk CDN Treblo dialihkan ke salinan permanen ini, judul dan
+   urutan lagu pengelola tidak diubah. */
+const AUDIO_BASE="https://cdn.jsdelivr.net/gh/kreasiapps/Radio@main/audio/";
+const URL_MIGRATION={
+  "https://cdn.treblo.com/generations3/audio_97817a41-017c-438e-aa50-b45f4cb11872_0.ogg":"1938-dandy-surprise-0.ogg",
+  "https://cdn.treblo.com/generations3/audio_97817a41-017c-438e-aa50-b45f4cb11872_1.ogg":"1938-dandy-surprise-1.ogg",
+  "https://cdn.treblo.com/generations3/audio_fe9a3488-28fe-41da-a3af-8fea82ae83ba_0.ogg":"1938-fe9a34-0.ogg",
+  "https://cdn.treblo.com/generations3/audio_fe9a3488-28fe-41da-a3af-8fea82ae83ba_1.ogg":"1938-fe9a34-1.ogg",
+  "https://cdn.treblo.com/generations3/audio_ce460d3d-13b0-4922-889c-5c4c690eda0f_0.ogg":"1968-ce460d-0.ogg",
+  "https://cdn.treblo.com/generations3/audio_ce460d3d-13b0-4922-889c-5c4c690eda0f_1.ogg":"1968-ce460d-1.ogg",
+  "https://cdn.treblo.com/generations3/audio_6c27b6e1-1ceb-4c78-bbd7-8cebf75f8dfa_0.ogg":"1968-6c27b6-0.ogg",
+  "https://cdn.treblo.com/generations3/audio_6c27b6e1-1ceb-4c78-bbd7-8cebf75f8dfa_1.ogg":"1968-6c27b6-1.ogg",
+  "https://cdn.treblo.com/generations3/audio_980f3a09-1174-4f42-ba0f-c5e0997b602f_0.ogg":"1987-980f3a-0.ogg",
+  "https://cdn.treblo.com/generations3/audio_980f3a09-1174-4f42-ba0f-c5e0997b602f_1.ogg":"1987-980f3a-1.ogg",
+  "https://cdn.treblo.com/generations3/audio_8ce218e3-966b-4374-a61e-de80218f56e0_0.ogg":"1987-8ce218-0.ogg",
+  "https://cdn.treblo.com/generations3/audio_8ce218e3-966b-4374-a61e-de80218f56e0_1.ogg":"1987-8ce218-1.ogg"
+};
 const DEFAULT_TABUNG=[
-    {"title": "Dandy Surprise", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_97817a41-017c-438e-aa50-b45f4cb11872_0.ogg"},
-    {"title": "Dandy Surprise", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_97817a41-017c-438e-aa50-b45f4cb11872_1.ogg"},
-    {"title": "Lagu Treblo fe9a34", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_fe9a3488-28fe-41da-a3af-8fea82ae83ba_0.ogg"},
-    {"title": "Lagu Treblo fe9a34", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_fe9a3488-28fe-41da-a3af-8fea82ae83ba_1.ogg"}
+    {"title": "Dandy Surprise", "artist": "Treblo", "url": AUDIO_BASE+"1938-dandy-surprise-0.ogg"},
+    {"title": "Dandy Surprise", "artist": "Treblo", "url": AUDIO_BASE+"1938-dandy-surprise-1.ogg"},
+    {"title": "Lagu Treblo fe9a34", "artist": "Treblo", "url": AUDIO_BASE+"1938-fe9a34-0.ogg"},
+    {"title": "Lagu Treblo fe9a34", "artist": "Treblo", "url": AUDIO_BASE+"1938-fe9a34-1.ogg"}
   ];
 /* Playlist bawaan era 1968 (URL dari Agus, 2026-12-25): ditanam sekali
    ke browser yang playlist transistornya kosong — atau masih berisi lagu
    tes Dandy Surprise dari ekspor lama — lalu tidak muncul lagi sesudah
    dihapus pengelola (penanda rlm-default-1968-v1). */
 const DEFAULT_TRANSISTOR=[
-    {"title": "Lagu Treblo ce460d", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_ce460d3d-13b0-4922-889c-5c4c690eda0f_0.ogg"},
-    {"title": "Lagu Treblo ce460d", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_ce460d3d-13b0-4922-889c-5c4c690eda0f_1.ogg"},
-    {"title": "Lagu Treblo 6c27b6", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_6c27b6e1-1ceb-4c78-bbd7-8cebf75f8dfa_0.ogg"},
-    {"title": "Lagu Treblo 6c27b6", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_6c27b6e1-1ceb-4c78-bbd7-8cebf75f8dfa_1.ogg"}
+    {"title": "Lagu Treblo ce460d", "artist": "Treblo", "url": AUDIO_BASE+"1968-ce460d-0.ogg"},
+    {"title": "Lagu Treblo ce460d", "artist": "Treblo", "url": AUDIO_BASE+"1968-ce460d-1.ogg"},
+    {"title": "Lagu Treblo 6c27b6", "artist": "Treblo", "url": AUDIO_BASE+"1968-6c27b6-0.ogg"},
+    {"title": "Lagu Treblo 6c27b6", "artist": "Treblo", "url": AUDIO_BASE+"1968-6c27b6-1.ogg"}
   ];
 /* Playlist bawaan era 1987 (URL dari Agus, 2026-12-25): ditanam sekali
    ke browser yang playlist kasetnya kosong — atau masih berisi lagu tes
    Dandy Surprise dari ekspor lama — lalu tidak muncul lagi sesudah
    dihapus pengelola (penanda rlm-default-1987-v1). */
 const DEFAULT_KASET=[
-    {"title": "Lagu Treblo 980f3a", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_980f3a09-1174-4f42-ba0f-c5e0997b602f_0.ogg"},
-    {"title": "Lagu Treblo 980f3a", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_980f3a09-1174-4f42-ba0f-c5e0997b602f_1.ogg"},
-    {"title": "Lagu Treblo 8ce218", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_8ce218e3-966b-4374-a61e-de80218f56e0_0.ogg"},
-    {"title": "Lagu Treblo 8ce218", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_8ce218e3-966b-4374-a61e-de80218f56e0_1.ogg"}
+    {"title": "Lagu Treblo 980f3a", "artist": "Treblo", "url": AUDIO_BASE+"1987-980f3a-0.ogg"},
+    {"title": "Lagu Treblo 980f3a", "artist": "Treblo", "url": AUDIO_BASE+"1987-980f3a-1.ogg"},
+    {"title": "Lagu Treblo 8ce218", "artist": "Treblo", "url": AUDIO_BASE+"1987-8ce218-0.ogg"},
+    {"title": "Lagu Treblo 8ce218", "artist": "Treblo", "url": AUDIO_BASE+"1987-8ce218-1.ogg"}
   ];
 let playlist={tabung:[],transistor:[],kaset:[],digital:[]};
 try{
   const saved=JSON.parse(localStorage.getItem("rlm-playlist")||"null");
   if(saved) for(const k in playlist) if(Array.isArray(saved[k])) playlist[k]=saved[k];
+  let migrated=false;
+  for(const k in playlist) playlist[k].forEach(t=>{const f=URL_MIGRATION[t.url]; if(f){t.url=AUDIO_BASE+f; migrated=true;}});
+  if(migrated) localStorage.setItem("rlm-playlist",JSON.stringify(playlist));
   if(!localStorage.getItem("rlm-default-1938-v1")){
     if(!playlist.tabung.length) playlist.tabung=DEFAULT_TABUNG.map(t=>({...t}));
     localStorage.setItem("rlm-default-1938-v1","1");
