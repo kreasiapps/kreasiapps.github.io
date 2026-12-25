@@ -754,6 +754,19 @@ async function loadFolderPlaylists(){
     if(cache&&Array.isArray(cache.paths)) applyFolderPaths(cache.paths);
   }catch(e){}
   const stamp=Math.floor(Date.now()/60000);
+  /* Sumber utama: manifest audio/playlist.json yang dibuat ulang
+     GitHub Actions tiap ada upload ke folder era (raw, tanpa kuota
+     API pendengar, query per menit menembus cache). */
+  try{
+    const res=await fetch("https://raw.githubusercontent.com/kreasiapps/Radio/main/audio/playlist.json?t="+stamp);
+    if(res.ok){
+      const data=await res.json(), paths=[];
+      for(const year in (data.eras||{}))
+        (data.eras[year]||[]).forEach(name=>paths.push("audio/"+year+"/"+name));
+      applyFolderPaths(paths);
+      return;
+    }
+  }catch(e){/* manifest belum ada: lanjut listing jsDelivr */}
   try{
     const res=await fetch("https://data.jsdelivr.com/v1/packages/gh/kreasiapps/Radio@main?t="+stamp);
     if(!res.ok)throw new Error(res.status);
