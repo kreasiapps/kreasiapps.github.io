@@ -183,7 +183,11 @@ footer summary{cursor:pointer;font-weight:750;color:var(--text);padding:6px 0}
 .donate-card .via.bni{background:#f15a29}
 .donate-card .num{font-size:1.28rem;font-weight:900;letter-spacing:.04em;font-variant-numeric:tabular-nums;word-break:break-all}
 .donate-card .btn{margin-top:auto;min-height:46px}
-@media (max-width:430px){.donate-grid{grid-template-columns:1fr}}
+.donate-card.qr{grid-row:span 2;align-items:center;text-align:center;justify-content:center}
+.donate-card.qr .via{background:#111827;align-self:center}
+.donate-card.qr img{width:min(215px,72vw);aspect-ratio:1;object-fit:contain;background:#fff;border-radius:14px;padding:10px}
+.donate-card.qr small{color:var(--muted);line-height:1.45}
+@media (max-width:430px){.donate-grid{grid-template-columns:1fr}.donate-card.qr{grid-row:auto}}
 .stepper{display:flex;align-items:center;gap:14px;margin:8px 0 18px}
 .stepper button{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);font-size:1.3rem;font-weight:900}
 .stepper output{font-size:1.35rem;font-weight:900;min-width:86px;text-align:center;font-variant-numeric:tabular-nums}
@@ -548,11 +552,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
 <div class="overlay" id="donateOverlay" role="dialog" aria-modal="true" aria-labelledby="donateTitle">
   <div class="modal small">
     <div class="mhead">
-      <div><h2 id="donateTitle">☕ Traktir Kopi</h2><p>KaraokeKreasi gratis dan tanpa iklan. Kalau mau mendukung Kreasi Apps biar terus jalan, boleh lewat DANA atau BNI di bawah. Terima kasih banyak!</p></div>
+      <div><h2 id="donateTitle">☕ Traktir Kopi</h2><p>KaraokeKreasi gratis dan tanpa iklan. Kalau mau mendukung Kreasi Apps biar terus jalan, boleh pindai QRIS atau lewat DANA/BNI di bawah. Terima kasih banyak!</p></div>
       <button class="iconbtn x" data-close aria-label="Tutup">✕</button>
     </div>
     <div class="mbody">
       <div class="donate-grid">
+        <div class="donate-card qr">
+          <span class="via">QRIS</span>
+          <img src="https://kreasiapps.github.io/QRIS.png" alt="Kode QRIS donasi Kreasi Apps" onerror="this.closest('.donate-card').style.display='none'">
+          <small>Pindai pakai e-wallet atau m-banking apa pun.<br>Nama merchant: <b>MOCHVPN</b></small>
+        </div>
         <div class="donate-card">
           <span class="via dana">DANA</span>
           <span class="num">0882-2455-3181</span>
