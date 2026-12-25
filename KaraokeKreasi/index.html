@@ -1053,7 +1053,8 @@ setInterval(()=>{
        jadi deteksinya multi-sinyal: video_id beda, ATAU durasi
        player menyimpang jauh dari durasi lagu, ATAU waktu putar
        jatuh tiba-tiba disertai durasi berubah (iklan tengah). */
-    const vid=player.getVideoData&&player.getVideoData().video_id;
+    const vdata=(player.getVideoData&&player.getVideoData())||{};
+    const vid=vdata.video_id;
     const d0=player.getDuration()||0,t0=player.getCurrentTime()||0;
     const expected=nowPlaying.duration||0;
     const durKnown=observedDur||expected;
@@ -1061,6 +1062,15 @@ setInterval(()=>{
     if(vid&&vid!==nowPlaying.id&&vid!==prevVideoId)adSignal=true;
     else if(d0>0&&durKnown>60&&Math.abs(d0-durKnown)>20&&Math.abs(d0-durKnown)/durKnown>0.18)adSignal=true;
     else if(lastSongT>40&&t0<lastSongT-25&&Date.now()-lastSeekAt>4000&&d0>0&&durKnown>60&&Math.abs(d0-durKnown)>10)adSignal=true;
+    else if(vdata.title&&nowPlaying.title){
+      /* judul yang dilaporkan player beda total dari judul lagu = iklan */
+      const tok=x=>new Set(String(x).toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>=3));
+      const a=tok(vdata.title),b=tok(nowPlaying.title);
+      if(a.size>=2&&b.size>=2){
+        let hit=0;a.forEach(w=>{if(b.has(w))hit++});
+        if(hit/Math.min(a.size,b.size)<0.3)adSignal=true;
+      }
+    }
     if(adSignal){
       if(++adStreak>=2&&!adMode)enterAdMode(false);
     }else{
@@ -1163,6 +1173,12 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="q"||e.key==="Q")openRemoteModal();
   else if(e.key==="b"||e.key==="B")window.kkBook&&kkBook();
   else if(e.key==="i"||e.key==="I")toggleAdManual();
+  else if((e.key==="d"||e.key==="D")&&playerReady&&player&&nowPlaying){
+    try{const vd=player.getVideoData()||{};
+      toast("Player: id="+(vd.video_id||"-")+" dur="+Math.round(player.getDuration()||0)+" t="+Math.round(player.getCurrentTime()||0)
+        +" judul=\""+(vd.title||"-")+"\" kanal=\""+(vd.author||"-")+"\" | lagu: dur="+nowPlaying.duration+" judul=\""+nowPlaying.title+"\"");
+    }catch(err){toast("Diagnostik player gagal: "+err.message)}
+  }
 });
 
 /* ---------- pencarian (modal) ---------- */
