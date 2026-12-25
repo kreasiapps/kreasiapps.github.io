@@ -547,6 +547,16 @@ const DEFAULT_TABUNG=[
     {"title": "Lagu Treblo fe9a34", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_fe9a3488-28fe-41da-a3af-8fea82ae83ba_0.ogg"},
     {"title": "Lagu Treblo fe9a34", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_fe9a3488-28fe-41da-a3af-8fea82ae83ba_1.ogg"}
   ];
+/* Playlist bawaan era 1968 (URL dari Agus, 2026-12-25): ditanam sekali
+   ke browser yang playlist transistornya kosong — atau masih berisi lagu
+   tes Dandy Surprise dari ekspor lama — lalu tidak muncul lagi sesudah
+   dihapus pengelola (penanda rlm-default-1968-v1). */
+const DEFAULT_TRANSISTOR=[
+    {"title": "Lagu Treblo ce460d", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_ce460d3d-13b0-4922-889c-5c4c690eda0f_0.ogg"},
+    {"title": "Lagu Treblo ce460d", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_ce460d3d-13b0-4922-889c-5c4c690eda0f_1.ogg"},
+    {"title": "Lagu Treblo 6c27b6", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_6c27b6e1-1ceb-4c78-bbd7-8cebf75f8dfa_0.ogg"},
+    {"title": "Lagu Treblo 6c27b6", "artist": "Treblo", "url": "https://cdn.treblo.com/generations3/audio_6c27b6e1-1ceb-4c78-bbd7-8cebf75f8dfa_1.ogg"}
+  ];
 let playlist={tabung:[],transistor:[],kaset:[],digital:[]};
 try{
   const saved=JSON.parse(localStorage.getItem("rlm-playlist")||"null");
@@ -554,6 +564,12 @@ try{
   if(!localStorage.getItem("rlm-default-1938-v1")){
     if(!playlist.tabung.length) playlist.tabung=DEFAULT_TABUNG.map(t=>({...t}));
     localStorage.setItem("rlm-default-1938-v1","1");
+    localStorage.setItem("rlm-playlist",JSON.stringify(playlist));
+  }
+  if(!localStorage.getItem("rlm-default-1968-v1")){
+    const sisaTes=playlist.transistor.length>0&&playlist.transistor.every(t=>String(t.url||"").includes("audio_97817a41-"));
+    if(!playlist.transistor.length||sisaTes) playlist.transistor=DEFAULT_TRANSISTOR.map(t=>({...t}));
+    localStorage.setItem("rlm-default-1968-v1","1");
     localStorage.setItem("rlm-playlist",JSON.stringify(playlist));
   }
 }catch(e){}
