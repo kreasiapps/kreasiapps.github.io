@@ -85,7 +85,7 @@ main{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px
 .idle p{color:#c3d4ee;max-width:34em;margin:0 0 20px;font-size:clamp(.95rem,1.6vw,1.08rem)}
 .idle .feats{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .idle .feats span{border:1px solid rgba(147,197,253,.32);color:#dbeafe;border-radius:999px;padding:6px 11px;font-size:.78rem;font-weight:700;background:rgba(0,0,0,.22)}
-.upnext{position:absolute;left:14px;bottom:14px;z-index:5;max-width:min(78%,520px);display:none;gap:10px;align-items:center;
+.upnext{position:absolute;left:14px;bottom:84px;z-index:5;max-width:min(78%,520px);display:none;gap:10px;align-items:center;
   background:rgba(4,8,18,.82);color:#eef4ff;border:1px solid rgba(147,197,253,.28);border-radius:14px;padding:9px 12px;backdrop-filter:blur(8px)}
 .upnext.show{display:flex}
 .upnext img{width:74px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none}
@@ -965,7 +965,7 @@ function syncStagePlayer(){
   const icon=$("#stageIcon"),btn=$("#sbPlay");
   if(!nowPlaying){icon.classList.remove("show","flash");$("#stageBar").classList.remove("show");return}
   btn.textContent=isPlaying?"❚❚":"▶";
-  if(isPlaying){icon.classList.remove("show")}
+  if(isPlaying){icon.classList.remove("show");showStageBar()}
   else{icon.textContent="▶";icon.classList.remove("flash");icon.classList.add("show");showStageBar(true)}
 }
 function flashStageIcon(sym){
