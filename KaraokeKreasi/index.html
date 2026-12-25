@@ -96,6 +96,29 @@ main{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px
 .score .num{font-size:clamp(4rem,12vw,7.5rem);font-weight:900;line-height:1;color:var(--accent2);text-shadow:0 10px 40px rgba(var(--accent-rgb),.65)}
 .score .stars{font-size:1.7rem;letter-spacing:.25em;color:var(--accent2)}
 .score p{margin:.4em 0 1em;font-weight:700}
+/* ---------- player custom (lapisan klik + bar auto-hide) ---------- */
+.stageTap{position:absolute;inset:0;z-index:2;display:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stage.hasvideo .stageTap{display:block}
+.stageIcon{position:absolute;left:50%;top:50%;z-index:3;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;
+  display:grid;place-items:center;font-size:2.1rem;color:#fff;pointer-events:none;opacity:0;transform:scale(.82);
+  background:linear-gradient(145deg,var(--accent),var(--accent-deep));box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 0 6px rgba(255,255,255,.08);
+  transition:opacity .22s,transform .22s;padding-left:7px}
+.stageIcon.show{opacity:1;transform:scale(1)}
+.stageIcon.flash{animation:stagePop .55s ease forwards}
+@keyframes stagePop{0%{opacity:0;transform:scale(.7)}25%{opacity:1;transform:scale(1.04)}100%{opacity:0;transform:scale(1.18)}}
+.stageBar{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;gap:10px;
+  padding:26px 14px 12px;background:linear-gradient(180deg,transparent,rgba(2,6,16,.88));
+  opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .25s,transform .25s}
+.stage.hasvideo .stageBar.show{opacity:1;transform:none;pointer-events:auto}
+.stageBar button{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
+  background:rgba(10,20,40,.72);color:#fff;font-size:1rem;display:grid;place-items:center;cursor:pointer}
+.stageBar button:hover{background:var(--accent)}
+.stageBar #sbPlay{background:linear-gradient(145deg,var(--accent),var(--accent-deep));border-color:transparent;font-size:1.05rem}
+.stageBar input[type=range]{flex:1;min-width:60px;accent-color:var(--accent2);height:32px;cursor:pointer}
+.stageBar .sbTime{flex:none;color:#eef4ff;font-size:.82rem;font-weight:750;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #000}
+.stageBar input.sbVol{flex:none;width:84px}
+body.apktv .stageBar{display:none}
+@media (max-width:640px){.stageBar .sbVol{display:none}.stageIcon{width:76px;height:76px;margin:-38px 0 0 -38px;font-size:1.7rem}}
 
 footer{padding:24px 4px 8px;color:var(--muted);font-size:.86rem;line-height:1.6}
 footer details{margin-top:8px}
@@ -403,6 +426,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
             <div><button class="btn primary" id="idleSearch">Cari lagu sekarang</button></div>
             <div class="feats"><span>Antrean + prioritas</span><span>Remote dari HP</span><span>Buku lagu artis</span><span>Gratis untuk semua</span></div>
           </div>
+          <div class="stageTap" id="stageTap" aria-hidden="true"></div>
+          <div class="stageIcon" id="stageIcon" aria-hidden="true">▶</div>
+          <div class="stageBar" id="stageBar">
+            <button type="button" id="sbPlay" aria-label="Putar atau jeda">❚❚</button>
+            <button type="button" id="sbNext" aria-label="Lagu berikutnya">⏭</button>
+            <input type="range" id="sbSeek" min="0" max="1000" value="0" aria-label="Geser posisi lagu">
+            <span class="sbTime" id="sbTime">0:00 / 0:00</span>
+            <input type="range" class="sbVol" id="sbVol" min="0" max="100" value="90" aria-label="Volume">
+            <button type="button" id="sbFull" aria-label="Layar penuh">⛶</button>
+          </div>
           <div class="upnext" id="upnext"></div>
           <div class="score" id="scoreBox">
             <div>
@@ -592,6 +625,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
       3. Nama penyanyi bisa diisi dari HP remote supaya gilirannya jelas.</p>
       <h3>HP jadi remote &amp; mikrofon</h3>
       <p class="hint">Tekan <b>QR &amp; Mic</b>, pindai kodenya dengan kamera HP. Dari HP bisa cari lagu, isi antrean, kontrol putaran, favorit, nilai penampilan — dan HP-nya bisa jadi <b>mikrofon</b> yang suaranya keluar dari speaker layar ini. Mic dekat mulut dan jauhkan HP dari speaker TV supaya tidak dengung; headset paling enak. Ada jeda kecil khas Wi-Fi.</p>
+      <h3>Klik video</h3>
+      <p class="hint">Klik/tap video untuk jeda atau putar lagi, klik dua kali untuk layar penuh. Bar kontrol di bawah video muncul saat mouse bergerak atau layar disentuh, lalu hilang sendiri.</p>
       <h3>Remote TV</h3>
       <p class="hint">▲▼◀▶ pindah fokus, OK memilih, Back menutup jendela. Tombol media remote = putar/jeda &amp; lagu berikutnya. Tombol Menu = QR Remote, tombol warna: merah Cari, hijau QR, kuning Prioritas, biru Buku Lagu. Kontrol putaran lengkap juga ada di HP remote.</p>
       <h3>Keyboard</h3>
@@ -848,13 +883,14 @@ function loadYouTubeApi(){
 window.onYouTubeIframeAPIReady=function(){
   player=new YT.Player("player",{
     width:"100%",height:"100%",
-    playerVars:{autoplay:1,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3},
+    playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3},
     events:{
       onReady(){playerReady=true;player.setVolume(settings.volume);applyTempo();
         if(pendingVideo){const v=pendingVideo;pendingVideo=null;loadIntoPlayer(v)}},
       onStateChange(e){
-        if(e.data===YT.PlayerState.PLAYING){isPlaying=true;broadcastState()}
-        if(e.data===YT.PlayerState.PAUSED){isPlaying=false;broadcastState()}
+        if(e.data===YT.PlayerState.PLAYING){isPlaying=true;syncStagePlayer();broadcastState()}
+        if(e.data===YT.PlayerState.PAUSED){isPlaying=false;syncStagePlayer();broadcastState()}
+        if(e.data===YT.PlayerState.BUFFERING)showStageBar();
         if(e.data===YT.PlayerState.ENDED)onSongEnded();
       },
       onError(e){
@@ -871,9 +907,9 @@ function fallbackEmbed(video){
   const old=$("#player");if(old)old.remove();
   const f=document.createElement("iframe");
   f.id="player";f.allow="autoplay; encrypted-media; fullscreen; picture-in-picture";f.allowFullscreen=true;
-  f.src="https://www.youtube-nocookie.com/embed/"+video.id+"?autoplay=1&rel=0&playsinline=1";
+  f.src="https://www.youtube-nocookie.com/embed/"+video.id+"?autoplay=1&controls=0&disablekb=1&fs=0&rel=0&playsinline=1";
   stage.prepend(f);
-  toast("Player cadangan dipakai — kontrol jeda/seek terbatas, tombol Berikutnya tetap jalan.");
+  toast("Player cadangan dipakai — klik video untuk jeda/putar, tombol Berikutnya tetap jalan.");
 }
 function loadIntoPlayer(video){
   if(fallbackMode){fallbackEmbed(video);return}
@@ -884,7 +920,7 @@ function playVideo(video){
   const fromModal=!!document.querySelector(".overlay.open");
   nowPlaying={id:video.id,title:video.title,channel:video.channel||"",duration:video.duration||0,singer:video.singer||""};
   isPlaying=true;
-  $("#idle").style.display="none";
+  $("#idle").style.display="none";$("#stage").classList.add("hasvideo");syncStagePlayer();showStageBar();
   hideScore();
   loadIntoPlayer(nowPlaying);
   recordHistory(nowPlaying);
@@ -897,23 +933,89 @@ function nextSong(){
   playVideo(queue.shift());saveAll();renderQueue();
 }
 function onSongEnded(){
-  isPlaying=false;
+  isPlaying=false;syncStagePlayer();
   if(queue.length){nextSong();return}
   toast("Lagu selesai. Antrean kosong — giliran siapa berikutnya?");
   broadcastState();
 }
 function stopToIdle(){
-  nowPlaying=null;isPlaying=false;
+  nowPlaying=null;isPlaying=false;$("#stage").classList.remove("hasvideo");syncStagePlayer();
   if(playerReady&&player)player.stopVideo();
   $("#idle").style.display="flex";
   renderNow();renderQueue();broadcastState();
 }
 function togglePlay(){
   if(!nowPlaying){if(queue.length)nextSong();else openSearch("queue");return}
-  if(fallbackMode){toast("Mode cadangan: gunakan tombol di dalam video untuk jeda/putar.");return}
+  if(fallbackMode){toast("Mode cadangan: jeda/putar belum bisa dari sini — pakai tombol Berikutnya atau HP remote.");return}
   if(!playerReady)return;
   if(isPlaying)player.pauseVideo();else player.playVideo();
 }
+/* ---------- player custom: klik video + bar auto-hide ---------- */
+let stageBarTimer=null, sbScrubbing=false, stageClickTimer=null;
+function syncStagePlayer(){
+  const icon=$("#stageIcon"),btn=$("#sbPlay");
+  if(!nowPlaying){icon.classList.remove("show","flash");$("#stageBar").classList.remove("show");return}
+  btn.textContent=isPlaying?"❚❚":"▶";
+  if(isPlaying){icon.classList.remove("show")}
+  else{icon.textContent="▶";icon.classList.remove("flash");icon.classList.add("show");showStageBar(true)}
+}
+function flashStageIcon(sym){
+  const icon=$("#stageIcon");icon.textContent=sym;
+  icon.classList.remove("show","flash");void icon.offsetWidth;icon.classList.add("flash");
+}
+function showStageBar(sticky){
+  const bar=$("#stageBar");if(!nowPlaying)return;
+  bar.classList.add("show");clearTimeout(stageBarTimer);
+  if(!sticky&&isPlaying)stageBarTimer=setTimeout(()=>bar.classList.remove("show"),2600);
+}
+$("#stageTap").addEventListener("click",()=>{
+  if(!nowPlaying)return;
+  clearTimeout(stageClickTimer);
+  stageClickTimer=setTimeout(()=>{
+    if(isPlaying){togglePlay()} /* ikon ▶ menetap lewat syncStagePlayer saat PAUSED */
+    else{flashStageIcon("▶");togglePlay()}
+    showStageBar();
+  },210);
+});
+$("#stageTap").addEventListener("dblclick",()=>{
+  clearTimeout(stageClickTimer);
+  const st=$("#stage");
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  else if(st.requestFullscreen)st.requestFullscreen().catch(()=>{});
+});
+$("#stage").addEventListener("mousemove",()=>showStageBar());
+$("#stage").addEventListener("touchstart",()=>showStageBar(),{passive:true});
+$("#sbPlay").onclick=()=>{if(isPlaying)togglePlay();else{flashStageIcon("▶");togglePlay()}showStageBar()};
+$("#sbNext").onclick=()=>nextSong();
+$("#sbFull").onclick=()=>{
+  const st=$("#stage");
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  else if(st.requestFullscreen)st.requestFullscreen().catch(()=>{});
+};
+const sbSeek=$("#sbSeek");
+sbSeek.addEventListener("pointerdown",()=>{sbScrubbing=true;showStageBar(true)});
+sbSeek.addEventListener("input",()=>{
+  if(playerReady&&player&&player.getDuration){
+    const d=player.getDuration()||0;
+    $("#sbTime").textContent=fmt(d*sbSeek.value/1000)+" / "+fmt(d);
+  }
+});
+sbSeek.addEventListener("change",()=>{
+  sbScrubbing=false;
+  if(playerReady&&player&&player.getDuration)player.seekTo((player.getDuration()||0)*sbSeek.value/1000,true);
+  showStageBar();
+});
+$("#sbVol").addEventListener("input",e=>{
+  settings.volume=+e.target.value;$("#vol").value=settings.volume;$("#volOut").textContent=settings.volume;
+  saveAll();if(playerReady&&player)player.setVolume(settings.volume);broadcastState();showStageBar();
+});
+setInterval(()=>{
+  if(!nowPlaying||!playerReady||!player||!player.getCurrentTime)return;
+  const d=player.getDuration()||0,t=player.getCurrentTime()||0;
+  if(!sbScrubbing&&d>0)sbSeek.value=Math.round(t/d*1000);
+  if(!sbScrubbing)$("#sbTime").textContent=fmt(t)+" / "+fmt(d);
+  const v=$("#sbVol");if(document.activeElement!==v)v.value=settings.volume;
+},500);
 function renderNow(){} /* judul/status kini tampil di panggung & HP remote */
 function applyTempo(){
   if(playerReady&&player&&player.setPlaybackRate)player.setPlaybackRate(settings.tempo/100);
