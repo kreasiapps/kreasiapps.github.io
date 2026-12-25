@@ -120,6 +120,10 @@ main{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:18px
 body.apktv .stageBar{display:none}
 .stage.admode .stageTap{pointer-events:none;cursor:default}
 .stage.admode .stageBar,.stage.admode .stageIcon{opacity:0!important;pointer-events:none!important}
+.adHint{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:5;display:none;white-space:nowrap;
+  background:rgba(4,8,18,.86);color:#eef4ff;border:1px solid rgba(147,197,253,.4);border-radius:999px;
+  padding:8px 16px;font-size:.85rem;font-weight:750;pointer-events:none;backdrop-filter:blur(8px)}
+.stage.admode .adHint{display:block}
 @media (max-width:640px){.stageBar .sbVol{display:none}.stageIcon{width:76px;height:76px;margin:-38px 0 0 -38px;font-size:1.7rem}}
 
 footer{padding:24px 4px 8px;color:var(--muted);font-size:.86rem;line-height:1.6}
@@ -438,6 +442,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
             <input type="range" class="sbVol" id="sbVol" min="0" max="100" value="90" aria-label="Volume">
             <button type="button" id="sbFull" aria-label="Layar penuh">⛶</button>
           </div>
+          <div class="adHint" id="adHint">🔇 Iklan YouTube dibisukan — klik <b>Lewati Iklan</b> di kanan bawah video bila muncul</div>
           <div class="upnext" id="upnext"></div>
           <div class="score" id="scoreBox">
             <div>
@@ -927,9 +932,10 @@ function loadIntoPlayer(video){
 }
 function playVideo(video){
   const fromModal=!!document.querySelector(".overlay.open");
+  prevVideoId=nowPlaying?nowPlaying.id:"";
   nowPlaying={id:video.id,title:video.title,channel:video.channel||"",duration:video.duration||0,singer:video.singer||""};
   isPlaying=true;
-  $("#idle").style.display="none";adMode=false;adStreak=0;$("#stage").classList.remove("admode");$("#stage").classList.add("hasvideo");syncStagePlayer();showStageBar();
+  $("#idle").style.display="none";adMode=false;adStreak=0;$("#stage").classList.remove("admode");if(playerReady&&player)try{player.setVolume(settings.volume)}catch(e){}$("#stage").classList.add("hasvideo");syncStagePlayer();showStageBar();
   hideScore();
   loadIntoPlayer(nowPlaying);
   recordHistory(nowPlaying);
@@ -948,7 +954,7 @@ function onSongEnded(){
   broadcastState();
 }
 function stopToIdle(){
-  nowPlaying=null;isPlaying=false;adMode=false;adStreak=0;$("#stage").classList.remove("hasvideo","admode");syncStagePlayer();
+  nowPlaying=null;isPlaying=false;adMode=false;adStreak=0;$("#stage").classList.remove("hasvideo","admode");if(playerReady&&player)try{player.setVolume(settings.volume)}catch(e){}syncStagePlayer();
   if(playerReady&&player)player.stopVideo();
   $("#idle").style.display="flex";
   renderNow();renderQueue();broadcastState();
@@ -960,7 +966,7 @@ function togglePlay(){
   if(isPlaying)player.pauseVideo();else player.playVideo();
 }
 /* ---------- player custom: klik video + bar auto-hide ---------- */
-let stageBarTimer=null, sbScrubbing=false, stageClickTimer=null, adMode=false, adStreak=0, qualitySetFor="";
+let stageBarTimer=null, sbScrubbing=false, stageClickTimer=null, adMode=false, adStreak=0, qualitySetFor="", prevVideoId="";
 function syncStagePlayer(){
   const icon=$("#stageIcon"),btn=$("#sbPlay");
   if(!nowPlaying){icon.classList.remove("show","flash");$("#stageBar").classList.remove("show");return}
@@ -1025,8 +1031,16 @@ setInterval(()=>{
      lagu kita, lapisan klik minggir. */
   try{
     const vid=player.getVideoData&&player.getVideoData().video_id;
-    if(vid&&vid!==nowPlaying.id){if(++adStreak>=2&&!adMode){adMode=true;$("#stage").classList.add("admode");toast("Iklan dari YouTube — klik Lewati Iklan di video bila tombolnya muncul")}}
-    else{adStreak=0;if(adMode){adMode=false;$("#stage").classList.remove("admode");syncStagePlayer();showStageBar()}}
+    if(vid&&vid!==nowPlaying.id&&vid!==prevVideoId){
+      if(++adStreak>=2&&!adMode){adMode=true;$("#stage").classList.add("admode");
+        try{player.setVolume(0)}catch(e){}
+        toast("🔇 Iklan YouTube dibisukan — klik Lewati Iklan bila tombolnya muncul")}
+      if(adMode){const ad=(player.getDuration()||0)-(player.getCurrentTime()||0);
+        $("#adHint").innerHTML="🔇 Iklan YouTube dibisukan"+(ad>0?" · sisa ±"+Math.ceil(ad)+" dtk":"")+" — klik <b>Lewati Iklan</b> di kanan bawah video bila muncul"}
+    }
+    else{adStreak=0;if(adMode){adMode=false;$("#stage").classList.remove("admode");
+      try{player.setVolume(settings.volume)}catch(e){}
+      syncStagePlayer();showStageBar()}}
   }catch(e){}
   const d=player.getDuration()||0,t=player.getCurrentTime()||0;
   if(!sbScrubbing&&d>0)sbSeek.value=Math.round(t/d*1000);
