@@ -184,7 +184,7 @@ body.studio .scene{display:none}
   padding:12px 14px;font:inherit;font-size:17px;letter-spacing:4px;text-align:center}
 .modal .row{display:flex;gap:9px;margin-top:13px}.modal .row .btn{flex:1}
 .empty{color:var(--muted);font-size:14px;line-height:1.6;border:1px dashed var(--line);border-radius:13px;padding:16px;text-align:center}
-/* generator lirik (admin) */
+/* generator prompt (admin) */
 .lyric-card{margin-top:16px}
 .lyric-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .era-badge{font-size:12.5px;font-weight:700;letter-spacing:1.2px;color:var(--accent);
@@ -329,7 +329,7 @@ body[data-era="y2000"] .viz{height:44px}
     </div>
     <span style="display:flex;gap:9px;align-items:center">
       <span class="badge"><span class="dot" id="onairDot"></span><span id="onairText">STANDBY</span></span>
-      <button class="btn" id="adminBtn" style="padding:7px 15px;font-size:13px">Studio · Playlist &amp; Lirik</button>
+      <button class="btn" id="adminBtn" style="padding:7px 15px;font-size:13px">Studio · Playlist &amp; Prompt</button>
     </span>
   </header>
 
@@ -368,7 +368,7 @@ body[data-era="y2000"] .viz{height:44px}
   <section class="studio-only studio-head" aria-label="Halaman studio">
     <div>
       <h2>Studio Lintas Masa</h2>
-      <p>Halaman khusus pengelola: atur playlist tiap era dan buat lirik lagu baru. Pendengar hanya melihat halaman radio — halaman ini terkunci PIN dan beralamat <b>#studio</b>.</p>
+      <p>Halaman khusus pengelola: atur playlist tiap era dan buat prompt lagu baru. Pendengar hanya melihat halaman radio — halaman ini terkunci PIN dan beralamat <b>#studio</b>.</p>
     </div>
     <div style="display:grid;gap:9px;justify-items:end">
       <button class="btn" id="backRadioBtn" type="button">← Kembali ke Radio</button>
@@ -423,35 +423,35 @@ body[data-era="y2000"] .viz{height:44px}
   <section class="card admin-only studio-only lyric-card" id="lyricCard">
     <div class="lyric-head">
       <div>
-        <h3>Generator Lirik Lintas Masa</h3>
-        <p class="sub" style="margin-bottom:0">Bikin lagu baru untuk era yang sedang aktif — diksi, genre, instrumen, dan tempo mengikuti zamannya. Hasilnya lirik + style prompt siap tempel ke Suno atau Treblo. Efek radio (kresek/EQ) tidak diminta ke generator, karena sudah ditambahkan pemutar ini.</p>
+        <h3>Generator Prompt Lintas Masa</h3>
+        <p class="sub" style="margin-bottom:0">Bikin style prompt untuk era yang sedang aktif — tanpa lirik. Pilih referensi artis sesuai zaman, lalu genre, mood, dan tempo yang cocok untuk artis itu. Nama artis <b>tidak</b> ditulis di hasil prompt; yang dipakai hanya ciri vokalnya, instrumentasi, groove, dan produksinya. Efek radio (kresek/EQ) tidak diminta ke generator, karena sudah ditambahkan pemutar ini.</p>
       </div>
       <span class="era-badge" id="lgEraBadge">1930 · BIG BAND SWING, CLASSIC JAZZ &amp; BLUES</span>
     </div>
 
     <div class="lg-grid">
       <div class="lg-field">
-        <label for="lgTitle">Judul lagu (opsional — kosongkan biar dibuatkan)</label>
-        <input id="lgTitle" placeholder="mis. Surat yang Tak Sampai" autocomplete="off">
+        <label for="lgArtist">Referensi artis era ini (nama tidak masuk prompt)</label>
+        <select id="lgArtist"></select>
       </div>
       <div class="lg-field">
-        <label for="lgGenre">Genre khas era ini</label>
+        <label for="lgGenre">Genre sesuai artis &amp; zaman</label>
         <select id="lgGenre"></select>
       </div>
       <div class="lg-field full">
-        <label for="lgTheme">Tema / cerita lagu</label>
-        <textarea id="lgTheme" rows="3" placeholder="Ceritakan lagunya: siapa, di mana, apa yang terjadi, apa yang berubah di akhir…"></textarea>
+        <label for="lgTheme">Tema / arah lagu (opsional)</label>
+        <textarea id="lgTheme" rows="2" placeholder="mis. menunggu kabar dari orang tersayang di kota jauh… kosong juga boleh"></textarea>
       </div>
     </div>
 
     <div class="lg-row" style="margin-top:14px">
       <div class="lg-field">
-        <label for="lgMood">Suasana</label>
-        <select id="lgMood">
-          <option>Rindu</option><option>Romantis</option><option>Sendu</option>
-          <option>Bahagia</option><option>Semangat</option><option>Jenaka</option>
-          <option>Perenungan / pulang</option>
-        </select>
+        <label for="lgMood">Mood sesuai artis</label>
+        <select id="lgMood"></select>
+      </div>
+      <div class="lg-field">
+        <label for="lgTempo">Tempo sesuai artis &amp; genre</label>
+        <select id="lgTempo"></select>
       </div>
       <div class="lg-field">
         <label for="lgVocal">Vokal</label>
@@ -463,7 +463,7 @@ body[data-era="y2000"] .viz{height:44px}
         </select>
       </div>
       <div class="lg-field">
-        <label for="lgLang">Bahasa lirik</label>
+        <label for="lgLang">Bahasa lirik nanti</label>
         <select id="lgLang">
           <option value="id">Indonesia</option>
           <option value="en">Inggris</option>
@@ -473,18 +473,17 @@ body[data-era="y2000"] .viz{height:44px}
 
     <div class="lg-grid">
       <div class="lg-field">
-        <label for="lgKey">Gemini API key (opsional — untuk lirik AI; tersimpan hanya di browser ini)</label>
-        <input id="lgKey" type="password" placeholder="Tempel API key Gemini… kosong = draf lokal tanpa key" autocomplete="off">
+        <label for="lgKey">Gemini API key (opsional — prompt dipoles AI; tersimpan hanya di browser ini)</label>
+        <input id="lgKey" type="password" placeholder="Tempel API key Gemini… kosong = prompt lokal tanpa key" autocomplete="off">
       </div>
       <div class="lg-field">
-        <label for="lgHistory">Riwayat hasil di browser ini</label>
+        <label for="lgHistory">Riwayat prompt di browser ini</label>
         <select id="lgHistory"><option value="">— belum ada riwayat —</option></select>
       </div>
     </div>
 
     <div class="lg-actions">
-      <button class="btn primary" id="lgGenerate" type="button">✍️ Buat lirik era ini</button>
-      <button class="btn" id="lgRandom" type="button">🎲 Tema acak</button>
+      <button class="btn primary" id="lgGenerate" type="button">🎛️ Buat prompt era ini</button>
       <button class="btn" id="lgLoadHistory" type="button">Muat riwayat</button>
       <span class="msg" id="lgMsg"></span>
     </div>
@@ -492,23 +491,14 @@ body[data-era="y2000"] .viz{height:44px}
     <div class="lg-out" id="lgOut">
       <h4 id="lgOutTitle">—</h4>
       <p class="lg-meaning" id="lgMeaning"></p>
-      <div class="lg-grid">
-        <div class="lg-field">
-          <label for="lgLyrics">Lirik (bisa diedit sebelum disalin)</label>
-          <textarea id="lgLyrics" rows="20" spellcheck="false"></textarea>
-        </div>
-        <div class="lg-field">
-          <label for="lgStyle">Style prompt Suno / Treblo (bisa diedit)</label>
-          <textarea id="lgStyle" rows="20" spellcheck="false"></textarea>
-          <div class="lg-count" id="lgStyleCount"></div>
-        </div>
+      <div class="lg-field">
+        <label for="lgStyle">Style prompt Suno / Treblo (bisa diedit, tanpa nama artis)</label>
+        <textarea id="lgStyle" rows="12" spellcheck="false"></textarea>
+        <div class="lg-count" id="lgStyleCount"></div>
       </div>
       <div class="lg-actions">
-        <button class="btn" id="lgCopyLyrics" type="button">Salin lirik</button>
-        <button class="btn" id="lgCopyStyle" type="button">Salin style</button>
-        <button class="btn" id="lgCopyAll" type="button">Salin semua</button>
+        <button class="btn" id="lgCopyStyle" type="button">Salin prompt</button>
         <button class="btn" id="lgDownload" type="button">Unduh .txt</button>
-        <button class="btn" id="lgUseTitle" type="button">Pakai judul untuk playlist ↑</button>
         <a class="btn" href="https://suno.com/create" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Buka Suno ↗</a>
         <a class="btn" href="https://treblo.com/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Buka Treblo ↗</a>
         <span class="msg" id="lgCopyMsg"></span>
@@ -525,7 +515,7 @@ body[data-era="y2000"] .viz{height:44px}
 <div class="modal" id="pinModal" role="dialog" aria-label="Masuk mode admin">
   <div class="box">
     <h3>Studio Lintas Masa</h3>
-    <p>Masukkan PIN untuk masuk halaman Studio — kelola playlist dan buat lirik. Di halaman radio, pendengar tidak melihat keduanya.</p>
+    <p>Masukkan PIN untuk masuk halaman Studio — kelola playlist dan buat prompt. Di halaman radio, pendengar tidak melihat keduanya.</p>
     <input id="pinInput" inputmode="numeric" type="password" placeholder="••••" autocomplete="off">
     <div class="msg" id="pinErr" style="margin-top:9px"></div>
     <div class="row">
@@ -1329,7 +1319,7 @@ function studioUnlocked(){
 function setAdmin(on){
   document.body.classList.toggle("admin",on);
   document.body.classList.toggle("studio",on);
-  $("#adminBtn").textContent=on?"← Kembali ke Radio":"Studio · Playlist & Lirik";
+  $("#adminBtn").textContent=on?"← Kembali ke Radio":"Studio · Playlist & Prompt";
   if(on){ try{ sessionStorage.setItem("rlm-studio","1"); }catch(e){} }
   const want=on?"#studio":"";
   if(location.hash!==want){
@@ -1412,7 +1402,7 @@ $("#clearBtn").onclick=()=>{
 };
 
 
-/* ---------- generator lirik lintas masa (admin) ----------
+/* ---------- generator prompt lintas masa (admin) ----------
    Lirik mengikuti era yang sedang aktif: diksi, genre, instrumen, tempo.
    Mesin: Gemini (gemini-helium) bila API key diisi, selain itu draf lokal
    tanpa key. Style prompt selalu ≤500 karakter + blok Writing Style
@@ -1688,136 +1678,206 @@ const MOOD_CHORUS = {
   "Perenungan / pulang": t=>["Sejauh apa pun kaki ini melangkah,","ada pintu yang selalu menunggu dibuka.",t+",","pulang bukan kalah, pulang adalah berani kembali."]
 };
 
+/* ---------- generator prompt per dekade (tanpa lirik) ----------
+   Referensi artis hanya untuk memilih ciri: nama artis TIDAK pernah
+   ditulis ke hasil prompt, yang dipakai deskripsi vokal/instrumentasi/
+   groove/produksinya. Genre, mood, tempo mengikuti artis + zaman. */
 const lgProfile = () => LYRIC_PROFILES[era().id];
-const lgGenreObj = () => {
-  const p = lgProfile();
-  return p.genres.find(g => g.name === $("#lgGenre").value) || p.genres[0];
+
+/* [nama, vokal, ciri anonim (Inggris, tanpa nama), genre, bpmMin, bpmMax, mood] */
+const ERA_ARTISTS = {
+y1930:[
+ ["Louis Armstrong","pria","gravelly warm trumpet-led vocal, scat phrases, hot jazz combo with clarinet, trombone, piano and brushed drums",["Classic Jazz","Big Band Swing","Blues"],96,180,["Bahagia","Semangat","Jenaka"]],
+ ["Duke Ellington","instrumental","sophisticated big band orchestration, lush reed voicings, muted brass, piano-led arrangements",["Big Band Swing","Classic Jazz"],76,160,["Romantis","Perenungan / pulang","Bahagia"]],
+ ["Bessie Smith","wanita","powerful earthy blues vocal, slow-drag piano and cornet accompaniment, raw emotional phrasing",["Blues","Classic Jazz"],60,96,["Sendu","Rindu","Perenungan / pulang"]],
+ ["Benny Goodman","instrumental","bright clarinet-led swing orchestra, tight brass sections, driving rhythm guitar and upright bass",["Big Band Swing","Classic Jazz"],120,200,["Semangat","Bahagia","Jenaka"]],
+ ["Billie Holiday","wanita","intimate behind-the-beat jazz vocal, small combo with piano, tenor sax and brushed drums",["Classic Jazz","Blues"],60,110,["Sendu","Rindu","Romantis"]],
+ ["Robert Johnson","pria","haunting delta blues vocal, fingerpicked acoustic guitar, slide guitar answers, sparse and raw",["Blues"],72,120,["Sendu","Perenungan / pulang","Rindu"]]
+],
+y1940:[
+ ["Frank Sinatra","pria","smooth crooner vocal, lush string orchestra, gentle brass, brushed drums, romantic phrasing",["Wartime Ballad","Classic Jazz"],66,104,["Romantis","Rindu","Sendu"]],
+ ["Charlie Parker","instrumental","fast bebop alto saxophone lines, piano comping, walking upright bass, ride cymbal",["Bebop"],160,260,["Semangat","Jenaka","Bahagia"]],
+ ["Dizzy Gillespie","pria","virtuoso bebop trumpet, Afro-Cuban percussion touches, playful scat and call-response",["Bebop","Jump Blues"],140,240,["Semangat","Jenaka","Bahagia"]],
+ ["Louis Jordan","pria","jump blues shuffle, honking alto sax, boogie piano, witty rhythmic vocal",["Jump Blues","Wartime Ballad"],120,176,["Jenaka","Bahagia","Semangat"]],
+ ["Nat King Cole","pria","velvet baritone vocal, piano trio with guitar and upright bass, warm intimate ballad feel",["Wartime Ballad","Classic Jazz"],64,100,["Romantis","Rindu","Bahagia"]],
+ ["Ella Fitzgerald","wanita","bright agile jazz vocal, scat improvisation, big band or small combo swing",["Classic Jazz","Wartime Ballad","Bebop"],84,180,["Bahagia","Romantis","Semangat"]]
+],
+y1950:[
+ ["Elvis Presley","pria","slapback-echo rockabilly vocal, twangy electric guitar, slap upright bass, handclaps",["Rock n Roll","Golden Ballad"],120,184,["Semangat","Bahagia","Romantis"]],
+ ["Chuck Berry","pria","driving rock and roll guitar riffs, boogie piano, storytelling vocal, straight-ahead drums",["Rock n Roll"],140,188,["Semangat","Jenaka","Bahagia"]],
+ ["Little Richard","pria","explosive gospel-tinged rock vocal, pounding piano triplets, honking saxophone",["Rock n Roll"],150,196,["Semangat","Bahagia","Jenaka"]],
+ ["The Platters","duet","smooth doo-wop group harmonies, piano triplets, gentle saxophone, romantic lead vocal",["Doo-Wop","Golden Ballad"],72,104,["Romantis","Rindu","Sendu"]],
+ ["Buddy Holly","pria","hiccuping pop-rock vocal, jangly rhythm guitar, simple drum kit, catchy melodic hooks",["Rock n Roll","Doo-Wop"],120,168,["Bahagia","Romantis","Semangat"]],
+ ["Patsy Cline","wanita","rich country-pop ballad vocal, gentle strings, piano, soft brushed drums",["Golden Ballad"],66,96,["Sendu","Rindu","Romantis"]]
+],
+y1960:[
+ ["The Beatles","duet","jangly electric guitars, melodic bass, close vocal harmonies, inventive pop arrangements",["British Invasion","Psychedelic Rock"],92,160,["Bahagia","Romantis","Semangat"]],
+ ["The Rolling Stones","pria","bluesy rock swagger, gritty electric guitars, harmonica, loose driving drums",["British Invasion","Soul"],88,152,["Semangat","Jenaka","Perenungan / pulang"]],
+ ["Aretha Franklin","wanita","powerful gospel-soul vocal, piano, horn stabs, tambourine, call-and-response backing",["Soul"],76,132,["Semangat","Rindu","Bahagia"]],
+ ["The Supremes","wanita","elegant Motown girl-group harmonies, tambourine, melodic bass, polished pop-soul arrangement",["Soul","British Invasion"],96,140,["Bahagia","Romantis","Semangat"]],
+ ["Bob Dylan","pria","nasal folk vocal, fingerpicked acoustic guitar, harmonica, storytelling verses",["British Invasion","Soul"],76,124,["Perenungan / pulang","Sendu","Rindu"]],
+ ["Jimi Hendrix","pria","fuzzy psychedelic electric guitar, wah pedal, explosive drums, blues-rock vocal",["Psychedelic Rock","Soul"],84,152,["Semangat","Perenungan / pulang","Jenaka"]]
+],
+y1970:[
+ ["Donna Summer","wanita","soaring disco vocal, four-on-the-floor drums, octave bassline, lush strings and horns",["Disco"],108,132,["Semangat","Bahagia","Romantis"]],
+ ["Bee Gees","duet","falsetto vocal harmonies, disco-funk groove, string section, tight rhythm guitar",["Disco","Funk"],96,124,["Bahagia","Romantis","Semangat"]],
+ ["Earth, Wind & Fire","duet","joyful funk-soul horns, kalimba touches, layered harmonies, tight syncopated groove",["Funk","Disco"],96,128,["Bahagia","Semangat","Jenaka"]],
+ ["Led Zeppelin","pria","heavy blues-rock guitar riffs, thunderous drums, wailing high vocal, dynamic quiet-loud shifts",["Classic Rock"],72,152,["Semangat","Perenungan / pulang","Sendu"]],
+ ["Stevie Wonder","pria","soulful vocal with clavinet funk, harmonica, melodic bass, joyful horn arrangements",["Funk","Classic Rock"],84,128,["Bahagia","Romantis","Semangat"]],
+ ["Queen","duet","operatic layered vocal harmonies, theatrical piano and guitar, stadium rock dynamics",["Classic Rock"],72,156,["Semangat","Bahagia","Perenungan / pulang"]]
+],
+y1980:[
+ ["Michael Jackson","pria","percussive pop-funk vocal, tight drum machine groove, synth bass, layered backing harmonies",["Synth-Pop","Power Ballad"],96,124,["Semangat","Bahagia","Romantis"]],
+ ["Madonna","wanita","bright dance-pop vocal, synth arpeggios, drum machine, catchy chorus hooks",["Synth-Pop"],104,132,["Bahagia","Semangat","Jenaka"]],
+ ["Prince","pria","funky falsetto vocal, Minneapolis synth-funk, drum machine, electric guitar solos",["Synth-Pop","Power Ballad"],96,132,["Semangat","Romantis","Jenaka"]],
+ ["Whitney Houston","wanita","soaring power-ballad vocal, piano, synth strings, gated-reverb drums, big final chorus",["Power Ballad","Synth-Pop"],64,104,["Romantis","Rindu","Semangat"]],
+ ["Tatsuro Yamashita","pria","sophisticated city pop, Rhodes piano, chorus guitar, slap bass, saxophone fills, layered harmonies",["City Pop","Synth-Pop"],92,124,["Bahagia","Romantis","Rindu"]],
+ ["Mariya Takeuchi","wanita","gentle city pop vocal, DX7 electric piano, chorus guitar, soft synth pads, nostalgic melody",["City Pop","Power Ballad"],76,112,["Rindu","Romantis","Sendu"]]
+],
+y1990:[
+ ["Nirvana","pria","raw grunge vocal, loud-quiet dynamics, distorted guitars, heavy drums, melodic bass",["Grunge"],84,152,["Sendu","Semangat","Perenungan / pulang"]],
+ ["Mariah Carey","wanita","melismatic R&B vocal, piano and Rhodes chords, smooth bass, layered harmonies",["Contemporary R&B","Eurodance"],64,108,["Romantis","Rindu","Bahagia"]],
+ ["TLC","wanita","playful R&B group harmonies, funky bass, crisp drum machine, hip-hop touches",["Contemporary R&B"],88,116,["Jenaka","Bahagia","Semangat"]],
+ ["Haddaway","pria","eurodance anthem vocal, four-on-the-floor kick, synth riff, piano stabs",["Eurodance"],124,140,["Semangat","Bahagia","Rindu"]],
+ ["Ace of Base","duet","reggae-pop eurodance groove, bright synths, male-female vocal trade-offs, catchy hooks",["Eurodance","Contemporary R&B"],96,128,["Bahagia","Semangat","Romantis"]],
+ ["Boyz II Men","duet","smooth male R&B harmonies, a cappella touches, piano ballad arrangement, emotional runs",["Contemporary R&B"],60,96,["Romantis","Sendu","Rindu"]]
+],
+y2000:[
+ ["Justin Timberlake","pria","falsetto pop-funk vocal, tight electronic groove, funk guitar, layered harmonies",["Pop Funk","Modern R&B"],92,120,["Semangat","Bahagia","Romantis"]],
+ ["Beyoncé","wanita","powerful modern R&B vocal, punchy electronic drums, funk bass, stacked harmonies",["Modern R&B","Pop Funk"],84,124,["Semangat","Bahagia","Romantis"]],
+ ["Coldplay","pria","anthemic indie rock piano, delay electric guitar, soaring chorus, gentle falsetto",["Indie Rock"],72,140,["Perenungan / pulang","Rindu","Bahagia"]],
+ ["Maroon 5","pria","funky pop-rock groove, clean guitar chops, falsetto hooks, tight live drums",["Pop Funk","Indie Rock"],96,132,["Bahagia","Semangat","Jenaka"]],
+ ["Alicia Keys","wanita","soulful piano-led R&B vocal, gospel chords, warm bass, intimate verses",["Modern R&B"],64,104,["Romantis","Rindu","Perenungan / pulang"]],
+ ["Outkast","duet","funky hip-hop pop groove, live bass and horns, playful vocal trade-offs, southern bounce",["Pop Funk","Modern R&B"],92,128,["Jenaka","Bahagia","Semangat"]]
+]
 };
 
-function updateLyricEra(){
-  const badge = $("#lgEraBadge"), sel = $("#lgGenre");
-  if(!badge || !sel) return;
-  badge.textContent = (era().year + " · " + era().name).toUpperCase();
+const GENRE_STYLE = {
+ "Big Band Swing":"1930s big band swing, brass and reed sections, walking upright bass, brushed drums",
+ "Classic Jazz":"classic jazz combo, piano comping, upright bass, brushed drums, horn solos",
+ "Blues":"electric blues shuffle, expressive guitar licks, harmonica answers, walking bass",
+ "Wartime Ballad":"1940s radio ballad, piano, muted trumpet, warm string section",
+ "Bebop":"bebop combo, fast horn lines, piano comping, walking bass, ride cymbal",
+ "Jump Blues":"jump blues shuffle, honking saxophone, boogie piano, walking bass",
+ "Rock n Roll":"1950s rock and roll, twangy electric guitar, boogie piano, slap upright bass, handclaps",
+ "Doo-Wop":"doo-wop group harmonies, piano triplets, finger snaps, gentle saxophone",
+ "Golden Ballad":"1950s golden ballad, lush strings, piano, soft brushed drums",
+ "British Invasion":"1960s British invasion pop-rock, jangly guitars, melodic bass, vocal harmonies",
+ "Soul":"1960s soul, Hammond organ, horn stabs, tambourine, melodic bassline",
+ "Psychedelic Rock":"psychedelic rock, fuzzy wah guitar, organ swirls, explosive drums",
+ "Disco":"1970s disco, four-on-the-floor drums, octave bassline, strings and horn stabs, wah guitar",
+ "Funk":"1970s funk, syncopated bass, clavinet, wah guitar, tight drums, horn section",
+ "Classic Rock":"1970s classic rock, electric guitar riffs, Hammond organ, live drums, backing harmonies",
+ "Synth-Pop":"1980s synth-pop, analog synth arpeggio, drum machine, synth bass, layered pads",
+ "City Pop":"1980s city pop, DX7 electric piano, chorus guitar, slap bass, gated-reverb drums, saxophone fills",
+ "Power Ballad":"1980s power ballad, piano, synth strings, big gated drums, expressive guitar solo",
+ "Grunge":"1990s grunge, loud-quiet dynamics, distorted guitars, raw heavy drums",
+ "Contemporary R&B":"1990s contemporary R&B, Rhodes chords, smooth bass, crisp drum machine, layered harmonies",
+ "Eurodance":"1990s eurodance, four-on-the-floor kick, synth riff, piano stabs, anthem hook",
+ "Pop Funk":"2000s pop funk, clean funk guitar, tight electronic-live groove, melodic bass",
+ "Indie Rock":"2000s indie rock, jangly and delay guitars, driving drums, anthemic chorus",
+ "Modern R&B":"2000s modern R&B, punchy electronic drums, deep bass, stacked vocal harmonies"
+};
+
+const lgArtists = () => ERA_ARTISTS[era().id] || [];
+const lgArtist = () => lgArtists().find(a => a[0] === $("#lgArtist").value) || lgArtists()[0];
+
+function lgFillSelect(sel, values, keep){
   const prev = sel.value;
-  sel.innerHTML = lgProfile().genres.map(g =>
-    '<option value="' + escapeHtml(g.name) + '">' + escapeHtml(g.name) + " · " + g.bpm + " BPM</option>").join("");
-  if([...sel.options].some(o => o.value === prev)) sel.value = prev;
-  $("#lgTheme").placeholder = "Ceritakan lagunya: siapa, di mana, apa yang terjadi, apa yang berubah di akhir… Contoh era ini: " + lgProfile().themes[0];
+  sel.innerHTML = values.map(v =>
+    '<option value="' + escapeHtml(v.value) + '">' + escapeHtml(v.label) + "</option>").join("");
+  if(keep && [...sel.options].some(o => o.value === prev)) sel.value = prev;
 }
+function lgTempoLabel(bpm){
+  return bpm + " BPM · " + (bpm < 76 ? "lambat" : bpm < 100 ? "sedang" : bpm < 128 ? "cepat" : "sangat cepat");
+}
+function lgSyncArtistFields(){
+  const a = lgArtist(); if(!a) return;
+  lgFillSelect($("#lgGenre"), a[3].map(g => ({value:g, label:g})), false);
+  lgFillSelect($("#lgMood"), a[6].map(m => ({value:m, label:m})), false);
+  const lo = a[4], hi = a[5], tempos = [];
+  for(let i = 0; i < 5; i++) tempos.push(Math.round((lo + (hi - lo) * i / 4) / 2) * 2);
+  lgFillSelect($("#lgTempo"), [...new Set(tempos)].map(b => ({value:String(b), label:lgTempoLabel(b)})), true);
+  if(!$("#lgTempo").dataset.touched) $("#lgTempo").value = String(tempos[2]);
+  $("#lgVocal").value = a[1];
+}
+function updateLyricEra(){
+  const badge = $("#lgEraBadge");
+  if(!badge) return;
+  badge.textContent = (era().year + " · " + era().name).toUpperCase();
+  lgFillSelect($("#lgArtist"), lgArtists().map(a => ({value:a[0], label:a[0]})), false);
+  delete $("#lgTempo").dataset.touched;
+  lgSyncArtistFields();
+  $("#lgTheme").placeholder = "mis. " + lgProfile().themes[0] + "… kosong juga boleh";
+}
+$("#lgArtist").addEventListener("change", () => { delete $("#lgTempo").dataset.touched; lgSyncArtistFields(); });
+$("#lgTempo").addEventListener("change", e => { e.target.dataset.touched = "1"; });
 
 function lgVocalEn(){
   const lang = $("#lgLang").value === "en" ? "English" : "Indonesian";
   switch($("#lgVocal").value){
     case "wanita": return "expressive female lead vocal, clear " + lang + " diction";
-    case "duet": return "male and female duet, alternating lead vocals, harmonized duet chorus, clear " + lang + " diction";
+    case "duet": return "male and female duet, alternating lead vocals, harmonized chorus, clear " + lang + " diction";
     case "instrumental": return "instrumental, no vocals, singable lead melody";
     default: return "warm male lead vocal, clear " + lang + " diction";
   }
 }
 
+/* buang nama artis (utuh maupun per kata) dari hasil prompt */
+function lgScrubArtist(text){
+  const a = lgArtist(); if(!a) return text;
+  let s = String(text || "");
+  const parts = [a[0], ...a[0].split(/[\s,]+/)].filter(w => w.length > 2);
+  for(const w of parts)
+    s = s.replace(new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "gi"), "");
+  return s.replace(/\s{2,}/g, " ").replace(/\s+([,.;])/g, "$1").replace(/,\s*,/g, ",").trim();
+}
+
 function buildStylePrompt(){
-  const g = lgGenreObj(), mood = $("#lgMood").value;
-  let s = g.style + ", " + lgVocalEn() + ", " + g.bpm + " BPM, key of " + MOOD_KEY[mood] +
-          ", " + MOOD_EN[mood] + " mood, " + lgProfile().production;
+  const a = lgArtist(), genre = $("#lgGenre").value, mood = $("#lgMood").value;
+  const tempo = $("#lgTempo").value, theme = $("#lgTheme").value.trim();
+  let s = (GENRE_STYLE[genre] || genre) + ", " + a[2] + ", " + lgVocalEn() +
+          ", " + tempo + " BPM, key of " + MOOD_KEY[mood] + ", " + MOOD_EN[mood] +
+          " mood, " + lgProfile().production;
+  if(theme) s += ", lyrical theme: " + theme;
+  s = lgScrubArtist(s);
   if(s.length > 500) s = s.slice(0, 500).replace(/,[^,]*$/, "");
   return s;
 }
-
 function fullStyleText(musical){
-  musical = (musical || "").trim();
+  musical = lgScrubArtist((musical || "").trim());
   if($("#lgVocal").value === "instrumental") return musical;
   if(musical.includes("Writing Style:")) return musical;
   return musical + "\n\n" + WRITING_STYLE_BLOCK;
 }
-
-function lgTitleFromTheme(theme){
-  const words = theme.replace(/[^\p{L}\p{N}\s-]/gu, "").split(/\s+/).filter(Boolean).slice(0, 4);
-  if(!words.length) return "Lagu " + era().name;
-  return words.map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+function lgCleanStyle(style){
+  let s = lgScrubArtist(String(style || "").split(/Writing Style:/i)[0].trim());
+  if(!s) s = buildStylePrompt();
+  if(s.length > 500) s = s.slice(0, 500).replace(/[\s,;]+[^,;]*$/, "").trim();
+  return s;
 }
 
-/* Draf lokal tanpa API key: kerangka era + hook judul. Jujur dilabeli
-   draf — untuk lirik penuh sesuai tema, pakai Gemini. */
-function localLyricDraft(title, theme){
-  const p = lgProfile(), mood = $("#lgMood").value, vocal = $("#lgVocal").value;
-  const g = lgGenreObj();
-  if(vocal === "instrumental"){
-    return {
-      title, meaning: "Instrumental " + g.name + " era " + era().year + " — tema: " + theme,
-      lyrics: [
-        "[Intro: " + g.style.split(",").slice(1, 3).join(",").trim() + ", tema utama masuk pelan]",
-        "", "[Main Theme: melodi utama penuh, " + g.bpm + " BPM]",
-        "", "[Variation: tema diulang dengan ornamen dan dinamika naik]",
-        "", "[Bridge: tekstur menipis, satu instrumen solo menjawab tema]",
-        "", "[Final Theme: semua instrumen, klimaks hangat]",
-        "", "[Outro: tema terakhir melambat, berakhir lembut]"
-      ].join("\n")
-    };
-  }
-  const tag = (name, who) => "[" + name + (vocal === "duet" ? " - " + who : "") + "]";
-  const chorus = MOOD_CHORUS[mood](title);
-  const lines = [
-    tag("Verse 1", "MALE"), ...p.verseA, "",
-    tag("Pre-Chorus", "BOTH"),
-    "Ada yang ingin kusampaikan sebelum lagu ini selesai,",
-    "dengarkan sebentar saja, ini bagian pentingnya.", "",
-    tag("Chorus", "BOTH"), ...chorus, "",
-    tag("Verse 2", "FEMALE"), ...p.verseB, "",
-    tag("Bridge", "MALE"),
-    "Kalau cerita ini harus punya satu kalimat,",
-    theme.charAt(0).toLowerCase() + theme.slice(1) + ".",
-    tag("Bridge", "FEMALE"),
-    "Dan kalau harus ada yang berubah di akhir,",
-    "biarlah kita yang berani memulainya.", "",
-    tag("Final Chorus", "BOTH"), ...chorus, "",
-    tag("Outro", "BOTH"), title + "…", title + "."
-  ];
-  return {
-    title,
-    meaning: "Draf lokal era " + era().year + " (" + g.name + ", " + mood.toLowerCase() + "). Tema: " + theme +
-             " — poles baris-barisnya, atau isi Gemini API key untuk lirik AI yang mengikuti ceritamu penuh.",
-    lyrics: lines.join("\n")
-  };
-}
-
-function lgPrompt(title, theme){
-  const p = lgProfile(), g = lgGenreObj(), mood = $("#lgMood").value;
-  const vocal = $("#lgVocal").value, lang = $("#lgLang").value;
-  const vocalText = {pria:"vokal pria", wanita:"vokal wanita",
-    duet:"duet pria dan wanita — beri label MALE, FEMALE, atau BOTH di dalam setiap tag bagian, mis. [Verse 1 - MALE], [Chorus - BOTH]",
-    instrumental:"instrumental tanpa vokal — lyrics berisi struktur aransemen bertag, bukan lirik nyanyian"}[vocal];
+async function geminiPrompt(key){
+  const a = lgArtist(), genre = $("#lgGenre").value, mood = $("#lgMood").value;
+  const tempo = $("#lgTempo").value, theme = $("#lgTheme").value.trim();
   const system = [
-    "Kamu penulis lagu profesional untuk Radio Lintas Masa, radio yang memutar lagu dari delapan dekade: 1930, 1940, 1950, 1960, 1970, 1980, 1990, 2000.",
-    "Tulis lagu yang benar-benar terasa berasal dari era yang diminta, bukan lagu modern yang ditempeli label tahun.",
-    "Aturan wajib:",
-    "- Cerita bergerak: verse 1 membuka situasi konkret, verse 2 memajukan keadaan, bridge mengubah sudut pandang atau taruhan, chorus berpusat pada frasa judul.",
-    "- Tunjukkan lewat detail konkret, dialog, atau aksi nyata. Hemat kata abstrak soal hati/jiwa/rindu; buang baris yang hanya mengulang perasaan baris sebelumnya.",
-    "- Prosodi enak dinyanyikan: jumlah suku kata baris sejajar berdekatan, akhir baris mendarat di vokal terbuka bila perlu ruang melodi.",
-    "- Variasi skema rima, jangan paksa rima dengan membengkokkan kata, hindari kuplet AABB beruntun sepanjang lagu.",
-    "- JANGAN menyebut nama orang atau nama tempat karangan di dalam lirik, kecuali nama itu memang tertulis di judul atau tema dari pengguna. Pakai kata ganti dan sapaan.",
-    "- Hindari objek klise khas AI: neon lights, shadows, echoes, statics, blue cups, kitchen sinks, coats, dusty shelves, coffee stains, shattered glass.",
-    "- Lirik 28–40 baris nyanyian, baris tidak terlalu panjang. Tag bagian dalam kurung siku: [Intro], [Verse 1], [Pre-Chorus], [Chorus], [Verse 2], [Bridge], [Final Chorus], [Outro].",
-    "- Style prompt dalam Bahasa Inggris, MAKSIMAL 500 karakter: genre, karakter vokal, tempo BPM persis, kunci, instrumentasi khas era, groove, produksi. JANGAN masukkan blok Writing Style, JANGAN minta kresek/desis/noise radio — efek itu ditambahkan pemutar radio.",
-    "- Jawab HANYA JSON valid: {\"title\":\"...\",\"lyrics\":\"...\",\"style\":\"...\",\"meaning\":\"satu-dua kalimat makna lagu dalam Bahasa Indonesia\"}"
+    "Kamu perancang style prompt untuk Suno/Treblo di Radio Lintas Masa (delapan dekade: 1930-2000). Tugasmu HANYA membuat style prompt, TANPA lirik.",
+    "Referensi artis diberikan hanya sebagai acuan ciri. DILARANG KERAS menyebut nama artis itu (utuh maupun sebagian) di hasil prompt — ganti dengan deskripsi vokal, instrumentasi, groove, dan produksinya.",
+    "Style prompt Bahasa Inggris, MAKSIMAL 500 karakter: genre, ciri referensi anonim, karakter vokal, tempo BPM persis, kunci, mood, instrumentasi khas era, produksi.",
+    "JANGAN minta kresek/desis/noise radio — efek itu ditambahkan pemutar radio. JANGAN masukkan blok Writing Style.",
+    "Jawab HANYA JSON valid: {\"style\":\"...\"}"
   ].join("\n");
   const user = [
-    "Era: " + era().full + " (" + era().name + ")",
-    "Genre: " + g.name + ", tempo " + g.bpm + " BPM, kunci " + MOOD_KEY[mood],
-    "Instrumentasi acuan: " + g.style,
-    "Produksi acuan: " + p.production,
-    "Diksi: " + p.diction,
-    "Dunia era: " + p.world,
-    "Suasana: " + mood,
-    "Vokal: " + vocalText,
-    "Bahasa lirik: " + (lang === "en" ? "Inggris (diksi dan dunia tetap khas era di atas)" : "Indonesia"),
-    title ? "Judul wajib dipakai persis: " + title : "Judul: buatkan judul yang kuat dari temanya, dan jadikan frasa judul itu hook chorus.",
-    "Tema / cerita: " + theme
+    "Era: " + era().full + " (" + era().freq + ")",
+    "Referensi artis (RAHASIA, jangan disebut): " + a[0],
+    "Ciri anonim acuan: " + a[2],
+    "Genre: " + genre + " — " + (GENRE_STYLE[genre] || ""),
+    "Mood: " + mood + ", tempo " + tempo + " BPM, kunci " + MOOD_KEY[mood],
+    "Vokal: " + lgVocalEn(),
+    "Produksi acuan: " + lgProfile().production,
+    "Dunia era: " + lgProfile().world,
+    theme ? "Tema/arah lagu: " + theme : "Tema: bebas, sesuai mood dan era"
   ].join("\n");
-  return {system, user};
-}
-
-async function geminiLyric(title, theme, key){
-  const prompts = lgPrompt(title, theme);
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 90000);
   try{
@@ -1825,10 +1885,10 @@ async function geminiLyric(title, theme, key){
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:generateContent?key=" + encodeURIComponent(key),
       {method:"POST", headers:{"Content-Type":"application/json"}, signal:ctrl.signal,
        body: JSON.stringify({
-         contents:[{parts:[{text:prompts.user}]}],
-         systemInstruction:{parts:[{text:prompts.system}]},
-         generationConfig:{responseMimeType:"application/json", maxOutputTokens:8192,
-                           thinkingConfig:{thinkingLevel:"MEDIUM"}}
+         contents:[{parts:[{text:user}]}],
+         systemInstruction:{parts:[{text:system}]},
+         generationConfig:{responseMimeType:"application/json", maxOutputTokens:2048,
+                           thinkingConfig:{thinkingLevel:"LOW"}}
        })});
     const data = await res.json().catch(() => ({}));
     if(!res.ok) throw new Error((data.error && data.error.message) || ("HTTP " + res.status));
@@ -1844,28 +1904,21 @@ async function geminiLyric(title, theme, key){
       if(!m) throw new Error("hasil Gemini bukan JSON yang bisa dibaca");
       obj = JSON.parse(m[0]);
     }
-    if(!obj.lyrics) throw new Error("hasil Gemini tanpa lirik");
-    return obj;
+    if(!obj.style) throw new Error("hasil Gemini tanpa style prompt");
+    return lgCleanStyle(obj.style);
   } finally { clearTimeout(timer); }
 }
 
-function lgCleanStyle(style){
-  let s = String(style || "").split(/Writing Style:/i)[0].trim();
-  if(!s) s = buildStylePrompt();
-  if(s.length > 500) s = s.slice(0, 500).replace(/[\s,;]+[^,;]*$/, "").trim();
-  return s;
-}
-
-function lgShowResult(result, theme){
-  $("#lgOutTitle").textContent = result.title;
-  $("#lgMeaning").textContent = result.meaning || "";
-  $("#lgLyrics").value = result.lyrics;
-  $("#lgStyle").value = fullStyleText(result.style);
+function lgShowResult(style, source){
+  const a = lgArtist();
+  $("#lgOutTitle").textContent = era().year + " · " + $("#lgGenre").value + " · " + $("#lgTempo").value + " BPM";
+  $("#lgMeaning").textContent = "Referensi: " + a[0] + " (nama tidak masuk prompt) · mood " +
+    $("#lgMood").value.toLowerCase() + " · " + source;
+  $("#lgStyle").value = fullStyleText(style);
   $("#lgOut").classList.add("show");
   lgUpdateCount();
-  lgSaveHistory(result, theme);
+  lgSaveHistory(style);
 }
-
 function lgUpdateCount(){
   const v = $("#lgStyle").value;
   const musical = v.split(/\n\s*\nWriting Style:/)[0].trim();
@@ -1877,86 +1930,69 @@ function lgUpdateCount(){
 $("#lgStyle").addEventListener("input", lgUpdateCount);
 
 function lgHistory(){
-  try{ return JSON.parse(localStorage.getItem("rlm-lyric-history") || "[]"); }catch(e){ return []; }
+  try{ return JSON.parse(localStorage.getItem("rlm-prompt-history") || "[]"); }catch(e){ return []; }
 }
-function lgSaveHistory(result, theme){
+function lgSaveHistory(style){
   const list = lgHistory();
-  list.unshift({ts:Date.now(), era:era().id, year:era().year, title:result.title,
-                lyrics:result.lyrics, style:result.style, meaning:result.meaning || "",
-                theme:theme || "", genre:$("#lgGenre").value});
-  try{ localStorage.setItem("rlm-lyric-history", JSON.stringify(list.slice(0, 20))); }catch(e){}
+  list.unshift({ts:Date.now(), era:era().id, year:era().year, artist:lgArtist()[0],
+                genre:$("#lgGenre").value, mood:$("#lgMood").value, tempo:$("#lgTempo").value,
+                vocal:$("#lgVocal").value, theme:$("#lgTheme").value.trim(), style});
+  try{ localStorage.setItem("rlm-prompt-history", JSON.stringify(list.slice(0, 20))); }catch(e){}
   lgRenderHistory();
 }
 function lgRenderHistory(){
   const list = lgHistory(), sel = $("#lgHistory");
   sel.innerHTML = list.length
-    ? list.map((h, i) => '<option value="' + i + '">' + escapeHtml(h.year + " · " + h.title) + "</option>").join("")
+    ? list.map((h, i) => '<option value="' + i + '">' +
+        escapeHtml(h.year + " · " + h.genre + " · " + h.artist) + "</option>").join("")
     : '<option value="">— belum ada riwayat —</option>';
 }
-
-$("#lgRandom").onclick = () => {
-  const themes = lgProfile().themes;
-  let next = themes[Math.floor(Math.random() * themes.length)];
-  if(next === $("#lgTheme").value.trim() && themes.length > 1)
-    next = themes[(themes.indexOf(next) + 1) % themes.length];
-  $("#lgTheme").value = next;
-  $("#lgMsg").textContent = "Tema acak era " + era().year + " — edit sesukamu, lalu buat liriknya.";
-};
-
 $("#lgLoadHistory").onclick = () => {
   const list = lgHistory(), i = $("#lgHistory").value;
   if(i === "" || !list[+i]){ $("#lgMsg").textContent = "Belum ada riwayat untuk dimuat."; return; }
   const h = list[+i];
   const eraPos = ERAS.findIndex(e => e.id === h.era);
   if(eraPos >= 0 && eraPos !== eraIdx) setEra(eraPos);
-  if(h.genre && [...$("#lgGenre").options].some(o => o.value === h.genre)) $("#lgGenre").value = h.genre;
-  $("#lgTitle").value = h.title; $("#lgTheme").value = h.theme || "";
-  $("#lgOutTitle").textContent = h.title;
-  $("#lgMeaning").textContent = h.meaning || "";
-  $("#lgLyrics").value = h.lyrics;
+  if([...$("#lgArtist").options].some(o => o.value === h.artist)){
+    $("#lgArtist").value = h.artist; lgSyncArtistFields();
+  }
+  if([...$("#lgGenre").options].some(o => o.value === h.genre)) $("#lgGenre").value = h.genre;
+  if([...$("#lgMood").options].some(o => o.value === h.mood)) $("#lgMood").value = h.mood;
+  if([...$("#lgTempo").options].some(o => o.value === h.tempo)) $("#lgTempo").value = h.tempo;
+  $("#lgVocal").value = h.vocal || "pria";
+  $("#lgTheme").value = h.theme || "";
+  $("#lgOutTitle").textContent = h.year + " · " + h.genre + " · " + h.tempo + " BPM";
+  $("#lgMeaning").textContent = "Referensi: " + h.artist + " (nama tidak masuk prompt) · mood " +
+    String(h.mood || "").toLowerCase() + " · dari riwayat";
   $("#lgStyle").value = fullStyleText(h.style);
   $("#lgOut").classList.add("show");
   lgUpdateCount();
-  $("#lgMsg").textContent = "Riwayat dimuat: " + h.title + " (" + h.year + ").";
+  $("#lgMsg").textContent = "Riwayat prompt dimuat (" + h.year + ").";
 };
 
 $("#lgGenerate").onclick = async () => {
   const btn = $("#lgGenerate"), msg = $("#lgMsg");
-  let theme = $("#lgTheme").value.trim();
-  if(!theme){
-    theme = lgProfile().themes[Math.floor(Math.random() * lgProfile().themes.length)];
-    $("#lgTheme").value = theme;
-  }
-  const givenTitle = $("#lgTitle").value.trim();
-  const title = givenTitle || lgTitleFromTheme(theme);
   const key = $("#lgKey").value.trim();
   btn.disabled = true;
   const oldLabel = btn.textContent;
   try{
     if(key){
-      btn.textContent = "Menulis lirik " + era().year + "…";
-      msg.textContent = "Gemini (gemini-helium) sedang menulis untuk era " + era().year + "…";
+      btn.textContent = "Merancang prompt " + era().year + "…";
+      msg.textContent = "Gemini (gemini-helium) merancang prompt era " + era().year + "…";
       try{
-        const obj = await geminiLyric(givenTitle, theme, key);
-        lgShowResult({title: givenTitle || String(obj.title || title).trim(),
-                      lyrics: String(obj.lyrics).trim(),
-                      style: lgCleanStyle(obj.style),
-                      meaning: String(obj.meaning || "").trim()}, theme);
-        msg.textContent = "Jadi — lirik AI era " + era().year + " (" + lgGenreObj().name + "). Salin lirik + style ke Suno/Treblo, lalu tempel link lagunya di form playlist di atas.";
+        const style = await geminiPrompt(key);
+        lgShowResult(style, "dipoles Gemini");
+        msg.textContent = "Prompt AI era " + era().year + " jadi — tanpa nama artis. Salin ke Suno/Treblo.";
         return;
       }catch(err){
-        const draft = localLyricDraft(title, theme);
-        draft.style = buildStylePrompt();
-        lgShowResult(draft, theme);
+        lgShowResult(buildStylePrompt(), "prompt lokal (Gemini gagal)");
         msg.textContent = "Gemini gagal (" + (err.name === "AbortError" ? "timeout 90 detik" : err.message) +
-          ") — kubuatkan draf lokal era " + era().year + " supaya tidak berhenti di tengah jalan. Cek API key / kuota, lalu coba lagi untuk versi AI.";
+          ") — kubuatkan prompt lokal era " + era().year + " supaya tidak berhenti di tengah jalan.";
         return;
       }
     }
-    const draft = localLyricDraft(title, theme);
-    draft.style = buildStylePrompt();
-    lgShowResult(draft, theme);
-    msg.textContent = "Draf lokal era " + era().year + " jadi (tanpa API key). Isi Gemini API key di atas untuk lirik AI yang mengikuti ceritamu penuh.";
+    lgShowResult(buildStylePrompt(), "prompt lokal tanpa API key");
+    msg.textContent = "Prompt lokal era " + era().year + " jadi — tanpa nama artis. Isi Gemini API key untuk versi yang dipoles AI.";
   } finally {
     btn.disabled = false; btn.textContent = oldLabel;
   }
@@ -1971,27 +2007,17 @@ async function lgCopy(text, label){
   }
   $("#lgCopyMsg").textContent = label + " tersalin — tempel ke Suno/Treblo.";
 }
-$("#lgCopyLyrics").onclick = () => lgCopy($("#lgLyrics").value, "Lirik");
-$("#lgCopyStyle").onclick = () => lgCopy($("#lgStyle").value, "Style prompt");
-$("#lgCopyAll").onclick = () => lgCopy(
-  $("#lgOutTitle").textContent + "\n\n[Lyrics]\n" + $("#lgLyrics").value +
-  "\n\n[Style]\n" + $("#lgStyle").value, "Judul + lirik + style");
+$("#lgCopyStyle").onclick = () => lgCopy($("#lgStyle").value, "Prompt");
 $("#lgDownload").onclick = () => {
-  const text = $("#lgOutTitle").textContent + "\nEra: " + era().full + " · " + lgGenreObj().name +
-    "\n\n[Lyrics]\n" + $("#lgLyrics").value + "\n\n[Style]\n" + $("#lgStyle").value +
-    ($("#lgMeaning").textContent ? "\n\nMakna: " + $("#lgMeaning").textContent : "") + "\n";
+  const text = $("#lgOutTitle").textContent + "\nEra: " + era().full +
+    "\nReferensi artis (tidak masuk prompt): " + lgArtist()[0] +
+    "\n\n[Style Prompt]\n" + $("#lgStyle").value + "\n";
   const blob = new Blob([text], {type:"text/plain;charset=utf-8"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = $("#lgOutTitle").textContent.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + era().year + ".txt";
+  a.download = "prompt-" + era().year + "-" + $("#lgGenre").value.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".txt";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-};
-$("#lgUseTitle").onclick = () => {
-  $("#addTitle").value = $("#lgOutTitle").textContent;
-  $("#addUrl").focus();
-  $("#addForm").scrollIntoView({behavior:"smooth", block:"center"});
-  $("#addMsg").textContent = "Judul terisi dari generator — tinggal tempel link Suno/Treblo lagunya, masuk playlist " + era().name + " (" + era().year + ").";
 };
 
 /* API key hanya di browser ini */
