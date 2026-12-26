@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Lirik Kreasi Lintas Masa — Kreasi Apps</title>
+<meta name="description" content="Generator lirik dan prompt musik lintas zaman 1930-an sampai 2020-an, siap untuk Suno, Treblo, dan AI musik lainnya. Bagian dari Kreasi Apps.">
+<meta name="theme-color" id="themeColorMeta" content="#f6f6f4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ea580c'/%3E%3Cpath d='M26 44V20l20-4v22' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='20' cy='44' r='7' fill='white'/%3E%3Ccircle cx='40' cy='38' r='7' fill='white'/%3E%3C/svg%3E">
+<script>
+/* Tema: tersimpan di browser, bawaan mengikuti perangkat */
+(function () {
+  var tema = null;
+  try { tema = localStorage.getItem('lklm-theme'); } catch (e) {}
+  if (tema !== 'dark' && tema !== 'light') {
+    tema = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  document.documentElement.setAttribute('data-theme', tema);
+})();
+</script>
+<style>
+  :root{
+    --bg:#f6f6f4; --surface:#ffffff; --surface-2:#efeeea; --input:#fbfbfa;
+    --text:#1c1917; --muted:#6b6660; --border:#e3e0da;
+    --accent:#ea580c; --accent-hover:#c2410c; --accent-soft:#fff1e7; --on-accent:#ffffff;
+    --ok:#15803d; --ok-soft:#e8f6ec; --warn:#b45309; --warn-soft:#fdf3e0;
+    --danger:#be123c; --danger-soft:#fdeef1;
+    --header-bg:rgba(246,246,244,.85); --shadow:0 1px 2px rgba(28,25,23,.05),0 8px 24px rgba(28,25,23,.06);
+    --radius:18px;
+  }
+  html[data-theme="dark"]{
+    --bg:#121110; --surface:#1c1a17; --surface-2:#262320; --input:#161513;
+    --text:#f5f2ee; --muted:#a8a29a; --border:#322e29;
+    --accent:#f97316; --accent-hover:#ea580c; --accent-soft:#3a2413; --on-accent:#ffffff;
+    --ok:#4ade80; --ok-soft:#17301f; --warn:#fbbf24; --warn-soft:#38300f;
+    --danger:#fb7185; --danger-soft:#3a1720;
+    --header-bg:rgba(18,17,16,.85); --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.5;
+    display:flex; flex-direction:column; min-height:100dvh;
+  }
+  ::selection{background:var(--accent); color:#fff}
+  button{font:inherit; cursor:pointer}
+  :focus-visible{outline:3px solid var(--accent); outline-offset:2px; border-radius:8px}
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky; top:0; z-index:40;
+    background:var(--header-bg); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .header-inner{
+    max-width:1200px; margin:0 auto; padding:10px 16px;
+    display:flex; align-items:center; gap:12px; min-height:64px;
+  }
+  .logo{
+    width:44px; height:44px; flex:0 0 44px; border-radius:13px;
+    background:linear-gradient(135deg,#f97316,#ea580c 55%,#c2410c);
+    display:flex; align-items:center; justify-content:center; color:#fff;
+    box-shadow:0 6px 16px rgba(234,88,12,.35);
+  }
+  .logo svg{width:24px; height:24px}
+  .brand{min-width:0; flex:1}
+  .brand h1{margin:0; font-size:19px; font-weight:800; letter-spacing:-.02em; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .brand h1 .accent{color:var(--accent)}
+  .brand p{margin:1px 0 0; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .header-actions{display:flex; gap:8px; align-items:center}
+  .btn-ghost{
+    min-height:44px; padding:0 16px; border-radius:12px;
+    background:var(--surface); color:var(--text); border:1px solid var(--border);
+    display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:600;
+    transition:background .15s,border-color .15s;
+  }
+  .btn-ghost:hover{background:var(--surface-2)}
+  .btn-ghost svg{width:18px; height:18px; color:var(--accent)}
+  .btn-icon{width:44px; padding:0; justify-content:center}
+  .btn-icon svg{color:var(--text)}
+  .icon-sun{display:none}
+  html[data-theme="dark"] .icon-sun{display:block}
+  html[data-theme="dark"] .icon-moon{display:none}
+
+  /* ---------- Layout ---------- */
+  main{flex:1; width:100%; max-width:1200px; margin:0 auto; padding:20px 16px 28px}
+  .layout{display:grid; grid-template-columns:1fr; gap:18px; align-items:start}
+  @media (min-width:960px){
+    .layout{grid-template-columns:400px minmax(0,1fr); gap:22px}
+    .panel-config{position:sticky; top:84px}
+  }
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:20px; scroll-margin-top:84px;
+  }
+  .card + .card{margin-top:18px}
+  .card-head{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:16px}
+  .card-head .head-icon{
+    width:38px; height:38px; border-radius:11px; flex:0 0 38px;
+    background:var(--accent-soft); color:var(--accent);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .card-head .head-icon svg{width:20px; height:20px}
+  .card-head h2{margin:0; font-size:17px; font-weight:750; letter-spacing:-.01em; flex:1; min-width:160px}
+  .card-head .head-tools{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+
+  /* ---------- Form ---------- */
+  .field{margin-bottom:16px}
+  .field label{
+    display:flex; align-items:center; gap:8px;
+    font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:7px;
+  }
+  .step{
+    width:20px; height:20px; flex:0 0 20px; border-radius:50%;
+    background:var(--accent); color:#fff; font-size:11px; font-weight:800;
+    display:inline-flex; align-items:center; justify-content:center; letter-spacing:0;
+  }
+  select,input[type="text"],input[type="number"],input[type="password"],textarea{
+    width:100%; background:var(--input); color:var(--text);
+    border:1px solid var(--border); border-radius:12px;
+    padding:12px 14px; font:inherit; font-size:15px; min-height:48px;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  select{appearance:none; -webkit-appearance:none; padding-right:40px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ea580c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 13px center; background-size:18px;
+  }
+  select:focus,input:focus,textarea:focus{
+    outline:none; border-color:var(--accent);
+    box-shadow:0 0 0 3px var(--accent-soft);
+  }
+  input::placeholder,textarea::placeholder{color:var(--muted); opacity:.75}
+  .era-desc{
+    margin:9px 0 0; font-size:13px; color:var(--muted);
+    background:var(--accent-soft); border-radius:10px; padding:9px 12px;
+  }
+  .era-desc:empty{display:none}
+  .note-ok{
+    margin:8px 0 0; font-size:12.5px; color:var(--ok);
+    display:flex; gap:6px; align-items:flex-start;
+  }
+  .note-ok svg{width:16px; height:16px; flex:0 0 16px; margin-top:1px}
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .grid-2 .field{margin-bottom:16px; min-width:0}
+
+  .api-key-wrap{position:relative}
+  .api-key-wrap input{padding-right:52px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:14px}
+  .api-key-toggle{
+    position:absolute; right:4px; top:50%; transform:translateY(-50%);
+    width:44px; height:44px; border:none; background:none; border-radius:10px;
+    color:var(--muted); display:flex; align-items:center; justify-content:center;
+  }
+  .api-key-toggle svg{width:20px; height:20px}
+  .api-key-toggle.is-visible{color:var(--accent)}
+  .api-status{margin:8px 0 0; font-size:12.5px; color:var(--muted); display:flex; align-items:flex-start; gap:7px}
+  .api-status::before{
+    content:""; width:8px; height:8px; flex:0 0 8px; border-radius:50%; margin-top:5px;
+    background:var(--warn);
+  }
+  .api-status.ok{color:var(--ok)}
+  .api-status.ok::before{background:var(--ok)}
+  .api-note{margin:6px 0 0; font-size:12px; color:var(--muted)}
+  .api-note a{color:var(--accent); font-weight:650; text-decoration:none}
+  .api-note a:hover{text-decoration:underline}
+
+  .btn-generate{
+    width:100%; min-height:54px; border:none; border-radius:14px;
+    background:linear-gradient(135deg,#f97316,#ea580c 60%,#c2410c);
+    color:#fff; font-size:16px; font-weight:750;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    box-shadow:0 10px 22px rgba(234,88,12,.32);
+    transition:transform .12s, filter .15s, opacity .15s;
+  }
+  .btn-generate:hover{filter:brightness(1.06)}
+  .btn-generate:active{transform:scale(.985)}
+  .btn-generate:disabled{opacity:.6; cursor:not-allowed; transform:none}
+  .btn-generate svg{width:21px; height:21px}
+  .generate-hint{margin:10px 0 0; text-align:center; font-size:12px; color:var(--muted)}
+
+  /* ---------- Output ---------- */
+  .badge{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12px; font-weight:600; padding:6px 11px; border-radius:999px;
+    border:1px solid var(--border); background:var(--surface-2); color:var(--muted);
+    white-space:nowrap;
+  }
+  .badge-ok{background:var(--ok-soft); color:var(--ok); border-color:transparent}
+  .badge-warn{background:var(--warn-soft); color:var(--warn); border-color:transparent}
+  .badge-danger{background:var(--danger-soft); color:var(--danger); border-color:transparent}
+  .btn-copy{
+    min-height:44px; padding:0 16px; border-radius:12px;
+    background:var(--accent-soft); color:var(--accent); border:1px solid transparent;
+    display:inline-flex; align-items:center; gap:7px; font-size:13.5px; font-weight:700;
+    transition:filter .15s, background .15s;
+  }
+  .btn-copy:hover{filter:brightness(.97)}
+  html[data-theme="dark"] .btn-copy:hover{filter:brightness(1.25)}
+  .btn-copy svg{width:16px; height:16px}
+  .progress{height:6px; background:var(--surface-2); border-radius:999px; overflow:hidden; margin-bottom:12px}
+  .progress-fill{height:100%; width:0%; border-radius:999px; background:var(--ok); transition:width .3s ease, background .3s}
+  .progress-fill.warn{background:var(--warn)}
+  .progress-fill.danger{background:var(--danger)}
+  textarea{resize:vertical; line-height:1.65}
+  #promptOutput{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:13.5px; min-height:190px;
+  }
+  #lyricsOutput{font-size:15px; min-height:320px}
+  .output-note{margin:10px 0 0; font-size:12px; color:var(--muted)}
+
+  /* ---------- Footer & toast ---------- */
+  footer{
+    border-top:1px solid var(--border); padding:18px 16px 22px;
+    text-align:center; font-size:12.5px; color:var(--muted);
+  }
+  footer strong{color:var(--text); font-weight:700}
+  footer .accent{color:var(--accent); font-weight:700}
+  #toast{
+    position:fixed; left:50%; bottom:26px; z-index:60;
+    transform:translate(-50%,90px); opacity:0; pointer-events:none;
+    transition:transform .3s ease, opacity .3s ease;
+    display:flex; align-items:center; gap:10px;
+    background:#166534; color:#fff; font-size:14px; font-weight:600;
+    padding:13px 20px; border-radius:14px; box-shadow:0 16px 36px rgba(0,0,0,.3);
+    max-width:calc(100vw - 32px); text-align:center;
+  }
+  #toast.show{transform:translate(-50%,0); opacity:1}
+  #toast svg{width:20px; height:20px; flex:0 0 20px}
+
+  /* ---------- Bottom navbar (mobile) ---------- */
+  .bottom-nav{display:none}
+  @media (max-width:959px){
+    body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+    .brand p{display:none}
+    .brand h1{font-size:16.5px}
+    @media (max-width:420px){
+      .header-inner{gap:9px; padding:10px 12px}
+      .logo{width:40px; height:40px; flex-basis:40px; border-radius:12px}
+      .brand h1{font-size:15px}
+      .btn-ghost{min-height:42px}
+      .btn-icon{width:42px}
+    }
+    .btn-ghost .btn-label{display:none}
+    .btn-ghost{padding:0 13px}
+    main{padding:16px 14px 22px}
+    .card{padding:17px 16px}
+    select,input[type="text"],input[type="number"],input[type="password"],textarea{font-size:16px}
+    #promptOutput{font-size:13.5px}
+    #lyricsOutput{font-size:15.5px}
+    #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+    .bottom-nav{
+      display:grid; grid-template-columns:repeat(4,1fr);
+      position:fixed; left:0; right:0; bottom:0; z-index:50;
+      background:var(--header-bg); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+      border-top:1px solid var(--border);
+      padding-bottom:env(safe-area-inset-bottom);
+    }
+    .bottom-nav a,.bottom-nav button{
+      min-height:62px; border:none; background:none; color:var(--muted);
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+      font-size:11.5px; font-weight:650; text-decoration:none; padding:6px 2px;
+    }
+    .bottom-nav svg{width:22px; height:22px}
+    .bottom-nav a:active,.bottom-nav button:active{color:var(--accent)}
+    .bottom-nav .nav-generate{color:var(--accent)}
+  }
+</style>
+</head>
+<body>
+
+<div id="toast" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 5-5.5"/></svg>
+  <span id="toast-message">Berhasil disalin ke clipboard!</span>
+</div>
+
+<header>
+  <div class="header-inner">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    </div>
+    <div class="brand">
+      <h1>Lirik Kreasi <span class="accent">Lintas Masa</span></h1>
+      <p>Kreasi Apps · Generator lirik &amp; prompt musik 1930-an – 2020-an</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-ghost" onclick="randomizeAll()" aria-label="Acak semua pilihan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h4l10-12h4"/><path d="m18 4 2 2-2 2"/><path d="M2 6h4l2.5 3"/><path d="m13.5 15 2.5 3h4"/><path d="m18 16 2 2-2 2"/></svg>
+        <span class="btn-label">Acak Semua</span>
+      </button>
+      <button type="button" class="btn-ghost btn-icon" id="themeToggle" onclick="toggleTheme()" aria-label="Ganti tema terang/gelap">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="layout">
+
+    <!-- Panel konfigurasi -->
+    <section class="card panel-config" id="konfigurasi" aria-label="Konfigurasi era dan musik">
+      <div class="card-head">
+        <span class="head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h13M21 18h-1"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="19" cy="18" r="2"/></svg></span>
+        <h2>Konfigurasi Era &amp; Musik</h2>
+      </div>
+
+      <div class="field">
+        <label for="eraSelect"><span class="step">1</span> Pilih Zaman / Era</label>
+        <select id="eraSelect" onchange="updateOptionsForEra()"><!-- Diisi JS --></select>
+        <p id="eraDesc" class="era-desc"></p>
+      </div>
+
+      <div class="field">
+        <label for="genreSelect"><span class="step">2</span> Genre Sesuai Zaman</label>
+        <select id="genreSelect"><!-- Diisi JS --></select>
+      </div>
+
+      <div class="field">
+        <label for="vocalSelect"><span class="step">3</span> Gaya Vokalis Sesuai Zaman</label>
+        <select id="vocalSelect"><!-- Diisi JS --></select>
+      </div>
+
+      <div class="field">
+        <label for="moodSelect"><span class="step">4</span> Mood / Nuansa Sesuai Zaman</label>
+        <select id="moodSelect"><!-- Diisi JS --></select>
+      </div>
+
+      <div class="field">
+        <label for="artistSelect"><span class="step">5</span> Referensi Gaya Artis (Anonim di Prompt)</label>
+        <select id="artistSelect"><!-- Diisi JS --></select>
+        <p class="note-ok">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2 2 4-4.5"/></svg>
+          <span>Nama artis tidak akan ditulis di hasil prompt, hanya karakter musikalnya.</span>
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="langSelect">Bahasa Lirik</label>
+          <select id="langSelect">
+            <option value="id">Bahasa Indonesia</option>
+            <option value="en">English (Inggris)</option>
+            <option value="mix">Campuran (Indo-Eng)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tempoInput">Tempo (BPM)</label>
+          <input id="tempoInput" type="number" min="50" max="200" value="110" inputmode="numeric">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="topicInput">Tema / Judul Lagu (Opsional)</label>
+        <input id="topicInput" type="text" placeholder="Contoh: Rindu di bawah lampu neon...">
+      </div>
+
+      <div class="field">
+        <label for="geminiApiKeyInput">API Key Gemini</label>
+        <div class="api-key-wrap">
+          <input id="geminiApiKeyInput" type="password" placeholder="Tempel API key Gemini di sini" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button type="button" id="apiKeyToggle" class="api-key-toggle" onclick="toggleApiKeyVisibility()" aria-label="Lihat API key">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <p id="apiKeyStatus" class="api-status">Belum ada API key — prompt tetap dibuat, lirik memakai template cadangan.</p>
+        <p class="api-note">Key hanya tersimpan di browser ini dan berbagi dengan LirikKreasi &amp; Kreasi Studio. Belum punya? <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Ambil API key gratis</a>.</p>
+      </div>
+
+      <button type="button" id="generateBtn" class="btn-generate" onclick="generateAll()">
+        <svg id="btnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg>
+        <span id="btnText">Generate Lirik &amp; Prompt</span>
+      </button>
+      <p class="generate-hint">Prompt siap tempel ke Suno / Treblo, maksimal 3000 karakter.</p>
+    </section>
+
+    <!-- Panel hasil -->
+    <div>
+      <section class="card" id="promptCard" aria-label="Hasil prompt musik">
+        <div class="card-head">
+          <span class="head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6M12 19h8"/></svg></span>
+          <h2>Hasil Prompt Musik</h2>
+          <div class="head-tools">
+            <span id="charBadge" class="badge badge-ok">0 / 3000 karakter</span>
+            <button type="button" class="btn-copy" onclick="copyText('promptOutput')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Salin Prompt
+            </button>
+          </div>
+        </div>
+        <div class="progress" aria-hidden="true"><div id="charProgress" class="progress-fill"></div></div>
+        <textarea id="promptOutput" oninput="updateCharCount()" rows="8" placeholder="Klik 'Generate Lirik &amp; Prompt' untuk membuat prompt terperinci..."></textarea>
+        <p class="output-note">Prompt otomatis dibatasi maksimal <strong>3000 karakter</strong> agar kompatibel dengan Suno, Treblo, dan platform AI musik lainnya. Teks di atas juga bisa diedit langsung.</p>
+      </section>
+
+      <section class="card" id="lirikCard" aria-label="Hasil lirik lagu">
+        <div class="card-head">
+          <span class="head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></span>
+          <h2>Hasil Lirik Lagu</h2>
+          <div class="head-tools">
+            <button type="button" class="btn-copy" onclick="copyText('lyricsOutput')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Salin Lirik
+            </button>
+          </div>
+        </div>
+        <textarea id="lyricsOutput" rows="14" placeholder="Lirik lagu lengkap dengan struktur [Verse], [Chorus], [Bridge], dan [Outro] akan muncul di sini..."></textarea>
+      </section>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <strong>Lirik Kreasi <span class="accent">Lintas Masa</span></strong> · Kreasi Apps · ApahUdi © 2026
+</footer>
+
+<nav class="bottom-nav" aria-label="Navigasi bawah">
+  <a href="#konfigurasi">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h13M21 18h-1"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="19" cy="18" r="2"/></svg>
+    Atur
+  </a>
+  <button type="button" class="nav-generate" onclick="generateAll()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/></svg>
+    Generate
+  </button>
+  <a href="#promptCard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6M12 19h8"/></svg>
+    Prompt
+  </a>
+  <a href="#lirikCard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
+    Lirik
+  </a>
+</nav>
+
+<script>
+/* Ganti tema terang/gelap, pilihan tersimpan di browser */
+function toggleTheme() {
+  var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('lklm-theme', next); } catch (e) {}
+  var meta = document.getElementById('themeColorMeta');
+  if (meta) meta.setAttribute('content', next === 'dark' ? '#121110' : '#f6f6f4');
+}
+(function () {
+  var meta = document.getElementById('themeColorMeta');
+  if (meta && document.documentElement.getAttribute('data-theme') === 'dark') {
+    meta.setAttribute('content', '#121110');
+  }
+})();
+</script>
+<script>
+        // Data lengkap era musik 1930-an s/d 2020-an
+        // Properti `artists` berisi pemetaan { name: "Nama Artis", style: "Deskripsi musikal tanpa nama" }
+        const ERAS_DATA = {
+            "1930s": {
+                label: "1930-an — Big Band Swing, Classic Jazz & Blues",
+                desc: "Era piringan hitam 78 RPM, rekaman satu mikrofon, orkestra big band akustik dan kehangatan radio tabung.",
+                defaultBpm: 128,
+                lyricStructure: "AABA 32-bar tin pan alley form ([Intro], [Verse], [Chorus A1], [Chorus A2], [Bridge B], [Chorus A3], [Outro])",
+                production: "Authentic 1930s 78rpm shellac disc recording, single ribbon microphone room capture, mono analog warmth, subtle surface hiss and crackle, acoustic big band brass section, upright walking double bass, rhythm acoustic archtop guitar, brush snare drums.",
+                genres: [
+                    "Big Band Swing",
+                    "Delta / Acoustic Blues",
+                    "Traditional Pop / Tin Pan Alley",
+                    "Hot Club Gypsy Jazz",
+                    "Keroncong Asli Klasik"
+                ],
+                vocals: [
+                    "Pria Bariton Crooner lembut dengan intonasi teater klasik",
+                    "Wanita Jazz Alto penuh jiwa dengan artikulasi santai",
+                    "Vokal Blues serak, mentah, dan penuh penderitaan",
+                    "Trio Harmoni Vokal Swing ceria",
+                    "Vokal Keroncong merdu dengan cengkok klasik"
+                ],
+                moods: [
+                    "Nostalgia Ballroom Elegan & Mewah",
+                    "Melankolis Senja & Harapan Sederhana",
+                    "Ceria, Enerjik & Penuh Dansa Swing",
+                    "Hangat & Intim di Sudut Kedai Kopi"
+                ],
+                artists: [
+                    { name: "Bebas (Tanpa Referensi Artis)", style: "Authentic period-accurate instrumentation and vocal phrasing representative of the era." },
+                    { name: "Louis Armstrong (Swing/Jazz)", style: "Raspy gravelly male jazz delivery, joyful rhythmic swing phrasing, soaring celebratory brass trumpet solos, infectious warmth and improvisational scatting." },
+                    { name: "Billie Holiday (Torch Jazz)", style: "Behind-the-beat fragile female jazz phrasing, deeply poignant bittersweet emotional tone, subtle vibrato, sparse intimate piano and muted horn accompaniment." },
+                    { name: "Robert Johnson (Delta Blues)", style: "Raw solo acoustic slide guitar fingerpicking, haunting stark vocal intensity, unpolished room acoustics capturing pure acoustic melancholy." },
+                    { name: "Bing Crosby (Crooner)", style: "Smooth warm baritone crooning close to the ribbon mic, effortless relaxed melodic glide, gentle orchestral string swells and light jazz rhythm." }
+                ]
+            },
+            "1940s": {
+                label: "1940-an — Wartime Ballad, Bebop & Jump Blues",
+                desc: "Nuansa orkestra string sinematik, balada romantis masa perang, serta lahirnya jazz bebop cepat.",
+                defaultBpm: 108,
+                lyricStructure: "AABA Classic Ballad atau 12-Bar Blues ([Intro], [Verse], [Chorus A1], [Chorus A2], [Bridge B], [Instrumental Solo], [Final Chorus], [Outro])",
+                production: "Vintage 1940s mono broadcast recording, warm tube compression, lush studio string orchestra, muted trumpets, upright bass, ride cymbal swing pattern, gentle room acoustics with subtle vinyl warmth.",
+                genres: [
+                    "Wartime Orchestral Ballad",
+                    "Bebop Jazz",
+                    "Jump Blues & Early R&B",
+                    "Western Swing / Honky Tonk",
+                    "Harmoni Vokal Quartet"
+                ],
+                vocals: [
+                    "Pria Bariton Romantis dengan resonansi teater",
+                    "Wanita Mezzo-Soprano hangat & menyentuh hati",
+                    "Grup Vokal Harmoni 4 suara rapat (close harmony)",
+                    "Vokal Blues Bertenaga dengan aksen ritmis",
+                    "Vokal Bebop cepat dengan scat singing"
+                ],
+                moods: [
+                    "Rindu Mendalam & Surat Cinta Masa Perang",
+                    "Romantis Sinematik Hitam-Putih",
+                    "Semangat Persatuan & Optimisme",
+                    "Lincah, Cepat & Eksperimental"
+                ],
+                artists: [
+                    { name: "Bebas (Tanpa Referensi Artis)", style: "Authentic 1940s orchestral and jazz arrangement with natural vintage studio balance." },
+                    { name: "Frank Sinatra (Era 40-an)", style: "Silky romantic youthful baritone phrasing, delicate dynamic control, sweeping lush string arrangements backing intimate late-night ballad storytelling." },
+                    { name: "Ella Fitzgerald (Swing/Bebop)", style: "Crystal-clear agile female vocal tone, impeccable rhythmic precision, playful horn-like improvisational scat phrasing over swinging big band charts." },
+                    { name: "Charlie Parker (Bebop Vibe)", style: "Virtuosic rapid-fire syncopated saxophone melodies, complex chromatic chord substitutions, energetic driving ride-cymbal swing tempo." },
+                    { name: "The Andrews Sisters (Harmony)", style: "Tight upbeat three-part female vocal harmonies, crisp rhythmic articulation, buoyant brassy big band swing backing." }
+                ]
+            },
+            "1950s": {
+                label: "1950-an — Golden Era, Rock 'n' Roll & Doo-Wop",
+                desc: "Suara rekaman pita analog hangat, gema ruangan alami, mikrofon tabung klasik.",
+                defaultBpm: 124,
+                production: "Vintage 1950s monophonic tube-mic recording, warm analog tape saturation, slapback echo, subtle vinyl crackle, upright acoustic bass, hollow-body electric guitar, brush drums, classic studio room reverb.",
+                genres: [
+                    "Rockabilly / Early Rock 'n' Roll",
+                    "Doo-Wop Harmony",
+                    "Classic Crooner Swing Jazz",
+                    "Rhythm & Blues (R&B Klasik)",
+                    "Country Western Ballad"
+                ],
+                vocals: [
+                    "Pria Bariton Crooner hangat dan berwibawa",
+                    "Wanita Soprano Jazz dengan vibrato lembut",
+                    "Grup Vokal Harmoni Doo-Wop (Acapella backing)",
+                    "Pria Rock 'n' Roll energik dengan cengkok slapback",
+                    "Duet Pria & Wanita Romantis Klasik"
+                ],
+                moods: [
+                    "Romantis & Nostalgia Malam Dansa",
+                    "Ceria, Bebas & Bersemangat",
+                    "Melankolis Hitam-Putih",
+                    "Elegan & Berkelas Lounge Klasik"
+                ],
+                artists: [
+                    { name: "Bebas (Tanpa Referensi Artis)", style: "Classic mid-century rock and pop production with warm analog tape depth." },
+                    { name: "Elvis Presley (Rockabilly)", style: "Charismatic rhythmic male baritone with energetic hiccup vocal inflections, slapback tape echo, twangy hollow-body electric guitar and slapping upright bass." },
+                    { name: "Chuck Berry (Rock 'n' Roll)", style: "Bright driving double-stop electric guitar riffs, upbeat storytelling vocal cadence, lively boogie-woogie piano and brisk backbeat drums." },
+                    { name: "Nat King Cole (Smooth Jazz)", style: "Velvety warm baritone vocal tone, effortless understated phrasing, intimate jazz trio piano and lush velvet orchestral string cushions." },
+                    { name: "Buddy Holly (Pop Rock 50-an)", style: "Youthful earnest melodic male lead with subtle hiccup breaks, crisp jangly Fender Stratocaster chords, tight punchy snare rhythm." }
+                ]
+            },
+            "1960s": {
+                label: "1960-an — British Invasion, Soul & Psychedelic",
+                desc: "Harmoni vokal berlapis, suara gitar fuzz, organ Hammond, dan nuansa revolusioner.",
+                defaultBpm: 118,
+                production: "Authentic 1960s analog stereo mix, jangly 12-string guitars, warm fuzz distortion, Hammond B3 organ, tambourine, punchy Motown bassline, vintage plate reverb.",
+                genres: [
+                    "Motown Soul",
+                    "British Invasion Beat Rock",
+                    "Psychedelic Rock",
+                    "Folk Rock Akustik",
+                    "Surf Rock Instrumental Vibe"
+                ],
+                vocals: [
+                    "Pria Soul penuh penjiwaan (gaya Motown)",
+                    "Wanita Powerhouse Soul & R&B",
+                    "Harmoni Band Pop-Rock Cerah",
+                    "Vokal Folk Lembut & Puitis",
+                    "Vokal Rock Psikedelik dengan efek gema"
+                ],
+                moods: [
+                    "Optimis & Penuh Harapan Baru",
+                    "Groovy & Mengajak Berdansa",
+                    "Dreamy, Bebas & Eksperimental",
+                    "Puitis & Reflektif"
+                ],
+                artists: [
+                    { name: "Bebas (Tanpa Referensi Artis)", style: "Classic 1960s analog studio production with vibrant vocal harmonies and vintage guitar tones." },
+                    { name: "The Beatles (Pop/Rock)", style: "Inventive melodic pop-rock songwriting, tight multi-part vocal harmonies, jangly 12-string rhythm guitars, warm Hofner-style melodic basslines, and playful studio tape effects." },
+                    { name: "Aretha Franklin (Soul Power)", style: "Commanding gospel-infused powerhouse female vocals, soaring emotional melisma, passionate call-and-response backing singers, driving horn section and Hammond organ." },
+                    { name: "Jimi Hendrix (Psychedelic Guitar)", style: "Explosive blues-based psychedelic electric guitar solos with heavy fuzz and wah-wah modulation, raw soulful male vocals, thunderous loose drum grooves." },
+                    { name: "Bob Dylan (Folk Rock)", style: "Poetic storytelling male vocal cadence with earnest nasal timbre, brisk strummed acoustic guitar, bright harmonica interludes, and organic folk-rock backing." }
+                ]
+            },
+            "1970s": {
+                label: "1970-an — Disco, Classic Rock & Funk",
+                desc: "Beat empat-ke-lantai disko, bass funk yang lincah, solo gitar elektrik, dan orkestrasi strings.",
+                defaultBpm: 116,
+                production: "1970s warm 24-track analog tape production, lush orchestral string section, wah-wah rhythm guitar, tight syncopated slap bass, warm brass horns, organic acoustic drum kit.",
+                genres: [
+                    "Disco Glitter & Strings",
+                    "Classic Arena Rock",
+                    "70s Deep Funk & Groove",
+                    "Soft Rock / Yacht Rock",
+                    "Pop Melayu / Retro Pop 70-an"
+                ],
+                vocals: [
+                    "Diva Disco Wanita dengan falsetto tinggi",
+                    "Vokalis Rock Pria dengan suara serak bertenaga",
+                    "Pria Falsetto Funk Halus",
+                    "Vokal Soft Rock Hangat & Merdu",
+                    "Vokal Retro Pop Manis & Mendayu"
+                ],
+                moods: [
+                    "Meriah & Gemerlap Lantai Dansa",
+                    "Epik, Bebas & Penuh Semangat",
+                    "Santai & Hangat di Tepi Pantai",
+                    "Sedih Mendalam & Dramatis"
+                ],
+                artists: [
+                    { name: "Bebas (Tanpa Referensi Artis)", style: "Warm 24-track 1970s analog instrumentation with rich organic dynamics." },
+                    { name: "Bee Gees (Disco Falsetto)", style: "Silky high male falsetto harmonies, irresistible four-on-the-floor disco groove, rhythmic muted guitar chops, bright brass stabs and lush sweeping disco strings." },
+                    { name: "Queen (Operatic Arena Rock)", style: "Theatrical dramatic male lead vocals, lush multi-tracked operatic choir harmonies, harmonized soaring electric guitar leads, dynamic tempo shifts built for massive arenas." },
+                    { name: "Stevie Wonder (Funk/Soul)", style: "Joyful expressive soulful male vocals, bouncy funky clavinet riffs, warm analog synthesizer bass, tight syncopated horn arrangements and uplifting groove." },
+                    { name: "Fleetwood Mac (Soft Rock)", style: "Crisp polished California soft-rock mix, intertwining airy emotional male-female harmonies, warm pulsing bass guitar, shimmering acoustic-electric guitar layering." }
+                ]
+            },
+            "1980s": {
+                label: "1980-an — Synth-Pop, City Pop & Power Ballad",
+                desc: "Synthesizer analog neon, drum gated reverb, melodi catchy, dan atmosfer retro-futuristik.",
+                defaultBpm: 112,
+                production: "Signature 1980s neon analog production, Juno-106 & DX7 synthesizers, LinnDrum machine with big gated reverb snare, shimmering chorus electric guitar, bright slap bass, wide stereo mix.",
+                genres: [
+                    "Synth-Pop / New Wave",
+                    "Japanese City Pop",
+                    "80s Power Ballad",
+                    "Glam Rock / Hair Metal",
+                    "Pop Kreatif 80-an"
+                ],
+                vocals: [
+                    "Pria Bariton Dramatis (New Wave)",
+                    "Wanita Cerah & Berkilau (City Pop)",
+                    "Vokalis Power Ballad dengan nada tinggi emosional",
+                    "Vokal Duet Pop Romantis 80-an",
+                    "Vokal Rock Melengking Energik"
+                ],
+                moods: [
+                    "Nostalgia Malam Kota Berneon",
+                    "Romantis Epik & Dramatis",
+                    "Energik, Penuh Percaya Diri",
+                    "Bittersweet & Rindu Masa Lalu"
+                ],
+                artists: [
+                    { name: "Bebas (Tanpa Referensi Artis)", style: "Signature 1980s neon synth-pop production with gated reverb drums and wide stereo pads." },
+                    { name: "Michael Jackson (80s Pop/Funk)", style: "Electrifying percussive male vocal delivery with signature rhythmic breaths and falsetto hooks, razor-sharp synth bassline, crisp punchy drums, glossy horn hits and tight funk guitars." },
+                    { name: "Tatsuro Yamashita / Mariya Takeuchi (City Pop)", style: "Sparkling nostalgic Japanese urban night-drive groove, jazzy seventh chords on electric piano, crisp bright slap bass, shimmering chorus guitars and breezy upbeat brass." },
+                    { name: "Whitney Houston (Power Ballad)", style: "Soaring majestic female powerhouse vocal performance, breathtaking emotional crescendos, sparkling DX7 electric piano intro building into massive dramatic gated-reverb drums." },
+                    { name: "Depeche Mode (Dark Synth-Pop)", style: "Moody brooding baritone male vocals, icy driving analog sequencer bass, stark industrial metallic percussion hits, atmospheric dark synthesizer washes." }
+                ]
+            },
+            "1990s": {
+                label: "1990-an — Grunge, Golden R&B & Eurodance",
+                desc: "Era peralihan digital-analog dengan distorsi mentah, beat boom-bap, dan balada R&B ikonik.",
+                defaultBpm: 96,
+                production: "Classic 1990s studio sound, warm digital-analog hybrid mix, crisp boom-bap drums or heavy distorted grunge guitars, Rhodes electric piano, acoustic guitar strumming, raw authentic dynamics.",
+                genres: [
+                    "90s Smooth R&B & Soul",
+                    "Grunge / Alternative Rock",
+                    "Golden Era Boom-Bap Hip-Hop",
+                    "Eurodance / 90s Club",
+                    "Pop Balada 90-an"
+                ],
+                vocals: [
+                    "Wanita R&B dengan melisma/runs vokal halus",
+                    "Pria Grunge serak, mentah, dan emosional",
+                    "Rapper Pria dengan flow ritmis klasik",
+                    "Vokal Pop Remaja Manis & Bersih",
+                    "Vokal Band Alternatif Santai & Sinis"
+                ],
+                moods: [
+                    "Galau, Introspektif & Jujur",
+                    "Pemberontak & Penuh Energi Mentah",
+                    "Chill, Nyaman & Santai Sore",
+                    "Nostalgia Cinta Pertama"
+                ],
+                artists: [
+                    { name: "Bebas (Tanpa Referensi Artis)", style: "Authentic 1990s digital-analog hybrid studio production with rich organic punch." },
+                    { name: "Nirvana (Grunge)", style: "Raw angst-filled raspy male vocals shifting from quiet mumbled verses to explosive screamed choruses, heavily distorted fuzzy power chords, loose pounding acoustic drums." },
+                    { name: "Mariah Carey (90s R&B Ballad)", style: "Intricate soaring female vocal runs and silky whisper-to-whistle register dynamics, lush warm Rhodes electric piano, smooth 90s R&B hip-hop soul drum pocket." },
+                    { name: "Nas / Wu-Tang (Boom-Bap)", style: "Gritty golden-era boom-bap sampled drum breaks, warm jazzy dusty vinyl loop melodies, deep resonant bassline, articulate rhythmic storytelling rap cadence." },
+                    { name: "Oasis (Britpop)", style: "Anthemic snarling melodic male rock vocals, massive wall-of-sound layered overdriven guitars, sing-along stadium chorus melodies, bright confident rock drums." }
+                ]
+            },
+            "2000s": {
+                label: "2000-an — Pop-Punk, Indie Rock & R&B Modern",
+                desc: "Produksi mengkilap dengan loudness tinggi, chorus gitar lebar, dan hook yang sangat mudah diingat.",
+                defaultBpm: 120,
+                production: "Early 2000s polished radio mix, punchy compressed drums, crisp wall-of-sound power chords, glossy synth pads, early subtle pitch correction, clean acoustic-electric layering.",
+                genres: [
+                    "Pop-Punk / Emo Rock",
+                    "2000s Pop & Dance-Pop",
+                    "Bling-Era Hip-Hop & R&B",
+                    "Indie Garage Rock",
+                    "Pop Rock Melayu / Band 2000-an"
+                ],
+                vocals: [
+                    "Pria Pop-Punk nasal energik & emosional",
+                    "Wanita Pop Ikonik dengan vokal tajam",
+                    "Pria Band Pop-Rock Melankolis",
+                    "Vokal R&B Halus dengan ad-libs",
+                    "Vokal Indie Rock Kasual"
+                ],
+                moods: [
+                    "Patah Hati Dramatis & Semangat Bangkit",
+                    "Pesta Klub Malam & Glamor",
+                    "Nostalgia Masa Sekolah / Remaja",
+                    "Optimis & Penuh Warna"
+                ],
+                artists: [
+                    { name: "Bebas (Tanpa Referensi Artis)", style: "Early 2000s glossy radio-ready mix with energetic punchy compression." },
+                    { name: "Blink-182 / Green Day (Pop-Punk)", style: "High-energy youthful nasal male vocals, driving fast palm-muted distorted guitar power chords, explosive anthemic sing-along choruses, rapid punchy snare fills." },
+                    { name: "Usher / Ne-Yo (2000s R&B)", style: "Silky charismatic male R&B vocals with crisp falsetto ad-libs, glossy mid-2000s club synth stabs, snapping handclap percussion and deep clean bass groove." },
+                    { name: "The Strokes (Indie Garage Rock)", style: "Cool detached slightly filtered male indie vocals, interlocking crisp staccato retro electric guitar riffs, tight punchy minimalist rock drumming." },
+                    { name: "Coldplay (Post-Britpop)", style: "Soaring earnest anthemic male falsetto hooks, glistening arpeggiated piano and delayed electric guitar textures, expansive atmospheric stadium crescendos." }
+                ]
+            },
+            "2010s": {
+                label: "2010-an — EDM, Indie Folk & Trap",
+                desc: "Sub-bass 808 yang dalam, drop festival elektronik, serta gelombang akustik indie yang intim.",
+                defaultBpm: 105,
+                production: "Modern 2010s crystal-clear mastering, deep 808 sub-bass, atmospheric reverb washes, sidechained synth chords, crisp hi-hat rolls, vocal chops, wide stereo spatial imaging.",
+                genres: [
+                    "EDM / Festival Progressive House",
+                    "Trap / Melodic Hip-Hop",
+                    "Indie Folk / Bedroom Pop",
+                    "Tropical House",
+                    "Alt-R&B Moody"
+                ],
+                vocals: [
+                    "Wanita Breathy & Intim (Indie/EDM)",
+                    "Pria Melodic Rap dengan Auto-Tune artistik",
+                    "Vokal Alt-R&B Misterius & Rendah",
+                    "Vokal Pop Anthemic untuk Festival",
+                    "Vokal Akustik Lembut & Hangat"
+                ],
+                moods: [
+                    "Euforia Festival & Kebebasan",
+                    "Tenang, Sendu & Larut Malam",
+                    "Ambisius & Percaya Diri",
+                    "Hangat & Menenangkan"
+                ],
+                artists: [
+                    { name: "Bebas (Tanpa Referensi Artis)", style: "Crystal-clear 2010s modern mastering with wide spatial reverb and punchy low-end." },
+                    { name: "Avicii (Festival EDM)", style: "Euphoric uplifting melodic progressive house drop, bright anthemic piano chords blended with country-folk acoustic guitar strums, massive sidechained festival synths." },
+                    { name: "The Weeknd (Moody Alt-R&B)", style: "Haunting sensual high male falsetto vocals, dark cinematic reverb-soaked synthesizer pads, slow hypnotic trap-influenced 808 drum beats and nocturnal melancholy." },
+                    { name: "Lana Del Rey (Dream Pop)", style: "Sultry melancholic low-register female vocals, sweeping retro-cinematic orchestral strings, nostalgic slow hip-hop beats and hazy sun-bleached reverb." },
+                    { name: "Drake (Melodic Trap/R&B)", style: "Introspective atmospheric melodic rap-singing delivery, moody underwater filtered synth pads, crisp rolling trap hi-hats and deep booming 808 sub-bass." }
+                ]
+            },
+            "2020s": {
+                label: "2020-an — Hyperpop, Lo-Fi & Neo-Retro",
+                desc: "Perpaduan nostalgia 80-an/2000-an dengan produksi ultra-modern, spasial, dan tekstur eksperimental.",
+                defaultBpm: 115,
+                production: "Ultra-modern 2020s spatial Dolby-inspired mix, crisp minimalist percussion, lush warm retro-synths blended with futuristic textures, hyper-detailed vocal processing, deep clean low-end.",
+                genres: [
+                    "Neo-Synthwave / Modern Disco",
+                    "Lo-Fi Chillhop / Bedroom R&B",
+                    "Hyperpop / Glitchcore",
+                    "Afrobeats / Modern Amapiano",
+                    "Indo-Pop Modern / Senja"
+                ],
+                vocals: [
+                    "Vokal Lembut Whisper-Pop (ASMR feel)",
+                    "Vokal R&B Modern Halus & Berlayer",
+                    "Vokal Hyperpop dengan pitch shift kreatif",
+                    "Vokal Bariton Hangat Santai (Pop Senja)",
+                    "Vokal Afrobeats Ritmis & Santai"
+                ],
+                moods: [
+                    "Estetik, Santai & Cozy",
+                    "Futuristik & Penuh Imajinasi",
+                    "Romantis Modern & Ringan",
+                    "Energi Segar & Viral"
+                ],
+                artists: [
+                    { name: "Bebas (Tanpa Referensi Artis)", style: "Ultra-modern 2020s spatial production blending warm retro textures with crisp futuristic clarity." },
+                    { name: "Billie Eilish (Whisper-Pop)", style: "Intimate close-mic whispered ASMR-style female vocals, minimalist eerie booming sub-bass drops, quirky subtle foley percussion textures and dark atmospheric space." },
+                    { name: "Dua Lipa (Neo-Disco)", style: "Confident groovy mid-range female pop vocals, crisp modern nu-disco slap bassline, shimmering retro-futuristic analog synths and tight danceable four-on-the-floor drums." },
+                    { name: "Burna Boy / Tyla (Afrobeats/Amapiano)", style: "Smooth hypnotic rhythmic vocal cadence, warm syncopated log-drum Amapiano basslines, breezy acoustic guitar loops, intricate shimmering shaker percussion." },
+                    { name: "Hindia / Nadin Amizah (Pop Senja Indie)", style: "Honest poetic conversational indie vocal intimacy, warm delicate acoustic piano and dreamy ambient electric guitars, soft heartfelt lo-fi percussion atmosphere." }
+                ]
+            }
+        };
+
+        const MAX_PROMPT_LENGTH = 3000;
+
+        // Inisialisasi UI saat halaman dimuat
+        window.onload = function() {
+            const eraSelect = document.getElementById('eraSelect');
+            
+            for (const [key, data] of Object.entries(ERAS_DATA)) {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = data.label;
+                eraSelect.appendChild(option);
+            }
+
+            // Default ke 1980-an
+            eraSelect.value = "1980s";
+            updateOptionsForEra();
+            initApiKeyField();
+        };
+
+        // Perbarui dropdown genre, vokalis, mood, dan referensi artis saat era berubah
+        function updateOptionsForEra() {
+            const eraKey = document.getElementById('eraSelect').value;
+            const era = ERAS_DATA[eraKey];
+
+            document.getElementById('eraDesc').textContent = era.desc;
+            document.getElementById('tempoInput').value = era.defaultBpm;
+
+            populateSelect('genreSelect', era.genres);
+            populateSelect('vocalSelect', era.vocals);
+            populateSelect('moodSelect', era.moods);
+
+            // Populate artist reference dropdown
+            const artistSelect = document.getElementById('artistSelect');
+            artistSelect.innerHTML = '';
+            era.artists.forEach((artist, index) => {
+                const opt = document.createElement('option');
+                opt.value = index;
+                opt.textContent = artist.name;
+                artistSelect.appendChild(opt);
+            });
+        }
+
+        function populateSelect(elementId, items) {
+            const select = document.getElementById(elementId);
+            select.innerHTML = '';
+            items.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item;
+                opt.textContent = item;
+                select.appendChild(opt);
+            });
+        }
+
+        // Acak seluruh pilihan
+        function randomizeAll() {
+            const eraKeys = Object.keys(ERAS_DATA);
+            const randomEra = eraKeys[Math.floor(Math.random() * eraKeys.length)];
+            document.getElementById('eraSelect').value = randomEra;
+            updateOptionsForEra();
+
+            const era = ERAS_DATA[randomEra];
+            document.getElementById('genreSelect').selectedIndex = Math.floor(Math.random() * era.genres.length);
+            document.getElementById('vocalSelect').selectedIndex = Math.floor(Math.random() * era.vocals.length);
+            document.getElementById('moodSelect').selectedIndex = Math.floor(Math.random() * era.moods.length);
+            document.getElementById('artistSelect').selectedIndex = Math.floor(Math.random() * era.artists.length);
+            document.getElementById('tempoInput').value = era.defaultBpm + Math.floor(Math.random() * 20 - 10);
+
+            generateAll();
+            showToast("Pilihan era dan musik berhasil diacak!");
+        }
+
+        // Generate Prompt (Anonim tanpa nama artis) & Lirik (menggunakan Gemini API)
+        async function generateAll() {
+            const eraKey = document.getElementById('eraSelect').value;
+            const era = ERAS_DATA[eraKey];
+            const genre = document.getElementById('genreSelect').value;
+            const vocal = document.getElementById('vocalSelect').value;
+            const mood = document.getElementById('moodSelect').value;
+            const artistIdx = document.getElementById('artistSelect').value;
+            const selectedArtist = era.artists[artistIdx] || era.artists[0];
+            const lang = document.getElementById('langSelect').value;
+            const bpm = document.getElementById('tempoInput').value || era.defaultBpm;
+            const topicRaw = document.getElementById('topicInput').value.trim();
+            const topic = topicRaw || (lang === 'en' ? "Chasing Echoes in Time" : "Jejak Waktu dan Rindu");
+
+            // 1. Bangun Prompt Musik (TANPA menyebutkan nama artis sama sekali)
+            let promptText = `[Style / Era]: ${era.label}
+[Genre]: ${genre}
+[Vocalist]: ${vocal}
+[Mood & Atmosphere]: ${mood}
+[Tempo]: ${bpm} BPM
+[Theme]: ${topic}
+
+[Sonic Character & Reference Style]:
+${selectedArtist.style}
+
+[Production & Instrumentation Blueprint]:
+${era.production}
+
+[Arrangement Structure]:
+- Structure Pattern: ${era.lyricStructure || "Standard Verse-Chorus-Bridge"}
+- Intro: Establish the ${eraKey} atmosphere with signature melodic motif and subtle rhythm entry.
+- Verse 1: Sparse arrangement allowing the ${vocal.toLowerCase()} to shine with intimate clarity.
+- Chorus: Full instrumentation lift, memorable hook reflecting a ${mood.toLowerCase()} vibe.
+- Bridge / Solo: Emotional dynamic shift, building into an expressive instrumental solo typical of ${genre}.
+- Final Chorus & Outro: Peak energy resolution with rich vocal ad-libs, fading out gracefully with authentic ${eraKey} ambiance.
+
+[Audio Quality]: Studio master quality, rich dynamic range, authentic period instrumentation, cohesive stereo imaging, strictly no copyrighted artist names.`;
+
+            // Batasi maksimal 3000 karakter
+            if (promptText.length > MAX_PROMPT_LENGTH) {
+                promptText = promptText.substring(0, MAX_PROMPT_LENGTH - 3) + "...";
+            }
+
+            document.getElementById('promptOutput').value = promptText;
+            updateCharCount();
+
+            // 2. Panggil Gemini API untuk generate lirik dengan struktur khas zaman
+            await generateLyricsWithGemini(eraKey, era, genre, vocal, mood, selectedArtist.style, lang, topic);
+        }
+
+        // API key Gemini: berbagi penyimpanan dengan LirikKreasi & Kreasi Studio
+        // (origin yang sama di kreasiapps.github.io), jadi key yang sudah
+        // tersimpan di aplikasi Kreasi lain langsung terpakai di sini.
+        const GEMINI_KEY_STORAGE = 'GEMINI_CUSTOM_API_KEY';
+        const GEMINI_MODEL_STORAGE = 'LK_GEMINI_MODEL';
+        const GEMINI_MODELS = ['gemini-helium', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite'];
+        const DEFAULT_GEMINI_MODEL = 'gemini-helium';
+
+        function getGeminiApiKey() {
+            try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
+        }
+
+        function getGeminiModel() {
+            let model = '';
+            try { model = (localStorage.getItem(GEMINI_MODEL_STORAGE) || '').trim(); } catch (e) {}
+            return GEMINI_MODELS.indexOf(model) >= 0 ? model : DEFAULT_GEMINI_MODEL;
+        }
+
+        function updateApiKeyStatus() {
+            const status = document.getElementById('apiKeyStatus');
+            if (!status) return;
+            if (getGeminiApiKey()) {
+                status.className = 'api-status ok';
+                status.textContent = 'API key tersimpan di browser ini · model ' + getGeminiModel();
+            } else {
+                status.className = 'api-status';
+                status.textContent = 'Belum ada API key — prompt tetap dibuat, lirik memakai template cadangan.';
+            }
+        }
+
+        function saveGeminiApiKey() {
+            const input = document.getElementById('geminiApiKeyInput');
+            try { localStorage.setItem(GEMINI_KEY_STORAGE, input.value.trim()); } catch (e) {}
+            updateApiKeyStatus();
+        }
+
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById('geminiApiKeyInput');
+            const btn = document.getElementById('apiKeyToggle');
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.setAttribute('aria-label', show ? 'Sembunyikan API key' : 'Lihat API key');
+            btn.classList.toggle('is-visible', show);
+        }
+
+        function initApiKeyField() {
+            const input = document.getElementById('geminiApiKeyInput');
+            if (!input) return;
+            input.value = getGeminiApiKey();
+            input.addEventListener('input', saveGeminiApiKey);
+            updateApiKeyStatus();
+        }
+
+        // Helper Exponential Backoff untuk Gemini API.
+        // Hanya error sementara (jaringan, 429, 5xx) yang diulang;
+        // key salah / model ditolak langsung gagal supaya cepat jelas.
+        async function fetchWithBackoff(url, options, maxRetries = 3) {
+            let delay = 1200;
+            for (let i = 0; i < maxRetries; i++) {
+                let response;
+                try {
+                    response = await fetch(url, options);
+                } catch (networkErr) {
+                    if (i === maxRetries - 1) throw networkErr;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                    continue;
+                }
+                const result = await response.json().catch(() => ({}));
+                if (response.ok) return result;
+                const message = (result && result.error && result.error.message) || ('HTTP ' + response.status);
+                const apiErr = new Error(message);
+                apiErr.status = response.status;
+                const retryable = response.status === 429 || response.status >= 500;
+                if (!retryable || i === maxRetries - 1) throw apiErr;
+                await new Promise(resolve => setTimeout(resolve, delay));
+                delay *= 2;
+            }
+        }
+
+        async function callGemini(model, apiKey, payload) {
+            const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+                encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+            const isThinkingModel = model === 'gemini-helium' || model.indexOf('gemini-4-') === 0;
+            payload.generationConfig = isThinkingModel
+                ? { maxOutputTokens: 8192, thinkingConfig: { thinkingLevel: 'MEDIUM' } }
+                : { maxOutputTokens: 4096, temperature: 0.8 };
+            const result = await fetchWithBackoff(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const parts = result && result.candidates && result.candidates[0] &&
+                result.candidates[0].content && result.candidates[0].content.parts;
+            const text = Array.isArray(parts)
+                ? parts.filter(p => !p.thought).map(p => p.text || '').join('')
+                : '';
+            if (!text) throw new Error('Respons kosong dari Gemini API.');
+            return text;
+        }
+
+        async function generateLyricsWithGemini(eraKey, era, genre, vocal, mood, styleDesc, lang, topic) {
+            const btn = document.getElementById('generateBtn');
+            const btnText = document.getElementById('btnText');
+            const lyricsOutput = document.getElementById('lyricsOutput');
+            const apiKey = getGeminiApiKey();
+
+            // Tanpa API key: prompt sudah jadi, lirik memakai template cadangan.
+            if (!apiKey) {
+                lyricsOutput.value = buildFallbackLyrics(eraKey, genre, mood, lang, topic);
+                showToast('Prompt jadi. Isi API key Gemini agar lirik ditulis AI.');
+                const input = document.getElementById('geminiApiKeyInput');
+                if (input) input.focus({ preventScroll: false });
+                return;
+            }
+
+            btn.disabled = true;
+            btnText.textContent = 'Merangkai Lirik dengan Gemini AI...';
+            lyricsOutput.value = '⏳ Sedang menghubungi Gemini AI (' + getGeminiModel() + ') untuk merangkai lirik autentik sesuai struktur era ' + eraKey + '...';
+
+            const languageMap = {
+                'id': 'Bahasa Indonesia yang puitis dan sesuai diksi zamannya',
+                'en': 'English with authentic period-accurate slang and idioms',
+                'mix': 'Campuran Bahasa Indonesia dan Inggris (bilingual) yang natural'
+            };
+
+            const systemPrompt = `Anda adalah penulis lagu profesional lintas zaman. Tugas Anda adalah menulis lirik lagu lengkap dengan struktur, diksi, dan rasa musikal yang sangat autentik sesuai dekade/era yang diminta. Jangan pernah menyebutkan nama artis terkenal apa pun di dalam lirik atau metadata. Jangan menyebut nama orang di dalam lirik, kecuali nama itu memang tercantum di tema/judul yang diberikan. Hindari klise lirik AI dan frasa generik; pakai diksi konkret, gambaran yang bisa dilihat/didengar, dan prosodi yang enak dinyanyikan. Diksi harus sesuai zaman yang diminta, tanpa anakronisme. Sertakan tag struktur musik seperti [Intro], [Verse], [Chorus], [Bridge], [Outro] atau struktur khas era tersebut.`;
+
+            const userQuery = `Buatkan lirik lagu dengan spesifikasi berikut:
+- Era / Dekade: ${era.label}
+- Struktur Lagu Khas Era: ${era.lyricStructure || 'Standard Verse-Chorus-Bridge'}
+- Genre: ${genre}
+- Gaya Vokal: ${vocal}
+- Mood / Nuansa: ${mood}
+- Karakter Musikal (Anonim): ${styleDesc}
+- Bahasa Lirik: ${languageMap[lang] || languageMap['id']}
+- Tema / Judul: ${topic}
+
+Langsung tulis Judul dan liriknya secara rapi dan siap dinyanyikan.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            try {
+                let generatedText;
+                try {
+                    generatedText = await callGemini(getGeminiModel(), apiKey, payload);
+                } catch (firstErr) {
+                    // Model berbayar yang ditolak key gratis: turun ke Helium,
+                    // sama seperti perilaku LirikKreasi.
+                    const modelDitolak = getGeminiModel() !== DEFAULT_GEMINI_MODEL &&
+                        [400, 403, 404].indexOf(firstErr.status) >= 0;
+                    if (!modelDitolak) throw firstErr;
+                    generatedText = await callGemini(DEFAULT_GEMINI_MODEL, apiKey, payload);
+                }
+                lyricsOutput.value = generatedText.trim();
+                showToast('Lirik berhasil dibuat oleh Gemini AI!');
+            } catch (error) {
+                console.error('Gemini API Error:', error);
+                lyricsOutput.value = buildFallbackLyrics(eraKey, genre, mood, lang, topic);
+                const pesan = error && [400, 403].indexOf(error.status) >= 0
+                    ? 'API key ditolak Gemini. Periksa lagi key-nya ya.'
+                    : 'Gemini tidak terjangkau, memakai template lirik cadangan.';
+                showToast(pesan);
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = 'Generate Lirik & Prompt';
+            }
+        }
+
+function buildFallbackLyrics(eraKey, genre, mood, lang, topic) {
+            if (lang === 'en') {
+                return `Title: ${topic}
+Style: ${eraKey} ${genre} | Mood: ${mood}
+
+[Intro]
+(Soft instrumental opening setting the ${eraKey} mood)
+
+[Verse 1]
+Lights are fading down the avenue
+Every shadow whispers back to you
+In the silence of the midnight air
+I still feel your memory lingering there
+
+[Chorus]
+Oh, we are dancing through the echoes of ${topic}
+Holding on before the fading glow is gone
+Feel the rhythm pulling me back home
+Underneath the sky we used to own
+
+[Outro]
+(Instrumental solo fading into warm ${eraKey} silence)`;
+            }
+            return `Judul: ${topic}
+Gaya: ${eraKey} ${genre} | Mood: ${mood}
+
+[Intro]
+(Alunan instrumen pembuka khas era ${eraKey} membangun suasana ${mood.toLowerCase()})
+
+[Verse 1]
+Lampu jalan berpendar di ujung senja
+Menyimpan bayang yang tak mudah sirna
+Di antara hening yang menyapa malam
+Rindu ini tumbuh semakin dalam
+
+[Chorus]
+Mari kita larut dalam ${topic}
+Menari bersama alunan nada yang abadi
+Biarkan waktu menjadi saksi kita
+Bahwa rasa ini tak pernah pudar oleh masa
+
+[Outro]
+(Solo instrumen memudar lembut menutup era ${eraKey})`;
+        }
+
+        // Update penghitung karakter real-time (batas 3000)
+        function updateCharCount() {
+            const textarea = document.getElementById('promptOutput');
+            const badge = document.getElementById('charBadge');
+            const progress = document.getElementById('charProgress');
+
+            if (textarea.value.length > MAX_PROMPT_LENGTH) {
+                textarea.value = textarea.value.substring(0, MAX_PROMPT_LENGTH);
+            }
+
+            const len = textarea.value.length;
+            const percent = Math.min((len / MAX_PROMPT_LENGTH) * 100, 100);
+
+            badge.textContent = `${len} / ${MAX_PROMPT_LENGTH} karakter`;
+            progress.style.width = `${percent}%`;
+
+            if (len >= 2900) {
+                badge.className = "badge badge-danger";
+                progress.className = "progress-fill danger";
+            } else if (len >= 2200) {
+                badge.className = "badge badge-warn";
+                progress.className = "progress-fill warn";
+            } else {
+                badge.className = "badge badge-ok";
+                progress.className = "progress-fill";
+            }
+        }
+
+        // Salin teks ke clipboard (kompatibel dengan iframe)
+        function copyText(elementId) {
+            const el = document.getElementById(elementId);
+            if (!el.value) {
+                showToast("Belum ada teks untuk disalin.");
+                return;
+            }
+            el.select();
+            el.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast(elementId === 'promptOutput' ? "Prompt berhasil disalin!" : "Lirik berhasil disalin!");
+            } catch (err) {
+                showToast("Gagal menyalin teks.");
+            }
+            window.getSelection().removeAllRanges();
+        }
+
+        // Tampilkan notifikasi toast
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = message;
+            toast.classList.add('show');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+    
+</script>
+</body>
+</html>
