@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KreasiSplitter — Pisahkan Vokal &amp; Musik · Kreasi Apps</title>
+<meta name="description" content="Pisahkan vokal, instrumental, drum, bass, gitar, piano, dan lainnya dari lagu langsung di browser dengan HTDemucs. File tidak diunggah ke server. Bagian dari Kreasi Apps.">
+<meta name="theme-color" id="themeColorMeta" content="#f6f6f4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ea580c'/%3E%3Cpath d='M14 32h6l4-12 6 24 5-18 3 6h12' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+(function () {
+  var tema = null;
+  try { tema = localStorage.getItem('kreasispitter-theme'); } catch (e) {}
+  if (tema !== 'dark' && tema !== 'light') {
+    tema = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  document.documentElement.setAttribute('data-theme', tema);
+})();
+</script>
+<style>
+  :root{
+    --bg:#f6f6f4; --surface:#ffffff; --surface-2:#efeeea; --input:#fbfbfa;
+    --text:#1c1917; --muted:#6b6660; --border:#e3e0da;
+    --accent:#ea580c; --accent-hover:#c2410c; --accent-soft:#fff1e7; --on-accent:#ffffff;
+    --ok:#15803d; --ok-soft:#e8f6ec; --warn:#b45309; --warn-soft:#fdf3e0;
+    --danger:#be123c; --danger-soft:#fdeef1;
+    --header-bg:rgba(246,246,244,.85); --shadow:0 1px 2px rgba(28,25,23,.05),0 8px 24px rgba(28,25,23,.06);
+    --radius:18px; --wave:#d6d0c8;
+  }
+  html[data-theme="dark"]{
+    --bg:#121110; --surface:#1c1a17; --surface-2:#262320; --input:#161513;
+    --text:#f5f2ee; --muted:#a8a29a; --border:#322e29;
+    --accent:#f97316; --accent-hover:#ea580c; --accent-soft:#3a2413; --on-accent:#ffffff;
+    --ok:#4ade80; --ok-soft:#17301f; --warn:#fbbf24; --warn-soft:#38300f;
+    --danger:#fb7185; --danger-soft:#3a1720;
+    --header-bg:rgba(18,17,16,.85); --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+    --wave:#4a443c;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.5;
+    display:flex; flex-direction:column; min-height:100dvh;
+  }
+  ::selection{background:var(--accent); color:#fff}
+  button{font:inherit; cursor:pointer}
+  :focus-visible{outline:3px solid var(--accent); outline-offset:2px; border-radius:8px}
+  [hidden]{display:none !important}
+
+  header{
+    position:sticky; top:0; z-index:40;
+    background:var(--header-bg); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .header-inner{max-width:1200px; margin:0 auto; padding:10px 16px; display:flex; align-items:center; gap:12px; min-height:64px}
+  .logo{
+    width:44px; height:44px; flex:0 0 44px; border-radius:13px;
+    background:linear-gradient(135deg,#f97316,#ea580c 55%,#c2410c);
+    display:flex; align-items:center; justify-content:center; color:#fff;
+    box-shadow:0 6px 16px rgba(234,88,12,.35);
+  }
+  .logo svg{width:24px; height:24px}
+  .brand{min-width:0; flex:1}
+  .brand h1{margin:0; font-size:19px; font-weight:800; letter-spacing:-.02em; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .brand h1 .accent{color:var(--accent)}
+  .brand p{margin:1px 0 0; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .header-actions{display:flex; gap:8px; align-items:center}
+  .btn-ghost{
+    min-height:44px; padding:0 16px; border-radius:12px;
+    background:var(--surface); color:var(--text); border:1px solid var(--border);
+    display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:600; text-decoration:none;
+    transition:background .15s,border-color .15s;
+  }
+  .btn-ghost:hover{background:var(--surface-2)}
+  .btn-ghost svg{width:18px; height:18px; color:var(--accent)}
+  .btn-icon{width:44px; padding:0; justify-content:center}
+  .btn-icon svg{color:var(--text)}
+  .icon-sun{display:none}
+  html[data-theme="dark"] .icon-sun{display:block}
+  html[data-theme="dark"] .icon-moon{display:none}
+  @media (max-width:560px){ .btn-ghost .hide-sm{display:none} .btn-ghost{padding:0 12px} }
+
+  main{flex:1; width:100%; max-width:1200px; margin:0 auto; padding:20px 16px 28px}
+  .intro{margin:2px 0 18px}
+  .intro h2{margin:0 0 6px; font-size:24px; font-weight:800; letter-spacing:-.02em}
+  .intro p{margin:0; color:var(--muted); max-width:760px; font-size:15px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:4px 12px;
+    background:var(--surface); border:1px solid var(--border); border-radius:999px;
+    font-size:12.5px; font-weight:600; color:var(--muted);
+  }
+  .chip svg{width:15px; height:15px; color:var(--accent)}
+  .chip strong{color:var(--text)}
+
+  .layout{display:grid; grid-template-columns:1fr; gap:18px; align-items:start}
+  @media (min-width:960px){
+    .layout{grid-template-columns:400px minmax(0,1fr); gap:22px}
+    .panel-config{position:sticky; top:84px}
+  }
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px; scroll-margin-top:84px}
+  .card + .card{margin-top:18px}
+  .card-head{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:16px}
+  .card-head .head-icon{width:38px; height:38px; border-radius:11px; flex:0 0 38px; background:var(--accent-soft); color:var(--accent); display:flex; align-items:center; justify-content:center}
+  .card-head .head-icon svg{width:20px; height:20px}
+  .card-head h2{margin:0; font-size:17px; font-weight:750; letter-spacing:-.01em; flex:1; min-width:140px}
+  .step{width:20px; height:20px; flex:0 0 20px; border-radius:50%; background:var(--accent); color:#fff; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center}
+  .field{margin-bottom:16px}
+  .field > label{display:flex; align-items:center; gap:8px; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:8px}
+
+  .dropzone{
+    border:2px dashed var(--border); border-radius:14px; background:var(--input);
+    padding:26px 16px; text-align:center; cursor:pointer; transition:border-color .15s,background .15s;
+  }
+  .dropzone:hover,.dropzone.drag{border-color:var(--accent); background:var(--accent-soft)}
+  .dropzone svg{width:36px; height:36px; color:var(--accent); margin-bottom:8px}
+  .dropzone strong{display:block; font-size:15px}
+  .dropzone span{display:block; color:var(--muted); font-size:13px; margin-top:3px}
+  .file-card{border:1px solid var(--border); border-radius:14px; background:var(--input); padding:14px}
+  .file-row{display:flex; align-items:center; gap:12px}
+  .file-icon{width:44px; height:44px; flex:0 0 44px; border-radius:12px; background:var(--accent-soft); color:var(--accent); display:flex; align-items:center; justify-content:center}
+  .file-icon svg{width:22px; height:22px}
+  .file-meta{min-width:0; flex:1}
+  .file-name{font-weight:700; font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .file-sub{color:var(--muted); font-size:12.5px; margin-top:1px}
+  .file-card audio{width:100%; margin-top:12px; height:40px}
+  .btn-small{min-height:40px; padding:0 13px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:13px; font-weight:600; display:inline-flex; align-items:center; gap:7px}
+  .btn-small:hover{background:var(--surface-2)}
+  .btn-small svg{width:16px; height:16px; color:var(--accent)}
+  .btn-small.danger svg{color:var(--danger)}
+
+  .mode-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .mode-opt{
+    border:2px solid var(--border); border-radius:14px; background:var(--input); padding:13px;
+    text-align:left; color:var(--text); min-height:44px; transition:border-color .15s,background .15s;
+  }
+  .mode-opt strong{display:block; font-size:14.5px}
+  .mode-opt span{display:block; color:var(--muted); font-size:12.5px; margin-top:2px; line-height:1.4}
+  .mode-opt[aria-checked="true"]{border-color:var(--accent); background:var(--accent-soft)}
+  .mode-opt[aria-checked="true"] strong{color:var(--accent)}
+
+  .note{border-radius:12px; padding:12px 14px; font-size:13.5px; display:flex; gap:10px; align-items:flex-start}
+  .note svg{width:18px; height:18px; flex:0 0 18px; margin-top:1px}
+  .note.warn{background:var(--warn-soft); color:var(--warn)}
+  .note.info{background:var(--surface-2); color:var(--muted)}
+  .note.info svg{color:var(--accent)}
+  .note strong{color:var(--text)}
+  .note.warn strong{color:var(--warn)}
+
+  .btn-primary{
+    width:100%; min-height:52px; border:0; border-radius:14px; padding:0 20px;
+    background:var(--accent); color:var(--on-accent); font-size:16px; font-weight:750;
+    display:inline-flex; align-items:center; justify-content:center; gap:10px;
+    box-shadow:0 8px 20px rgba(234,88,12,.28); transition:background .15s,opacity .15s;
+  }
+  .btn-primary:hover:not(:disabled){background:var(--accent-hover)}
+  .btn-primary:disabled{opacity:.45; cursor:not-allowed; box-shadow:none}
+  .btn-primary svg{width:20px; height:20px}
+  .btn-cancel{
+    width:100%; min-height:48px; border-radius:14px; border:1px solid var(--border);
+    background:var(--surface); color:var(--danger); font-weight:700; font-size:15px;
+  }
+  .progress-wrap{margin-top:16px}
+  .progress-track{height:12px; border-radius:999px; background:var(--surface-2); overflow:hidden}
+  .progress-bar{height:100%; width:0%; border-radius:999px; background:var(--accent); transition:width .35s ease}
+  .progress-meta{display:flex; justify-content:space-between; gap:10px; margin-top:8px; font-size:13px; color:var(--muted)}
+  .progress-meta strong{color:var(--text)}
+  .status-line{margin-top:6px; font-size:13.5px; color:var(--muted); min-height:20px}
+  .error-box{margin-top:14px; background:var(--danger-soft); color:var(--danger); border-radius:12px; padding:12px 14px; font-size:13.5px}
+  .ok-box{margin-top:14px; background:var(--ok-soft); color:var(--ok); border-radius:12px; padding:12px 14px; font-size:13.5px; font-weight:600}
+
+  .empty{text-align:center; padding:38px 16px; color:var(--muted)}
+  .empty svg{width:44px; height:44px; color:var(--wave); margin-bottom:10px}
+  .empty strong{display:block; color:var(--text); font-size:15.5px; margin-bottom:4px}
+  .empty p{margin:0 auto; max-width:420px; font-size:13.5px}
+
+  .transport{
+    display:flex; align-items:center; gap:12px; padding:12px; margin-bottom:14px;
+    background:var(--input); border:1px solid var(--border); border-radius:14px;
+  }
+  .play-btn{
+    width:52px; height:52px; flex:0 0 52px; border-radius:50%; border:0;
+    background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 16px rgba(234,88,12,.32);
+  }
+  .play-btn svg{width:24px; height:24px}
+  .seek-wrap{flex:1; min-width:0}
+  .seek-wrap input[type="range"]{width:100%; accent-color:var(--accent); height:32px; margin:0}
+  .time-row{display:flex; justify-content:space-between; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; margin-top:-4px}
+  .vol-wrap{display:flex; align-items:center; gap:6px; color:var(--muted)}
+  .vol-wrap svg{width:18px; height:18px}
+  .vol-wrap input[type="range"]{width:76px; accent-color:var(--accent)}
+  @media (max-width:560px){ .vol-wrap{display:none} }
+
+  .stem{border:1px solid var(--border); border-radius:14px; background:var(--input); padding:13px 14px; margin-bottom:12px}
+  .stem.off{opacity:.55}
+  .stem-head{display:flex; align-items:center; gap:10px; margin-bottom:8px}
+  .stem-icon{width:36px; height:36px; flex:0 0 36px; border-radius:10px; background:var(--accent-soft); color:var(--accent); display:flex; align-items:center; justify-content:center}
+  .stem-icon svg{width:19px; height:19px}
+  .stem-name{font-weight:750; font-size:15px; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .switch{position:relative; width:52px; height:32px; flex:0 0 52px}
+  .switch input{position:absolute; opacity:0; inset:0; margin:0; cursor:pointer}
+  .switch .track{position:absolute; inset:0; border-radius:999px; background:var(--surface-2); border:1px solid var(--border); transition:background .15s; pointer-events:none}
+  .switch .track::after{content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:var(--surface); border:1px solid var(--border); transition:left .15s}
+  .switch input:checked + .track{background:var(--accent); border-color:var(--accent)}
+  .switch input:checked + .track::after{left:23px; background:#fff; border-color:#fff}
+  .switch input:focus-visible + .track{outline:3px solid var(--accent); outline-offset:2px}
+  .stem canvas{width:100%; height:62px; display:block; cursor:pointer; border-radius:8px}
+  .stem-foot{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:8px}
+  .stem-size{font-size:12px; color:var(--muted)}
+  .result-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px}
+  .result-actions .btn-small{min-height:44px}
+
+  .info-list{margin:0; padding:0; list-style:none; display:grid; gap:11px; font-size:14px; color:var(--muted)}
+  .info-list li{display:flex; gap:10px; align-items:flex-start}
+  .info-list svg{width:18px; height:18px; flex:0 0 18px; color:var(--accent); margin-top:2px}
+  .info-list strong{color:var(--text)}
+  .info-list a{color:var(--accent); font-weight:600}
+  .cache-row{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:16px; padding-top:14px; border-top:1px solid var(--border); font-size:13px; color:var(--muted)}
+  .cache-row span{flex:1; min-width:180px}
+
+  footer{border-top:1px solid var(--border); padding:18px 16px 26px; text-align:center; color:var(--muted); font-size:13px}
+  footer strong{color:var(--text)}
+  footer .accent{color:var(--accent); font-weight:700}
+
+  .bottom-nav{
+    display:none; position:fixed; left:0; right:0; bottom:0; z-index:40;
+    background:var(--header-bg); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border-top:1px solid var(--border); padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  }
+  .bottom-nav nav{display:grid; grid-template-columns:repeat(3,1fr); gap:4px; max-width:520px; margin:0 auto}
+  .bottom-nav a{
+    display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 4px;
+    color:var(--muted); text-decoration:none; font-size:11.5px; font-weight:650; border-radius:10px; min-height:48px; justify-content:center;
+  }
+  .bottom-nav a svg{width:20px; height:20px}
+  .bottom-nav a.active{color:var(--accent); background:var(--accent-soft)}
+  @media (max-width:959px){
+    .bottom-nav{display:block}
+    body{padding-bottom:76px}
+    .card{scroll-margin-top:76px}
+  }
+  .spin{animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2.5-7 4 14 3-10 1.5 3H22"/></svg>
+    </div>
+    <div class="brand">
+      <h1>Kreasi<span class="accent">Splitter</span></h1>
+      <p>Pisahkan vokal &amp; musik · 100% di browser</p>
+    </div>
+    <div class="header-actions">
+      <a class="btn-ghost" href="https://kreasiapps.github.io/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span class="hide-sm">Kreasi Apps</span>
+      </a>
+      <button type="button" class="btn-ghost btn-icon" id="themeToggle" aria-label="Ganti tema terang/gelap">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <h2>Pisahkan lagu jadi stem, tanpa upload ke server</h2>
+    <p>Upload lagu, lalu model AI <strong>HTDemucs</strong> memisahkannya langsung di perangkatmu: vokal + instrumental untuk karaoke, atau 6 stem lengkap (drum, bass, gitar, piano, lainnya). File lagumu tidak pernah meninggalkan browser.</p>
+    <div class="chips">
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> File <strong>tidak diunggah</strong></span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg> Model <strong>HTDemucs 6 stem</strong></span>
+      <span class="chip" id="backendChip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg> <span id="backendChipText">Mengecek perangkat…</span></span>
+    </div>
+  </section>
+
+  <div class="layout">
+    <div class="panel-config">
+      <section class="card" id="panelUpload" aria-label="Upload dan proses">
+        <div class="card-head">
+          <span class="head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h3l2.5-7 4 14 3-10 1.5 3H22"/></svg></span>
+          <h2>Upload &amp; Proses</h2>
+        </div>
+
+        <div class="field">
+          <label><span class="step">1</span> Pilih lagu</label>
+          <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih file audio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+            <strong>Ketuk atau seret file lagu ke sini</strong>
+            <span>MP3, WAV, FLAC, OGG, M4A · maks ±8 menit</span>
+          </div>
+          <input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.flac,.ogg,.m4a,.aac,.webm" hidden>
+          <div class="file-card" id="fileCard" hidden>
+            <div class="file-row">
+              <span class="file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+              <div class="file-meta">
+                <div class="file-name" id="fileName">—</div>
+                <div class="file-sub" id="fileSub">—</div>
+              </div>
+              <button type="button" class="btn-small danger" id="removeFileBtn" aria-label="Hapus file">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+            <audio id="originalAudio" controls preload="metadata"></audio>
+          </div>
+        </div>
+
+        <div class="field">
+          <label><span class="step">2</span> Mode pemisahan</label>
+          <div class="mode-grid" role="radiogroup" aria-label="Mode pemisahan">
+            <button type="button" class="mode-opt" id="modeVokal" role="radio" aria-checked="true">
+              <strong>Vokal + Instrumental</strong>
+              <span>2 trek, cocok untuk karaoke &amp; cover. Lebih ringan.</span>
+            </button>
+            <button type="button" class="mode-opt" id="mode6" role="radio" aria-checked="false">
+              <strong>6 Stem Lengkap</strong>
+              <span>Vokal, drum, bass, gitar, piano &amp; lainnya.</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label><span class="step">3</span> Pisahkan</label>
+          <div class="note warn" id="firstRunNote">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+            <span><strong>Pertama kali</strong> model AI ±55 MB diunduh sekali lalu tersimpan di browser. Disarankan Wi-Fi dan Chrome/Edge di desktop agar prosesnya cepat.</span>
+          </div>
+          <div style="height:12px"></div>
+          <button type="button" class="btn-primary" id="processBtn" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
+            Pisahkan Sekarang
+          </button>
+          <button type="button" class="btn-cancel" id="cancelBtn" hidden>Batalkan Proses</button>
+
+          <div class="progress-wrap" id="progressWrap" hidden>
+            <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+            <div class="progress-meta"><strong id="progressPct">0%</strong><span id="progressEta"></span></div>
+            <div class="status-line" id="statusLine"></div>
+          </div>
+          <div class="error-box" id="errorBox" hidden></div>
+          <div class="ok-box" id="okBox" hidden></div>
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card" id="panelHasil" aria-label="Hasil pemisahan">
+        <div class="card-head">
+          <span class="head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg></span>
+          <h2>Hasil Stem</h2>
+          <span class="chip" id="resultChip" hidden></span>
+        </div>
+
+        <div class="empty" id="resultEmpty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h3l2.5-7 4 14 3-10 1.5 3H22"/></svg>
+          <strong>Belum ada hasil</strong>
+          <p>Pilih lagu di panel sebelah, tentukan mode, lalu ketuk <strong>Pisahkan Sekarang</strong>. Hasilnya tampil di sini lengkap dengan pemutar sinkron dan tombol unduh WAV per stem.</p>
+        </div>
+
+        <div id="resultBody" hidden>
+          <div class="transport">
+            <button type="button" class="play-btn" id="playBtn" aria-label="Putar / jeda semua stem">
+              <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14Z"/></svg>
+              <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            </button>
+            <div class="seek-wrap">
+              <input type="range" id="seekBar" min="0" max="1000" value="0" aria-label="Posisi putar">
+              <div class="time-row"><span id="timeNow">0:00</span><span id="timeTotal">0:00</span></div>
+            </div>
+            <div class="vol-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              <input type="range" id="volumeBar" min="0" max="100" value="90" aria-label="Volume">
+            </div>
+          </div>
+          <div id="stemList"></div>
+          <div class="result-actions">
+            <button type="button" class="btn-small" id="downloadAllBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+              Unduh Semua (ZIP)
+            </button>
+            <button type="button" class="btn-small" id="allOnBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              Nyalakan Semua Stem
+            </button>
+          </div>
+          <p style="color:var(--muted); font-size:12.5px; margin:12px 0 0">Saklar di tiap stem untuk mute/unmute saat diputar bersamaan — misalnya matikan Vokal untuk karaoke, atau nyalakan Vokal saja untuk dengar acapella. Ketuk waveform untuk lompat posisi.</p>
+        </div>
+      </section>
+
+      <section class="card" id="panelInfo" aria-label="Cara kerja">
+        <div class="card-head">
+          <span class="head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+          <h2>Cara Kerja &amp; Kredit</h2>
+        </div>
+        <ul class="info-list">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg><span><strong>Proses lokal.</strong> Lagu dipecah per 7,8 detik, dianalisis model HTDemucs lewat ONNX Runtime Web (WebGPU bila tersedia, kalau tidak WASM CPU), lalu stem disambung lagi dengan crossfade. Tidak ada server yang menerima filemu.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span><strong>Kecepatan tergantung perangkat.</strong> Di Chrome/Edge desktop dengan WebGPU biasanya jauh lebih cepat; di HP atau browser tanpa WebGPU, lagu 3 menit bisa memakan beberapa menit. Jangan tutup tab selama proses.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span><strong>Kualitas hasil</strong> paling bagus dari lagu stereo yang bersih. Stem gitar &amp; piano dari model 6 stem kadang masih tercampur bunyi lain — itu batas modelnya, bukan filemu.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Model: <a href="https://github.com/facebookresearch/demucs" target="_blank" rel="noopener">HTDemucs</a> (Meta, lisensi MIT), ekspor ONNX 6 stem dari <a href="https://huggingface.co/Andremi/audioweb-models" target="_blank" rel="noopener">Andremi/audioweb-models</a>. Terinspirasi <a href="https://github.com/BoboiAzumi/audiux" target="_blank" rel="noopener">Audiux</a> karya BoboiAzumi.</span></li>
+        </ul>
+        <div class="cache-row">
+          <span id="cacheInfo">Model AI tersimpan di cache browser setelah unduhan pertama (±55 MB).</span>
+          <button type="button" class="btn-small" id="clearCacheBtn">Hapus Cache Model</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <strong>Kreasi<span class="accent">Splitter</span></strong> · Kreasi Apps · ApahUdi © 2026
+</footer>
+
+<div class="bottom-nav">
+  <nav aria-label="Navigasi bawah">
+    <a href="#panelUpload" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>Upload</a>
+    <a href="#panelHasil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>Hasil</a>
+    <a href="#panelInfo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>Info</a>
+  </nav>
+</div>
+<script>
+"use strict";
+/* ================= KreasiSplitter =================
+   Pemisahan stem HTDemucs 6s sepenuhnya di browser.
+   DSP (STFT/iSTFT) + inferensi ONNX jalan di Web Worker. */
+
+var MODEL_URL = "https://huggingface.co/Andremi/audioweb-models/resolve/main/demucs_htdemucs_6s_s78_fp16w_ca.onnx";
+var MODEL_BYTES = 55439704;
+var MODEL_SHA256 = "05079e586874d966ceb1b8bca286f38f78d5602ed2c51d475a4092839891e0d5";
+var ORT_CDN = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
+var CACHE_NAME = "kreasispitter-model-v1";
+var SR = 44100;
+var MAX_SECONDS = 8 * 60;
+
+/* ---------- Worker: DSP + ONNX (kode mandiri, tanpa closure luar) ---------- */
+function splitterWorker() {
+  var NFFT = 4096, HOP = 1024, FB = 2048, SEG = 343980, T = 336;
+  var PAD = (HOP / 2) * 3, SCALE = Math.sqrt(NFFT);
+  var SOURCES = ["drums", "bass", "other", "vocals", "guitar", "piano"];
+
+  var REV = new Uint16Array(NFFT);
+  for (var i = 0; i < NFFT; i++) {
+    var r = 0;
+    for (var b = 0; b < 12; b++) if (i & (1 << b)) r |= 1 << (11 - b);
+    REV[i] = r;
+  }
+  var COS = new Float64Array(NFFT / 2), SIN = new Float64Array(NFFT / 2);
+  for (i = 0; i < NFFT / 2; i++) {
+    COS[i] = Math.cos((2 * Math.PI * i) / NFFT);
+    SIN[i] = Math.sin((2 * Math.PI * i) / NFFT);
+  }
+  var HANN = new Float32Array(NFFT);
+  for (i = 0; i < NFFT; i++) HANN[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / NFFT);
+
+  function fft(re, im, inverse) {
+    var i, j, t, len, half, step, base, k, tw, wr, wi, a, bb, xr, xi;
+    for (i = 0; i < NFFT; i++) {
+      j = REV[i];
+      if (j > i) {
+        t = re[i]; re[i] = re[j]; re[j] = t;
+        t = im[i]; im[i] = im[j]; im[j] = t;
+      }
+    }
+    for (len = 2; len <= NFFT; len <<= 1) {
+      half = len >> 1; step = NFFT / len;
+      for (base = 0; base < NFFT; base += len) {
+        for (k = 0; k < half; k++) {
+          tw = k * step; wr = COS[tw]; wi = inverse ? SIN[tw] : -SIN[tw];
+          a = base + k; bb = a + half;
+          xr = re[bb] * wr - im[bb] * wi;
+          xi = re[bb] * wi + im[bb] * wr;
+          re[bb] = re[a] - xr; im[bb] = im[a] - xi;
+          re[a] += xr; im[a] += xi;
+        }
+      }
+    }
+    if (inverse) for (i = 0; i < NFFT; i++) { re[i] /= NFFT; im[i] /= NFFT; }
+  }
+
+  function reflectInto(x, left, right) {
+    var n = x.length, out = new Float32Array(n + left + right), i;
+    out.set(x, left);
+    for (i = 0; i < left; i++) out[left - 1 - i] = x[Math.min(i + 1, n - 1)];
+    for (i = 0; i < right; i++) out[left + n + i] = x[Math.max(n - 2 - i, 0)];
+    return out;
+  }
+
+  var _re = new Float64Array(NFFT), _im = new Float64Array(NFFT);
+
+  // STFT satu kanal segmen -> spec [2][FB][T][2] (real, imag)
+  function stftChannel(x, ch, spec) {
+    var p = reflectInto(x, PAD, PAD + T * HOP - x.length);
+    p = reflectInto(p, NFFT / 2, NFFT / 2);
+    for (var t = 0; t < T; t++) {
+      var start = (t + 2) * HOP, n, f;
+      for (n = 0; n < NFFT; n++) { _re[n] = p[start + n] * HANN[n]; _im[n] = 0; }
+      fft(_re, _im, false);
+      var idx = ch * FB * T * 2 + t * 2;
+      for (f = 0; f < FB; f++) {
+        spec[idx] = _re[f] / SCALE;
+        spec[idx + 1] = _im[f] / SCALE;
+        idx += T * 2;
+      }
+    }
+  }
+
+  var FRAMES = T + 4, TOTAL = (FRAMES - 1) * HOP + NFFT;
+  var _sig = new Float64Array(TOTAL), _env = new Float64Array(TOTAL);
+
+  // iSTFT satu kanal dari freq [4 cac][FB][T] (offset stemBase) -> SEG sampel
+  function istftChannel(freq, stemBase, ch, out) {
+    _sig.fill(0); _env.fill(0);
+    var reBase = stemBase + ch * 2 * FB * T;
+    var imBase = stemBase + (ch * 2 + 1) * FB * T;
+    for (var j = 0; j < FRAMES; j++) {
+      var t = j - 2, f, n;
+      _re.fill(0); _im.fill(0);
+      if (t >= 0 && t < T) {
+        for (f = 0; f < FB; f++) {
+          _re[f] = freq[reBase + f * T + t] * SCALE;
+          _im[f] = freq[imBase + f * T + t] * SCALE;
+        }
+        for (f = 1; f < FB; f++) { _re[NFFT - f] = _re[f]; _im[NFFT - f] = -_im[f]; }
+      }
+      fft(_re, _im, true);
+      var base = j * HOP;
+      for (n = 0; n < NFFT; n++) {
+        _sig[base + n] += _re[n] * HANN[n];
+        _env[base + n] += HANN[n] * HANN[n];
+      }
+    }
+    var start = NFFT / 2 + PAD;
+    for (var i = 0; i < SEG; i++) out[i] = _sig[start + i] / Math.max(_env[start + i], 1e-11);
+  }
+
+  function triangularWeight() {
+    var w = new Float32Array(SEG), half = SEG >> 1, i;
+    for (i = 0; i < half; i++) w[i] = (i + 1) / half;
+    for (i = half; i < SEG; i++) w[i] = (SEG - i) / half;
+    return w;
+  }
+
+  async function separate(ort, session, L0, R0, groups, onProgress) {
+    var N = L0.length, i, c, s;
+    var L = Float32Array.from(L0), R = Float32Array.from(R0);
+    var mean = 0;
+    for (i = 0; i < N; i++) mean += (L[i] + R[i]) / 2;
+    mean /= N;
+    var sq = 0;
+    for (i = 0; i < N; i++) { var d = (L[i] + R[i]) / 2 - mean; sq += d * d; }
+    var std = Math.sqrt(sq / Math.max(N - 1, 1)) || 1;
+    for (i = 0; i < N; i++) { L[i] = (L[i] - mean) / std; R[i] = (R[i] - mean) / std; }
+
+    var weight = triangularWeight();
+    var STRIDE = Math.floor(SEG * 0.75);
+    var out = groups.map(function () { return [new Float32Array(N), new Float32Array(N)]; });
+    var weightSum = new Float32Array(N);
+    var segL = new Float32Array(SEG), segR = new Float32Array(SEG);
+    var mix = new Float32Array(2 * SEG);
+    var spec = new Float32Array(2 * FB * T * 2);
+    var stemOut = new Float32Array(SEG);
+    var FREQ_SIZE = 4 * FB * T, TIME_SIZE = 2 * SEG;
+    var freqSum = new Float32Array(FREQ_SIZE);
+    var timeSum = new Float32Array(TIME_SIZE);
+    var segCount = N <= SEG ? 1 : 1 + Math.ceil((N - SEG) / STRIDE);
+    var segIdx = 0;
+
+    for (var off = 0; off < N; off += STRIDE) {
+      var valid = Math.min(SEG, N - off);
+      segL.fill(0); segR.fill(0);
+      segL.set(L.subarray(off, off + valid));
+      segR.set(R.subarray(off, off + valid));
+      mix.set(segL); mix.set(segR, SEG);
+      stftChannel(segL, 0, spec);
+      stftChannel(segR, 1, spec);
+      var result = await session.run({
+        mix: new ort.Tensor("float32", mix, [1, 2, SEG]),
+        spec: new ort.Tensor("float32", spec, [1, 2, FB, T, 2])
+      });
+      var freq = result.freq.data, time = result.time.data;
+      for (var g = 0; g < groups.length; g++) {
+        var srcs = groups[g].sources, freqData, freqBase, timeData;
+        if (srcs.length === 1) {
+          freqData = freq; freqBase = srcs[0] * FREQ_SIZE;
+          timeData = time.subarray(srcs[0] * TIME_SIZE, (srcs[0] + 1) * TIME_SIZE);
+        } else {
+          freqSum.fill(0); timeSum.fill(0);
+          for (s = 0; s < srcs.length; s++) {
+            var fb = srcs[s] * FREQ_SIZE, tb = srcs[s] * TIME_SIZE;
+            for (i = 0; i < FREQ_SIZE; i++) freqSum[i] += freq[fb + i];
+            for (i = 0; i < TIME_SIZE; i++) timeSum[i] += time[tb + i];
+          }
+          freqData = freqSum; freqBase = 0; timeData = timeSum;
+        }
+        for (c = 0; c < 2; c++) {
+          istftChannel(freqData, freqBase, c, stemOut);
+          var dst = out[g][c], tBase = c * SEG;
+          for (i = 0; i < valid; i++) dst[off + i] += (stemOut[i] + timeData[tBase + i]) * weight[i];
+        }
+      }
+      for (i = 0; i < valid; i++) weightSum[off + i] += weight[i];
+      segIdx++;
+      onProgress(Math.min(1, (off + valid) / N), segIdx, segCount);
+      if (off + SEG >= N) break;
+    }
+
+    // denormalisasi + konversi Int16 (hemat memori)
+    return groups.map(function (grp, g) {
+      var chans = [0, 1].map(function (c) {
+        var src = out[g][c], dst = new Int16Array(N);
+        for (var i = 0; i < N; i++) {
+          var v = (src[i] / weightSum[i]) * std + mean;
+          dst[i] = Math.max(-32768, Math.min(32767, Math.round(v * 32767)));
+        }
+        return dst;
+      });
+      return { id: grp.id, label: grp.label, L: chans[0], R: chans[1] };
+    });
+  }
+
+  self.onmessage = async function (e) {
+    var msg = e.data;
+    if (msg.type !== "run") return;
+    try {
+      importScripts(msg.ortUrl);
+      var ort = self.ort;
+      ort.env.wasm.wasmPaths = msg.ortBase;
+      ort.env.wasm.numThreads = self.crossOriginIsolated
+        ? Math.min(4, self.navigator.hardwareConcurrency || 1) : 1;
+      ort.env.wasm.proxy = false;
+
+      var modelBytes = new Uint8Array(msg.model);
+      var backend = "wasm";
+      var session = null;
+      var wantGpu = false;
+      try {
+        if (self.navigator.gpu) {
+          var adapter = await self.navigator.gpu.requestAdapter();
+          wantGpu = !!adapter;
+        }
+      } catch (err) { wantGpu = false; }
+
+      async function makeSession(ep) {
+        return ort.InferenceSession.create(modelBytes, {
+          executionProviders: [ep],
+          graphOptimizationLevel: "all"
+        });
+      }
+
+      self.postMessage({ type: "status", text: wantGpu
+        ? "Menyiapkan model di GPU (WebGPU)…"
+        : "Menyiapkan model di CPU (WASM)…" });
+      if (wantGpu) {
+        try { session = await makeSession("webgpu"); backend = "webgpu"; }
+        catch (err) { session = null; }
+      }
+      if (!session) {
+        session = await makeSession("wasm");
+        backend = "wasm";
+      }
+      self.postMessage({ type: "backend", backend: backend });
+
+      var groups = msg.mode === "6stem"
+        ? [
+            { id: "vocals", label: "Vokal", sources: [3] },
+            { id: "drums", label: "Drum", sources: [0] },
+            { id: "bass", label: "Bass", sources: [1] },
+            { id: "guitar", label: "Gitar", sources: [4] },
+            { id: "piano", label: "Piano", sources: [5] },
+            { id: "other", label: "Lainnya", sources: [2] }
+          ]
+        : [
+            { id: "vocals", label: "Vokal", sources: [3] },
+            { id: "instrumental", label: "Instrumental (Musik)", sources: [0, 1, 2, 4, 5] }
+          ];
+
+      var L = new Float32Array(msg.left), R = new Float32Array(msg.right);
+      var started = Date.now();
+      var progress = function (frac, idx, count) {
+        self.postMessage({ type: "progress", frac: frac, idx: idx, count: count,
+          elapsedMs: Date.now() - started });
+      };
+      var stems;
+      try {
+        stems = await separate(ort, session, L, R, groups, progress);
+      } catch (err) {
+        if (backend !== "webgpu") throw err;
+        // WebGPU gagal di tengah jalan: ulangi penuh lewat WASM CPU
+        self.postMessage({ type: "status", text: "WebGPU bermasalah, beralih ke CPU (WASM)…" });
+        try { await session.release(); } catch (e2) {}
+        session = await makeSession("wasm");
+        backend = "wasm";
+        self.postMessage({ type: "backend", backend: backend });
+        started = Date.now();
+        stems = await separate(ort, session, L, R, groups, progress);
+      }
+      var transfer = [];
+      stems.forEach(function (s) { transfer.push(s.L.buffer, s.R.buffer); });
+      self.postMessage({ type: "done", backend: backend, stems: stems,
+        elapsedMs: Date.now() - started }, transfer);
+      try { await session.release(); } catch (e3) {}
+    } catch (err) {
+      self.postMessage({ type: "error", message: String(err && err.message ? err.message : err) });
+    }
+  };
+}
+</script>
+<script>
+"use strict";
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- Tema ---------- */
+  function applyThemeMeta() {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    $("themeColorMeta").setAttribute("content", dark ? "#121110" : "#f6f6f4");
+  }
+  applyThemeMeta();
+  $("themeToggle").addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("kreasispitter-theme", next); } catch (e) {}
+    applyThemeMeta();
+    drawAllWaveforms();
+  });
+
+  /* ---------- Bottom nav aktif ---------- */
+  var navLinks = document.querySelectorAll(".bottom-nav a");
+  navLinks.forEach(function (a) {
+    a.addEventListener("click", function () {
+      navLinks.forEach(function (x) { x.classList.remove("active"); });
+      a.classList.add("active");
+    });
+  });
+
+  /* ---------- State ---------- */
+  var state = {
+    fileName: "", baseName: "lagu", duration: 0,
+    left: null, right: null, objectUrl: null,
+    mode: "vokal",
+    modelBytes: null, modelFromCache: false,
+    worker: null, processing: false, backend: null,
+    stems: [] // {id,label,L:Int16Array,R:Int16Array,on,peaks,canvas}
+  };
+
+  var ICONS = {
+    vocals: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>',
+    instrumental: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    drums: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v7c0 1.66 3.58 3 8 3s8-1.34 8-3V8"/><path d="m5 2 5 4M19 2l-5 4"/></svg>',
+    bass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"/></svg>',
+    guitar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11.9 12.1 4.514-4.514"/><path d="M20 7.5V4h-3.5L8 12.5a5.2 5.2 0 1 0 3.5 3.5L20 7.5Z"/><circle cx="10.5" cy="13.5" r="2"/></svg>',
+    piano: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v8M12 5v8M16 5v8M3 13h18"/></svg>',
+    other: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>'
+  };
+
+  function fmtTime(sec) {
+    sec = Math.max(0, Math.floor(sec || 0));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function fmtMB(bytes) { return (bytes / 1048576).toFixed(1).replace(".", ",") + " MB"; }
+  function showError(msg) {
+    var box = $("errorBox");
+    box.textContent = msg;
+    box.hidden = !msg;
+    if (msg) $("okBox").hidden = true;
+  }
+  function showOk(msg) {
+    var box = $("okBox");
+    box.textContent = msg;
+    box.hidden = !msg;
+  }
+
+  /* ---------- Deteksi backend ---------- */
+  (async function detectBackend() {
+    var text = "CPU (WASM) — proses lebih lambat";
+    try {
+      if (navigator.gpu && await navigator.gpu.requestAdapter()) {
+        text = "WebGPU tersedia — proses cepat";
+      }
+    } catch (e) {}
+    $("backendChipText").textContent = text;
+  })();
+
+  /* ---------- Cache model info ---------- */
+  async function refreshCacheInfo() {
+    try {
+      if (!("caches" in window)) return;
+      var cache = await caches.open(CACHE_NAME);
+      var hit = await cache.match(MODEL_URL);
+      if (hit) {
+        $("cacheInfo").textContent = "Model AI sudah tersimpan di cache browser (±55 MB) — proses berikutnya tanpa unduh ulang.";
+        $("firstRunNote").hidden = true;
+      }
+    } catch (e) {}
+  }
+  refreshCacheInfo();
+  $("clearCacheBtn").addEventListener("click", async function () {
+    try {
+      await caches.delete(CACHE_NAME);
+      state.modelBytes = null;
+      $("cacheInfo").textContent = "Cache model dihapus. Unduhan berikutnya ±55 MB lagi.";
+      $("firstRunNote").hidden = false;
+    } catch (e) {
+      $("cacheInfo").textContent = "Cache tidak bisa dihapus dari sini.";
+    }
+  });
+
+  /* ---------- Upload ---------- */
+  var dropzone = $("dropzone"), fileInput = $("fileInput");
+  dropzone.addEventListener("click", function () { fileInput.click(); });
+  dropzone.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+  });
+  ["dragenter", "dragover"].forEach(function (ev) {
+    dropzone.addEventListener(ev, function (e) { e.preventDefault(); dropzone.classList.add("drag"); });
+  });
+  ["dragleave", "drop"].forEach(function (ev) {
+    dropzone.addEventListener(ev, function (e) { e.preventDefault(); dropzone.classList.remove("drag"); });
+  });
+  dropzone.addEventListener("drop", function (e) {
+    var f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) handleFile(f);
+  });
+  fileInput.addEventListener("change", function () {
+    if (fileInput.files[0]) handleFile(fileInput.files[0]);
+    fileInput.value = "";
+  });
+  $("removeFileBtn").addEventListener("click", function () {
+    stopPlayer();
+    state.left = state.right = null;
+    state.duration = 0;
+    if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+    state.objectUrl = null;
+    $("fileCard").hidden = true;
+    dropzone.hidden = false;
+    $("processBtn").disabled = true;
+    showError("");
+  });
+
+  async function handleFile(file) {
+    showError(""); showOk("");
+    if (file.size > 120 * 1048576) {
+      showError("File terlalu besar (" + fmtMB(file.size) + "). Maksimum ±120 MB.");
+      return;
+    }
+    $("processBtn").disabled = true;
+    dropzone.querySelector("strong").textContent = "Membaca file…";
+    try {
+      var buf = await file.arrayBuffer();
+      var ctx = new OfflineAudioContext(2, 1, SR);
+      var audio = await ctx.decodeAudioData(buf);
+      if (audio.duration > MAX_SECONDS) {
+        throw new Error("Lagu terlalu panjang (" + fmtTime(audio.duration) + "). Maksimum 8 menit agar memori browser aman — potong dulu lagunya ya.");
+      }
+      if (audio.duration < 1) throw new Error("File audio terlalu pendek.");
+      state.left = audio.getChannelData(0).slice();
+      state.right = audio.numberOfChannels > 1
+        ? audio.getChannelData(1).slice() : state.left.slice();
+      state.duration = audio.duration;
+      state.fileName = file.name;
+      state.baseName = file.name.replace(/\.[^.]+$/, "").replace(/[^\w\- ]+/g, "").trim() || "lagu";
+      if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+      state.objectUrl = URL.createObjectURL(file);
+      $("originalAudio").src = state.objectUrl;
+      $("fileName").textContent = file.name;
+      var seg = Math.max(1, Math.ceil((audio.length - 343980) / 257985) + (audio.length > 343980 ? 1 : 0));
+      $("fileSub").textContent = fmtTime(audio.duration) + " · " + fmtMB(file.size) +
+        " · " + (audio.numberOfChannels > 1 ? "stereo" : "mono") +
+        " · ±" + seg + " segmen proses";
+      dropzone.hidden = true;
+      $("fileCard").hidden = false;
+      $("processBtn").disabled = state.processing;
+    } catch (err) {
+      showError("File tidak bisa dibaca browser ini. Coba format MP3/WAV/M4A. (" +
+        (err && err.message ? err.message : err) + ")");
+    } finally {
+      dropzone.querySelector("strong").textContent = "Ketuk atau seret file lagu ke sini";
+    }
+  }
+
+  /* ---------- Mode ---------- */
+  function setMode(mode) {
+    state.mode = mode;
+    $("modeVokal").setAttribute("aria-checked", mode === "vokal" ? "true" : "false");
+    $("mode6").setAttribute("aria-checked", mode === "6stem" ? "true" : "false");
+  }
+  $("modeVokal").addEventListener("click", function () { setMode("vokal"); });
+  $("mode6").addEventListener("click", function () { setMode("6stem"); });
+
+  /* ---------- Unduh model (cache + progres + verifikasi) ---------- */
+  async function sha256Hex(buf) {
+    var hash = await crypto.subtle.digest("SHA-256", buf);
+    return Array.from(new Uint8Array(hash)).map(function (b) {
+      return b.toString(16).padStart(2, "0");
+    }).join("");
+  }
+  async function loadModel(onProgress) {
+    if (state.modelBytes) return state.modelBytes;
+    var cache = null;
+    try { if ("caches" in window) cache = await caches.open(CACHE_NAME); } catch (e) {}
+    if (cache) {
+      var hit = await cache.match(MODEL_URL);
+      if (hit) {
+        var cached = await hit.arrayBuffer();
+        if (cached.byteLength === MODEL_BYTES) {
+          state.modelBytes = cached;
+          state.modelFromCache = true;
+          onProgress(1, true);
+          return cached;
+        }
+        await cache.delete(MODEL_URL);
+      }
+    }
+    var res = await fetch(MODEL_URL);
+    if (!res.ok) throw new Error("Model gagal diunduh (HTTP " + res.status + "). Cek koneksi lalu coba lagi.");
+    var total = Number(res.headers.get("content-length")) || MODEL_BYTES;
+    var reader = res.body.getReader();
+    var chunks = [], loaded = 0;
+    while (true) {
+      var part = await reader.read();
+      if (part.done) break;
+      chunks.push(part.value);
+      loaded += part.value.length;
+      onProgress(Math.min(1, loaded / total), false);
+    }
+    var blob = new Blob(chunks);
+    var buf = await blob.arrayBuffer();
+    if (buf.byteLength !== MODEL_BYTES) {
+      throw new Error("Unduhan model tidak lengkap (" + fmtMB(buf.byteLength) + " dari ±55 MB). Coba lagi dengan koneksi yang stabil.");
+    }
+    try {
+      var hex = await sha256Hex(buf);
+      if (hex !== MODEL_SHA256) throw new Error("File model rusak (checksum tidak cocok). Hapus cache model di panel Info lalu coba lagi.");
+    } catch (e) {
+      if (String(e.message).indexOf("checksum") >= 0) throw e;
+    }
+    if (cache) {
+      try { await cache.put(MODEL_URL, new Response(blob)); } catch (e) {}
+    }
+    state.modelBytes = buf;
+    state.modelFromCache = false;
+    refreshCacheInfo();
+    return buf;
+  }
+
+  /* ---------- Proses ---------- */
+  function setProgress(pct, status, eta) {
+    $("progressWrap").hidden = false;
+    $("progressBar").style.width = pct + "%";
+    $("progressPct").textContent = Math.round(pct) + "%";
+    if (status != null) $("statusLine").textContent = status;
+    $("progressEta").textContent = eta || "";
+  }
+  function setProcessingUI(on) {
+    state.processing = on;
+    $("processBtn").hidden = on;
+    $("cancelBtn").hidden = !on;
+    $("processBtn").disabled = on || !state.left;
+    if (!on) $("progressWrap").hidden = true;
+  }
+
+  $("cancelBtn").addEventListener("click", function () {
+    if (state.worker) { state.worker.terminate(); state.worker = null; }
+    setProcessingUI(false);
+    showOk("Proses dibatalkan. Model yang sudah terunduh tetap tersimpan di cache.");
+  });
+
+  $("processBtn").addEventListener("click", async function () {
+    if (!state.left || state.processing) return;
+    showError(""); showOk("");
+    stopPlayer();
+    setProcessingUI(true);
+    try {
+      setProgress(0, "Menyiapkan model AI…", "");
+      var model = await loadModel(function (frac, fromCache) {
+        setProgress(frac * 15,
+          fromCache ? "Model diambil dari cache browser." :
+            "Mengunduh model AI… " + fmtMB(frac * MODEL_BYTES) + " dari ±55 MB (sekali saja)",
+          "");
+      });
+      setProgress(15, "Menyiapkan mesin pemisah…", "");
+
+      var workerSrc = "(" + splitterWorker.toString() + ")()";
+      var worker = new Worker(URL.createObjectURL(
+        new Blob([workerSrc], { type: "text/javascript" })));
+      state.worker = worker;
+      var startedAt = Date.now();
+
+      worker.onmessage = function (e) {
+        var msg = e.data;
+        if (msg.type === "status") {
+          setProgress(16, msg.text, "");
+        } else if (msg.type === "backend") {
+          state.backend = msg.backend;
+          $("backendChipText").textContent = msg.backend === "webgpu"
+            ? "Memproses dengan WebGPU (GPU)" : "Memproses dengan CPU (WASM)";
+        } else if (msg.type === "progress") {
+          var pct = 15 + msg.frac * 85;
+          var eta = "";
+          if (msg.idx > 0 && msg.frac > 0 && msg.frac < 1) {
+            var remain = (msg.elapsedMs / msg.frac) * (1 - msg.frac);
+            eta = "±" + fmtTime(remain / 1000) + " lagi";
+          }
+          setProgress(pct,
+            "Memisahkan segmen " + msg.idx + " dari " + msg.count +
+            " · berjalan " + fmtTime(msg.elapsedMs / 1000), eta);
+        } else if (msg.type === "done") {
+          worker.terminate();
+          state.worker = null;
+          setProcessingUI(false);
+          renderStems(msg.stems);
+          showOk("Selesai dalam " + fmtTime(msg.elapsedMs / 1000) +
+            " lewat " + (msg.backend === "webgpu" ? "WebGPU (GPU)" : "CPU (WASM)") +
+            ". Hasilnya di panel Hasil Stem.");
+          document.getElementById("panelHasil").scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (msg.type === "error") {
+          worker.terminate();
+          state.worker = null;
+          setProcessingUI(false);
+          showError("Proses gagal: " + msg.message +
+            " Coba lagu yang lebih pendek, tutup tab lain, atau pakai Chrome/Edge desktop.");
+        }
+      };
+      worker.onerror = function (err) {
+        if (state.worker !== worker) return;
+        worker.terminate();
+        state.worker = null;
+        setProcessingUI(false);
+        showError("Mesin pemisah berhenti: " + (err.message || "kesalahan tak dikenal") +
+          ". Coba lagi — bila berulang, hapus cache model di panel Info.");
+      };
+
+      var modelCopy = model.slice(0);
+      var leftCopy = state.left.slice();
+      var rightCopy = state.right.slice();
+      worker.postMessage({
+        type: "run",
+        ortUrl: ORT_CDN + "ort.all.min.js",
+        ortBase: ORT_CDN,
+        model: modelCopy,
+        left: leftCopy.buffer,
+        right: rightCopy.buffer,
+        mode: state.mode
+      }, [modelCopy, leftCopy.buffer, rightCopy.buffer]);
+    } catch (err) {
+      setProcessingUI(false);
+      showError(err && err.message ? err.message : String(err));
+    }
+  });
+
+  /* ---------- Render hasil ---------- */
+  function computePeaks(stem, buckets) {
+    var peaks = new Float32Array(buckets);
+    var n = stem.L.length, per = Math.max(1, Math.floor(n / buckets));
+    for (var b = 0; b < buckets; b++) {
+      var max = 0, start = b * per, end = Math.min(n, start + per);
+      for (var i = start; i < end; i += 7) {
+        var v = Math.max(Math.abs(stem.L[i]), Math.abs(stem.R[i])) / 32768;
+        if (v > max) max = v;
+      }
+      peaks[b] = max;
+    }
+    return peaks;
+  }
+
+  function renderStems(stems) {
+    state.stems = stems.map(function (s) {
+      return { id: s.id, label: s.label, L: s.L, R: s.R, on: true,
+        peaks: computePeaks(s, 220), canvas: null };
+    });
+    $("resultEmpty").hidden = true;
+    $("resultBody").hidden = false;
+    var chip = $("resultChip");
+    chip.hidden = false;
+    chip.innerHTML = "<strong>" + state.stems.length + " stem</strong>&nbsp;· " + fmtTime(state.duration);
+    $("timeTotal").textContent = fmtTime(state.duration);
+    $("timeNow").textContent = "0:00";
+    $("seekBar").value = 0;
+
+    var list = $("stemList");
+    list.innerHTML = "";
+    state.stems.forEach(function (stem, idx) {
+      var card = document.createElement("div");
+      card.className = "stem";
+      var wavMB = fmtMB(44 + stem.L.length * 4);
+      card.innerHTML =
+        '<div class="stem-head">' +
+          '<span class="stem-icon">' + (ICONS[stem.id] || ICONS.other) + "</span>" +
+          '<span class="stem-name">' + stem.label + "</span>" +
+          '<label class="switch" aria-label="Nyalakan stem ' + stem.label + '">' +
+            '<input type="checkbox" checked data-stem="' + idx + '">' +
+            '<span class="track"></span>' +
+          "</label>" +
+        "</div>" +
+        '<canvas width="880" height="124" data-stem="' + idx + '" aria-label="Waveform ' + stem.label + '"></canvas>' +
+        '<div class="stem-foot">' +
+          '<span class="stem-size">WAV 44,1 kHz · ' + wavMB + "</span>" +
+          '<button type="button" class="btn-small" data-download="' + idx + '">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>' +
+            "Unduh WAV</button>" +
+        "</div>";
+      list.appendChild(card);
+      stem.card = card;
+      stem.canvas = card.querySelector("canvas");
+      stem.toggle = card.querySelector("input[type=checkbox]");
+      stem.toggle.addEventListener("change", function () {
+        stem.on = stem.toggle.checked;
+        card.classList.toggle("off", !stem.on);
+        if (player.gains[idx]) player.gains[idx].gain.value = stem.on ? 1 : 0;
+      });
+      stem.canvas.addEventListener("click", function (e) {
+        var rect = stem.canvas.getBoundingClientRect();
+        var frac = (e.clientX - rect.left) / rect.width;
+        seekTo(frac * state.duration);
+      });
+      card.querySelector("[data-download]").addEventListener("click", function () {
+        downloadBlob(wavBlob(stem), state.baseName + " - " + stem.label.replace(/ \(.*\)/, "") + ".wav");
+      });
+    });
+    drawAllWaveforms(0);
+    resetPlayer();
+  }
+
+  function drawWaveform(stem, progressFrac) {
+    if (!stem.canvas) return;
+    var canvas = stem.canvas, ctx = canvas.getContext("2d");
+    var w = canvas.width, h = canvas.height;
+    var styles = getComputedStyle(document.documentElement);
+    var waveColor = styles.getPropertyValue("--wave").trim() || "#d6d0c8";
+    var accent = styles.getPropertyValue("--accent").trim() || "#ea580c";
+    ctx.clearRect(0, 0, w, h);
+    var buckets = stem.peaks.length;
+    var bw = w / buckets;
+    for (var b = 0; b < buckets; b++) {
+      var amp = Math.max(0.02, stem.peaks[b]);
+      var bh = amp * (h - 8);
+      ctx.fillStyle = (b / buckets) <= progressFrac ? accent : waveColor;
+      var x = b * bw;
+      ctx.beginPath();
+      ctx.roundRect(x + 0.5, (h - bh) / 2, Math.max(1.5, bw - 1.5), bh, 2);
+      ctx.fill();
+    }
+  }
+  function drawAllWaveforms(frac) {
+    var f = frac != null ? frac : (state.duration ? player.position() / state.duration : 0);
+    state.stems.forEach(function (s) { drawWaveform(s, f); });
+  }
+
+  /* ---------- Player sinkron ---------- */
+  var player = {
+    ctx: null, master: null, gains: [], sources: [], buffers: [],
+    playing: false, startedAt: 0, offset: 0, raf: 0,
+    position: function () {
+      if (!this.ctx) return this.offset;
+      if (!this.playing) return this.offset;
+      return Math.min(state.duration, this.offset + (this.ctx.currentTime - this.startedAt));
+    }
+  };
+  function ensureAudio() {
+    if (player.ctx) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    player.ctx = new AC({ sampleRate: SR });
+    player.master = player.ctx.createGain();
+    player.master.gain.value = $("volumeBar").value / 100;
+    player.master.connect(player.ctx.destination);
+  }
+  function buildBuffers() {
+    player.buffers = state.stems.map(function (stem) {
+      var buf = player.ctx.createBuffer(2, stem.L.length, SR);
+      var l = buf.getChannelData(0), r = buf.getChannelData(1);
+      for (var i = 0; i < stem.L.length; i++) {
+        l[i] = stem.L[i] / 32768;
+        r[i] = stem.R[i] / 32768;
+      }
+      return buf;
+    });
+  }
+  function resetPlayer() {
+    stopSources();
+    player.playing = false;
+    player.offset = 0;
+    player.buffers = [];
+    updatePlayIcon();
+  }
+  function stopSources() {
+    player.sources.forEach(function (s) {
+      try { s.onended = null; s.stop(); } catch (e) {}
+      try { s.disconnect(); } catch (e) {}
+    });
+    player.sources = [];
+    player.gains = [];
+    cancelAnimationFrame(player.raf);
+  }
+  function startSources(offset) {
+    ensureAudio();
+    if (!player.buffers.length) buildBuffers();
+    stopSources();
+    var when = player.ctx.currentTime + 0.06;
+    player.sources = state.stems.map(function (stem, idx) {
+      var src = player.ctx.createBufferSource();
+      src.buffer = player.buffers[idx];
+      var gain = player.ctx.createGain();
+      gain.gain.value = stem.on ? 1 : 0;
+      src.connect(gain);
+      gain.connect(player.master);
+      player.gains[idx] = gain;
+      src.start(when, offset);
+      return src;
+    });
+    player.startedAt = when;
+    player.offset = offset;
+    player.playing = true;
+    if (player.sources[0]) {
+      player.sources[0].onended = function () {
+        if (player.playing && player.position() >= state.duration - 0.15) {
+          player.playing = false;
+          player.offset = 0;
+          updatePlayIcon();
+          syncTransportUI(0);
+        }
+      };
+    }
+    updatePlayIcon();
+    tickTransport();
+  }
+  function pausePlayer() {
+    player.offset = player.position();
+    player.playing = false;
+    stopSources();
+    updatePlayIcon();
+  }
+  function stopPlayer() {
+    if (player.playing) pausePlayer();
+    player.offset = 0;
+  }
+  function seekTo(sec) {
+    sec = Math.max(0, Math.min(state.duration, sec));
+    if (player.playing) startSources(sec);
+    else { player.offset = sec; syncTransportUI(sec); }
+  }
+  function updatePlayIcon() {
+    $("playIcon").hidden = player.playing;
+    $("pauseIcon").hidden = !player.playing;
+  }
+  function syncTransportUI(pos) {
+    $("timeNow").textContent = fmtTime(pos);
+    if (state.duration) $("seekBar").value = Math.round((pos / state.duration) * 1000);
+    drawAllWaveforms(state.duration ? pos / state.duration : 0);
+  }
+  function tickTransport() {
+    cancelAnimationFrame(player.raf);
+    var step = function () {
+      if (!player.playing) return;
+      syncTransportUI(player.position());
+      player.raf = requestAnimationFrame(step);
+    };
+    player.raf = requestAnimationFrame(step);
+  }
+  $("playBtn").addEventListener("click", async function () {
+    if (!state.stems.length) return;
+    ensureAudio();
+    if (player.ctx.state === "suspended") await player.ctx.resume();
+    var orig = $("originalAudio");
+    if (!orig.paused) orig.pause();
+    if (player.playing) pausePlayer();
+    else startSources(player.offset >= state.duration - 0.1 ? 0 : player.offset);
+  });
+  $("seekBar").addEventListener("input", function () {
+    seekTo(($("seekBar").value / 1000) * state.duration);
+  });
+  $("volumeBar").addEventListener("input", function () {
+    if (player.master) player.master.gain.value = $("volumeBar").value / 100;
+  });
+  $("allOnBtn").addEventListener("click", function () {
+    state.stems.forEach(function (stem, idx) {
+      stem.on = true;
+      if (stem.toggle) stem.toggle.checked = true;
+      if (stem.card) stem.card.classList.remove("off");
+      if (player.gains[idx]) player.gains[idx].gain.value = 1;
+    });
+  });
+
+  /* ---------- WAV + ZIP ---------- */
+  function wavBlob(stem) {
+    var n = stem.L.length;
+    var buf = new ArrayBuffer(44 + n * 4);
+    var v = new DataView(buf);
+    function str(off, s) { for (var i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); }
+    str(0, "RIFF"); v.setUint32(4, 36 + n * 4, true); str(8, "WAVE");
+    str(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+    v.setUint16(22, 2, true); v.setUint32(24, SR, true); v.setUint32(28, SR * 4, true);
+    v.setUint16(32, 4, true); v.setUint16(34, 16, true);
+    str(36, "data"); v.setUint32(40, n * 4, true);
+    var out = new Int16Array(buf, 44, n * 2);
+    for (var i = 0; i < n; i++) { out[i * 2] = stem.L[i]; out[i * 2 + 1] = stem.R[i]; }
+    return new Blob([buf], { type: "audio/wav" });
+  }
+  var CRC_TABLE = null;
+  function crc32(bytes) {
+    if (!CRC_TABLE) {
+      CRC_TABLE = new Int32Array(256);
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+        CRC_TABLE[n] = c;
+      }
+    }
+    var crc = -1;
+    for (var i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ bytes[i]) & 0xff];
+    return (crc ^ -1) >>> 0;
+  }
+  async function zipBlob(files) {
+    var enc = new TextEncoder();
+    var parts = [], central = [], offset = 0;
+    for (var f = 0; f < files.length; f++) {
+      var nameBytes = enc.encode(files[f].name);
+      var data = new Uint8Array(await files[f].blob.arrayBuffer());
+      var crc = crc32(data);
+      var local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true);
+      local.setUint16(4, 20, true);
+      local.setUint16(6, 0x0800, true); // UTF-8
+      local.setUint16(8, 0, true); // store
+      local.setUint32(14, crc, true);
+      local.setUint32(18, data.length, true);
+      local.setUint32(22, data.length, true);
+      local.setUint16(26, nameBytes.length, true);
+      parts.push(new Uint8Array(local.buffer), nameBytes, data);
+      var cen = new DataView(new ArrayBuffer(46));
+      cen.setUint32(0, 0x02014b50, true);
+      cen.setUint16(4, 20, true);
+      cen.setUint16(6, 20, true);
+      cen.setUint16(8, 0x0800, true);
+      cen.setUint32(16, crc, true);
+      cen.setUint32(20, data.length, true);
+      cen.setUint32(24, data.length, true);
+      cen.setUint16(28, nameBytes.length, true);
+      cen.setUint32(42, offset, true);
+      central.push(new Uint8Array(cen.buffer), nameBytes);
+      offset += 30 + nameBytes.length + data.length;
+    }
+    var centralSize = central.reduce(function (a, p) { return a + p.length; }, 0);
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(8, files.length, true);
+    end.setUint16(10, files.length, true);
+    end.setUint32(12, centralSize, true);
+    end.setUint32(16, offset, true);
+    return new Blob(parts.concat(central, [new Uint8Array(end.buffer)]),
+      { type: "application/zip" });
+  }
+  function downloadBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+  $("downloadAllBtn").addEventListener("click", async function () {
+    if (!state.stems.length) return;
+    var btn = $("downloadAllBtn");
+    btn.disabled = true;
+    try {
+      var files = state.stems.map(function (stem) {
+        return { name: state.baseName + " - " + stem.label.replace(/ \(.*\)/, "") + ".wav",
+          blob: wavBlob(stem) };
+      });
+      downloadBlob(await zipBlob(files), state.baseName + " - KreasiSplitter.zip");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  window.addEventListener("resize", function () { drawAllWaveforms(); });
+})();
+</script>
+</body>
+</html>
