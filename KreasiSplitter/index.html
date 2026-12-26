@@ -339,18 +339,13 @@
         </div>
   </section>
 
-  <section class="card" id="panelHasil" aria-label="Hasil pemisahan">
+  <section class="card" id="panelHasil" aria-label="Hasil pemisahan" hidden>
         <div class="card-head">
           <span class="head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg></span>
           <h2>Hasil Split</h2>
           <span class="chip" id="resultChip" hidden></span>
         </div>
 
-        <div class="empty" id="resultEmpty">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h3l2.5-7 4 14 3-10 1.5 3H22"/></svg>
-          <strong>Belum ada hasil</strong>
-          <p>Hasil split akan muncul di sini, lengkap dengan pemutar dan tombol unduh WAV per stem.</p>
-        </div>
 
         <div id="resultBody" hidden>
           <div class="transport">
@@ -389,8 +384,8 @@
 </main>
 
 <footer>
-  <strong>Kreasi<span class="accent">Splitter</span></strong> · Kreasi Apps · ApahUdi © 2026<br>
-  <span style="font-size:12px">Model <a href="https://github.com/facebookresearch/demucs" target="_blank" rel="noopener">HTDemucs</a> (Meta, MIT) via <a href="https://huggingface.co/StemSplitio/htdemucs-onnx" target="_blank" rel="noopener">StemSplitio</a> · terinspirasi <a href="https://github.com/BoboiAzumi/audiux" target="_blank" rel="noopener">Audiux</a></span>
+  <strong>Kreasi<span class="accent">Splitter</span></strong> · Kreasi Apps · ApahUdi © 2026
+  <!-- Model HTDemucs (Meta, MIT) via StemSplitio; terinspirasi Audiux -->
 </footer>
 
 <div class="modal-backdrop" id="donorModal" hidden>
@@ -1080,7 +1075,7 @@ function splitterWorker() {
       return { id: s.id, label: s.label, L: s.L, R: s.R, on: true,
         peaks: computePeaks(s, 220), canvas: null };
     });
-    $("resultEmpty").hidden = true;
+    $("panelHasil").hidden = false;
     $("resultBody").hidden = false;
     var chip = $("resultChip");
     chip.hidden = false;
