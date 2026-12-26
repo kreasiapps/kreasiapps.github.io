@@ -1,12 +1,25 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#08070a" />
+  <meta name="theme-color" id="themeColorMeta" content="#08070a" />
   <title>KreasiApps by Budijoi — Studio Musik AI di Browser</title>
   <meta name="description" content="KreasiApps by Budijoi: Lirik Kreasi Lintas Masa, Radio Lintas Masa, KaraokeKreasi, DapurKreasi, 360 Kreasi, LirikKreasi, LirikCover, NarasiKreasi, VisualKreasi, AudioMaster, Suno Player, dan SUNO Radio. Studio musik AI gratis langsung dari browser." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='32' y2='32'%3E%3Cstop stop-color='%23ffb347'/%3E%3Cstop offset='.5' stop-color='%23ff6a3d'/%3E%3Cstop offset='1' stop-color='%23ff2e73'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23180a05'/%3E%3C/svg%3E" />
+  <script>
+    // Tema: pilihan tersimpan menang; kunjungan pertama mengikuti sistem.
+    (function () {
+      var tema = null;
+      try { tema = localStorage.getItem("kreasiapps-theme"); } catch (e) {}
+      if (tema !== "dark" && tema !== "light") {
+        tema = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      document.documentElement.setAttribute("data-theme", tema);
+      var meta = document.getElementById("themeColorMeta");
+      if (meta) meta.setAttribute("content", tema === "light" ? "#fff8f1" : "#08070a");
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
@@ -26,10 +39,49 @@
       --grad: linear-gradient(120deg, #ffb347, #ff6a3d 45%, #ff2e73);
       --dana: #108ee9;
       --bni: #f26522;
+      --surface-soft: rgba(255, 255, 255, 0.025);
+      --input-bg: rgba(255, 255, 255, 0.03);
+      --modal-bg: #121016;
+      --toast-bg: #1b181f;
+      --toast-text: #f6f2ec;
+      --backdrop: rgba(0, 0, 0, 0.72);
+      --shadow-card: none;
       --radius: 20px;
       --font-ui: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
       --font-display: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", serif;
     }
+
+    /* ===== Mode terang ===== */
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #fff8f1;
+      --surface: rgba(255, 255, 255, 0.72);
+      --surface-hover: #ffffff;
+      --surface-soft: rgba(255, 255, 255, 0.55);
+      --input-bg: rgba(255, 255, 255, 0.88);
+      --line: rgba(124, 45, 18, 0.13);
+      --line-strong: rgba(124, 45, 18, 0.26);
+      --text: #241611;
+      --muted: rgba(36, 22, 17, 0.70);
+      --faint: rgba(36, 22, 17, 0.54);
+      --accent: #ea580c;
+      --accent-3: #c2410c;
+      --modal-bg: #fffdf9;
+      --toast-bg: #241611;
+      --toast-text: #fff8f1;
+      --backdrop: rgba(60, 30, 10, 0.45);
+      --shadow-card: 0 10px 30px rgba(154, 52, 18, 0.08);
+    }
+    html[data-theme="light"] body {
+      background-image:
+        radial-gradient(900px 600px at 12% -10%, rgba(255, 147, 71, 0.22), transparent 60%),
+        radial-gradient(800px 600px at 95% 4%, rgba(255, 46, 115, 0.12), transparent 55%),
+        radial-gradient(1000px 700px at 50% 120%, rgba(255, 179, 71, 0.16), transparent 60%);
+    }
+    html[data-theme="light"] body::before { opacity: 0.018; }
+    html[data-theme="light"] .tag { color: var(--muted); }
+    html[data-theme="light"] .moved-badge { box-shadow: 0 6px 18px rgba(154, 52, 18, 0.25); }
+    html[data-theme="light"] .copy-btn.copied { border-color: rgba(21, 128, 61, 0.55); color: #15803d; }
 
     *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; color-scheme: dark; }
@@ -47,6 +99,7 @@
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
       overflow-x: hidden;
+      transition: background-color .25s ease, color .25s ease;
     }
     body::before {
       content: "";
@@ -66,6 +119,28 @@
     :focus-visible { outline: 2px solid var(--accent-3); outline-offset: 3px; border-radius: 6px; }
 
     .container { position: relative; z-index: 1; width: min(1120px, 100% - 40px); margin-inline: auto; }
+
+    /* ===== Tombol mode terang/gelap ===== */
+    .theme-toggle {
+      position: fixed; z-index: 60;
+      top: max(16px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      display: inline-flex; align-items: center; gap: 8px;
+      min-height: 44px; padding: 10px 16px; border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface); color: var(--text);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-card);
+      font-size: 13.5px; font-weight: 700;
+      transition: background .2s, border-color .2s, transform .2s;
+    }
+    .theme-toggle:hover { background: var(--surface-hover); transform: translateY(-1px); }
+    .theme-toggle svg { width: 17px; height: 17px; color: var(--accent-3); flex: none; }
+    .theme-toggle .icon-moon, .theme-toggle .label-gelap { display: none; }
+    html[data-theme="light"] .theme-toggle .icon-sun,
+    html[data-theme="light"] .theme-toggle .label-terang { display: none; }
+    html[data-theme="light"] .theme-toggle .icon-moon,
+    html[data-theme="light"] .theme-toggle .label-gelap { display: inline; }
 
     /* ===== Hero ===== */
     .hero { text-align: center; padding: 72px 0 40px; }
@@ -105,6 +180,7 @@
       border-radius: var(--radius);
       border: 1px solid var(--line);
       background: var(--surface);
+      box-shadow: var(--shadow-card);
       transition: transform .25s ease, border-color .25s ease, background .25s ease;
       overflow: hidden;
     }
@@ -162,12 +238,12 @@
     }
     dialog.studio-modal {
       border: 1px solid var(--line-strong);
-      background: #121016; color: var(--text);
+      background: var(--modal-bg); color: var(--text);
       border-radius: 24px; padding: 30px 28px;
       width: min(440px, calc(100vw - 32px));
       text-align: center;
     }
-    dialog.studio-modal::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(6px); }
+    dialog.studio-modal::backdrop { background: var(--backdrop); backdrop-filter: blur(6px); }
     dialog.studio-modal h3 { margin: 0 0 10px; font-size: 21px; letter-spacing: -0.01em; }
     dialog.studio-modal p { margin: 0 0 24px; color: var(--muted); font-size: 15px; line-height: 1.65; }
     .studio-modal-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
@@ -204,6 +280,7 @@
       border-radius: var(--radius);
       border: 1px solid var(--line);
       background: var(--surface);
+      box-shadow: var(--shadow-card);
       padding: 24px;
     }
     .qr-panel { text-align: center; display: flex; flex-direction: column; align-items: center; }
@@ -215,7 +292,7 @@
       border-radius: 16px;
       background: #fff;
       padding: 12px;
-      border: none;
+      border: 1px solid var(--line);
       overflow: hidden;
     }
     .qr-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -229,7 +306,7 @@
       padding: 18px;
       border-radius: 16px;
       border: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.025);
+      background: var(--surface-soft);
     }
     .pay-logo {
       width: 48px; height: 48px; flex: none;
@@ -273,7 +350,7 @@
     .saran-form textarea {
       width: 100%; padding: 12px 14px; margin-top: 6px;
       border-radius: 12px; border: 1px solid var(--line-strong);
-      background: rgba(255, 255, 255, 0.03); color: var(--text);
+      background: var(--input-bg); color: var(--text);
       font-size: 14.5px; outline: none;
       transition: border-color .2s, background .2s;
     }
@@ -317,8 +394,8 @@
       position: fixed; left: 50%; bottom: 26px; z-index: 100;
       transform: translate(-50%, 16px);
       padding: 12px 20px; border-radius: 999px;
-      background: #1b181f; border: 1px solid var(--line-strong);
-      color: var(--text); font-size: 14px; font-weight: 600;
+      background: var(--toast-bg); border: 1px solid var(--line-strong);
+      color: var(--toast-text); font-size: 14px; font-weight: 600;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
       opacity: 0; pointer-events: none;
       transition: opacity .25s, transform .25s;
@@ -330,12 +407,12 @@
 
     dialog.qr-modal {
       border: 1px solid var(--line-strong);
-      background: #121016; color: var(--text);
+      background: var(--modal-bg); color: var(--text);
       border-radius: 24px; padding: 28px;
       max-width: min(420px, calc(100vw - 32px));
       text-align: center;
     }
-    dialog.qr-modal::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(6px); }
+    dialog.qr-modal::backdrop { background: var(--backdrop); backdrop-filter: blur(6px); }
     dialog.qr-modal h3 { margin: 0 0 6px; font-size: 18px; }
     dialog.qr-modal p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
     dialog.qr-modal .qr-box { width: 100%; }
@@ -353,7 +430,7 @@
     }
     @media (max-width: 580px) {
       .grid { grid-template-columns: 1fr; }
-      .hero { padding-top: 48px; }
+      .hero { padding-top: 92px; }
       .pay-item { flex-wrap: wrap; }
       .copy-btn { width: 100%; justify-content: center; }
     }
@@ -365,6 +442,13 @@
   </style>
 </head>
 <body>
+
+  <button type="button" class="theme-toggle" id="themeToggle" aria-label="Ganti ke mode terang" aria-pressed="false" title="Ganti ke mode terang">
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    <span class="label-terang">Terang</span>
+    <span class="label-gelap">Gelap</span>
+  </button>
 
   <main class="container">
 
@@ -724,6 +808,36 @@
   </div>
 
   <script>
+    // --- Mode terang/gelap (pilihan tersimpan di localStorage) ---
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var meta = document.getElementById("themeColorMeta");
+      function terapkan(tema) {
+        document.documentElement.setAttribute("data-theme", tema);
+        if (meta) meta.setAttribute("content", tema === "light" ? "#fff8f1" : "#08070a");
+        var terang = tema === "light";
+        btn.setAttribute("aria-pressed", terang ? "true" : "false");
+        btn.setAttribute("aria-label", terang ? "Ganti ke mode gelap" : "Ganti ke mode terang");
+        btn.setAttribute("title", terang ? "Ganti ke mode gelap" : "Ganti ke mode terang");
+      }
+      terapkan(document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
+      btn.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+        terapkan(next);
+        try { localStorage.setItem("kreasiapps-theme", next); } catch (e) {}
+      });
+      if (window.matchMedia) {
+        var mq = window.matchMedia("(prefers-color-scheme: light)");
+        var dengar = function (e) {
+          var tersimpan = null;
+          try { tersimpan = localStorage.getItem("kreasiapps-theme"); } catch (err) {}
+          if (tersimpan !== "dark" && tersimpan !== "light") terapkan(e.matches ? "light" : "dark");
+        };
+        if (mq.addEventListener) mq.addEventListener("change", dengar);
+        else if (mq.addListener) mq.addListener(dengar);
+      }
+    })();
+
     // Fallback berantai untuk gambar: data-fallback berisi daftar URL koma.
     // Jika semua gagal: sembunyikan <img>, tampilkan teks pengganti bila ada.
     function imgFallback(img) {
