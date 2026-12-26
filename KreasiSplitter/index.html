@@ -210,6 +210,36 @@
   footer strong{color:var(--text)}
   footer .accent{color:var(--accent); font-weight:700}
 
+  .mode-opt .mode-title{display:flex; align-items:center; gap:8px}
+  .donor-badge{display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:750;
+    color:var(--warn); background:var(--warn-soft); border-radius:999px; padding:2px 8px}
+  .donor-badge svg{width:12px; height:12px}
+  .donor-badge.active{color:var(--ok); background:var(--ok-soft)}
+  .mode-opt.locked{opacity:.78}
+  .donor-line{margin-top:8px; font-size:12.5px; color:var(--muted)}
+  .donor-line button{border:0; background:none; padding:0; color:var(--accent); font:inherit; font-weight:700; cursor:pointer; min-height:32px}
+
+  .modal-backdrop{position:fixed; inset:0; background:rgba(20,12,6,.55); display:flex;
+    align-items:flex-end; justify-content:center; z-index:60; padding:0}
+  .modal-backdrop[hidden]{display:none}
+  @media (min-width:640px){ .modal-backdrop{align-items:center; padding:20px} }
+  .modal-card{background:var(--surface); color:var(--text); width:100%; max-width:440px;
+    border-radius:20px 20px 0 0; padding:22px; box-shadow:var(--shadow); max-height:92dvh; overflow:auto}
+  @media (min-width:640px){ .modal-card{border-radius:20px} }
+  .modal-head{display:flex; align-items:flex-start; gap:12px; margin-bottom:10px}
+  .modal-head h2{margin:0; font-size:17px; font-weight:750; flex:1}
+  .modal-card p{color:var(--muted); font-size:14px; line-height:1.55; margin:0 0 14px}
+  .modal-card label{display:block; font-size:12px; font-weight:700; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--muted); margin-bottom:8px}
+  .modal-card input{width:100%; min-height:50px; border:1.5px solid var(--border); border-radius:12px;
+    background:var(--input); color:var(--text); padding:0 14px; font-size:16px; box-sizing:border-box}
+  .modal-status{font-size:13px; margin-top:10px; min-height:18px; color:var(--muted)}
+  .modal-status.error{color:var(--danger)}
+  .modal-status.ok{color:var(--ok)}
+  .modal-actions{display:grid; gap:10px; margin-top:16px}
+  .modal-link{display:block; text-align:center; font-size:13.5px; font-weight:650; color:var(--accent);
+    text-decoration:none; min-height:44px; line-height:44px}
+
   .spin{animation:spin 1s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
 </style>
@@ -275,11 +305,14 @@
               <strong>Vokal + Instrumental</strong>
               <span>2 trek, cocok untuk karaoke &amp; cover.</span>
             </button>
-            <button type="button" class="mode-opt" id="modeLengkap" role="radio" aria-checked="false">
-              <strong>Lengkap 4 Stem</strong>
+            <button type="button" class="mode-opt locked" id="modeLengkap" role="radio" aria-checked="false" aria-describedby="donorLine">
+              <strong class="mode-title">Lengkap 4 Stem
+                <span class="donor-badge" id="donorBadge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Donatur</span>
+              </strong>
               <span>Vokal, drum, bass &amp; lainnya.</span>
             </button>
           </div>
+          <div class="donor-line" id="donorLine">Lengkap 4 Stem khusus donatur. <button type="button" id="donorActivateBtn">Sudah donasi? Aktifkan akses</button></div>
         </div>
 
         <div class="field">
@@ -358,6 +391,26 @@
   <strong>Kreasi<span class="accent">Splitter</span></strong> · Kreasi Apps · ApahUdi © 2026<br>
   <span style="font-size:12px">Model <a href="https://github.com/facebookresearch/demucs" target="_blank" rel="noopener">HTDemucs</a> (Meta, MIT) via <a href="https://huggingface.co/StemSplitio/htdemucs-onnx" target="_blank" rel="noopener">StemSplitio</a> · terinspirasi <a href="https://github.com/BoboiAzumi/audiux" target="_blank" rel="noopener">Audiux</a></span>
 </footer>
+
+<div class="modal-backdrop" id="donorModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="donorTitle">
+    <div class="modal-head">
+      <h2 id="donorTitle">Lengkap 4 Stem — Khusus Donatur</h2>
+      <button type="button" class="btn-small" id="donorCloseBtn" aria-label="Tutup">Tutup</button>
+    </div>
+    <p>Mode <strong>Vokal + Instrumental</strong> gratis untuk semua. Mode <strong>Lengkap 4 Stem</strong> hanya untuk donatur Kreasi Apps.</p>
+    <p>Sudah berdonasi? Masukkan nomor HP yang didaftarkan admin untuk mengaktifkan akses di perangkat ini. Akses yang sama juga berlaku di Kreasi Studio.</p>
+    <label for="donorPhone">Nomor HP donatur</label>
+    <input id="donorPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0812xxxxxxx">
+    <div class="modal-status" id="donorStatus" role="status" aria-live="polite"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-primary" id="donorCheckBtn">Aktifkan Akses Donatur</button>
+      <a class="modal-link" href="https://kreasiapps.github.io/kreasistudio/" target="_blank" rel="noopener">Belum donasi? Lihat info donasi di Kreasi Studio</a>
+    </div>
+  </div>
+</div>
+
+<script src="../kreasistudio/supabase-config.js"></script>
 
 <script>
 "use strict";
@@ -687,14 +740,117 @@ function splitterWorker() {
     }
   }
 
-  /* ---------- Jenis splitter ---------- */
+  /* ---------- Jenis splitter & akses donatur ---------- */
+  // Sesi donatur sama dengan Kreasi Studio (origin yang sama):
+  // localStorage ks_member_v1, aktivasi via RPC Supabase member_access.
+  var MEMBER_KEY = "ks_member_v1";
+  function getMemberSession() {
+    try { return JSON.parse(localStorage.getItem(MEMBER_KEY) || "null"); } catch (e) { return null; }
+  }
+  function isDonorActive() {
+    var m = getMemberSession();
+    if (!m || !m.phone) return false;
+    if (!m.until) return true;
+    return new Date(m.until).getTime() > Date.now();
+  }
+  function displayPhone(d) {
+    d = String(d || "");
+    return d.indexOf("62") === 0 ? "0" + d.slice(2) : d;
+  }
+  function updateDonorUI() {
+    var active = isDonorActive();
+    var btn = $("modeLengkap"), badge = $("donorBadge"), line = $("donorLine");
+    btn.classList.toggle("locked", !active);
+    badge.classList.toggle("active", active);
+    badge.lastChild.textContent = active ? "Donatur aktif" : "Donatur";
+    if (active) {
+      var m = getMemberSession();
+      line.textContent = "Akses donatur aktif (" + displayPhone(m.phone) + ") — Lengkap 4 Stem terbuka.";
+    } else {
+      line.innerHTML = 'Lengkap 4 Stem khusus donatur. <button type="button" id="donorActivateBtn">Sudah donasi? Aktifkan akses</button>';
+      $("donorActivateBtn").addEventListener("click", openDonorModal);
+    }
+    if (!active && state.mode === "lengkap") setMode("vokal");
+  }
   function setMode(mode) {
+    if (mode === "lengkap" && !isDonorActive()) { openDonorModal(); return; }
     state.mode = mode;
     $("modeVokal").setAttribute("aria-checked", mode === "vokal" ? "true" : "false");
     $("modeLengkap").setAttribute("aria-checked", mode === "lengkap" ? "true" : "false");
   }
   $("modeVokal").addEventListener("click", function () { setMode("vokal"); });
   $("modeLengkap").addEventListener("click", function () { setMode("lengkap"); });
+
+  function setDonorStatus(text, type) {
+    var el = $("donorStatus");
+    el.textContent = text || "";
+    el.className = "modal-status" + (type ? " " + type : "");
+  }
+  function openDonorModal() {
+    setDonorStatus("");
+    $("donorModal").hidden = false;
+    setTimeout(function () { $("donorPhone").focus(); }, 50);
+  }
+  function closeDonorModal() { $("donorModal").hidden = true; }
+  $("donorCloseBtn").addEventListener("click", closeDonorModal);
+  $("donorModal").addEventListener("click", function (e) {
+    if (e.target === $("donorModal")) closeDonorModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !$("donorModal").hidden) closeDonorModal();
+  });
+  $("donorPhone").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); checkDonorAccess(); }
+  });
+  $("donorCheckBtn").addEventListener("click", checkDonorAccess);
+  async function checkDonorAccess() {
+    var d = String($("donorPhone").value || "").replace(/\D/g, "");
+    if (d.indexOf("0") === 0) d = "62" + d.slice(1);
+    else if (d.indexOf("8") === 0) d = "62" + d;
+    if (!/^62\d{8,12}$/.test(d)) {
+      setDonorStatus("Nomor HP tidak valid. Gunakan nomor yang didaftarkan admin, mis. 0812xxxxxxx.", "error");
+      return;
+    }
+    var cfg = window.KS_SUPABASE_CONFIG || {};
+    if (!cfg.url || !cfg.anonKey) {
+      setDonorStatus("Aktivasi donatur belum terhubung. Hubungi admin Kreasi Apps.", "error");
+      return;
+    }
+    var btn = $("donorCheckBtn");
+    btn.disabled = true;
+    setDonorStatus("Memeriksa nomor ke server…");
+    try {
+      var res = await fetch(String(cfg.url).replace(/\/$/, "") + "/rest/v1/rpc/member_access", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": cfg.anonKey,
+          "Authorization": "Bearer " + cfg.anonKey
+        },
+        body: JSON.stringify({ p_phone: d })
+      });
+      if (!res.ok) throw new Error("Server menjawab HTTP " + res.status);
+      var rows = await res.json();
+      var row = rows && rows[0];
+      if (row && row.active) {
+        try {
+          localStorage.setItem(MEMBER_KEY, JSON.stringify({
+            phone: d, until: row.expires_at || null, verifiedAt: new Date().toISOString()
+          }));
+        } catch (e) {}
+        updateDonorUI();
+        closeDonorModal();
+        setMode("lengkap");
+        showOk("Akses donatur aktif untuk " + displayPhone(d) + ". Mode Lengkap 4 Stem terbuka.");
+      } else {
+        setDonorStatus("Nomor ini belum terdaftar sebagai donatur aktif. Pastikan nomornya sama dengan yang kamu pakai saat donasi, lalu coba lagi.", "error");
+      }
+    } catch (e) {
+      setDonorStatus("Gagal memeriksa akses: " + ((e && e.message) || e), "error");
+    }
+    btn.disabled = false;
+  }
+  updateDonorUI();
 
   /* ---------- Unduh model (cache + progres + verifikasi) ---------- */
   async function sha256Hex(buf) {
@@ -782,6 +938,7 @@ function splitterWorker() {
 
   $("processBtn").addEventListener("click", async function () {
     if (!state.left || state.processing) return;
+    if (state.mode === "lengkap" && !isDonorActive()) { updateDonorUI(); openDonorModal(); return; }
     showError(""); showOk("");
     stopPlayer();
     setProcessingUI(true);
