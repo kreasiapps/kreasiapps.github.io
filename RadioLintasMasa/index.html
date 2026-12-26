@@ -477,6 +477,16 @@ body[data-era="y2000"] .viz{height:44px}
         <input id="lgKey" type="password" placeholder="Tempel API key Gemini… kosong = prompt lokal tanpa key" autocomplete="off">
       </div>
       <div class="lg-field">
+        <label for="lgModel">Model Gemini</label>
+        <select id="lgModel">
+          <option value="gemini-helium">gemini-helium — Terbaru &amp; cepat (direkomendasikan, ada tier gratis)</option>
+          <option value="gemini-4-neon">gemini-4-neon — Kualitas tinggi (berbayar)</option>
+          <option value="gemini-4-carbon">gemini-4-carbon — Terkuat (berbayar)</option>
+          <option value="gemini-4-hydrogen">gemini-4-hydrogen — Generasi sebelumnya</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite — Paling ringan &amp; hemat</option>
+        </select>
+      </div>
+      <div class="lg-field">
         <label for="lgHistory">Riwayat prompt di browser ini</label>
         <select id="lgHistory"><option value="">— belum ada riwayat —</option></select>
       </div>
@@ -1857,7 +1867,7 @@ function lgCleanStyle(style){
   return s;
 }
 
-async function geminiPrompt(key){
+async function geminiPrompt(key, model){
   const a = lgArtist(), genre = $("#lgGenre").value, mood = $("#lgMood").value;
   const tempo = $("#lgTempo").value, theme = $("#lgTheme").value.trim();
   const system = [
@@ -1882,7 +1892,7 @@ async function geminiPrompt(key){
   const timer = setTimeout(() => ctrl.abort(), 90000);
   try{
     const res = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-helium:generateContent?key=" + encodeURIComponent(key),
+      "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model || "gemini-helium") + ":generateContent?key=" + encodeURIComponent(key),
       {method:"POST", headers:{"Content-Type":"application/json"}, signal:ctrl.signal,
        body: JSON.stringify({
          contents:[{parts:[{text:user}]}],
@@ -1977,12 +1987,21 @@ $("#lgGenerate").onclick = async () => {
   const oldLabel = btn.textContent;
   try{
     if(key){
+      const model = $("#lgModel").value;
       btn.textContent = "Merancang prompt " + era().year + "…";
-      msg.textContent = "Gemini (gemini-helium) merancang prompt era " + era().year + "…";
+      msg.textContent = "Gemini (" + model + ") merancang prompt era " + era().year + "…";
       try{
-        const style = await geminiPrompt(key);
-        lgShowResult(style, "dipoles Gemini");
-        msg.textContent = "Prompt AI era " + era().year + " jadi — tanpa nama artis. Salin ke Suno/Treblo.";
+        let style, usedModel = model;
+        try{ style = await geminiPrompt(key, model); }
+        catch(err1){
+          if(model === "gemini-helium") throw err1;
+          usedModel = "gemini-helium";
+          style = await geminiPrompt(key, "gemini-helium");
+        }
+        lgShowResult(style, "dipoles Gemini " + usedModel);
+        msg.textContent = "Prompt AI era " + era().year + " jadi (" + usedModel +
+          (usedModel !== model ? ", model pilihanmu ditolak key ini jadi turun ke Helium" : "") +
+          ") — tanpa nama artis. Salin ke Suno/Treblo.";
         return;
       }catch(err){
         lgShowResult(buildStylePrompt(), "prompt lokal (Gemini gagal)");
@@ -2020,14 +2039,23 @@ $("#lgDownload").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 };
 
-/* API key hanya di browser ini */
-try{ $("#lgKey").value = localStorage.getItem("rlm-gemini-key") || ""; }catch(e){}
+/* API key & model hanya di browser ini, berbagi dengan aplikasi Kreasi lain */
+try{
+  $("#lgKey").value = localStorage.getItem("GEMINI_CUSTOM_API_KEY") ||
+                      localStorage.getItem("rlm-gemini-key") || "";
+  const savedModel = localStorage.getItem("LK_GEMINI_MODEL");
+  if(savedModel && [...$("#lgModel").options].some(o => o.value === savedModel))
+    $("#lgModel").value = savedModel;
+}catch(e){}
 $("#lgKey").addEventListener("change", e => {
   try{
     const v = e.target.value.trim();
-    if(v) localStorage.setItem("rlm-gemini-key", v);
-    else localStorage.removeItem("rlm-gemini-key");
+    if(v){ localStorage.setItem("GEMINI_CUSTOM_API_KEY", v); localStorage.setItem("rlm-gemini-key", v); }
+    else{ localStorage.removeItem("GEMINI_CUSTOM_API_KEY"); localStorage.removeItem("rlm-gemini-key"); }
   }catch(err){}
+});
+$("#lgModel").addEventListener("change", e => {
+  try{ localStorage.setItem("LK_GEMINI_MODEL", e.target.value); }catch(err){}
 });
 lgRenderHistory();
 
