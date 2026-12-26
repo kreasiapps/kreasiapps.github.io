@@ -327,6 +327,7 @@
             Pisahkan Sekarang
           </button>
           <button type="button" class="btn-cancel" id="cancelBtn" hidden>Batalkan Proses</button>
+          <div class="donor-line" id="quotaLine" style="text-align:center"></div>
 
           <div class="progress-wrap" id="progressWrap" hidden>
             <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
@@ -398,7 +399,7 @@
       <h2 id="donorTitle">Lengkap 4 Stem — Khusus Donatur</h2>
       <button type="button" class="btn-small" id="donorCloseBtn" aria-label="Tutup">Tutup</button>
     </div>
-    <p>Mode <strong>Vokal + Instrumental</strong> gratis untuk semua. Mode <strong>Lengkap 4 Stem</strong> hanya untuk donatur Kreasi Apps.</p>
+    <p>Mode <strong>Vokal + Instrumental</strong> gratis untuk semua, maksimal <strong>2 lagu per hari</strong>. Mode <strong>Lengkap 4 Stem</strong> dan split tanpa batas harian hanya untuk donatur Kreasi Apps.</p>
     <p>Sudah berdonasi? Masukkan nomor HP yang didaftarkan admin untuk mengaktifkan akses di perangkat ini. Akses yang sama juga berlaku di Kreasi Studio.</p>
     <label for="donorPhone">Nomor HP donatur</label>
     <input id="donorPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0812xxxxxxx">
@@ -753,6 +754,37 @@ function splitterWorker() {
     if (!m.until) return true;
     return new Date(m.until).getTime() > Date.now();
   }
+  var FREE_LIMIT = 2, QUOTA_KEY = "kreasispitter-quota-v1";
+  function quotaToday() {
+    var now = new Date();
+    var key = now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate();
+    try {
+      var q = JSON.parse(localStorage.getItem(QUOTA_KEY) || "null");
+      if (q && q.date === key) return q;
+    } catch (e) {}
+    return { date: key, count: 0 };
+  }
+  function quotaRemaining() {
+    return Math.max(0, FREE_LIMIT - quotaToday().count);
+  }
+  function consumeQuota() {
+    if (isDonorActive()) return;
+    var q = quotaToday();
+    q.count += 1;
+    try { localStorage.setItem(QUOTA_KEY, JSON.stringify(q)); } catch (e) {}
+    updateQuotaUI();
+  }
+  function updateQuotaUI() {
+    var el = $("quotaLine");
+    if (!el) return;
+    if (isDonorActive()) {
+      el.textContent = "Donatur: split tanpa batas harian.";
+    } else if (quotaRemaining() > 0) {
+      el.textContent = "Pengguna umum: sisa jatah split hari ini " + quotaRemaining() + " lagu. Donatur tanpa batas.";
+    } else {
+      el.textContent = "Jatah gratis hari ini habis (2 lagu). Besok reset lagi, atau aktifkan donatur untuk tanpa batas.";
+    }
+  }
   function displayPhone(d) {
     d = String(d || "");
     return d.indexOf("62") === 0 ? "0" + d.slice(2) : d;
@@ -771,6 +803,7 @@ function splitterWorker() {
       $("donorActivateBtn").addEventListener("click", openDonorModal);
     }
     if (!active && state.mode === "lengkap") setMode("vokal");
+    updateQuotaUI();
   }
   function setMode(mode) {
     if (mode === "lengkap" && !isDonorActive()) { openDonorModal(); return; }
@@ -939,6 +972,12 @@ function splitterWorker() {
   $("processBtn").addEventListener("click", async function () {
     if (!state.left || state.processing) return;
     if (state.mode === "lengkap" && !isDonorActive()) { updateDonorUI(); openDonorModal(); return; }
+    if (!isDonorActive() && quotaRemaining() <= 0) {
+      updateQuotaUI();
+      openDonorModal();
+      setDonorStatus("Jatah gratis hari ini sudah habis (2 lagu). Aktifkan donatur untuk split tanpa batas, atau coba lagi besok.", "error");
+      return;
+    }
     showError(""); showOk("");
     stopPlayer();
     setProcessingUI(true);
@@ -975,6 +1014,7 @@ function splitterWorker() {
             "Memisahkan segmen " + msg.idx + " dari " + msg.count +
             " · berjalan " + fmtTime(msg.elapsedMs / 1000), eta);
         } else if (msg.type === "done") {
+          consumeQuota();
           worker.terminate();
           state.worker = null;
           setProcessingUI(false);
