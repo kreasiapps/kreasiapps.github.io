@@ -54,7 +54,7 @@
     background:var(--header-bg); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
     border-bottom:1px solid var(--border);
   }
-  .header-inner{max-width:1200px; margin:0 auto; padding:10px 16px; display:flex; align-items:center; gap:12px; min-height:64px}
+  .header-inner{max-width:780px; margin:0 auto; padding:10px 16px; display:flex; align-items:center; gap:12px; min-height:64px}
   .logo{
     width:44px; height:44px; flex:0 0 44px; border-radius:13px;
     background:linear-gradient(135deg,#f97316,#ea580c 55%,#c2410c);
@@ -82,24 +82,14 @@
   html[data-theme="dark"] .icon-moon{display:none}
   @media (max-width:560px){ .btn-ghost .hide-sm{display:none} .btn-ghost{padding:0 12px} }
 
-  main{flex:1; width:100%; max-width:1200px; margin:0 auto; padding:20px 16px 28px}
-  .intro{margin:2px 0 18px}
-  .intro h2{margin:0 0 6px; font-size:24px; font-weight:800; letter-spacing:-.02em}
-  .intro p{margin:0; color:var(--muted); max-width:760px; font-size:15px}
-  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+  main{flex:1; width:100%; max-width:780px; margin:0 auto; padding:20px 16px 28px}
   .chip{
     display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:4px 12px;
     background:var(--surface); border:1px solid var(--border); border-radius:999px;
     font-size:12.5px; font-weight:600; color:var(--muted);
   }
-  .chip svg{width:15px; height:15px; color:var(--accent)}
   .chip strong{color:var(--text)}
 
-  .layout{display:grid; grid-template-columns:1fr; gap:18px; align-items:start}
-  @media (min-width:960px){
-    .layout{grid-template-columns:400px minmax(0,1fr); gap:22px}
-    .panel-config{position:sticky; top:84px}
-  }
   .card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px; scroll-margin-top:84px}
   .card + .card{margin-top:18px}
   .card-head{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:16px}
@@ -213,35 +203,13 @@
   .result-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px}
   .result-actions .btn-small{min-height:44px}
 
-  .info-list{margin:0; padding:0; list-style:none; display:grid; gap:11px; font-size:14px; color:var(--muted)}
-  .info-list li{display:flex; gap:10px; align-items:flex-start}
-  .info-list svg{width:18px; height:18px; flex:0 0 18px; color:var(--accent); margin-top:2px}
-  .info-list strong{color:var(--text)}
-  .info-list a{color:var(--accent); font-weight:600}
-  .cache-row{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:16px; padding-top:14px; border-top:1px solid var(--border); font-size:13px; color:var(--muted)}
+  .cache-row{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:16px; font-size:13px; color:var(--muted)}
   .cache-row span{flex:1; min-width:180px}
 
   footer{border-top:1px solid var(--border); padding:18px 16px 26px; text-align:center; color:var(--muted); font-size:13px}
   footer strong{color:var(--text)}
   footer .accent{color:var(--accent); font-weight:700}
 
-  .bottom-nav{
-    display:none; position:fixed; left:0; right:0; bottom:0; z-index:40;
-    background:var(--header-bg); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
-    border-top:1px solid var(--border); padding:6px 8px calc(6px + env(safe-area-inset-bottom));
-  }
-  .bottom-nav nav{display:grid; grid-template-columns:repeat(3,1fr); gap:4px; max-width:520px; margin:0 auto}
-  .bottom-nav a{
-    display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 4px;
-    color:var(--muted); text-decoration:none; font-size:11.5px; font-weight:650; border-radius:10px; min-height:48px; justify-content:center;
-  }
-  .bottom-nav a svg{width:20px; height:20px}
-  .bottom-nav a.active{color:var(--accent); background:var(--accent-soft)}
-  @media (max-width:959px){
-    .bottom-nav{display:block}
-    body{padding-bottom:76px}
-    .card{scroll-margin-top:76px}
-  }
   .spin{animation:spin 1s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
 </style>
@@ -271,19 +239,7 @@
 </header>
 
 <main>
-  <section class="intro">
-    <h2>Pisahkan lagu jadi stem, tanpa upload ke server</h2>
-    <p>Upload lagu, lalu model AI <strong>HTDemucs</strong> memisahkannya langsung di perangkatmu: vokal + instrumental untuk karaoke, atau 6 stem lengkap (drum, bass, gitar, piano, lainnya). File lagumu tidak pernah meninggalkan browser.</p>
-    <div class="chips">
-      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> File <strong>tidak diunggah</strong></span>
-      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg> Model <strong>HTDemucs 6 stem</strong></span>
-      <span class="chip" id="backendChip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg> <span id="backendChipText">Mengecek perangkat…</span></span>
-    </div>
-  </section>
-
-  <div class="layout">
-    <div class="panel-config">
-      <section class="card" id="panelUpload" aria-label="Upload dan proses">
+  <section class="card" id="panelUpload" aria-label="Upload dan proses">
         <div class="card-head">
           <span class="head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h3l2.5-7 4 14 3-10 1.5 3H22"/></svg></span>
           <h2>Upload &amp; Proses</h2>
@@ -313,15 +269,15 @@
         </div>
 
         <div class="field">
-          <label><span class="step">2</span> Mode pemisahan</label>
-          <div class="mode-grid" role="radiogroup" aria-label="Mode pemisahan">
+          <label><span class="step">2</span> Jenis splitter</label>
+          <div class="mode-grid" role="radiogroup" aria-label="Jenis splitter">
             <button type="button" class="mode-opt" id="modeVokal" role="radio" aria-checked="true">
               <strong>Vokal + Instrumental</strong>
-              <span>2 trek, cocok untuk karaoke &amp; cover. Lebih ringan.</span>
+              <span>2 trek, cocok untuk karaoke &amp; cover.</span>
             </button>
-            <button type="button" class="mode-opt" id="mode6" role="radio" aria-checked="false">
-              <strong>6 Stem Lengkap</strong>
-              <span>Vokal, drum, bass, gitar, piano &amp; lainnya.</span>
+            <button type="button" class="mode-opt" id="modeLengkap" role="radio" aria-checked="false">
+              <strong>Lengkap 4 Stem</strong>
+              <span>Vokal, drum, bass &amp; lainnya.</span>
             </button>
           </div>
         </div>
@@ -330,7 +286,7 @@
           <label><span class="step">3</span> Pisahkan</label>
           <div class="note warn" id="firstRunNote">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
-            <span><strong>Pertama kali</strong> model AI ±55 MB diunduh sekali lalu tersimpan di browser. Disarankan Wi-Fi dan Chrome/Edge di desktop agar prosesnya cepat.</span>
+            <span id="firstRunText"><strong>Pertama kali</strong> model AI ±166 MB diunduh sekali lalu tersimpan di browser. Disarankan Wi-Fi dan Chrome/Edge di desktop agar prosesnya cepat.</span>
           </div>
           <div style="height:12px"></div>
           <button type="button" class="btn-primary" id="processBtn" disabled>
@@ -347,21 +303,19 @@
           <div class="error-box" id="errorBox" hidden></div>
           <div class="ok-box" id="okBox" hidden></div>
         </div>
-      </section>
-    </div>
+  </section>
 
-    <div>
-      <section class="card" id="panelHasil" aria-label="Hasil pemisahan">
+  <section class="card" id="panelHasil" aria-label="Hasil pemisahan">
         <div class="card-head">
           <span class="head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg></span>
-          <h2>Hasil Stem</h2>
+          <h2>Hasil Split</h2>
           <span class="chip" id="resultChip" hidden></span>
         </div>
 
         <div class="empty" id="resultEmpty">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h3l2.5-7 4 14 3-10 1.5 3H22"/></svg>
           <strong>Belum ada hasil</strong>
-          <p>Pilih lagu di panel sebelah, tentukan mode, lalu ketuk <strong>Pisahkan Sekarang</strong>. Hasilnya tampil di sini lengkap dengan pemutar sinkron dan tombol unduh WAV per stem.</p>
+          <p>Hasil split akan muncul di sini, lengkap dengan pemutar dan tombol unduh WAV per stem.</p>
         </div>
 
         <div id="resultBody" hidden>
@@ -394,151 +348,36 @@
         </div>
       </section>
 
-      <section class="card" id="panelInfo" aria-label="Cara kerja">
-        <div class="card-head">
-          <span class="head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-          <h2>Cara Kerja &amp; Kredit</h2>
-        </div>
-        <ul class="info-list">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg><span><strong>Proses lokal.</strong> Lagu dipecah per 7,8 detik, dianalisis model HTDemucs lewat ONNX Runtime Web (WebGPU bila tersedia, kalau tidak WASM CPU), lalu stem disambung lagi dengan crossfade. Tidak ada server yang menerima filemu.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span><strong>Kecepatan tergantung perangkat.</strong> Di Chrome/Edge desktop dengan WebGPU biasanya jauh lebih cepat; di HP atau browser tanpa WebGPU, lagu 3 menit bisa memakan beberapa menit. Jangan tutup tab selama proses.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span><strong>Kualitas hasil</strong> paling bagus dari lagu stereo yang bersih. Stem gitar &amp; piano dari model 6 stem kadang masih tercampur bunyi lain — itu batas modelnya, bukan filemu.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Model: <a href="https://github.com/facebookresearch/demucs" target="_blank" rel="noopener">HTDemucs</a> (Meta, lisensi MIT), ekspor ONNX 6 stem dari <a href="https://huggingface.co/Andremi/audioweb-models" target="_blank" rel="noopener">Andremi/audioweb-models</a>. Terinspirasi <a href="https://github.com/BoboiAzumi/audiux" target="_blank" rel="noopener">Audiux</a> karya BoboiAzumi.</span></li>
-        </ul>
-        <div class="cache-row">
-          <span id="cacheInfo">Model AI tersimpan di cache browser setelah unduhan pertama (±55 MB).</span>
-          <button type="button" class="btn-small" id="clearCacheBtn">Hapus Cache Model</button>
-        </div>
-      </section>
-    </div>
+  <div class="cache-row">
+    <span id="cacheInfo">Model HTDemucs 4-stem (±166 MB) tersimpan di cache browser setelah unduhan pertama. Proses 100% di perangkatmu, file tidak diunggah.</span>
+    <button type="button" class="btn-small" id="clearCacheBtn">Hapus Cache Model</button>
   </div>
 </main>
 
 <footer>
-  <strong>Kreasi<span class="accent">Splitter</span></strong> · Kreasi Apps · ApahUdi © 2026
+  <strong>Kreasi<span class="accent">Splitter</span></strong> · Kreasi Apps · ApahUdi © 2026<br>
+  <span style="font-size:12px">Model <a href="https://github.com/facebookresearch/demucs" target="_blank" rel="noopener">HTDemucs</a> (Meta, MIT) via <a href="https://huggingface.co/StemSplitio/htdemucs-onnx" target="_blank" rel="noopener">StemSplitio</a> · terinspirasi <a href="https://github.com/BoboiAzumi/audiux" target="_blank" rel="noopener">Audiux</a></span>
 </footer>
 
-<div class="bottom-nav">
-  <nav aria-label="Navigasi bawah">
-    <a href="#panelUpload" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>Upload</a>
-    <a href="#panelHasil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>Hasil</a>
-    <a href="#panelInfo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>Info</a>
-  </nav>
-</div>
 <script>
 "use strict";
 /* ================= KreasiSplitter =================
-   Pemisahan stem HTDemucs 6s sepenuhnya di browser.
-   DSP (STFT/iSTFT) + inferensi ONNX jalan di Web Worker. */
+   Pemisahan stem HTDemucs 4-stem sepenuhnya di browser.
+   Inferensi ONNX jalan di Web Worker. */
 
-var MODEL_URL = "https://huggingface.co/Andremi/audioweb-models/resolve/main/demucs_htdemucs_6s_s78_fp16w_ca.onnx";
-var MODEL_BYTES = 55439704;
-var MODEL_SHA256 = "05079e586874d966ceb1b8bca286f38f78d5602ed2c51d475a4092839891e0d5";
+var MODEL = {
+  url: "https://huggingface.co/StemSplitio/htdemucs-onnx/resolve/main/htdemucs_fp16weights.onnx",
+  bytes: 165612636, sizeLabel: "±166 MB",
+  sha256: "d05c269d0178d2a72ad484b10b11dd370193fc923201c3b27a99f848745db70a"
+};
 var ORT_CDN = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
 var CACHE_NAME = "kreasispitter-model-v1";
 var SR = 44100;
 var MAX_SECONDS = 8 * 60;
 
-/* ---------- Worker: DSP + ONNX (kode mandiri, tanpa closure luar) ---------- */
+/* ---------- Worker: ONNX (kode mandiri, tanpa closure luar) ---------- */
 function splitterWorker() {
-  var NFFT = 4096, HOP = 1024, FB = 2048, SEG = 343980, T = 336;
-  var PAD = (HOP / 2) * 3, SCALE = Math.sqrt(NFFT);
-  var SOURCES = ["drums", "bass", "other", "vocals", "guitar", "piano"];
-
-  var REV = new Uint16Array(NFFT);
-  for (var i = 0; i < NFFT; i++) {
-    var r = 0;
-    for (var b = 0; b < 12; b++) if (i & (1 << b)) r |= 1 << (11 - b);
-    REV[i] = r;
-  }
-  var COS = new Float64Array(NFFT / 2), SIN = new Float64Array(NFFT / 2);
-  for (i = 0; i < NFFT / 2; i++) {
-    COS[i] = Math.cos((2 * Math.PI * i) / NFFT);
-    SIN[i] = Math.sin((2 * Math.PI * i) / NFFT);
-  }
-  var HANN = new Float32Array(NFFT);
-  for (i = 0; i < NFFT; i++) HANN[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / NFFT);
-
-  function fft(re, im, inverse) {
-    var i, j, t, len, half, step, base, k, tw, wr, wi, a, bb, xr, xi;
-    for (i = 0; i < NFFT; i++) {
-      j = REV[i];
-      if (j > i) {
-        t = re[i]; re[i] = re[j]; re[j] = t;
-        t = im[i]; im[i] = im[j]; im[j] = t;
-      }
-    }
-    for (len = 2; len <= NFFT; len <<= 1) {
-      half = len >> 1; step = NFFT / len;
-      for (base = 0; base < NFFT; base += len) {
-        for (k = 0; k < half; k++) {
-          tw = k * step; wr = COS[tw]; wi = inverse ? SIN[tw] : -SIN[tw];
-          a = base + k; bb = a + half;
-          xr = re[bb] * wr - im[bb] * wi;
-          xi = re[bb] * wi + im[bb] * wr;
-          re[bb] = re[a] - xr; im[bb] = im[a] - xi;
-          re[a] += xr; im[a] += xi;
-        }
-      }
-    }
-    if (inverse) for (i = 0; i < NFFT; i++) { re[i] /= NFFT; im[i] /= NFFT; }
-  }
-
-  function reflectInto(x, left, right) {
-    var n = x.length, out = new Float32Array(n + left + right), i;
-    out.set(x, left);
-    for (i = 0; i < left; i++) out[left - 1 - i] = x[Math.min(i + 1, n - 1)];
-    for (i = 0; i < right; i++) out[left + n + i] = x[Math.max(n - 2 - i, 0)];
-    return out;
-  }
-
-  var _re = new Float64Array(NFFT), _im = new Float64Array(NFFT);
-
-  // STFT satu kanal segmen -> spec [2][FB][T][2] (real, imag)
-  function stftChannel(x, ch, spec) {
-    var p = reflectInto(x, PAD, PAD + T * HOP - x.length);
-    p = reflectInto(p, NFFT / 2, NFFT / 2);
-    for (var t = 0; t < T; t++) {
-      var start = (t + 2) * HOP, n, f;
-      for (n = 0; n < NFFT; n++) { _re[n] = p[start + n] * HANN[n]; _im[n] = 0; }
-      fft(_re, _im, false);
-      var idx = ch * FB * T * 2 + t * 2;
-      for (f = 0; f < FB; f++) {
-        spec[idx] = _re[f] / SCALE;
-        spec[idx + 1] = _im[f] / SCALE;
-        idx += T * 2;
-      }
-    }
-  }
-
-  var FRAMES = T + 4, TOTAL = (FRAMES - 1) * HOP + NFFT;
-  var _sig = new Float64Array(TOTAL), _env = new Float64Array(TOTAL);
-
-  // iSTFT satu kanal dari freq [4 cac][FB][T] (offset stemBase) -> SEG sampel
-  function istftChannel(freq, stemBase, ch, out) {
-    _sig.fill(0); _env.fill(0);
-    var reBase = stemBase + ch * 2 * FB * T;
-    var imBase = stemBase + (ch * 2 + 1) * FB * T;
-    for (var j = 0; j < FRAMES; j++) {
-      var t = j - 2, f, n;
-      _re.fill(0); _im.fill(0);
-      if (t >= 0 && t < T) {
-        for (f = 0; f < FB; f++) {
-          _re[f] = freq[reBase + f * T + t] * SCALE;
-          _im[f] = freq[imBase + f * T + t] * SCALE;
-        }
-        for (f = 1; f < FB; f++) { _re[NFFT - f] = _re[f]; _im[NFFT - f] = -_im[f]; }
-      }
-      fft(_re, _im, true);
-      var base = j * HOP;
-      for (n = 0; n < NFFT; n++) {
-        _sig[base + n] += _re[n] * HANN[n];
-        _env[base + n] += HANN[n] * HANN[n];
-      }
-    }
-    var start = NFFT / 2 + PAD;
-    for (var i = 0; i < SEG; i++) out[i] = _sig[start + i] / Math.max(_env[start + i], 1e-11);
-  }
+  var SEG = 343980; // 7,8 detik @44,1 kHz
 
   function triangularWeight() {
     var w = new Float32Array(SEG), half = SEG >> 1, i;
@@ -547,8 +386,10 @@ function splitterWorker() {
     return w;
   }
 
+  // HTDemucs 4-stem: graf penuh (STFT di dalam model),
+  // input mix [1,2,SEG] -> stems [1,4,2,SEG] (drums,bass,other,vocals)
   async function separate(ort, session, L0, R0, groups, onProgress) {
-    var N = L0.length, i, c, s;
+    var N = L0.length, i, c;
     var L = Float32Array.from(L0), R = Float32Array.from(R0);
     var mean = 0;
     for (i = 0; i < N; i++) mean += (L[i] + R[i]) / 2;
@@ -564,11 +405,6 @@ function splitterWorker() {
     var weightSum = new Float32Array(N);
     var segL = new Float32Array(SEG), segR = new Float32Array(SEG);
     var mix = new Float32Array(2 * SEG);
-    var spec = new Float32Array(2 * FB * T * 2);
-    var stemOut = new Float32Array(SEG);
-    var FREQ_SIZE = 4 * FB * T, TIME_SIZE = 2 * SEG;
-    var freqSum = new Float32Array(FREQ_SIZE);
-    var timeSum = new Float32Array(TIME_SIZE);
     var segCount = N <= SEG ? 1 : 1 + Math.ceil((N - SEG) / STRIDE);
     var segIdx = 0;
 
@@ -578,31 +414,17 @@ function splitterWorker() {
       segL.set(L.subarray(off, off + valid));
       segR.set(R.subarray(off, off + valid));
       mix.set(segL); mix.set(segR, SEG);
-      stftChannel(segL, 0, spec);
-      stftChannel(segR, 1, spec);
       var result = await session.run({
-        mix: new ort.Tensor("float32", mix, [1, 2, SEG]),
-        spec: new ort.Tensor("float32", spec, [1, 2, FB, T, 2])
+        mix: new ort.Tensor("float32", mix, [1, 2, SEG])
       });
-      var freq = result.freq.data, time = result.time.data;
+      var data = result.stems.data;
       for (var g = 0; g < groups.length; g++) {
-        var srcs = groups[g].sources, freqData, freqBase, timeData;
-        if (srcs.length === 1) {
-          freqData = freq; freqBase = srcs[0] * FREQ_SIZE;
-          timeData = time.subarray(srcs[0] * TIME_SIZE, (srcs[0] + 1) * TIME_SIZE);
-        } else {
-          freqSum.fill(0); timeSum.fill(0);
-          for (s = 0; s < srcs.length; s++) {
-            var fb = srcs[s] * FREQ_SIZE, tb = srcs[s] * TIME_SIZE;
-            for (i = 0; i < FREQ_SIZE; i++) freqSum[i] += freq[fb + i];
-            for (i = 0; i < TIME_SIZE; i++) timeSum[i] += time[tb + i];
-          }
-          freqData = freqSum; freqBase = 0; timeData = timeSum;
-        }
         for (c = 0; c < 2; c++) {
-          istftChannel(freqData, freqBase, c, stemOut);
-          var dst = out[g][c], tBase = c * SEG;
-          for (i = 0; i < valid; i++) dst[off + i] += (stemOut[i] + timeData[tBase + i]) * weight[i];
+          var dst = out[g][c];
+          for (var s = 0; s < groups[g].sources.length; s++) {
+            var base = (groups[g].sources[s] * 2 + c) * SEG;
+            for (i = 0; i < valid; i++) dst[off + i] += data[base + i] * weight[i];
+          }
         }
       }
       for (i = 0; i < valid; i++) weightSum[off + i] += weight[i];
@@ -611,7 +433,6 @@ function splitterWorker() {
       if (off + SEG >= N) break;
     }
 
-    // denormalisasi + konversi Int16 (hemat memori)
     return groups.map(function (grp, g) {
       var chans = [0, 1].map(function (c) {
         var src = out[g][c], dst = new Int16Array(N);
@@ -650,7 +471,8 @@ function splitterWorker() {
       async function makeSession(ep) {
         return ort.InferenceSession.create(modelBytes, {
           executionProviders: [ep],
-          graphOptimizationLevel: "all"
+          // Model 4-stem 166 MB: optimasi graf membuat alokasi memori gagal
+          graphOptimizationLevel: "disabled"
         });
       }
 
@@ -666,19 +488,18 @@ function splitterWorker() {
         backend = "wasm";
       }
       self.postMessage({ type: "backend", backend: backend });
+      if (backend === "wasm") { modelBytes = null; msg.model = null; }
 
-      var groups = msg.mode === "6stem"
+      var groups = msg.mode === "lengkap"
         ? [
             { id: "vocals", label: "Vokal", sources: [3] },
             { id: "drums", label: "Drum", sources: [0] },
             { id: "bass", label: "Bass", sources: [1] },
-            { id: "guitar", label: "Gitar", sources: [4] },
-            { id: "piano", label: "Piano", sources: [5] },
             { id: "other", label: "Lainnya", sources: [2] }
           ]
         : [
             { id: "vocals", label: "Vokal", sources: [3] },
-            { id: "instrumental", label: "Instrumental (Musik)", sources: [0, 1, 2, 4, 5] }
+            { id: "instrumental", label: "Instrumental (Musik)", sources: [0, 1, 2] }
           ];
 
       var L = new Float32Array(msg.left), R = new Float32Array(msg.right);
@@ -731,21 +552,12 @@ function splitterWorker() {
     drawAllWaveforms();
   });
 
-  /* ---------- Bottom nav aktif ---------- */
-  var navLinks = document.querySelectorAll(".bottom-nav a");
-  navLinks.forEach(function (a) {
-    a.addEventListener("click", function () {
-      navLinks.forEach(function (x) { x.classList.remove("active"); });
-      a.classList.add("active");
-    });
-  });
-
   /* ---------- State ---------- */
   var state = {
     fileName: "", baseName: "lagu", duration: 0,
     left: null, right: null, objectUrl: null,
     mode: "vokal",
-    modelBytes: null, modelFromCache: false,
+    modelBytes: null, modelCached: false,
     worker: null, processing: false, backend: null,
     stems: [] // {id,label,L:Int16Array,R:Int16Array,on,peaks,canvas}
   };
@@ -755,8 +567,6 @@ function splitterWorker() {
     instrumental: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
     drums: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v7c0 1.66 3.58 3 8 3s8-1.34 8-3V8"/><path d="m5 2 5 4M19 2l-5 4"/></svg>',
     bass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"/></svg>',
-    guitar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11.9 12.1 4.514-4.514"/><path d="M20 7.5V4h-3.5L8 12.5a5.2 5.2 0 1 0 3.5 3.5L20 7.5Z"/><circle cx="10.5" cy="13.5" r="2"/></svg>',
-    piano: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v8M12 5v8M16 5v8M3 13h18"/></svg>',
     other: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>'
   };
 
@@ -778,36 +588,27 @@ function splitterWorker() {
     box.hidden = !msg;
   }
 
-  /* ---------- Deteksi backend ---------- */
-  (async function detectBackend() {
-    var text = "CPU (WASM) — proses lebih lambat";
-    try {
-      if (navigator.gpu && await navigator.gpu.requestAdapter()) {
-        text = "WebGPU tersedia — proses cepat";
-      }
-    } catch (e) {}
-    $("backendChipText").textContent = text;
-  })();
-
   /* ---------- Cache model info ---------- */
   async function refreshCacheInfo() {
     try {
-      if (!("caches" in window)) return;
-      var cache = await caches.open(CACHE_NAME);
-      var hit = await cache.match(MODEL_URL);
-      if (hit) {
-        $("cacheInfo").textContent = "Model AI sudah tersimpan di cache browser (±55 MB) — proses berikutnya tanpa unduh ulang.";
-        $("firstRunNote").hidden = true;
+      if ("caches" in window) {
+        var cache = await caches.open(CACHE_NAME);
+        state.modelCached = !!(await cache.match(MODEL.url));
       }
     } catch (e) {}
+    var ready = state.modelCached || !!state.modelBytes;
+    $("firstRunNote").hidden = ready;
+    $("cacheInfo").textContent = ready
+      ? "Model HTDemucs 4-stem (±166 MB) sudah tersimpan di cache browser. Proses 100% di perangkatmu, file tidak diunggah."
+      : "Model HTDemucs 4-stem (±166 MB) tersimpan di cache browser setelah unduhan pertama. Proses 100% di perangkatmu, file tidak diunggah.";
   }
   refreshCacheInfo();
   $("clearCacheBtn").addEventListener("click", async function () {
     try {
       await caches.delete(CACHE_NAME);
       state.modelBytes = null;
-      $("cacheInfo").textContent = "Cache model dihapus. Unduhan berikutnya ±55 MB lagi.";
-      $("firstRunNote").hidden = false;
+      state.modelCached = false;
+      refreshCacheInfo();
     } catch (e) {
       $("cacheInfo").textContent = "Cache tidak bisa dihapus dari sini.";
     }
@@ -886,14 +687,14 @@ function splitterWorker() {
     }
   }
 
-  /* ---------- Mode ---------- */
+  /* ---------- Jenis splitter ---------- */
   function setMode(mode) {
     state.mode = mode;
     $("modeVokal").setAttribute("aria-checked", mode === "vokal" ? "true" : "false");
-    $("mode6").setAttribute("aria-checked", mode === "6stem" ? "true" : "false");
+    $("modeLengkap").setAttribute("aria-checked", mode === "lengkap" ? "true" : "false");
   }
   $("modeVokal").addEventListener("click", function () { setMode("vokal"); });
-  $("mode6").addEventListener("click", function () { setMode("6stem"); });
+  $("modeLengkap").addEventListener("click", function () { setMode("lengkap"); });
 
   /* ---------- Unduh model (cache + progres + verifikasi) ---------- */
   async function sha256Hex(buf) {
@@ -903,52 +704,58 @@ function splitterWorker() {
     }).join("");
   }
   async function loadModel(onProgress) {
-    if (state.modelBytes) return state.modelBytes;
+    if (state.modelBytes) return { buf: state.modelBytes, cached: false };
     var cache = null;
     try { if ("caches" in window) cache = await caches.open(CACHE_NAME); } catch (e) {}
     if (cache) {
-      var hit = await cache.match(MODEL_URL);
+      var hit = await cache.match(MODEL.url);
       if (hit) {
         var cached = await hit.arrayBuffer();
-        if (cached.byteLength === MODEL_BYTES) {
-          state.modelBytes = cached;
-          state.modelFromCache = true;
+        if (cached.byteLength === MODEL.bytes) {
+          state.modelCached = true;
           onProgress(1, true);
-          return cached;
+          return { buf: cached, cached: true };
         }
-        await cache.delete(MODEL_URL);
+        await cache.delete(MODEL.url);
       }
     }
-    var res = await fetch(MODEL_URL);
+    var res = await fetch(MODEL.url);
     if (!res.ok) throw new Error("Model gagal diunduh (HTTP " + res.status + "). Cek koneksi lalu coba lagi.");
-    var total = Number(res.headers.get("content-length")) || MODEL_BYTES;
+    // satu buffer pra-alokasi: hindari salinan ganda untuk model 166 MB
+    var buf = new ArrayBuffer(MODEL.bytes);
+    var view = new Uint8Array(buf);
     var reader = res.body.getReader();
-    var chunks = [], loaded = 0;
+    var loaded = 0;
     while (true) {
       var part = await reader.read();
       if (part.done) break;
-      chunks.push(part.value);
+      if (loaded + part.value.length > MODEL.bytes) {
+        throw new Error("Ukuran model tidak sesuai. Hapus cache model di panel Info lalu coba lagi.");
+      }
+      view.set(part.value, loaded);
       loaded += part.value.length;
-      onProgress(Math.min(1, loaded / total), false);
+      onProgress(Math.min(1, loaded / MODEL.bytes), false);
     }
-    var blob = new Blob(chunks);
-    var buf = await blob.arrayBuffer();
-    if (buf.byteLength !== MODEL_BYTES) {
-      throw new Error("Unduhan model tidak lengkap (" + fmtMB(buf.byteLength) + " dari ±55 MB). Coba lagi dengan koneksi yang stabil.");
+    if (loaded !== MODEL.bytes) {
+      throw new Error("Unduhan model tidak lengkap (" + fmtMB(loaded) + " dari " + MODEL.sizeLabel + "). Coba lagi dengan koneksi yang stabil.");
     }
     try {
       var hex = await sha256Hex(buf);
-      if (hex !== MODEL_SHA256) throw new Error("File model rusak (checksum tidak cocok). Hapus cache model di panel Info lalu coba lagi.");
+      if (hex !== MODEL.sha256) throw new Error("File model rusak (checksum tidak cocok). Hapus cache model di panel Info lalu coba lagi.");
     } catch (e) {
       if (String(e.message).indexOf("checksum") >= 0) throw e;
     }
+    var stored = false;
     if (cache) {
-      try { await cache.put(MODEL_URL, new Response(blob)); } catch (e) {}
+      try {
+        await cache.put(MODEL.url, new Response(new Blob([buf])));
+        stored = true;
+        state.modelCached = true;
+      } catch (e) {}
     }
-    state.modelBytes = buf;
-    state.modelFromCache = false;
+    if (!stored) state.modelBytes = buf;
     refreshCacheInfo();
-    return buf;
+    return { buf: buf, cached: stored };
   }
 
   /* ---------- Proses ---------- */
@@ -980,10 +787,10 @@ function splitterWorker() {
     setProcessingUI(true);
     try {
       setProgress(0, "Menyiapkan model AI…", "");
-      var model = await loadModel(function (frac, fromCache) {
+      var loadedModel = await loadModel(function (frac, fromCache) {
         setProgress(frac * 15,
           fromCache ? "Model diambil dari cache browser." :
-            "Mengunduh model AI… " + fmtMB(frac * MODEL_BYTES) + " dari ±55 MB (sekali saja)",
+            "Mengunduh model AI… " + fmtMB(frac * MODEL.bytes) + " dari " + MODEL.sizeLabel + " (sekali saja)",
           "");
       });
       setProgress(15, "Menyiapkan mesin pemisah…", "");
@@ -1000,8 +807,6 @@ function splitterWorker() {
           setProgress(16, msg.text, "");
         } else if (msg.type === "backend") {
           state.backend = msg.backend;
-          $("backendChipText").textContent = msg.backend === "webgpu"
-            ? "Memproses dengan WebGPU (GPU)" : "Memproses dengan CPU (WASM)";
         } else if (msg.type === "progress") {
           var pct = 15 + msg.frac * 85;
           var eta = "";
@@ -1019,7 +824,7 @@ function splitterWorker() {
           renderStems(msg.stems);
           showOk("Selesai dalam " + fmtTime(msg.elapsedMs / 1000) +
             " lewat " + (msg.backend === "webgpu" ? "WebGPU (GPU)" : "CPU (WASM)") +
-            ". Hasilnya di panel Hasil Stem.");
+            ". Hasilnya di bawah.");
           document.getElementById("panelHasil").scrollIntoView({ behavior: "smooth", block: "start" });
         } else if (msg.type === "error") {
           worker.terminate();
@@ -1038,7 +843,9 @@ function splitterWorker() {
           ". Coba lagi — bila berulang, hapus cache model di panel Info.");
       };
 
-      var modelCopy = model.slice(0);
+      // model ter-cache: kirim buffer aslinya (tanpa salinan 166 MB),
+      // proses berikutnya membaca lagi dari cache browser
+      var modelCopy = loadedModel.cached ? loadedModel.buf : loadedModel.buf.slice(0);
       var leftCopy = state.left.slice();
       var rightCopy = state.right.slice();
       worker.postMessage({
