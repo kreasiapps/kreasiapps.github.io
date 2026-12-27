@@ -107,18 +107,18 @@
       toggleTempo: "Tempo (BPM)",
       toggleWritingStyle: "Writing Style (anti-klise AI)",
       toggleHint: "Minimal satu bagian (alat musik / vokal / chord dasar / mastering) harus aktif.",
-      xmasPromptTitle: "🎄 Prompt tambahan tema Natal",
-      xmasPromptHint: "Aktifkan untuk menambahkan nuansa Natal ke hasil akhir prompt.",
-      labelXmasStyle: "Gaya Natal",
-      xmasStyleHangat: "Natal hangat — lonceng, piano & string",
-      xmasStyleAkustik: "Natal akustik — gitar & perapian",
-      xmasStylePop: "Natal pop ceria — jingle bells & tepuk tangan",
-      xmasStyleJazz: "Natal jazz lounge — Rhodes & trumpet lembut",
-      xmasStyleChoir: "Natal megah — orkestra & paduan suara",
-      xmasStyleNewYear: "Tahun Baru — hitung mundur & kembang api",
-      xmasPromptOff: "Nonaktif — hasil prompt tanpa tambahan tema Natal.",
-      xmasPromptOn: "Aktif — tambahan tema Natal dimasukkan ke hasil akhir prompt.",
-      exportXmas: "Tema Natal",
+      nyPromptTitle: "🎆 Prompt tambahan tema Tahun Baru & Natal",
+      nyPromptHint: "Aktifkan untuk menambahkan nuansa perayaan ke hasil akhir prompt.",
+      labelNyStyle: "Gaya perayaan",
+      nyStyleHangat: "Natal hangat — lonceng, piano & string",
+      nyStyleAkustik: "Natal akustik — gitar & perapian",
+      nyStylePop: "Natal pop ceria — jingle bells & tepuk tangan",
+      nyStyleJazz: "Natal jazz lounge — Rhodes & trumpet lembut",
+      nyStyleChoir: "Natal megah — orkestra & paduan suara",
+      nyStyleNewYear: "Tahun Baru 2027 — hitung mundur & kembang api",
+      nyPromptOff: "Nonaktif — hasil prompt tanpa tambahan tema perayaan.",
+      nyPromptOn: "Aktif — tambahan tema perayaan dimasukkan ke hasil akhir prompt.",
+      exportNy: "Tema perayaan",
       exportWriting: "Writing Style",
       outputTitle: "3 · Hasil Prompt",
       outputAria: "Hasil prompt style",
@@ -126,12 +126,14 @@
       exportBtn: "Unduh .txt",
       outputHint: "Tempel prompt ke Suno, Udio, atau generator musik AI lain. Format “Singkat EN” dipadatkan otomatis agar muat di kolom <em>Style</em> Suno (target di bawah 500 karakter). Blok <em>Writing Style</em> di akhir adalah instruksi penulisan lirik — pisahkan dari kolom <em>Style</em> Suno bila perlu.",
       backToCard: "↑ Kembali ke Kartu Artis Terpilih",
-      holidayEyebrow: "Edisi Natal & Tahun Baru",
-      holidayTitle: "Rekomendasi Artis & Prompt Natal/Tahun Baru",
-      holidayJump: "🎄 Rekomendasi Artis & Prompt Natal/Tahun Baru",
-      holidayIntro: "Artis yang sering merilis lagu bertema Natal dan Tahun Baru — klik <strong>Pilih artis</strong> untuk langsung memakai gayanya di katalog. Di bawahnya ada beberapa prompt orisinal siap tempel untuk lagu Natal dan pergantian tahun.",
-      holidayArtistHeading: "Artis / band yang sering merilis lagu Natal",
-      holidayPromptHeading: "Prompt khusus Natal & Tahun Baru",
+      holidayEyebrow: "Menyambut Tahun Baru 2027",
+      holidayTitle: "Rekomendasi Artis & Prompt Tahun Baru 2027",
+      holidayJump: "🎆 Rekomendasi Artis & Prompt Tahun Baru 2027",
+      holidayIntro: "Artis yang sering merilis lagu pergantian tahun dan Natal — klik <strong>Pilih artis</strong> untuk langsung memakai gayanya di katalog. Di bawahnya ada prompt orisinal siap tempel untuk menyambut 2027, plus prompt Natal pilihan.",
+      holidayArtistHeading: "Artis / band lagu pergantian tahun & Natal",
+      holidayPromptHeading: "Prompt khusus Tahun Baru 2027 & Natal",
+      nyCountdown: "🎆 {d} hari {h} jam {m} menit {s} detik menuju 2027",
+      nyArrived: "🎆 Selamat Tahun Baru 2027!",
       holidayPromptHint: "Semua prompt ditulis dalam bahasa Inggris agar cocok untuk Suno/Udio. Lirik dibuat orisinal — tidak menyalin melodi atau lirik lagu yang sudah ada.",
       holidayMore: "Semua 21 artis di atas kini tersedia di katalog dan bisa langsung dipilih lewat tombol Pilih artis.",
       holidayThemeNatal: "Natal",
@@ -270,18 +272,18 @@
       toggleTempo: "Tempo (BPM)",
       toggleWritingStyle: "Writing Style (anti-AI-cliché)",
       toggleHint: "At least one section (instruments / vocals / basic chords / mastering) must be enabled.",
-      xmasPromptTitle: "🎄 Additional Christmas prompt",
-      xmasPromptHint: "Turn on to add a Christmas feel to the final prompt.",
-      labelXmasStyle: "Christmas style",
-      xmasStyleHangat: "Warm Christmas — bells, piano & strings",
-      xmasStyleAkustik: "Acoustic Christmas — guitar & fireplace",
-      xmasStylePop: "Joyful Christmas pop — jingle bells & handclaps",
-      xmasStyleJazz: "Christmas jazz lounge — Rhodes & soft trumpet",
-      xmasStyleChoir: "Grand Christmas — orchestra & choir",
-      xmasStyleNewYear: "New Year — countdown & fireworks",
-      xmasPromptOff: "Off — the prompt has no additional Christmas theme.",
-      xmasPromptOn: "On — the Christmas addition is included in the final prompt.",
-      exportXmas: "Christmas theme",
+      nyPromptTitle: "🎆 Additional New Year & Christmas prompt",
+      nyPromptHint: "Turn on to add a festive feel to the final prompt.",
+      labelNyStyle: "Celebration style",
+      nyStyleHangat: "Warm Christmas — bells, piano & strings",
+      nyStyleAkustik: "Acoustic Christmas — guitar & fireplace",
+      nyStylePop: "Joyful Christmas pop — jingle bells & handclaps",
+      nyStyleJazz: "Christmas jazz lounge — Rhodes & soft trumpet",
+      nyStyleChoir: "Grand Christmas — orchestra & choir",
+      nyStyleNewYear: "New Year — countdown & fireworks",
+      nyPromptOff: "Off — the prompt has no additional celebration theme.",
+      nyPromptOn: "On — the celebration addition is included in the final prompt.",
+      exportNy: "Celebration theme",
       exportWriting: "Writing Style",
       outputTitle: "3 · Prompt Result",
       outputAria: "Style prompt result",
@@ -289,12 +291,14 @@
       exportBtn: "Download .txt",
       outputHint: "Paste the prompt into Suno, Udio, or any other AI music generator. The “Short EN” format is auto-compacted to fit Suno's <em>Style</em> field (target under 500 characters). The <em>Writing Style</em> block at the end is a lyric-writing instruction — separate it from Suno's <em>Style</em> field when needed.",
       backToCard: "↑ Back to the Selected Artist Card",
-      holidayEyebrow: "Christmas & New Year Edition",
-      holidayTitle: "Christmas/New Year Artist Picks & Prompts",
-      holidayJump: "🎄 Christmas Artist Picks & Prompts",
-      holidayIntro: "Artists who frequently release Christmas and New Year songs — hit <strong>Pick artist</strong> to use their style in the catalog right away. Below are original ready-to-paste prompts for Christmas and New Year tracks.",
-      holidayArtistHeading: "Artists / bands who often release Christmas songs",
-      holidayPromptHeading: "Special Christmas & New Year prompts",
+      holidayEyebrow: "Welcoming New Year 2027",
+      holidayTitle: "New Year 2027 Artist Picks & Prompts",
+      holidayJump: "🎆 New Year 2027 Artist Picks & Prompts",
+      holidayIntro: "Artists who frequently release New Year and Christmas songs — hit <strong>Pick artist</strong> to use their style in the catalog right away. Below are original ready-to-paste prompts for welcoming 2027, plus selected Christmas prompts.",
+      holidayArtistHeading: "Artists / bands for New Year & Christmas songs",
+      holidayPromptHeading: "Special New Year 2027 & Christmas prompts",
+      nyCountdown: "🎆 {d}d {h}h {m}m {s}s until 2027",
+      nyArrived: "🎆 Happy New Year 2027!",
       holidayPromptHint: "All prompts are written in English for Suno/Udio. The lyrics are original — no copied melodies or existing lyrics.",
       holidayMore: "All 21 artists above are now in the catalog and can be picked directly with the Pick artist button.",
       holidayThemeNatal: "Christmas",
@@ -366,8 +370,8 @@
     gender: $("vocalGenderSelect"), tempo: $("tempoSelect"),
     incI: $("incInstruments"), incV: $("incVocal"), incChords: $("incChords"), incM: $("incMastering"), incBpm: $("incBpm"),
     incW: $("incWritingStyle"),
-    xmasToggle: $("xmasPromptToggle"), xmasStyle: $("xmasStyleSelect"),
-    xmasBox: $("xmasPromptBox"), xmasStatus: $("xmasPromptStatus"),
+    nyToggle: $("nyPromptToggle"), nyStyle: $("nyStyleSelect"),
+    nyBox: $("nyPromptBox"), nyStatus: $("nyPromptStatus"),
     toggleHint: $("toggleHint"), output: $("promptOutput"), charCount: $("charCount"), lenWarn: $("lenWarn"),
     copy: $("copyBtn"), expTxt: $("exportTxtBtn"), themeBtn: $("themeBtn"),
     backToCard: $("backToCardBtn"),
@@ -419,7 +423,7 @@
   var PALETTE = ["#c8502e", "#207567", "#a67c1b", "#38618c", "#8c4a6e",
                  "#4e7a3a", "#9c3848", "#2f6f6a", "#b5651d", "#5b7c99"];
 
-  /* ---------- Rekomendasi artis & prompt Natal / Tahun Baru ---------- */
+  /* ---------- Rekomendasi artis & prompt Tahun Baru 2027 / Natal ---------- */
   var HOLIDAY_ARTISTS = [
     { id: "mariahcarey", themes: ["natal", "tahun-baru"], songs: "All I Want for Christmas Is You · O Holy Night",
       note: { id: "Ratu Natal modern; album Merry Christmas dan lagu Natal paling ikonik.", en: "Modern Queen of Christmas; the Merry Christmas album and the most iconic holiday song." } },
@@ -467,33 +471,6 @@
 
   var HOLIDAY_PROMPTS = [
     {
-      id: "natal-akustik", theme: "natal",
-      title: { id: "Natal Hangat Akustik", en: "Warm Acoustic Christmas" },
-      desc: {
-        id: "Ballad gitar akustik intim dengan lirik bahasa Indonesia tentang pulang ke keluarga saat malam Natal.",
-        en: "Intimate acoustic-guitar ballad with Indonesian lyrics about coming home to family on Christmas Eve."
-      },
-      prompt: "Warm acoustic Christmas ballad, fingerpicked acoustic guitar, soft felt piano, sleigh bells, gentle string pad, intimate male and female harmonies, original Indonesian-language lyrics about coming home to family on Christmas Eve, candlelight and old photos. Slow 72 BPM, 4/4, cozy nostalgic mood, dynamic chorus, organic warm mastering. No samples or famous melody quotes."
-    },
-    {
-      id: "natal-pop", theme: "natal",
-      title: { id: "Natal Pop Ceria", en: "Sparkling Pop Christmas" },
-      desc: {
-        id: "Pop Natal modern yang cerah dengan lonceng, handclap, dan hook paduan suara yang mudah diingat.",
-        en: "Bright modern Christmas pop with bells, handclaps, and a singalong group-vocal hook."
-      },
-      prompt: "Uplifting modern Christmas pop, bright piano, jingle bells, groovy bass, punchy drums, handclaps, shimmering synth bells, female lead with layered group vocals, original English lyrics about city lights, snow and togetherness. 118 BPM, 4/4, verse-prechorus-chorus with a big festive hook, radio-ready glossy mastering, joyful mood. No samples or famous melody quotes."
-    },
-    {
-      id: "natal-jazz", theme: "natal",
-      title: { id: "Natal Jazz Lounge", en: "Vintage Jazz Lounge Christmas" },
-      desc: {
-        id: "Suasana kafe lilin dengan vokal crooner, piano Rhodes, dan saksofon yang hangat.",
-        en: "Candlelit lounge mood with crooner vocals, Rhodes piano, and warm saxophone."
-      },
-      prompt: "Vintage jazz lounge Christmas, upright bass, brushed drums, Rhodes piano, muted trumpet, warm tenor sax fills, smoky female crooner vocals, original English lyrics about a snowy evening and a quiet toast to loved ones. Slow swing 94 BPM, 4/4, candlelit cabaret mood, analog tape warmth, soft dynamics, intimate mastering. No samples or famous melody quotes."
-    },
-    {
       id: "tahun-baru-disko", theme: "tahun-baru",
       title: { id: "Tahun Baru Pesta Disko", en: "New Year Disco Party" },
       desc: {
@@ -519,6 +496,33 @@
         en: "Fast stadium rock with big gang vocals to celebrate the new year."
       },
       prompt: "Anthemic rock New Year's Eve countdown song, driving live drums, overdriven rhythm guitars, soaring lead guitar, heavy bass, passionate male lead with stadium gang vocals on the chorus, original lyrics about letting go of the old year and running into the new one. 140 BPM, 4/4, huge chorus, stadium-sized mix, powerful mastering. No samples or famous melody quotes."
+    },
+    {
+      id: "natal-akustik", theme: "natal",
+      title: { id: "Natal Hangat Akustik", en: "Warm Acoustic Christmas" },
+      desc: {
+        id: "Ballad gitar akustik intim dengan lirik bahasa Indonesia tentang pulang ke keluarga saat malam Natal.",
+        en: "Intimate acoustic-guitar ballad with Indonesian lyrics about coming home to family on Christmas Eve."
+      },
+      prompt: "Warm acoustic Christmas ballad, fingerpicked acoustic guitar, soft felt piano, sleigh bells, gentle string pad, intimate male and female harmonies, original Indonesian-language lyrics about coming home to family on Christmas Eve, candlelight and old photos. Slow 72 BPM, 4/4, cozy nostalgic mood, dynamic chorus, organic warm mastering. No samples or famous melody quotes."
+    },
+    {
+      id: "natal-pop", theme: "natal",
+      title: { id: "Natal Pop Ceria", en: "Sparkling Pop Christmas" },
+      desc: {
+        id: "Pop Natal modern yang cerah dengan lonceng, handclap, dan hook paduan suara yang mudah diingat.",
+        en: "Bright modern Christmas pop with bells, handclaps, and a singalong group-vocal hook."
+      },
+      prompt: "Uplifting modern Christmas pop, bright piano, jingle bells, groovy bass, punchy drums, handclaps, shimmering synth bells, female lead with layered group vocals, original English lyrics about city lights, snow and togetherness. 118 BPM, 4/4, verse-prechorus-chorus with a big festive hook, radio-ready glossy mastering, joyful mood. No samples or famous melody quotes."
+    },
+    {
+      id: "natal-jazz", theme: "natal",
+      title: { id: "Natal Jazz Lounge", en: "Vintage Jazz Lounge Christmas" },
+      desc: {
+        id: "Suasana kafe lilin dengan vokal crooner, piano Rhodes, dan saksofon yang hangat.",
+        en: "Candlelit lounge mood with crooner vocals, Rhodes piano, and warm saxophone."
+      },
+      prompt: "Vintage jazz lounge Christmas, upright bass, brushed drums, Rhodes piano, muted trumpet, warm tenor sax fills, smoky female crooner vocals, original English lyrics about a snowy evening and a quiet toast to loved ones. Slow swing 94 BPM, 4/4, candlelit cabaret mood, analog tape warmth, soft dynamics, intimate mastering. No samples or famous melody quotes."
     }
   ];
 
@@ -865,8 +869,8 @@
       incI: els.incI.checked, incV: els.incV.checked, incChords: els.incChords.checked,
       incM: els.incM.checked, incBpm: els.incBpm.checked,
       incWriting: els.incW ? els.incW.checked : true,
-      xmasPrompt: !!(els.xmasToggle && els.xmasToggle.checked),
-      xmasStyle: els.xmasStyle ? els.xmasStyle.value : "hangat"
+      nyPrompt: !!(els.nyToggle && els.nyToggle.checked),
+      nyStyle: els.nyStyle ? els.nyStyle.value : "tahun-baru"
     };
   }
   function hasSection(o) { return o.incI || o.incV || o.incChords || o.incM; }
@@ -948,9 +952,9 @@
     return base;
   }
 
-  /* Prompt tambahan tema Natal/Tahun Baru (opsional, diaktifkan lewat switch).
+  /* Prompt tambahan tema perayaan Tahun Baru/Natal (opsional, diaktifkan lewat switch).
      shortEn untuk format Suno, en/id untuk format lengkap. */
-  var CHRISTMAS_PROMPTS = {
+  var CELEBRATION_PROMPTS = {
     "hangat": {
       shortEn: "Christmas, sleigh bells, warm piano, lush strings, cozy festive glow",
       en: "Christmas theme with sleigh bells, warm piano, lush strings, and a cozy festive glow, like a snowy Christmas Eve at home with family",
@@ -982,17 +986,17 @@
       id: "tema perayaan Tahun Baru dengan energi hitung mundur, kilau kembang api, tepuk tangan kerumunan, dan chorus perayaan yang triumfal untuk momen tengah malam"
     }
   };
-  function christmasText(o, kind) {
-    var item = CHRISTMAS_PROMPTS[o.xmasStyle] || CHRISTMAS_PROMPTS.hangat;
+  function celebrationText(o, kind) {
+    var item = CELEBRATION_PROMPTS[o.nyStyle] || CELEBRATION_PROMPTS["tahun-baru"];
     return item[kind] || item.en;
   }
-  function syncXmasPromptUI(o) {
-    if (!els.xmasToggle) return;
-    var on = !!o.xmasPrompt;
-    els.xmasToggle.setAttribute("aria-checked", on ? "true" : "false");
-    if (els.xmasStyle) els.xmasStyle.disabled = !on;
-    if (els.xmasBox) els.xmasBox.classList.toggle("is-on", on);
-    if (els.xmasStatus) els.xmasStatus.textContent = t(on ? "xmasPromptOn" : "xmasPromptOff");
+  function syncNyPromptUI(o) {
+    if (!els.nyToggle) return;
+    var on = !!o.nyPrompt;
+    els.nyToggle.setAttribute("aria-checked", on ? "true" : "false");
+    if (els.nyStyle) els.nyStyle.disabled = !on;
+    if (els.nyBox) els.nyBox.classList.toggle("is-on", on);
+    if (els.nyStatus) els.nyStatus.textContent = t(on ? "nyPromptOn" : "nyPromptOff");
   }
 
 
@@ -1089,7 +1093,7 @@
           blend = blend.concat(phrases(vocalDesc(b, o.vocalLang, true)).map(cleanPhrase).slice(0, 1));
         }
       }
-      var christmas = o.xmasPrompt ? phrases(christmasText(o, "shortEn")) : [];
+      var celebration = o.nyPrompt ? phrases(celebrationText(o, "shortEn")) : [];
       var chords = (o.incChords && a.chords) ? [compactChords(a.chords)] : [];
       var mastering = o.incM ? phrases(compactMastering(preset, a.mastering)) : [];
       if (b && o.incM && b.mastering !== a.mastering && bPreset) {
@@ -1101,7 +1105,7 @@
         var seen = {}, out = [];
         [genre, mood, tempo, instruments, vocals,
          blend.length ? [{ keep: "secondary influence: " + blend.join(", ") }] : [],
-         christmas, chords, mastering].forEach(function (group) {
+         celebration, chords, mastering].forEach(function (group) {
           group.forEach(function (item) {
             (item && item.keep ? [item.keep] : phrases(item)).forEach(function (piece) {
               var key = piece.toLowerCase();
@@ -1167,11 +1171,11 @@
     section(en ? "Tempo & Mood" : "Tempo & Mood", [
       cap(moodText(a, o, en)) + (o.incBpm ? " · " + tempoText(a, o, en) : "") + "."
     ]);
-    if (o.xmasPrompt) {
-      section(o.xmasStyle === "tahun-baru"
+    if (o.nyPrompt) {
+      section(o.nyStyle === "tahun-baru"
         ? (en ? "New Year Theme Addition" : "Tambahan Tema Tahun Baru")
         : (en ? "Christmas Theme Addition" : "Tambahan Tema Natal"),
-        [cap(christmasText(o, en ? "en" : "id")) + "."]);
+        [cap(celebrationText(o, en ? "en" : "id")) + "."]);
     }
     if (o.incM) {
       var mast = [cap(en ? (preset.en || a.mastering) : (preset.id || a.mastering)) + "."];
@@ -1197,7 +1201,7 @@
     var a = byId(state.selectedId);
     if (!a) return;
     var o = getOptions();
-    syncXmasPromptUI(o);
+    syncNyPromptUI(o);
     var b = els.blend.value ? byId(els.blend.value) : null;
     var prompt = buildPrompt(a, b, o);
     els.output.value = prompt;
@@ -1285,10 +1289,10 @@
         ? (en ? "skipped (instrumental)" : "dilewati (instrumental)")
         : (en ? "included at the end of the prompt" : "disertakan di akhir prompt")));
     }
-    if (d.options.xmasPrompt) {
-      lines.push(row(t("exportXmas"),
-        els.xmasStyle && els.xmasStyle.selectedOptions && els.xmasStyle.selectedOptions[0]
-          ? els.xmasStyle.selectedOptions[0].textContent : d.options.xmasStyle));
+    if (d.options.nyPrompt) {
+      lines.push(row(t("exportNy"),
+        els.nyStyle && els.nyStyle.selectedOptions && els.nyStyle.selectedOptions[0]
+          ? els.nyStyle.selectedOptions[0].textContent : d.options.nyStyle));
     }
     lines.push("", "--- PROMPT ---", d.prompt, "",
       t("exportDetails"),
@@ -1296,8 +1300,8 @@
       row(t("exportVocals"), cap(vocalDesc(a, d.options.vocalLang, en, d.options.vocalGender)) + "."),
       row(t("exportChords"), a.chords ? a.chords + "." : "-"),
       row(t("exportTempoMood"), cap(moodText(a, d.options, en)) + " · " + tempoText(a, d.options, en)),
-      ...(d.options.xmasPrompt
-        ? [row(t("exportXmas"), cap(christmasText(d.options, en ? "en" : "id")) + ".")]
+      ...(d.options.nyPrompt
+        ? [row(t("exportNy"), cap(celebrationText(d.options, en ? "en" : "id")) + ".")]
         : []),
       row(t("exportMastering"), cap(en ? (d.preset.en || a.mastering) : (d.preset.id || a.mastering)) + "."),
       row(t("exportSignature"), cap(tagsText(a, en))),
@@ -1322,7 +1326,7 @@
 
   [els.blend, els.format, els.vocalLang, els.extraMood, els.gender, els.tempo,
    els.incI, els.incV, els.incChords, els.incM, els.incBpm, els.incW,
-   els.xmasToggle, els.xmasStyle].forEach(function (el) {
+   els.nyToggle, els.nyStyle].forEach(function (el) {
     if (!el) return;
     el.addEventListener("change", generate);
   });
@@ -1503,6 +1507,7 @@
     renderDetail();
     renderHolidayContent();
     generate();
+    updateCountdown();
   }
   document.querySelectorAll(".lang-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -1514,30 +1519,53 @@
     });
   });
 
-  /* ---------- Hiasan Natal: salju turun perlahan ---------- */
-  function initSnowfall() {
-    var box = document.getElementById("snowfall");
+  /* ---------- Hiasan Tahun Baru 2027: kilau perayaan turun perlahan ---------- */
+  function initSparklefall() {
+    var box = document.getElementById("sparklefall");
     if (!box) return;
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    var count = window.matchMedia && window.matchMedia("(max-width: 719px)").matches ? 44 : 76;
+    var colors = ["#f5c451", "#c4b5fd", "#67e8f9", "#f0abfc", "#fff7d6"];
+    var count = window.matchMedia && window.matchMedia("(max-width: 719px)").matches ? 40 : 68;
     var frag = document.createDocumentFragment();
     for (var i = 0; i < count; i++) {
-      var flake = document.createElement("span");
-      flake.className = "snowflake";
-      var dur = (Math.random() * 14 + 16).toFixed(1); /* 16–30 detik: turun perlahan */
-      flake.style.setProperty("--x", (Math.random() * 100).toFixed(2) + "%");
-      flake.style.setProperty("--size", (Math.random() * 3.2 + 1.8).toFixed(2) + "px");
-      flake.style.setProperty("--dur", dur + "s");
-      flake.style.setProperty("--delay", (-Math.random() * dur).toFixed(1) + "s");
-      flake.style.setProperty("--drift", (Math.random() * 90 - 45).toFixed(0) + "px");
-      flake.style.setProperty("--o", (Math.random() * 0.45 + 0.35).toFixed(2));
-      flake.style.setProperty("--blur", (Math.random() < 0.3 ? 1 : 0) + "px");
-      frag.appendChild(flake);
+      var spark = document.createElement("span");
+      spark.className = "sparkle";
+      var dur = (Math.random() * 12 + 14).toFixed(1); /* 14–26 detik: turun perlahan */
+      spark.style.setProperty("--x", (Math.random() * 100).toFixed(2) + "%");
+      spark.style.setProperty("--size", (Math.random() * 3.4 + 2).toFixed(2) + "px");
+      spark.style.setProperty("--dur", dur + "s");
+      spark.style.setProperty("--delay", (-Math.random() * dur).toFixed(1) + "s");
+      spark.style.setProperty("--drift", (Math.random() * 110 - 55).toFixed(0) + "px");
+      spark.style.setProperty("--o", (Math.random() * 0.45 + 0.4).toFixed(2));
+      spark.style.setProperty("--blur", (Math.random() < 0.25 ? 1 : 0) + "px");
+      spark.style.setProperty("--c", colors[i % colors.length]);
+      frag.appendChild(spark);
     }
     box.appendChild(frag);
   }
 
+  /* ---------- Hitung mundur menuju 1 Januari 2027 (waktu lokal pengunjung) ---------- */
+  var nyTarget = new Date(2027, 0, 1, 0, 0, 0);
+  function updateCountdown() {
+    var el = document.getElementById("nyCountdown");
+    if (!el) return;
+    var diff = nyTarget.getTime() - Date.now();
+    if (diff <= 0) { el.textContent = t("nyArrived"); return; }
+    var s = Math.floor(diff / 1000);
+    el.textContent = tf("nyCountdown", {
+      d: Math.floor(s / 86400),
+      h: Math.floor(s % 86400 / 3600),
+      m: Math.floor(s % 3600 / 60),
+      s: s % 60
+    });
+  }
+  function initCountdown() {
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  }
+
   /* ---------- Init ---------- */
-  initSnowfall();
+  initSparklefall();
+  initCountdown();
   applyLanguage();
 })();
