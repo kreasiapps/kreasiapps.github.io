@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TikKreasi — Buka TikTok Mode Mobile</title>
+<meta name="description" content="TikKreasi membuka TikTok dalam jendela sempit ukuran HP dari desktop: FYP, Following, Explore, LIVE, cari akun atau hashtag, dan putar link video TikTok langsung di halaman ini.">
+<meta name="theme-color" content="#ea580c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<script>
+(function(){try{var t=localStorage.getItem('kreasiapps-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();
+</script>
+<style>
+:root{
+  --bg:#f6f6f4; --surface:#ffffff; --surface-2:#fff7ed; --text:#1c1917; --muted:#6b6259;
+  --border:#e7e2da; --accent:#ea580c; --accent-dark:#c2410c; --accent-soft:#ffedd5;
+  --phone:#111110; --radius:18px; --shadow:0 18px 45px rgba(28,25,23,.12);
+}
+html[data-theme="dark"]{
+  --bg:#121110; --surface:#1d1b19; --surface-2:#2a1d12; --text:#f5f0ea; --muted:#b8aa9c;
+  --border:#37302a; --accent:#f97316; --accent-dark:#ea580c; --accent-soft:#3a2413;
+  --phone:#000000; --shadow:0 18px 45px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 86%,transparent);border-bottom:1px solid var(--border)}
+.header-in{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px}
+.logo{width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:var(--accent);display:grid;place-items:center;color:#fff}
+.logo svg{width:26px;height:26px}
+.brand{flex:1;min-width:0}
+.brand h1{margin:0;font-size:1.25rem;line-height:1.15;letter-spacing:-.02em}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:.88rem}
+.head-btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:600}
+.head-btn:hover{border-color:var(--accent);color:var(--accent)}
+#installBtn{display:none;background:var(--accent);border-color:var(--accent);color:#fff}
+main{max-width:1120px;margin:0 auto;padding:26px 20px 44px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:28px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+.panel + .panel{margin-top:18px}
+.hero h2{margin:0 0 8px;font-size:clamp(1.55rem,4vw,2.15rem);line-height:1.12;letter-spacing:-.03em}
+.hero h2 span{color:var(--accent)}
+.hero p{margin:0;color:var(--muted)}
+.big-btn{margin-top:18px;width:100%;min-height:58px;border:0;border-radius:16px;background:var(--accent);color:#fff;font-size:1.08rem;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 12px 28px rgba(234,88,12,.30)}
+.big-btn:hover{background:var(--accent-dark)}
+.big-btn svg{width:24px;height:24px}
+.width-row{margin-top:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.width-row .lbl{font-weight:700;font-size:.92rem}
+.seg{display:flex;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:4px;gap:4px}
+.seg button{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.width-row small{color:var(--muted)}
+h3.sec{margin:0 0 4px;font-size:1.05rem}
+p.hint{margin:0 0 14px;color:var(--muted);font-size:.92rem}
+.shortcuts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.shortcut{min-height:76px;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--text);font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 6px}
+.shortcut svg{width:24px;height:24px;color:var(--accent)}
+.shortcut:hover{border-color:var(--accent);background:var(--surface-2)}
+.field{display:flex;gap:10px}
+.field input{flex:1;min-width:0;min-height:52px;padding:0 16px;border:1px solid var(--border);border-radius:14px;background:var(--bg);color:var(--text)}
+.field input::placeholder{color:var(--muted)}
+.actions{margin-top:12px;display:grid;grid-template-columns:1.25fr 1fr auto;gap:10px}
+.btn{min-height:50px;padding:0 18px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:750;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn svg{width:20px;height:20px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-dark)}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.examples{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.examples button{min-height:40px;padding:0 13px;border-radius:999px;border:1px dashed var(--border);background:transparent;color:var(--muted);font-size:.88rem}
+.examples button:hover{color:var(--accent);border-color:var(--accent)}
+.fav-list{display:flex;flex-direction:column;gap:8px}
+.fav{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:14px;padding:6px 6px 6px 14px;background:var(--bg)}
+.fav .who{flex:1;min-width:0}
+.fav .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav .who small{color:var(--muted)}
+.fav button{min-height:44px;padding:0 14px;border-radius:11px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700}
+.fav button.del{padding:0 12px;color:var(--muted)}
+.fav button:hover{border-color:var(--accent);color:var(--accent)}
+.empty{color:var(--muted);border:1px dashed var(--border);border-radius:14px;padding:16px;text-align:center}
+.note{margin-top:18px;color:var(--muted);font-size:.9rem}
+.note b{color:var(--text)}
+.phone-wrap{position:sticky;top:92px}
+.phone{width:min(100%,400px);margin:0 auto;background:var(--phone);border-radius:42px;padding:12px;box-shadow:var(--shadow)}
+.phone-screen{position:relative;aspect-ratio:9/16;max-height:min(72vh,700px);width:100%;margin:0 auto;border-radius:32px;overflow:hidden;background:#000}
+.phone-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:28px;color:#e7e5e4;background:radial-gradient(circle at 50% 32%,#3a2413 0,#171412 55%,#000 100%)}
+.placeholder svg{width:58px;height:58px;color:var(--accent)}
+.placeholder b{font-size:1.12rem}
+.placeholder p{margin:0;color:#b8aa9c;font-size:.92rem}
+.player-bar{width:min(100%,400px);margin:14px auto 0;display:none;gap:10px}
+.player-bar.show{display:grid;grid-template-columns:1fr auto}
+.player-label{width:min(100%,400px);margin:12px auto 0;color:var(--muted);font-size:.9rem;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+footer{max-width:1120px;margin:0 auto;padding:0 20px 34px;color:var(--muted);font-size:.9rem;text-align:center}
+#fallback{display:none;margin-top:14px;border:1px solid var(--accent);background:var(--accent-soft);border-radius:14px;padding:14px}
+#fallback.show{display:block}
+#fallback a{color:var(--accent-dark);font-weight:800}
+html[data-theme="dark"] #fallback a{color:#fdba74}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);z-index:50;background:var(--text);color:var(--bg);padding:13px 20px;border-radius:999px;font-weight:650;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;max-width:calc(100vw - 32px);text-align:center}
+#toast.show{transform:translate(-50%,0);opacity:1}
+@media (max-width:880px){
+  main{grid-template-columns:1fr;padding-top:18px}
+  .phone-wrap{position:static;order:-1}
+  .phone{width:min(100%,320px)}
+  .phone-screen{max-height:58vh}
+  .brand p{display:none}
+}
+@media (max-width:520px){
+  .header-in{padding:10px 14px}
+  main{padding:14px 14px 34px;gap:18px}
+  .panel{padding:18px}
+  .shortcuts{grid-template-columns:repeat(3,1fr);gap:8px}
+  .shortcut{min-height:68px;font-size:.9rem}
+  .actions{grid-template-columns:1fr 1fr}
+  .actions .btn:last-child{grid-column:1/-1}
+  .field{flex-direction:column}
+  .head-btn{padding:0 13px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-in">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    </div>
+    <div class="brand">
+      <h1>TikKreasi</h1>
+      <p>Buka TikTok mode mobile dari desktop · Kreasi Apps</p>
+    </div>
+    <button class="head-btn" id="installBtn" type="button">Install App</button>
+    <button class="head-btn" id="themeBtn" type="button" aria-label="Ganti tema terang atau gelap">Gelap</button>
+  </div>
+</header>
+
+<main>
+  <div>
+    <section class="panel hero">
+      <h2>TikTok vertikal, <span>seperti di HP</span></h2>
+      <p>Tombol di bawah membuka TikTok dalam jendela sempit ukuran HP, jadi FYP tampil ringkas tanpa sidebar lebar khas desktop. Login tetap di halaman TikTok-nya langsung.</p>
+      <button class="big-btn" id="openFyp" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.04 1.04 0 0 0 0-1.76L9.56 4.26A1.04 1.04 0 0 0 8 5.14Z"/></svg>
+        Buka FYP Mode HP
+      </button>
+      <div class="width-row">
+        <span class="lbl" id="widthLbl">Lebar jendela</span>
+        <div class="seg" role="group" aria-labelledby="widthLbl">
+          <button type="button" data-width="390" aria-pressed="false">390</button>
+          <button type="button" data-width="430" aria-pressed="true">430</button>
+          <button type="button" data-width="500" aria-pressed="false">500</button>
+        </div>
+        <small>px · tersimpan otomatis</small>
+      </div>
+      <div id="fallback" role="alert"></div>
+    </section>
+
+    <section class="panel">
+      <h3 class="sec">Pintasan</h3>
+      <p class="hint">Semua dibuka di jendela mode HP yang sama.</p>
+      <div class="shortcuts">
+        <button class="shortcut" type="button" data-open="https://www.tiktok.com/following" data-label="Following">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Following
+        </button>
+        <button class="shortcut" type="button" data-open="https://www.tiktok.com/explore" data-label="Explore">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          Explore
+        </button>
+        <button class="shortcut" type="button" data-open="https://www.tiktok.com/live" data-label="LIVE">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M19.1 4.9a10 10 0 0 1 0 14.2"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+          LIVE
+        </button>
+        <button class="shortcut" type="button" id="shortcutSearch">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          Cari
+        </button>
+        <button class="shortcut" type="button" data-open="https://www.tiktok.com/upload" data-label="Upload">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          Upload
+        </button>
+        <button class="shortcut" type="button" id="shortcutProfile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg>
+          Profil
+        </button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3 class="sec">Buka akun, hashtag, atau video</h3>
+      <p class="hint">Pakai <b>@username</b> untuk akun, <b>#hashtag</b> untuk tagar, kata biasa untuk pencarian, atau tempel link video TikTok untuk diputar di sini.</p>
+      <div class="field">
+        <input id="query" type="text" inputmode="url" autocomplete="off" spellcheck="false"
+               placeholder="@username · #hashtag · kata kunci · link video TikTok"
+               aria-label="Username, hashtag, kata kunci, atau link video TikTok">
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="openQuery" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+          Buka Mode HP
+        </button>
+        <button class="btn" id="playHere" type="button" disabled>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.04 1.04 0 0 0 0-1.76L9.56 4.26A1.04 1.04 0 0 0 8 5.14Z"/></svg>
+          Putar di Sini
+        </button>
+        <button class="btn" id="saveFav" type="button" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.5 6 .9-4.4 4.3 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.3 9.4l6-.9L12 3Z"/></svg>
+          Simpan
+        </button>
+      </div>
+      <div class="examples" aria-label="Contoh isian">
+        <button type="button" data-example="@tiktok">@tiktok</button>
+        <button type="button" data-example="#fyp">#fyp</button>
+        <button type="button" data-example="lagu lawas indonesia">lagu lawas indonesia</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3 class="sec">Favorit</h3>
+      <p class="hint">Akun, hashtag, pencarian, dan video yang kamu simpan — tersimpan di browser ini saja.</p>
+      <div class="fav-list" id="favList"></div>
+      <p class="note"><b>Catatan jujur:</b> halaman utama TikTok tidak bisa ditanam di dalam web ini dan web biasa tidak bisa memaksa mode aplikasi HP, jadi jendela sempit ini memakai tampilan web TikTok yang responsif. Video satuan diputar memakai player resmi TikTok.</p>
+    </section>
+  </div>
+
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="phone-screen" id="phoneScreen">
+        <div class="placeholder" id="placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <b>Player video</b>
+          <p>Tempel link video TikTok, lalu tekan <b>Putar di Sini</b>. FYP penuh dibuka lewat tombol <b>Buka FYP Mode HP</b>.</p>
+        </div>
+      </div>
+    </div>
+    <p class="player-label" id="playerLabel"></p>
+    <div class="player-bar" id="playerBar">
+      <button class="btn primary" id="openCurrent" type="button">Buka di TikTok Mode HP</button>
+      <button class="btn" id="saveCurrent" type="button">Simpan</button>
+    </div>
+  </div>
+</main>
+
+<footer>TikKreasi v1.0.0 · Kreasi Apps — dari apahudi untuk negeri · Bukan aplikasi resmi TikTok</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var WIDTH_KEY = 'TIKKREASI_WIDTH';
+var FAV_KEY = 'TIKKREASI_FAVORITES_V1';
+var width = 430;
+try{ var savedWidth = parseInt(localStorage.getItem(WIDTH_KEY), 10); if([390,430,500].indexOf(savedWidth) >= 0) width = savedWidth; }catch(e){}
+var currentVideo = null;
+var toastTimer = null;
+
+function toast(msg){
+  var el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 3200);
+}
+function syncThemeBtn(){ $('themeBtn').textContent = document.documentElement.dataset.theme === 'dark' ? 'Terang' : 'Gelap'; }
+syncThemeBtn();
+$('themeBtn').addEventListener('click', function(){
+  var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try{ localStorage.setItem('kreasiapps-theme', next); }catch(e){}
+  syncThemeBtn();
+});
+
+function syncWidth(){
+  document.querySelectorAll('[data-width]').forEach(function(b){
+    b.setAttribute('aria-pressed', String(parseInt(b.dataset.width, 10) === width));
+  });
+}
+document.querySelectorAll('[data-width]').forEach(function(b){
+  b.addEventListener('click', function(){
+    width = parseInt(b.dataset.width, 10);
+    try{ localStorage.setItem(WIDTH_KEY, String(width)); }catch(e){}
+    syncWidth(); toast('Lebar jendela mode HP: ' + width + ' px');
+  });
+});
+syncWidth();
+
+function openMobile(url, label){
+  var h = Math.max(560, Math.min(932, (window.screen && screen.availHeight ? screen.availHeight : 900) - 60));
+  var left = Math.max(0, Math.round(((window.screen && screen.availWidth) || width) / 2 - width / 2));
+  var top = Math.max(0, Math.round(((window.screen && screen.availHeight) || h) / 2 - h / 2));
+  var features = 'popup=yes,width=' + width + ',height=' + h + ',left=' + left + ',top=' + top + ',resizable=yes,scrollbars=yes';
+  var win = window.open(url, 'tikkreasi-mobile', features);
+  var fb = $('fallback');
+  if(win){
+    try{ win.focus(); }catch(e){}
+    fb.classList.remove('show'); fb.innerHTML = '';
+    toast((label || 'TikTok') + ' dibuka di jendela mode HP');
+  }else{
+    fb.innerHTML = 'Browser memblokir jendela mode HP. Izinkan pop-up untuk situs ini, atau ';
+    var a = document.createElement('a');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.textContent = 'buka ' + (label || 'TikTok') + ' di tab baru';
+    fb.appendChild(a); fb.appendChild(document.createTextNode('.'));
+    fb.classList.add('show');
+    fb.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+}
+
+$('openFyp').addEventListener('click', function(){ openMobile('https://www.tiktok.com/foryou', 'FYP'); });
+document.querySelectorAll('[data-open]').forEach(function(b){
+  b.addEventListener('click', function(){ openMobile(b.dataset.open, b.dataset.label); });
+});
+$('shortcutSearch').addEventListener('click', function(){
+  var q = $('query').value.trim();
+  if(q){ openParsed(); }
+  else{ $('query').focus(); toast('Ketik kata kunci dulu, lalu tekan Buka Mode HP'); }
+});
+$('shortcutProfile').addEventListener('click', function(){
+  var q = $('query').value.trim();
+  if(/^@?[\w.]{2,24}$/.test(q)){ openMobile('https://www.tiktok.com/@' + q.replace(/^@/, ''), '@' + q.replace(/^@/, '')); }
+  else{ $('query').focus(); toast('Isi @username dulu untuk membuka profil'); }
+});
+document.querySelectorAll('[data-example]').forEach(function(b){
+  b.addEventListener('click', function(){ $('query').value = b.dataset.example; syncActions(); $('query').focus(); });
+});
+
+/* Mengurai isian menjadi tujuan TikTok. Mengembalikan null bila kosong/tidak dikenal. */
+function parseInput(raw){
+  var s = (raw || '').trim();
+  if(!s) return null;
+  var idOnly = s.match(/^\d{15,}$/);
+  if(idOnly) return {type:'video', label:'Video TikTok', videoId:s, url:'https://www.tiktok.com/video/' + s};
+  if(/^#/.test(s)){
+    var tag = s.slice(1).trim().replace(/\s+/g, '');
+    if(!tag) return null;
+    return {type:'hashtag', label:'#' + tag, url:'https://www.tiktok.com/tag/' + encodeURIComponent(tag)};
+  }
+  if(/^@/.test(s)){
+    var user = s.slice(1).trim().split(/\s+/)[0];
+    if(!/^[\w.]{2,24}$/.test(user)) return null;
+    return {type:'akun', label:'@' + user, url:'https://www.tiktok.com/@' + user};
+  }
+  if(/tiktok\.com/i.test(s)){
+    var href = /^https?:\/\//i.test(s) ? s : 'https://' + s.replace(/^\/+/, '');
+    var u;
+    try{ u = new URL(href); }catch(e){ return null; }
+    if(!/(^|\.)tiktok\.com$/i.test(u.hostname)) return null;
+    var vm = u.pathname.match(/\/(@[\w.]+)\/(?:video|photo)\/(\d{6,})/);
+    if(vm) return {type:'video', label:'Video ' + vm[1], videoId:vm[2], url:'https://www.tiktok.com/' + vm[1] + '/video/' + vm[2]};
+    var pm = u.pathname.match(/player\/v1\/(\d{6,})/);
+    if(pm) return {type:'video', label:'Video TikTok', videoId:pm[1], url:'https://www.tiktok.com/video/' + pm[1]};
+    var am = u.pathname.match(/^\/(@[\w.]+)\/?$/);
+    if(am) return {type:'akun', label:am[1], url:'https://www.tiktok.com/' + am[1]};
+    var tm = u.pathname.match(/^\/tag\/([^/]+)/);
+    if(tm) return {type:'hashtag', label:'#' + decodeURIComponent(tm[1]), url:'https://www.tiktok.com/tag/' + tm[1]};
+    if(/^(vm|vt)\.tiktok\.com$/i.test(u.hostname)){
+      return {type:'link', label:'Link pendek TikTok', url:u.href, short:true};
+    }
+    return {type:'link', label:'Halaman TikTok', url:u.href};
+  }
+  if(/^https?:\/\//i.test(s)) return null;
+  return {type:'pencarian', label:'Cari: ' + s, url:'https://www.tiktok.com/search?q=' + encodeURIComponent(s)};
+}
+
+function syncActions(){
+  var p = parseInput($('query').value);
+  $('playHere').disabled = !(p && p.videoId);
+  $('saveFav').disabled = !p;
+}
+$('query').addEventListener('input', syncActions);
+$('query').addEventListener('keydown', function(ev){ if(ev.key === 'Enter') openParsed(); });
+
+function openParsed(){
+  var p = parseInput($('query').value);
+  if(!p){ toast('Isi @username, #hashtag, kata kunci, atau link TikTok dulu'); $('query').focus(); return; }
+  openMobile(p.url, p.label);
+}
+$('openQuery').addEventListener('click', openParsed);
+
+function playVideo(p){
+  currentVideo = p;
+  var screenEl = $('phoneScreen');
+  screenEl.innerHTML = '';
+  var iframe = document.createElement('iframe');
+  iframe.src = 'https://www.tiktok.com/player/v1/' + p.videoId + '?autoplay=1';
+  iframe.title = 'Player video TikTok ' + p.label;
+  iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+  iframe.setAttribute('allowfullscreen', '');
+  iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+  screenEl.appendChild(iframe);
+  $('playerLabel').textContent = p.label;
+  $('playerBar').classList.add('show');
+  if(window.innerWidth <= 880) screenEl.scrollIntoView({behavior:'smooth', block:'start'});
+}
+$('playHere').addEventListener('click', function(){
+  var p = parseInput($('query').value);
+  if(p && p.videoId) playVideo(p);
+  else toast('Putar di Sini butuh link video TikTok lengkap, bukan link pendek');
+});
+$('openCurrent').addEventListener('click', function(){ if(currentVideo) openMobile(currentVideo.url, currentVideo.label); });
+$('saveCurrent').addEventListener('click', function(){ if(currentVideo) addFavorite(currentVideo); });
+
+function loadFavorites(){
+  try{ var arr = JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); return Array.isArray(arr) ? arr : []; }
+  catch(e){ return []; }
+}
+function saveFavorites(arr){ try{ localStorage.setItem(FAV_KEY, JSON.stringify(arr)); }catch(e){} }
+function addFavorite(p){
+  var arr = loadFavorites();
+  if(arr.some(function(f){ return f.url === p.url; })){ toast(p.label + ' sudah ada di Favorit'); return; }
+  arr.unshift({type:p.type, label:p.label, url:p.url, videoId:p.videoId || null});
+  saveFavorites(arr.slice(0, 60)); renderFavorites();
+  toast(p.label + ' disimpan ke Favorit');
+}
+$('saveFav').addEventListener('click', function(){
+  var p = parseInput($('query').value);
+  if(p) addFavorite(p);
+});
+function renderFavorites(){
+  var arr = loadFavorites();
+  var box = $('favList'); box.innerHTML = '';
+  if(!arr.length){
+    var empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = 'Belum ada favorit. Simpan akun atau video yang sering kamu buka.';
+    box.appendChild(empty); return;
+  }
+  arr.forEach(function(f, i){
+    var row = document.createElement('div'); row.className = 'fav';
+    var who = document.createElement('div'); who.className = 'who';
+    var b = document.createElement('b'); b.textContent = f.label;
+    var small = document.createElement('small'); small.textContent = f.type;
+    who.appendChild(b); who.appendChild(small); row.appendChild(who);
+    if(f.videoId){
+      var play = document.createElement('button'); play.type = 'button'; play.textContent = 'Putar';
+      play.addEventListener('click', function(){ playVideo(f); });
+      row.appendChild(play);
+    }
+    var open = document.createElement('button'); open.type = 'button'; open.textContent = 'Buka';
+    open.addEventListener('click', function(){ openMobile(f.url, f.label); });
+    row.appendChild(open);
+    var del = document.createElement('button'); del.type = 'button'; del.className = 'del';
+    del.textContent = 'Hapus'; del.setAttribute('aria-label', 'Hapus ' + f.label + ' dari Favorit');
+    del.addEventListener('click', function(){
+      var next = loadFavorites(); next.splice(i, 1); saveFavorites(next); renderFavorites();
+      toast(f.label + ' dihapus dari Favorit');
+    });
+    row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+renderFavorites();
+syncActions();
+
+var deferredInstall = null;
+window.addEventListener('beforeinstallprompt', function(ev){
+  ev.preventDefault(); deferredInstall = ev; $('installBtn').style.display = 'block';
+});
+$('installBtn').addEventListener('click', function(){
+  if(!deferredInstall) return;
+  deferredInstall.prompt();
+  deferredInstall.userChoice.then(function(){ deferredInstall = null; $('installBtn').style.display = 'none'; });
+});
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
+})();
+</script>
+</body>
+</html>
