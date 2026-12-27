@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KartunKreasi — Ubah Foto Jadi Ilustrasi Kartun</title>
+<meta name="description" content="KartunKreasi mengubah foto menjadi ilustrasi kartun 3D, anime, buku anak, komik, cat air, atau stiker memakai Gemini API key milikmu sendiri.">
+<meta name="theme-color" content="#ea580c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ea580c'/%3E%3Ccircle cx='32' cy='26' r='11' fill='%23fff7ed'/%3E%3Cpath d='M12 54c4-10 11-15 20-15s16 5 20 15z' fill='%23fff7ed'/%3E%3Ccircle cx='28' cy='25' r='2' fill='%23ea580c'/%3E%3Ccircle cx='36' cy='25' r='2' fill='%23ea580c'/%3E%3Cpath d='M27 31c3 2.4 7 2.4 10 0' stroke='%23ea580c' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+(function(){try{var t=localStorage.getItem('kreasiapps-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();
+</script>
+<style>
+:root{
+  --accent:#ea580c; --accent-strong:#c2410c; --accent-soft:#fff1e6;
+  --bg:#fdf8f2; --surface:#ffffff; --surface-2:#fff7ed; --text:#292019; --muted:#75665a;
+  --border:#f0e2d4; --input:#ffffff; --shadow:0 10px 30px rgba(154,80,20,.10);
+  --ok:#15803d; --err:#b91c1c; --err-bg:#fef2f2; --radius:16px;
+}
+html[data-theme="dark"]{
+  --accent:#fb923c; --accent-strong:#fdba74; --accent-soft:#3a2413;
+  --bg:#171310; --surface:#221c17; --surface-2:#2a211a; --text:#f5ece3; --muted:#b8a696;
+  --border:#3b2f26; --input:#1c1713; --shadow:0 10px 30px rgba(0,0,0,.35);
+  --ok:#4ade80; --err:#fca5a5; --err-bg:#3a1a1a;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+header{position:sticky;top:0;z-index:40;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--border)}
+.header-in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;flex:0 0 auto;border-radius:12px;background:var(--accent);display:grid;place-items:center}
+.logo svg{width:30px;height:30px}
+.brand h1{font-size:1.25rem;margin:0;line-height:1.15}
+.brand p{margin:0;color:var(--muted);font-size:.85rem}
+.header-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.model-badge{display:none;font-size:.78rem;color:var(--accent-strong);background:var(--accent-soft);border:1px solid var(--border);padding:6px 10px;border-radius:999px;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:720px){.model-badge{display:block}}
+.theme-btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 96px;display:grid;gap:18px}
+@media(min-width:960px){
+  main{grid-template-columns:420px 1fr;align-items:start;padding-bottom:40px}
+  .form-col{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;padding-right:2px;scrollbar-width:thin}
+}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:16px;scroll-margin-top:76px}
+.card h2{font-size:1rem;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.card h2 .step{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:.85rem;flex:0 0 auto}
+.card .hint{color:var(--muted);font-size:.86rem;margin:0 0 12px}
+.dropzone{border:2px dashed var(--border);border-radius:14px;background:var(--surface-2);padding:22px 14px;text-align:center;cursor:pointer;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.dropzone.drag{border-color:var(--accent);background:var(--accent-soft)}
+.dropzone svg{width:40px;height:40px;color:var(--accent)}
+.dropzone strong{font-size:1rem}
+.dropzone span{color:var(--muted);font-size:.86rem}
+.preview-wrap{display:none}
+.preview-wrap.show{display:block}
+.preview-wrap img{width:100%;max-height:340px;object-fit:contain;border-radius:12px;background:var(--surface-2);border:1px solid var(--border)}
+.file-meta{color:var(--muted);font-size:.84rem;margin:8px 0;word-break:break-word}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-strong)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.grow{flex:1}
+.styles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-width:520px){.styles{grid-template-columns:1fr 1fr 1fr}}
+.style-opt{position:relative}
+.style-opt input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.style-opt label{display:flex;flex-direction:column;gap:2px;min-height:64px;padding:10px 12px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-2);cursor:pointer;font-weight:650;font-size:.93rem}
+.style-opt label small{font-weight:400;color:var(--muted);font-size:.78rem;line-height:1.35}
+.style-opt input:checked+label{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.style-opt input:focus-visible+label{outline:3px solid var(--accent);outline-offset:2px}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:650;font-size:.92rem;margin-bottom:6px}
+.field .sub{color:var(--muted);font-size:.82rem;font-weight:400}
+input[type="password"],input[type="text"],select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--border);border-radius:12px;background:var(--input)}
+textarea{min-height:76px;resize:vertical}
+input[type="range"]{width:100%;min-height:44px;accent-color:var(--accent)}
+.slider-head{display:flex;justify-content:space-between;align-items:baseline}
+.slider-val{font-weight:700;color:var(--accent-strong);font-size:.9rem}
+.key-row{display:flex;gap:8px}
+.key-row input{flex:1;min-width:0}
+.note{font-size:.84rem;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.note strong{color:var(--text)}
+.note a{color:var(--accent-strong);font-weight:650}
+.generate-btn{width:100%;min-height:56px;font-size:1.05rem;border-radius:14px}
+.spinner{width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spin .8s linear infinite;display:none}
+.loading .spinner{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.92rem;border:1px solid var(--border);background:var(--surface-2)}
+.status.show{display:block}
+.status.error{background:var(--err-bg);color:var(--err);border-color:color-mix(in srgb,var(--err) 35%,transparent)}
+.status.ok{color:var(--ok)}
+.result-empty{text-align:center;color:var(--muted);padding:34px 14px}
+.result-empty svg{width:52px;height:52px;color:var(--accent);opacity:.75}
+.compare{display:none;position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:var(--surface-2);touch-action:none;user-select:none}
+.compare.show{display:block}
+.compare img{display:block;width:100%;max-height:70vh;object-fit:contain;pointer-events:none}
+.compare .after{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.compare .handle{position:absolute;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);transform:translateX(-50%);pointer-events:none}
+.compare .handle::after{content:"◂ ▸";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--accent);color:#fff;font-size:.8rem;font-weight:700;padding:8px 10px;border-radius:999px;white-space:nowrap}
+.compare .tag{position:absolute;top:10px;font-size:.75rem;font-weight:700;background:rgba(0,0,0,.55);color:#fff;padding:4px 10px;border-radius:999px;pointer-events:none}
+.compare .tag.before{left:10px}.compare .tag.after-tag{right:10px}
+.compare input[type="range"]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.result-actions{display:none;margin-top:12px}
+.result-actions.show{display:flex}
+.history-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.history-head h2{margin:0}
+.history-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}
+.history-item{position:relative;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface-2)}
+.history-item button.thumb{display:block;width:100%;padding:0;border:0;background:none;min-height:44px}
+.history-item img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.history-item .del{position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.05rem;line-height:1}
+.history-item .when{display:block;font-size:.72rem;color:var(--muted);padding:5px 8px}
+.history-empty{color:var(--muted);font-size:.9rem;margin-top:8px}
+footer{text-align:center;color:var(--muted);font-size:.86rem;padding:8px 16px 110px}
+@media(min-width:960px){footer{padding-bottom:36px}}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+.bottom-nav a,.bottom-nav button{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.78rem;font-weight:650;color:var(--muted);text-decoration:none;background:none;border:0}
+.bottom-nav svg{width:22px;height:22px}
+.bottom-nav .nav-create{color:var(--accent-strong)}
+@media(min-width:960px){.bottom-nav{display:none}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-in">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><circle cx="32" cy="26" r="11" fill="#fff7ed"/><path d="M12 54c4-10 11-15 20-15s16 5 20 15z" fill="#fff7ed"/><circle cx="28" cy="25" r="2" fill="#ea580c"/><circle cx="36" cy="25" r="2" fill="#ea580c"/><path d="M27 31c3 2.4 7 2.4 10 0" stroke="#ea580c" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+    </div>
+    <div class="brand">
+      <h1>KartunKreasi</h1>
+      <p>Foto jadi ilustrasi kartun</p>
+    </div>
+    <div class="header-actions">
+      <span class="model-badge" id="modelBadge" title="Model gambar aktif"></span>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Ganti tema terang atau gelap">Gelap</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="form-col">
+    <section class="card" id="foto">
+      <h2><span class="step">1</span> Foto</h2>
+      <p class="hint">Klik, seret &amp; letakkan, tempel dari clipboard (Ctrl+V), atau ambil dari kamera. Maks 20 MB; foto otomatis dikecilkan maks 1536px sebelum dikirim.</p>
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Pilih foto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+        <strong>Pilih foto di sini</strong>
+        <span>atau seret &amp; letakkan / tempel (Ctrl+V)</span>
+      </div>
+      <div class="preview-wrap" id="previewWrap">
+        <img id="sourcePreview" alt="Pratinjau foto sumber">
+        <p class="file-meta" id="fileMeta"></p>
+      </div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn grow" id="pickBtn" type="button">Pilih Foto</button>
+        <button class="btn grow" id="cameraBtn" type="button">Kamera</button>
+        <button class="btn" id="clearBtn" type="button" hidden>Hapus</button>
+      </div>
+      <input class="sr-only" type="file" id="fileInput" accept="image/*,.heic,.heif">
+      <input class="sr-only" type="file" id="cameraInput" accept="image/*" capture="environment">
+    </section>
+
+    <section class="card" id="gaya">
+      <h2><span class="step">2</span> Gaya Kartun</h2>
+      <p class="hint">Wajah, pose, komposisi, dan warna pakaian dipertahankan.</p>
+      <div class="styles" id="styleGrid" role="radiogroup" aria-label="Pilihan gaya kartun"></div>
+    </section>
+
+    <section class="card" id="pengaturan">
+      <h2><span class="step">3</span> Pengaturan</h2>
+      <div class="field">
+        <div class="slider-head">
+          <label for="similarity">Kemiripan wajah</label>
+          <span class="slider-val" id="similarityVal">80% · Tinggi</span>
+        </div>
+        <input type="range" id="similarity" min="0" max="100" step="5" value="80">
+        <span class="sub">Makin tinggi, wajah makin mirip foto asli. Makin rendah, gaya kartun makin bebas.</span>
+      </div>
+      <div class="field">
+        <label for="extraPrompt">Perintah tambahan <span class="sub">(boleh kosong)</span></label>
+        <textarea id="extraPrompt" placeholder="Contoh: ganti latar jadi pantai saat senja, tambahkan kacamata hitam"></textarea>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label for="aspect">Rasio aspek hasil</label>
+        <select id="aspect">
+          <option value="">Ikuti foto</option>
+          <option value="1:1">1:1 · Kotak</option>
+          <option value="4:5">4:5 · Potret</option>
+          <option value="3:4">3:4 · Potret</option>
+          <option value="16:9">16:9 · Lebar</option>
+          <option value="9:16">9:16 · Story</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="card" id="api">
+      <h2><span class="step">4</span> API Key &amp; Model</h2>
+      <p class="hint">Key berbagi dengan aplikasi Kreasi lain di browser ini, jadi terisi sendiri bila sudah pernah disimpan.</p>
+      <div class="field">
+        <label for="apiKey">Gemini API key</label>
+        <div class="key-row">
+          <input type="password" id="apiKey" autocomplete="off" spellcheck="false" placeholder="Tempel API key Gemini kamu">
+          <button class="btn" id="toggleKey" type="button" aria-label="Lihat atau sembunyikan API key">Lihat</button>
+        </div>
+        <span class="sub">Belum punya? Ambil di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. Key hanya tersimpan di browser ini; foto dikirim ke Google untuk diproses.</span>
+      </div>
+      <div class="field">
+        <label for="model">Model gambar</label>
+        <select id="model">
+          <option value="gemini-nano-banana-2.1">Nano Banana 2.1 — seimbang (disarankan)</option>
+          <option value="gemini-3.1-flash-lite-image">Nano Banana 2 Lite — cepat, 1K</option>
+          <option value="gemini-3-pro-image">Nano Banana Pro — kualitas tertinggi, lebih mahal</option>
+        </select>
+      </div>
+      <p class="note" id="costNote"></p>
+    </section>
+
+    <button class="btn primary generate-btn" id="generateBtn" type="button">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="generateLabel">Ubah Jadi Kartun</span>
+    </button>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </div>
+
+  <div class="result-col">
+    <section class="card" id="hasil">
+      <h2>Hasil</h2>
+      <p class="hint">Geser slider untuk membandingkan foto asli dan hasil kartun.</p>
+      <div class="result-empty" id="resultEmpty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+        <p>Hasil kartun akan muncul di sini.<br>Pilih foto, tentukan gaya, lalu tekan <strong>Ubah Jadi Kartun</strong>.</p>
+      </div>
+      <div class="compare" id="compare">
+        <img id="beforeImg" alt="Foto sebelum diubah">
+        <img class="after" id="afterImg" alt="Hasil ilustrasi kartun">
+        <span class="tag before">Asli</span>
+        <span class="tag after-tag">Kartun</span>
+        <div class="handle" id="compareHandle"></div>
+        <input type="range" id="compareRange" min="0" max="100" value="50" aria-label="Geser perbandingan sebelum dan sesudah">
+      </div>
+      <div class="btn-row result-actions" id="resultActions">
+        <button class="btn primary grow" id="downloadBtn" type="button">Unduh PNG</button>
+        <button class="btn grow" id="editAgainBtn" type="button">Edit Hasil Ini Lagi</button>
+        <button class="btn grow" id="variationBtn" type="button">Buat Variasi Lagi</button>
+      </div>
+    </section>
+
+    <section class="card" id="riwayat">
+      <div class="history-head">
+        <h2>Riwayat Hasil</h2>
+        <button class="btn" id="clearHistoryBtn" type="button">Kosongkan</button>
+      </div>
+      <p class="hint" style="margin-bottom:0">Maks 12 hasil terakhir, tersimpan lokal di browser ini saja.</p>
+      <div class="history-grid" id="historyGrid"></div>
+      <p class="history-empty" id="historyEmpty">Belum ada riwayat.</p>
+    </section>
+  </div>
+</main>
+
+<footer>Kreasi Apps · ApahUdi © 2026 · KartunKreasi v1.0.0</footer>
+
+<nav class="bottom-nav" aria-label="Navigasi bawah">
+  <a href="#foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>Foto</a>
+  <a href="#gaya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/><path d="M12 21c-1 0-1.5-.8-1.5-1.7 0-1.2 1-1.8 2.3-1.8H17a4 4 0 0 0 4-4"/></svg>Gaya</a>
+  <button class="nav-create" id="navCreate" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4z"/></svg>Buat</button>
+  <a href="#hasil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 15h18"/></svg>Hasil</a>
+</nav>
+
+<script>
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+
+var STYLES = [
+  { id:'kartun3d', name:'Kartun 3D', desc:'Animasi 3D halus & cerah',
+    prompt:'Transform this photo into a polished 3D animated-film style illustration: soft rounded forms, smooth skin shading, expressive eyes, warm cinematic lighting, vibrant but natural colors, clean detailed rendering.' },
+  { id:'anime', name:'Anime', desc:'Garis bersih, warna datar',
+    prompt:'Transform this photo into a clean modern anime illustration: crisp line art, flat cel shading with soft gradients, expressive eyes, bright harmonious colors, detailed background in the same style.' },
+  { id:'buku-anak', name:'Ilustrasi Buku Anak', desc:'Lembut, hangat, ramah anak',
+    prompt:'Transform this photo into a warm children\'s picture-book illustration: gentle rounded shapes, soft textured coloring like gouache and colored pencil, friendly cheerful mood, simple uncluttered background.' },
+  { id:'komik', name:'Komik', desc:'Tinta tegas, arsiran titik',
+    prompt:'Transform this photo into a bold comic-book illustration: strong ink outlines, halftone dot shading, punchy saturated colors, dynamic contrast, graphic-novel rendering.' },
+  { id:'cat-air', name:'Cat Air', desc:'Sapuan lembut di kertas',
+    prompt:'Transform this photo into a delicate watercolor painting on textured paper: translucent layered washes, soft bleeding edges, visible brush strokes, light airy background with gentle color splashes.' },
+  { id:'stiker', name:'Stiker', desc:'Tepi putih tebal, latar polos',
+    prompt:'Transform the main subject of this photo into a cute die-cut sticker illustration: thick clean white border around the subject, flat vivid colors, simple plain solid background, glossy sticker look.' }
+];
+
+var MODELS = {
+  'gemini-nano-banana-2.1':      { label:'Nano Banana 2.1',    cost:'±US$0,0336 per gambar 1K', imageSize:'1K' },
+  'gemini-3.1-flash-lite-image': { label:'Nano Banana 2 Lite', cost:'±US$0,0336 per gambar 1K', imageSize:null },
+  'gemini-3-pro-image':          { label:'Nano Banana Pro',    cost:'±US$0,134 per gambar 1K (lebih mahal)', imageSize:'1K' }
+};
+
+var state = {
+  source: null,      // {dataUrl, mime, base64, name, width, height}
+  result: null,      // {dataUrl, mime}
+  resultSource: null,// dataUrl foto asal untuk perbandingan
+  busy: false
+};
+
+/* ---------- tema ---------- */
+function syncThemeBtn(){
+  $('themeBtn').textContent = document.documentElement.dataset.theme === 'dark' ? 'Terang' : 'Gelap';
+}
+$('themeBtn').addEventListener('click', function(){
+  var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try{ localStorage.setItem('kreasiapps-theme', next); }catch(e){}
+  syncThemeBtn();
+});
+syncThemeBtn();
+
+/* ---------- status ---------- */
+var statusTimer = null;
+function showStatus(msg, kind){
+  var el = $('status');
+  el.textContent = msg;
+  el.className = 'status show' + (kind ? ' ' + kind : '');
+  clearTimeout(statusTimer);
+  if(kind === 'ok'){ statusTimer = setTimeout(function(){ el.className = 'status'; }, 6000); }
+}
+function clearStatus(){ $('status').className = 'status'; }
+
+/* ---------- gaya ---------- */
+var styleGrid = $('styleGrid');
+STYLES.forEach(function(s, i){
+  var wrap = document.createElement('div');
+  wrap.className = 'style-opt';
+  var input = document.createElement('input');
+  input.type = 'radio'; input.name = 'style'; input.id = 'style-' + s.id; input.value = s.id;
+  if(i === 0) input.checked = true;
+  var label = document.createElement('label');
+  label.htmlFor = input.id;
+  label.innerHTML = '';
+  label.appendChild(document.createTextNode(s.name));
+  var small = document.createElement('small');
+  small.textContent = s.desc;
+  label.appendChild(small);
+  wrap.appendChild(input); wrap.appendChild(label);
+  styleGrid.appendChild(wrap);
+});
+function selectedStyle(){
+  var checked = document.querySelector('input[name="style"]:checked');
+  var id = checked ? checked.value : STYLES[0].id;
+  for(var i=0;i<STYLES.length;i++){ if(STYLES[i].id === id) return STYLES[i]; }
+  return STYLES[0];
+}
+
+/* ---------- slider kemiripan ---------- */
+function similarityText(v){
+  if(v >= 85) return 'Sangat mirip';
+  if(v >= 60) return 'Tinggi';
+  if(v >= 35) return 'Sedang';
+  return 'Bebas';
+}
+function syncSimilarity(){
+  var v = Number($('similarity').value);
+  $('similarityVal').textContent = v + '% · ' + similarityText(v);
+}
+$('similarity').addEventListener('input', syncSimilarity);
+syncSimilarity();
+
+/* ---------- API key & model ---------- */
+var apiKeyInput = $('apiKey');
+try{
+  var savedKey = localStorage.getItem('GEMINI_CUSTOM_API_KEY');
+  if(savedKey) apiKeyInput.value = savedKey;
+}catch(e){}
+apiKeyInput.addEventListener('input', function(){
+  try{
+    var v = apiKeyInput.value.trim();
+    if(v) localStorage.setItem('GEMINI_CUSTOM_API_KEY', v);
+    else localStorage.removeItem('GEMINI_CUSTOM_API_KEY');
+  }catch(e){}
+});
+$('toggleKey').addEventListener('click', function(){
+  var show = apiKeyInput.type === 'password';
+  apiKeyInput.type = show ? 'text' : 'password';
+  $('toggleKey').textContent = show ? 'Sembunyi' : 'Lihat';
+});
+
+var modelSelect = $('model');
+try{
+  var savedModel = localStorage.getItem('KARTUNKREASI_MODEL');
+  if(savedModel && MODELS[savedModel]) modelSelect.value = savedModel;
+}catch(e){}
+function syncModel(){
+  var m = MODELS[modelSelect.value] || MODELS['gemini-nano-banana-2.1'];
+  $('modelBadge').textContent = 'Model: ' + modelSelect.value;
+  $('costNote').innerHTML = '';
+  var strong = document.createElement('strong');
+  strong.textContent = 'Catatan biaya: ';
+  $('costNote').appendChild(strong);
+  $('costNote').appendChild(document.createTextNode(
+    'model gambar Gemini API tidak punya tier gratis. ' + m.label + ' sekitar ' + m.cost +
+    ', jadi API key gratis bisa ditolak — billing di project key tersebut perlu aktif.'));
+  try{ localStorage.setItem('KARTUNKREASI_MODEL', modelSelect.value); }catch(e){}
+}
+modelSelect.addEventListener('change', syncModel);
+syncModel();
+
+/* ---------- foto sumber ---------- */
+var MAX_BYTES = 20 * 1024 * 1024;
+var MAX_SIDE = 1536;
+
+function setSource(src){
+  state.source = src;
+  if(src){
+    $('sourcePreview').src = src.dataUrl;
+    $('fileMeta').textContent = src.name + ' · ' + src.width + '×' + src.height + 'px (dikirim sebagai JPEG maks ' + MAX_SIDE + 'px)';
+    $('previewWrap').classList.add('show');
+    $('dropzone').style.display = 'none';
+    $('clearBtn').hidden = false;
+    $('pickBtn').textContent = 'Ganti Foto';
+  }else{
+    $('sourcePreview').removeAttribute('src');
+    $('fileMeta').textContent = '';
+    $('previewWrap').classList.remove('show');
+    $('dropzone').style.display = '';
+    $('clearBtn').hidden = true;
+    $('pickBtn').textContent = 'Pilih Foto';
+  }
+}
+
+function decodeImage(blob){
+  if(window.createImageBitmap){
+    return createImageBitmap(blob).catch(function(){ return decodeViaImg(blob); });
+  }
+  return decodeViaImg(blob);
+}
+function decodeViaImg(blob){
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function(){ URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('decode')); };
+    img.src = url;
+  });
+}
+
+function processBlob(blob, name){
+  return decodeImage(blob).then(function(img){
+    var w = img.naturalWidth || img.width;
+    var h = img.naturalHeight || img.height;
+    if(!w || !h) throw new Error('decode');
+    var scale = Math.min(1, MAX_SIDE / Math.max(w, h));
+    var cw = Math.max(1, Math.round(w * scale));
+    var ch = Math.max(1, Math.round(h * scale));
+    var canvas = document.createElement('canvas');
+    canvas.width = cw; canvas.height = ch;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.drawImage(img, 0, 0, cw, ch);
+    if(img.close) img.close();
+    var dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+    return {
+      dataUrl: dataUrl, mime: 'image/jpeg',
+      base64: dataUrl.split(',')[1],
+      name: name || 'foto.jpg', width: cw, height: ch
+    };
+  });
+}
+
+function handleFile(file){
+  if(!file) return;
+  var name = file.name || 'foto-tempel.png';
+  var isHeic = /heic|heif/i.test(file.type || '') || /\.(heic|heif)$/i.test(name);
+  if(!isHeic && file.type && file.type.indexOf('image/') !== 0){
+    showStatus('File itu bukan gambar. Pilih file foto (JPG, PNG, WebP, dan sejenisnya).', 'error');
+    return;
+  }
+  if(file.size > MAX_BYTES){
+    showStatus('Foto terlalu besar (' + (file.size/1048576).toFixed(1) + ' MB). Batasnya 20 MB — kecilkan dulu fotonya.', 'error');
+    return;
+  }
+  processBlob(file, name).then(function(src){
+    setSource(src);
+    clearStatus();
+    showStatus('Foto siap. Pilih gaya lalu tekan Ubah Jadi Kartun.', 'ok');
+  }).catch(function(){
+    if(isHeic){
+      showStatus('Foto HEIC/HEIF ini tidak bisa dibaca browser. Ubah dulu ke JPG/PNG (mis. lewat galeri HP: Bagikan → simpan sebagai JPG), lalu unggah lagi.', 'error');
+    }else{
+      showStatus('Foto tidak bisa dibaca. Coba file JPG atau PNG lain.', 'error');
+    }
+  });
+}
+
+$('pickBtn').addEventListener('click', function(){ $('fileInput').click(); });
+$('dropzone').addEventListener('click', function(){ $('fileInput').click(); });
+$('dropzone').addEventListener('keydown', function(e){
+  if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('fileInput').click(); }
+});
+$('cameraBtn').addEventListener('click', function(){ $('cameraInput').click(); });
+$('fileInput').addEventListener('change', function(){ handleFile(this.files[0]); this.value = ''; });
+$('cameraInput').addEventListener('change', function(){ handleFile(this.files[0]); this.value = ''; });
+$('clearBtn').addEventListener('click', function(){ setSource(null); clearStatus(); });
+
+['dragenter','dragover'].forEach(function(ev){
+  document.addEventListener(ev, function(e){ e.preventDefault(); $('dropzone').classList.add('drag'); });
+});
+['dragleave','drop'].forEach(function(ev){
+  document.addEventListener(ev, function(e){ e.preventDefault(); $('dropzone').classList.remove('drag'); });
+});
+document.addEventListener('drop', function(e){
+  var files = e.dataTransfer && e.dataTransfer.files;
+  if(files && files.length) handleFile(files[0]);
+});
+document.addEventListener('paste', function(e){
+  var items = e.clipboardData && e.clipboardData.items;
+  if(!items) return;
+  for(var i=0;i<items.length;i++){
+    if(items[i].type.indexOf('image/') === 0){
+      handleFile(items[i].getAsFile());
+      break;
+    }
+  }
+});
+
+/* ---------- prompt ---------- */
+function buildPrompt(){
+  var style = selectedStyle();
+  var sim = Number($('similarity').value);
+  var simText;
+  if(sim >= 85){
+    simText = 'Preserve the person\'s facial identity with maximum fidelity: same face shape, eyes, nose, mouth, hairstyle, skin tone, age and expression, clearly recognizable as the same person.';
+  }else if(sim >= 60){
+    simText = 'Keep the person clearly recognizable: same face shape, hairstyle, skin tone, age and expression, with only gentle stylization of facial features.';
+  }else if(sim >= 35){
+    simText = 'Keep a moderate resemblance to the person: similar hairstyle, skin tone, age and general facial character, while allowing noticeable cartoon stylization.';
+  }else{
+    simText = 'A loose resemblance is enough: keep only the general hairstyle, skin tone and age impression, and stylize the face freely.';
+  }
+  var parts = [
+    style.prompt,
+    simText,
+    'Keep the same pose, body proportions, composition and camera angle as the original photo. Keep the clothing design and its colors recognizable. Redraw the background in the same illustration style. Do not add text, watermarks, logos, or extra people. Output a single finished illustration.'
+  ];
+  var extra = $('extraPrompt').value.trim();
+  if(extra) parts.push('Additional instruction from the user: ' + extra);
+  return parts.join(' ');
+}
+
+/* ---------- generate ---------- */
+function friendlyError(status, bodyText){
+  var detail = '';
+  try{
+    var parsed = JSON.parse(bodyText);
+    if(parsed && parsed.error && parsed.error.message) detail = String(parsed.error.message);
+  }catch(e){}
+  if(status === 400){
+    return 'Permintaan ditolak Google (400). Coba foto lain atau perintah tambahan yang lebih sederhana.' + (detail ? ' Detail: ' + detail : '');
+  }
+  if(status === 401 || status === 403){
+    return 'API key ditolak (' + status + '). Periksa key-nya di Google AI Studio — pastikan key benar dan Gemini API aktif di project tersebut.' + (detail ? ' Detail: ' + detail : '');
+  }
+  if(status === 404){
+    return 'Model ' + modelSelect.value + ' tidak ditemukan untuk key ini (404). Coba ganti model gambar di langkah 4, lalu generate lagi.' + (detail ? ' Detail: ' + detail : '');
+  }
+  if(status === 429){
+    return 'Kuota habis atau billing belum aktif (429). Model gambar Gemini API tidak punya tier gratis, jadi key gratis biasanya berkuota gambar 0 — aktifkan billing di project key ini, atau tunggu kuotanya pulih.' + (detail ? ' Detail: ' + detail : '');
+  }
+  if(status >= 500){
+    return 'Server Google sedang bermasalah (' + status + '). Tunggu sebentar lalu coba lagi.';
+  }
+  return 'Generate gagal (' + status + ').' + (detail ? ' Detail: ' + detail : ' Coba lagi sebentar lagi.');
+}
+
+function setBusy(busy){
+  state.busy = busy;
+  var btn = $('generateBtn');
+  btn.disabled = busy;
+  btn.classList.toggle('loading', busy);
+  $('generateLabel').textContent = busy ? 'Sedang menggambar…' : 'Ubah Jadi Kartun';
+}
+
+function generate(){
+  if(state.busy) return;
+  if(!state.source){
+    showStatus('Pilih foto dulu di langkah 1.', 'error');
+    document.getElementById('foto').scrollIntoView({behavior:'smooth', block:'start'});
+    return;
+  }
+  var key = apiKeyInput.value.trim();
+  if(!key){
+    showStatus('Isi Gemini API key dulu di langkah 4. Key tersimpan hanya di browser ini.', 'error');
+    document.getElementById('api').scrollIntoView({behavior:'smooth', block:'start'});
+    apiKeyInput.focus();
+    return;
+  }
+  var model = modelSelect.value;
+  var meta = MODELS[model] || {};
+  var imageConfig = {};
+  var aspect = $('aspect').value;
+  if(aspect) imageConfig.aspectRatio = aspect;
+  if(meta.imageSize) imageConfig.imageSize = meta.imageSize;
+  var generationConfig = { responseModalities: ['IMAGE'] };
+  if(Object.keys(imageConfig).length) generationConfig.imageConfig = imageConfig;
+
+  var payload = {
+    contents: [{
+      parts: [
+        { text: buildPrompt() },
+        { inline_data: { mime_type: state.source.mime, data: state.source.base64 } }
+      ]
+    }],
+    generationConfig: generationConfig
+  };
+  var sourceAtStart = state.source;
+
+  setBusy(true);
+  showStatus('Mengirim foto ke Gemini (' + model + ')… biasanya beberapa detik sampai setengah menit.');
+
+  var controller = ('AbortController' in window) ? new AbortController() : null;
+  var timeoutId = controller ? setTimeout(function(){ controller.abort(); }, 180000) : null;
+
+  fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify(payload),
+    signal: controller ? controller.signal : undefined
+  }).then(function(res){
+    return res.text().then(function(text){
+      if(!res.ok) throw new Error(friendlyError(res.status, text));
+      var data;
+      try{ data = JSON.parse(text); }catch(e){ throw new Error('Respons Google tidak bisa dibaca. Coba lagi.'); }
+      return data;
+    });
+  }).then(function(data){
+    var parts = [];
+    try{ parts = data.candidates[0].content.parts || []; }catch(e){}
+    var imagePart = null, textPart = '';
+    parts.forEach(function(p){
+      var inline = p.inlineData || p.inline_data;
+      if(inline && inline.data && !imagePart) imagePart = inline;
+      if(p.text) textPart += p.text;
+    });
+    if(!imagePart){
+      var blocked = '';
+      try{
+        if(data.promptFeedback && data.promptFeedback.blockReason) blocked = ' Alasan: ' + data.promptFeedback.blockReason + '.';
+        else if(data.candidates && data.candidates[0] && data.candidates[0].finishReason) blocked = ' Alasan: ' + data.candidates[0].finishReason + '.';
+      }catch(e){}
+      throw new Error('Gemini tidak mengembalikan gambar.' + blocked + (textPart ? ' Pesan model: ' + textPart.slice(0, 300) : ' Coba foto atau perintah lain.'));
+    }
+    var mime = imagePart.mimeType || imagePart.mime_type || 'image/png';
+    var result = { dataUrl: 'data:' + mime + ';base64,' + imagePart.data, mime: mime };
+    showResult(result, sourceAtStart.dataUrl);
+    saveHistory(result, sourceAtStart.dataUrl);
+    showStatus('Berhasil! Geser slider untuk membandingkan, atau unduh hasilnya.', 'ok');
+    document.getElementById('hasil').scrollIntoView({behavior:'smooth', block:'start'});
+  }).catch(function(err){
+    if(err && err.name === 'AbortError'){
+      showStatus('Waktu habis (lebih dari 3 menit). Periksa koneksi lalu coba lagi — permintaan yang sama tidak dikirim ulang otomatis.', 'error');
+    }else if(err instanceof TypeError){
+      showStatus('Tidak bisa menghubungi Google. Periksa koneksi internet lalu coba lagi.', 'error');
+    }else{
+      showStatus(err && err.message ? err.message : 'Generate gagal. Coba lagi.', 'error');
+    }
+  }).then(function(){
+    if(timeoutId) clearTimeout(timeoutId);
+    setBusy(false);
+  });
+}
+$('generateBtn').addEventListener('click', generate);
+$('navCreate').addEventListener('click', function(){
+  document.getElementById('generateBtn').scrollIntoView({behavior:'smooth', block:'center'});
+});
+
+/* ---------- hasil & perbandingan ---------- */
+function showResult(result, sourceDataUrl){
+  state.result = result;
+  state.resultSource = sourceDataUrl || (state.source && state.source.dataUrl) || result.dataUrl;
+  $('beforeImg').src = state.resultSource;
+  $('afterImg').src = result.dataUrl;
+  $('resultEmpty').style.display = 'none';
+  $('compare').classList.add('show');
+  $('resultActions').classList.add('show');
+  $('compareRange').value = 50;
+  syncCompare();
+}
+function syncCompare(){
+  var v = Number($('compareRange').value);
+  $('afterImg').style.clipPath = 'inset(0 0 0 ' + v + '%)';
+  $('compareHandle').style.left = v + '%';
+}
+$('compareRange').addEventListener('input', syncCompare);
+
+function downloadResult(){
+  if(!state.result) return;
+  var finish = function(blob){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    var stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+    a.href = url;
+    a.download = 'kartunkreasi-' + stamp + '.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  };
+  fetch(state.result.dataUrl).then(function(r){ return r.blob(); }).then(function(blob){
+    if(blob.type === 'image/png'){ finish(blob); return; }
+    return decodeImage(blob).then(function(img){
+      var canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth || img.width;
+      canvas.height = img.naturalHeight || img.height;
+      canvas.getContext('2d').drawImage(img, 0, 0);
+      if(img.close) img.close();
+      canvas.toBlob(function(png){ finish(png || blob); }, 'image/png');
+    });
+  }).catch(function(){
+    var a = document.createElement('a');
+    a.href = state.result.dataUrl;
+    a.download = 'kartunkreasi.png';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+}
+$('downloadBtn').addEventListener('click', downloadResult);
+
+$('editAgainBtn').addEventListener('click', function(){
+  if(!state.result) return;
+  fetch(state.result.dataUrl).then(function(r){ return r.blob(); })
+    .then(function(blob){ return processBlob(blob, 'hasil-kartun.jpg'); })
+    .then(function(src){
+      setSource(src);
+      showStatus('Hasil tadi jadi foto sumber. Ubah gaya/perintah lalu generate lagi.', 'ok');
+      document.getElementById('foto').scrollIntoView({behavior:'smooth', block:'start'});
+    })
+    .catch(function(){ showStatus('Hasil tidak bisa dijadikan foto sumber. Unduh dulu lalu unggah lagi.', 'error'); });
+});
+$('variationBtn').addEventListener('click', function(){
+  if(!state.source){
+    showStatus('Foto sumber sudah tidak ada. Pilih foto lagi di langkah 1.', 'error');
+    return;
+  }
+  generate();
+});
+
+/* ---------- riwayat IndexedDB ---------- */
+var DB_NAME = 'kartunkreasi', STORE = 'results', MAX_HISTORY = 12;
+function openDb(){
+  return new Promise(function(resolve, reject){
+    if(!window.indexedDB){ reject(new Error('no-idb')); return; }
+    var req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = function(){
+      if(!req.result.objectStoreNames.contains(STORE)){
+        req.result.createObjectStore(STORE, { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = function(){ resolve(req.result); };
+    req.onerror = function(){ reject(req.error); };
+  });
+}
+function idbAll(db){
+  return new Promise(function(resolve, reject){
+    var req = db.transaction(STORE, 'readonly').objectStore(STORE).getAll();
+    req.onsuccess = function(){ resolve(req.result || []); };
+    req.onerror = function(){ reject(req.error); };
+  });
+}
+function makeThumb(dataUrl){
+  return fetch(dataUrl).then(function(r){ return r.blob(); })
+    .then(function(blob){ return decodeImage(blob); })
+    .then(function(img){
+      var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      var scale = Math.min(1, 320 / Math.max(w, h));
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(w * scale));
+      canvas.height = Math.max(1, Math.round(h * scale));
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      if(img.close) img.close();
+      return canvas.toDataURL('image/jpeg', 0.8);
+    }).catch(function(){ return dataUrl; });
+}
+function saveHistory(result, sourceDataUrl){
+  makeThumb(result.dataUrl).then(function(thumb){
+    return openDb().then(function(db){
+      var entry = {
+        id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+        ts: Date.now(),
+        dataUrl: result.dataUrl, mime: result.mime,
+        sourceDataUrl: sourceDataUrl || '', thumb: thumb
+      };
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).put(entry);
+        tx.oncomplete = resolve;
+        tx.onerror = function(){ reject(tx.error); };
+      }).then(function(){ return idbAll(db); }).then(function(all){
+        all.sort(function(a,b){ return b.ts - a.ts; });
+        var extra = all.slice(MAX_HISTORY);
+        if(!extra.length) return;
+        return new Promise(function(resolve){
+          var tx = db.transaction(STORE, 'readwrite');
+          extra.forEach(function(e){ tx.objectStore(STORE).delete(e.id); });
+          tx.oncomplete = resolve; tx.onerror = resolve;
+        });
+      });
+    });
+  }).then(renderHistory).catch(function(){ /* riwayat gagal tidak menggagalkan generate */ });
+}
+function renderHistory(){
+  openDb().then(idbAll).then(function(all){
+    all.sort(function(a,b){ return b.ts - a.ts; });
+    var grid = $('historyGrid');
+    grid.innerHTML = '';
+    $('historyEmpty').style.display = all.length ? 'none' : '';
+    $('clearHistoryBtn').disabled = !all.length;
+    all.forEach(function(entry){
+      var item = document.createElement('div');
+      item.className = 'history-item';
+      var thumbBtn = document.createElement('button');
+      thumbBtn.type = 'button'; thumbBtn.className = 'thumb';
+      thumbBtn.setAttribute('aria-label', 'Lihat hasil riwayat');
+      var img = document.createElement('img');
+      img.src = entry.thumb || entry.dataUrl;
+      img.alt = 'Hasil kartun tersimpan';
+      img.loading = 'lazy';
+      thumbBtn.appendChild(img);
+      thumbBtn.addEventListener('click', function(){
+        showResult({ dataUrl: entry.dataUrl, mime: entry.mime || 'image/png' }, entry.sourceDataUrl || entry.dataUrl);
+        document.getElementById('hasil').scrollIntoView({behavior:'smooth', block:'start'});
+      });
+      var del = document.createElement('button');
+      del.type = 'button'; del.className = 'del'; del.textContent = '×';
+      del.setAttribute('aria-label', 'Hapus hasil riwayat ini');
+      del.addEventListener('click', function(){
+        openDb().then(function(db){
+          return new Promise(function(resolve){
+            var tx = db.transaction(STORE, 'readwrite');
+            tx.objectStore(STORE).delete(entry.id);
+            tx.oncomplete = resolve; tx.onerror = resolve;
+          });
+        }).then(renderHistory).catch(function(){});
+      });
+      var when = document.createElement('span');
+      when.className = 'when';
+      when.textContent = new Date(entry.ts).toLocaleString('id-ID', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+      item.appendChild(thumbBtn); item.appendChild(del); item.appendChild(when);
+      grid.appendChild(item);
+    });
+  }).catch(function(){
+    $('historyEmpty').textContent = 'Riwayat tidak tersedia di browser ini.';
+    $('clearHistoryBtn').disabled = true;
+  });
+}
+$('clearHistoryBtn').addEventListener('click', function(){
+  openDb().then(function(db){
+    return new Promise(function(resolve){
+      var tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).clear();
+      tx.oncomplete = resolve; tx.onerror = resolve;
+    });
+  }).then(renderHistory).catch(function(){});
+});
+renderHistory();
+
+/* untuk uji otomatis lokal */
+window.KartunKreasi = { buildPrompt: buildPrompt, state: state, STYLES: STYLES };
+</script>
+</body>
+</html>
