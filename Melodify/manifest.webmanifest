@@ -1,0 +1,32 @@
+{
+  "name": "Melodify — Pemutar Musik & Karaoke",
+  "short_name": "Melodify",
+  "description": "Pemutar musik Indonesia & internasional, playlist harian, pencarian lagu asli, dan lirik karaoke.",
+  "lang": "id",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#050807",
+  "theme_color": "#071410",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

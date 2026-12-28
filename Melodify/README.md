@@ -25,3 +25,9 @@ Perbaikan saat penyalinan:
   jadi best-effort dengan jeda 10 menit bila semua endpoint gagal).
   Cadangannya embed YouTube dengan iklan dibisukan otomatis dan
   player kecil ditampilkan agar tombol Skip Ad bisa diklik manual.
+
+- UI fresh 28 Desember 2026: aurora glass, kartu melayang, player bar
+  berpendar; fungsi dan ID elemen tidak berubah.
+- PWA: `manifest.webmanifest` + `sw.js` (shell network-first, audio/API
+  tidak di-cache) + ikon 192/512; tombol Install App muncul bila browser
+  menawarkan instalasi.
