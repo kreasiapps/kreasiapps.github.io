@@ -38,3 +38,9 @@ Perbaikan saat penyalinan:
   latar cover blur, auto-scroll sepertiga atas, klik baris melompat.
   Ranking pencarian mengutamakan versi audio resmi / Topic agar
   jarang kena iklan dan durasinya pas untuk sinkron lirik.
+
+- Jalur lagu katalog YouTube Music (28 Desember 2026 sore, ala
+  richmusic): pencarian memakai filter music_songs Piped dan setiap
+  lagu ditukar dulu ke versi audio YT Music-nya (di-cache di
+  localStorage melodify_music_ids) agar jarang kena iklan; gagal
+  tukar turun ke jalur lama.

@@ -1814,6 +1814,11 @@
       document.querySelector('#btn-play-pause i').className = 'fa-solid fa-circle-notch fa-spin';
       document.querySelector('#full-btn-play i').className = 'fa-solid fa-circle-notch fa-spin';
 
+      // Jalur richmusic: putar versi audio katalog YT Music bila ketemu
+      const musicSwapped = await resolveMusicVersion(track);
+      if (queue[currentIndex] !== track) return;
+      if (musicSwapped) { updatePlayerUI(track); recordRecentTrack(track); }
+
       if (!/^[A-Za-z0-9_-]{11}$/.test(track.id || '')) {
         if (await resolveTrackId(track)) {
           updatePlayerUI(track);
@@ -2487,7 +2492,86 @@
       }).catch(e => { if (timer) clearTimeout(timer); throw e; });
     }
 
+
+    // --- KATALOG YOUTUBE MUSIC (jalur richmusic) ---
+    // Lagu dari katalog YT Music adalah audio track album, bukan MV
+    // resmi: jauh lebih jarang kena iklan dan durasinya pas lirik.
+    // Diakses client-side lewat filter music_songs Piped.
+    let musicIdCache = {};
+    try { musicIdCache = JSON.parse(localStorage.getItem('melodify_music_ids') || '{}'); } catch (e) {}
+
+    function normMusicKey(s) {
+      return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+
+    async function searchMusicSongs(query, limit = 18) {
+      for (const ep of YT_SEARCH_ENDPOINTS.filter(e => e.type === 'piped')) {
+        try {
+          const data = await fetchJsonTimeout(
+            ep.base + '/search?q=' + encodeURIComponent(query) + '&filter=music_songs', 7000);
+          const seen = new Set();
+          const songs = (data.items || []).map(it => {
+            const m = /[?&]v=([\w-]{11})/.exec(it.url || '');
+            return {
+              id: m ? m[1] : '', title: it.title || '', artist: it.uploaderName || 'Musisi Asli',
+              duration: it.duration || 0, artwork: it.thumbnail || '', music: true
+            };
+          }).filter(v => {
+            if (!/^[\w-]{11}$/.test(v.id) || seen.has(v.id)) return false;
+            seen.add(v.id);
+            if (v.duration > 0 && (v.duration < 60 || v.duration > 900)) return false;
+            if (isAiTrack(v)) return false;
+            return true;
+          });
+          if (songs.length) return songs.slice(0, limit);
+        } catch (e) { /* coba endpoint berikutnya */ }
+      }
+      return [];
+    }
+
+    // Tukar ID lagu (MV/katalog) ke versi audio YT Music-nya.
+    // Hasil tukar di-cache di browser agar lagu yang sama langsung bunyi.
+    async function resolveMusicVersion(track) {
+      if (!track || track.music) return true;
+      const title = cleanLyricTitle(track);
+      const artist = cleanLyricArtist(track);
+      const key = normMusicKey(title) + '|' + normMusicKey(artist);
+      const cached = musicIdCache[key];
+      if (cached?.id) {
+        track.id = cached.id;
+        if (cached.artwork) track.artwork = cached.artwork;
+        track.music = true;
+        return true;
+      }
+      const items = await searchMusicSongs(title + ' ' + artist, 10);
+      if (!items.length) return false;
+      const nt = normMusicKey(title);
+      const na = normMusicKey(artist);
+      const dur = trackDurationSec(track);
+      const scored = items.map(v => {
+        const vt = normMusicKey(v.title);
+        const va = normMusicKey(v.artist);
+        let s = 0;
+        if (vt === nt) s += 10;
+        else if (vt.includes(nt) || nt.includes(vt)) s += 5;
+        if (va && na && (va.includes(na) || na.includes(va))) s += 6;
+        if (dur > 0 && v.duration) s -= Math.min(8, Math.abs(v.duration - dur) / 5);
+        return { v, s };
+      }).sort((a, b) => b.s - a.s);
+      const best = scored[0];
+      if (!best || best.s < 10) return false; // jangan sampai salah lagu
+      track.id = best.v.id;
+      if (best.v.artwork) track.artwork = best.v.artwork;
+      if (!dur && best.v.duration) track.duration = best.v.duration;
+      track.music = true;
+      musicIdCache[key] = { id: best.v.id, artwork: best.v.artwork || '' };
+      try { localStorage.setItem('melodify_music_ids', JSON.stringify(musicIdCache)); } catch (e) {}
+      return true;
+    }
+
     async function searchYouTubeClient(rawQuery, limit = 18) {
+      const music = await searchMusicSongs(rawQuery, limit);
+      if (music.length >= 3) return music;
       const q = /official/i.test(rawQuery) ? rawQuery : rawQuery + ' official audio';
       for (const ep of YT_SEARCH_ENDPOINTS) {
         try {
@@ -2553,6 +2637,7 @@
     }
 
     async function resolveTrackId(track) {
+      if (await resolveMusicVersion(track)) return true;
       const items = await searchYouTubeClient(track.title + ' ' + track.artist + ' official audio', 5);
       const found = items.find(v => v.id !== track.id) || items[0];
       if (!found) return false;
