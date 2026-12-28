@@ -103,13 +103,29 @@
     }
 
     .lyric-line {
-      transition: all 0.28s ease;
-    }
-    .lyric-line.active {
-      color: var(--theme-color);
-      font-size: 1.25rem;
+      font-size: clamp(1.15rem, 3.4vw, 1.6rem);
+      line-height: 1.35;
       font-weight: 800;
-      transform: scale(1.03);
+      letter-spacing: -0.01em;
+      color: rgba(255,255,255,.34);
+      padding: .45rem .6rem;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: color .35s ease, opacity .35s ease, text-shadow .35s ease, background .35s ease;
+    }
+    .lyric-line:hover { color: rgba(255,255,255,.85); background: rgba(255,255,255,.05); }
+    .lyric-line.past { color: rgba(255,255,255,.58); }
+    .lyric-line.active {
+      color: #ffffff;
+      text-shadow: 0 0 22px rgba(255,255,255,.45), 0 2px 14px rgba(0,0,0,.5);
+    }
+    #lyrics-bg {
+      position: absolute; inset: 0;
+      background-size: cover; background-position: center;
+      filter: blur(60px) saturate(1.5);
+      opacity: .38;
+      transform: scale(1.25);
+      pointer-events: none;
     }
 
 
@@ -768,8 +784,10 @@
 
   <!-- MODAL: KARAOKE LYRICS WITH SYNC +/- CONTROLS -->
   <div id="lyrics-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-xl z-50 flex flex-col p-4 md:p-8">
-    <div class="max-w-3xl w-full mx-auto flex-1 flex flex-col overflow-hidden bg-neutral-900/90 border border-neutral-800 rounded-3xl p-5 md:p-8 shadow-2xl">
-      <div class="flex items-center justify-between pb-4 border-b border-neutral-800 gap-3">
+    <div class="relative max-w-3xl w-full mx-auto flex-1 flex flex-col overflow-hidden bg-neutral-900/90 border border-neutral-800 rounded-3xl p-5 md:p-8 shadow-2xl">
+      <div id="lyrics-bg" aria-hidden="true"></div>
+      <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/70 pointer-events-none" aria-hidden="true"></div>
+      <div class="relative flex items-center justify-between pb-4 border-b border-white/10 gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <img id="lyrics-thumb" src="https://i.ytimg.com/vi/DyDfgMOUjCI/hqdefault.jpg" class="w-12 h-12 rounded-xl object-cover shrink-0">
           <div class="min-w-0">
@@ -785,12 +803,12 @@
         </button>
       </div>
 
-      <div id="lyrics-body" class="flex-1 overflow-y-auto py-6 px-2 text-center space-y-4 scroll-smooth">
+      <div id="lyrics-body" class="relative flex-1 overflow-y-auto py-[28vh] px-1 md:px-3 text-left space-y-1.5">
         <p class="text-neutral-400 text-sm">Putar lagu untuk menampilkan lirik karaoke secara otomatis.</p>
       </div>
 
-      <div class="pt-4 border-t border-neutral-800 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-400">
-        <span id="lyrics-sync-status" class="hidden sm:inline">Sinkronisasi LRC Otomatis</span>
+      <div class="relative pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-400">
+        <span id="lyrics-sync-status" class="hidden sm:inline">Lyrics provided by LRCLIB</span>
 
         <div class="flex items-center gap-1.5 bg-neutral-950 border border-neutral-800 px-2.5 py-1.5 rounded-full">
           <span class="text-[11px] font-semibold text-neutral-400 mr-1 hidden xs:inline">Geser Lirik:</span>
@@ -2039,47 +2057,130 @@
       showToast('Sinkronisasi lirik di-reset ke 0.0s');
     }
 
+    // Lirik berlapis ala richmusic: LRCLIB exact (judul dibersihkan)
+    // -> LRCLIB fuzzy (pilih durasi terdekat) -> lyrics.ovh (teks).
+    let lyricFetchToken = 0;
+    let lyricScrollHoldUntil = 0;
+
+    function cleanLyricTitle(track) {
+      let t = String(track.title || '');
+      const artist = cleanLyricArtist(track);
+      if (artist && t.toLowerCase().startsWith(artist.toLowerCase())) {
+        t = t.slice(artist.length).replace(/^\s*[-–—:|]+\s*/, '');
+      }
+      const dash = t.indexOf(' - ');
+      if (dash > 0 && dash < 40) t = t.slice(dash + 3);
+      t = t.replace(/\((?:official|audio|video|lyric|music|mv|hd|4k|remaster)[^)]*\)/gi, ' ')
+           .replace(/\[[^\]]*\]/g, ' ')
+           .replace(/\b(?:official\s+)?(?:music\s+)?(?:audio|video|lyric video|mv)\b/gi, ' ')
+           .replace(/\s+/g, ' ').trim();
+      return t || track.title;
+    }
+
+    function cleanLyricArtist(track) {
+      let a = String(track.artist || '')
+        .replace(/\s*-\s*topic$/i, '')
+        .replace(/vevo$/i, '')
+        .trim();
+      // Channel label (mis. Sony Music Entertainment Indonesia):
+      // nama artis asli biasanya di depan judul "Artis - Judul".
+      if (/music entertainment|records|official/i.test(a)) {
+        const dash = String(track.title || '').indexOf(' - ');
+        if (dash > 0 && dash < 40) a = track.title.slice(0, dash).trim();
+      }
+      return a;
+    }
+
+    async function lrclibGet(title, artist, durationSec) {
+      let url = 'https://lrclib.net/api/get?track_name=' + encodeURIComponent(title)
+        + '&artist_name=' + encodeURIComponent(artist);
+      if (durationSec > 0) url += '&duration=' + Math.round(durationSec);
+      const res = await fetch(url);
+      return res.ok ? res.json() : null;
+    }
+
+    async function lrclibSearch(query, track, durationSec) {
+      const res = await fetch('https://lrclib.net/api/search?q=' + encodeURIComponent(query));
+      if (!res.ok) return null;
+      const list = await res.json();
+      if (!Array.isArray(list) || !list.length) return null;
+      const title = cleanLyricTitle(track).toLowerCase();
+      const artist = cleanLyricArtist(track).toLowerCase();
+      const score = c => {
+        let s = 0;
+        if (c.syncedLyrics) s += 10;
+        if ((c.trackName || '').toLowerCase() === title) s += 5;
+        else if ((c.trackName || '').toLowerCase().includes(title)) s += 2;
+        if ((c.artistName || '').toLowerCase().includes(artist)) s += 4;
+        if (durationSec > 0 && c.duration) s -= Math.min(8, Math.abs(c.duration - durationSec) / 6);
+        return s;
+      };
+      return list.sort((a, b) => score(b) - score(a))[0];
+    }
+
     async function fetchKaraokeLyrics(track) {
       if (!track) return;
+      const token = ++lyricFetchToken;
       parsedSyncedLyrics = [];
+      lastActiveLyricIdx = -1;
       const key = getTrackLyricKey(track);
       lyricTimeOffset = savedLyricOffsets[key] || 0;
       updateLyricOffsetUI();
 
       const thumbUrl = getTrackThumb(track);
       document.getElementById('lyrics-thumb').src = thumbUrl;
+      document.getElementById('lyrics-bg').style.backgroundImage = `url("${thumbUrl}")`;
       document.getElementById('lyrics-song-title').textContent = track.title;
       document.getElementById('lyrics-song-artist').textContent = track.artist;
       const bodyEl = document.getElementById('lyrics-body');
       const statusEl = document.getElementById('lyrics-sync-status');
-      bodyEl.innerHTML = '<div class="py-12 text-neutral-400 text-sm"><i class="fa-solid fa-circle-notch fa-spin text-theme text-xl mb-2 block"></i>Mencari lirik karaoke...</div>';
+      bodyEl.innerHTML = '<div class="py-12 text-neutral-300 text-sm text-center"><i class="fa-solid fa-circle-notch fa-spin text-theme text-xl mb-2 block"></i>Mencari lirik karaoke...</div>';
 
+      const title = cleanLyricTitle(track);
+      const artist = cleanLyricArtist(track);
+      const durationSec = trackDurationSec(track);
+      let data = null;
       try {
-        const lyricsUrl = IS_LOCAL_SERVER
-          ? `/api/lyrics?title=${encodeURIComponent(track.title)}&artist=${encodeURIComponent(track.artist)}`
-          : `https://lrclib.net/api/get?track_name=${encodeURIComponent(track.title)}&artist_name=${encodeURIComponent(track.artist)}`;
-        const res = await fetch(lyricsUrl);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.syncedLyrics) {
-            parsedSyncedLyrics = parseLRC(data.syncedLyrics);
-            statusEl.textContent = 'Karaoke Tersinkronisasi Waktu';
-            bodyEl.innerHTML = parsedSyncedLyrics.map((line, i) => `
-              <p id="lrc-line-${i}" onclick="seekToSeconds(${line.time})" class="lyric-line text-neutral-400 hover:text-white text-base md:text-lg font-semibold cursor-pointer py-1">
-                ${escapeHtml(line.text || '♪ • • • ♪')}
-              </p>
-            `).join('');
-            return;
-          } else if (data.plainLyrics) {
-            statusEl.textContent = 'Lirik Teks Penuh';
-            bodyEl.innerHTML = `<pre class="whitespace-pre-wrap font-sans text-base md:text-lg text-neutral-200 leading-relaxed">${escapeHtml(data.plainLyrics)}</pre>`;
-            return;
+        if (IS_LOCAL_SERVER) {
+          const res = await fetch(`/api/lyrics?title=${encodeURIComponent(track.title)}&artist=${encodeURIComponent(track.artist)}`);
+          if (res.ok) data = await res.json();
+        }
+        if (!data?.syncedLyrics) data = await lrclibGet(title, artist, durationSec) || data;
+        if (!data?.syncedLyrics) {
+          const fuzzy = await lrclibSearch(artist + ' ' + title, track, durationSec);
+          if (fuzzy?.syncedLyrics || !data?.plainLyrics) data = fuzzy || data;
+        }
+        if (!data?.syncedLyrics && !data?.plainLyrics) {
+          const byTitle = await lrclibSearch(title, track, durationSec);
+          if (byTitle) data = byTitle;
+        }
+        if (!data?.syncedLyrics && !data?.plainLyrics) {
+          const res = await fetch('https://api.lyrics.ovh/v1/' + encodeURIComponent(artist) + '/' + encodeURIComponent(title));
+          if (res.ok) {
+            const ovh = await res.json();
+            if (ovh.lyrics) data = { plainLyrics: ovh.lyrics, source: 'lyrics.ovh' };
           }
         }
       } catch (e) {}
 
+      if (token !== lyricFetchToken) return; // sudah pindah lagu
+      if (data?.syncedLyrics) {
+        parsedSyncedLyrics = parseLRC(data.syncedLyrics);
+        statusEl.textContent = 'Lyrics provided by LRCLIB';
+        bodyEl.innerHTML = parsedSyncedLyrics.map((line, i) => `
+          <p id="lrc-line-${i}" onclick="seekToSeconds(${line.time})" class="lyric-line">${escapeHtml(line.text || '♪ • • • ♪')}</p>
+        `).join('');
+        bodyEl.scrollTop = 0;
+        return;
+      }
+      if (data?.plainLyrics) {
+        statusEl.textContent = data.source === 'lyrics.ovh' ? 'Lyrics provided by lyrics.ovh' : 'Lyrics provided by LRCLIB';
+        bodyEl.innerHTML = `<pre class="whitespace-pre-wrap font-sans text-lg md:text-xl font-bold text-white/85 leading-relaxed px-2">${escapeHtml(data.plainLyrics)}</pre>`;
+        bodyEl.scrollTop = 0;
+        return;
+      }
       statusEl.textContent = 'Lirik belum tersedia';
-      bodyEl.innerHTML = '<div class="py-12 text-neutral-400 text-sm">Maaf, lirik untuk lagu ini belum ditemukan di database karaoke.</div>';
+      bodyEl.innerHTML = '<div class="py-12 text-neutral-300 text-sm text-center">Maaf, lirik untuk lagu ini belum ditemukan di database karaoke.</div>';
     }
 
     function parseLRC(lrcText) {
@@ -2105,6 +2206,7 @@
       else if (activeEngine === 'youtube' && isYtReady) ytPlayer.seekTo(adjustedTarget, true);
     }
 
+    let lastActiveLyricIdx = -1;
     function highlightActiveLyric(currentSec) {
       if (parsedSyncedLyrics.length === 0) return;
       const effectiveTime = currentSec - lyricTimeOffset;
@@ -2113,19 +2215,32 @@
         if (effectiveTime >= parsedSyncedLyrics[i].time) activeIdx = i;
         else break;
       }
-      if (activeIdx === -1) return;
-      document.querySelectorAll('.lyric-line').forEach((el, idx) => {
-        const isNow = idx === activeIdx;
-        if (isNow && !el.classList.contains('active')) {
-          el.classList.add('active');
-          if (!document.getElementById('lyrics-modal').classList.contains('hidden')) {
-            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }
-        } else if (!isNow) {
-          el.classList.remove('active');
-        }
+      if (activeIdx === lastActiveLyricIdx) return;
+      lastActiveLyricIdx = activeIdx;
+      const bodyEl = document.getElementById('lyrics-body');
+      bodyEl.querySelectorAll('.lyric-line').forEach((el, idx) => {
+        el.classList.toggle('active', idx === activeIdx);
+        el.classList.toggle('past', idx < activeIdx);
       });
+      const modalOpen = !document.getElementById('lyrics-modal').classList.contains('hidden');
+      if (modalOpen && activeIdx >= 0 && Date.now() > lyricScrollHoldUntil) {
+        const el = document.getElementById('lrc-line-' + activeIdx);
+        if (el) {
+          // Baris aktif dijaga di sekitar sepertiga atas panel (ala richmusic)
+          const target = el.offsetTop - bodyEl.clientHeight * 0.32;
+          bodyEl.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+        }
+      }
     }
+
+    // Scroll manual menahan auto-scroll beberapa detik, lalu menyelaraskan lagi
+    document.addEventListener('DOMContentLoaded', () => {
+      const bodyEl = document.getElementById('lyrics-body');
+      if (!bodyEl) return;
+      const hold = () => { lyricScrollHoldUntil = Date.now() + 4000; };
+      bodyEl.addEventListener('wheel', hold, { passive: true });
+      bodyEl.addEventListener('touchmove', hold, { passive: true });
+    });
 
     function startProgressLoop() {
       clearInterval(progressTimer);
@@ -2398,7 +2513,18 @@
             return true;
           });
           videos.sort((a, b) => {
-            const score = v => (/official/i.test(v.title) ? 3 : 0) + (/audio/i.test(v.title) ? 2 : 0) + (v.verified ? 2 : 0);
+            const score = v => {
+              let s = 0;
+              if (/official audio/i.test(v.title)) s += 6;
+              else if (/\baudio\b/i.test(v.title)) s += 3;
+              if (/ - topic$/i.test(v.artist)) s += 6; // audio track YouTube Music
+              if (/official/i.test(v.title)) s += 2;
+              if (v.verified) s += 2;
+              if (/official (music )?video|\bmv\b/i.test(v.title)) s -= 4;
+              if (/lyric video/i.test(v.title)) s -= 2;
+              if (/\blive\b/i.test(v.title) && !/live/i.test(rawQuery)) s -= 3;
+              return s;
+            };
             return score(b) - score(a);
           });
           if (videos.length) return videos.slice(0, limit);

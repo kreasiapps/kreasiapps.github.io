@@ -31,3 +31,10 @@ Perbaikan saat penyalinan:
 - PWA: `manifest.webmanifest` + `sw.js` (shell network-first, audio/API
   tidak di-cache) + ikon 192/512; tombol Install App muncul bila browser
   menawarkan instalasi.
+
+- Lirik karaoke ala richmusic (28 Desember 2026): pencarian berlapis
+  LRCLIB exact (judul dibersihkan) -> LRCLIB fuzzy (durasi terdekat)
+  -> lyrics.ovh; tampilan baris besar tebal, aktif putih berpendar,
+  latar cover blur, auto-scroll sepertiga atas, klik baris melompat.
+  Ranking pencarian mengutamakan versi audio resmi / Topic agar
+  jarang kena iklan dan durasinya pas untuk sinkron lirik.
