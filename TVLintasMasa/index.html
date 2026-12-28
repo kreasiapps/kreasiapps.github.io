@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>TV Lintas Masa — Video Musik 1930–2000</title>
+<meta name="description" content="TV Lintas Masa: nonton video musik per dekade 1930–2000 kayak menyalakan TV zaman itu. Ada TV dan remote-nya, ganti dekade tinggal pencet.">
+<meta name="theme-color" content="#0b0b10">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='22' width='84' height='62' rx='10' fill='%23ea580c'/%3E%3Cpath d='M38 38 L66 53 L38 68 Z' fill='white'/%3E%3Cpath d='M30 22 L18 6 M70 22 L82 6' stroke='%23ea580c' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --accent:#ea580c; --accent2:#fbbf24; --bg:#0b0b10; --panel:#15151d; --panel2:#1d1d28;
+    --text:#f5f2ea; --muted:#a8a29e; --line:#2b2b38;
+    --era:#ea580c; --era2:#fbbf24; --grain:.14; --scan:.16; --vfilter:none;
+    --frame1:#2a2a33; --frame2:#101016; --frame-text:#d6d3cd;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(1100px 600px at 50% -10%, #26202a 0%, var(--bg) 60%);
+    color:var(--text); min-height:100dvh;
+  }
+  button{font-family:inherit; cursor:pointer}
+  button:focus-visible{outline:3px solid var(--era2); outline-offset:2px}
+
+  header{
+    display:flex; align-items:center; gap:12px; padding:14px 18px 6px;
+    max-width:1180px; margin:0 auto;
+  }
+  .logo{font-weight:900; letter-spacing:.04em; font-size:clamp(20px,3.4vw,30px); line-height:1}
+  .logo .tvword{color:var(--era)}
+  .logo small{display:block; font-size:11px; font-weight:700; letter-spacing:.32em; color:var(--muted); margin-top:4px}
+  .onair{
+    margin-left:auto; display:flex; align-items:center; gap:8px; font-size:12px; font-weight:800;
+    letter-spacing:.18em; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:7px 12px;
+    background:rgba(255,255,255,.03);
+  }
+  .onair .dot{width:9px;height:9px;border-radius:50%;background:#57534e}
+  body.power-on .onair{color:#fecaca; border-color:#7f1d1d}
+  body.power-on .onair .dot{background:#ef4444; box-shadow:0 0 10px #ef4444; animation:blink 1.6s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+
+  main{max-width:1180px; margin:0 auto; padding:10px 18px 28px}
+  .stage{display:grid; grid-template-columns:minmax(0,1fr) 218px; gap:22px; align-items:start}
+
+  /* ============ TV ============ */
+  .tv-wrap{min-width:0}
+  .tv{
+    position:relative; border-radius:26px; padding:clamp(10px,1.8vw,20px);
+    background:linear-gradient(160deg,var(--frame1),var(--frame2) 70%);
+    border:1px solid rgba(255,255,255,.09);
+    box-shadow:0 30px 70px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.14);
+    transition:background .6s;
+  }
+  .tv::before{ /* antena */
+    content:""; position:absolute; left:50%; top:-34px; width:2px; height:36px;
+    background:linear-gradient(#9ca3af,#4b5563); transform:translateX(-50%) rotate(24deg); transform-origin:bottom;
+    box-shadow:26px 6px 0 -0.5px #6b7280; opacity:.7; pointer-events:none;
+  }
+  .screen{
+    position:relative; aspect-ratio:16/9; border-radius:16px; overflow:hidden; background:#000;
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.8), inset 0 0 60px rgba(0,0,0,.55);
+  }
+  .screen iframe{position:absolute; inset:0; width:100%; height:100%; border:0; filter:var(--vfilter); transition:filter .6s}
+  .fx{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:3}
+  .fx.scan{background:repeating-linear-gradient(0deg, rgba(0,0,0,var(--scan)) 0 1px, transparent 1px 3px); mix-blend-mode:multiply}
+  .fx.vig{background:radial-gradient(ellipse at center, transparent 58%, rgba(0,0,0,.5) 100%)}
+  .fx.grain{opacity:var(--grain); transition:opacity .4s}
+  body.noise-off .fx.grain, body.noise-off .fx.scan{opacity:0}
+  #staticCanvas{position:absolute; inset:0; width:100%; height:100%; z-index:4; pointer-events:none; opacity:0}
+  .watermark{
+    position:absolute; top:10px; right:14px; z-index:5; pointer-events:none;
+    font-weight:900; font-size:13px; letter-spacing:.14em; color:rgba(255,255,255,.85);
+    text-shadow:0 1px 6px rgba(0,0,0,.8);
+  }
+  .watermark b{color:var(--era2)}
+  .osd{
+    position:absolute; top:12px; left:14px; z-index:6; pointer-events:none;
+    background:rgba(0,0,0,.55); border-left:4px solid var(--era); border-radius:8px;
+    padding:8px 12px; opacity:0; transform:translateY(-6px); transition:.25s; max-width:78%;
+  }
+  .osd.show{opacity:1; transform:none}
+  .osd .ch{font-size:11px; font-weight:800; letter-spacing:.22em; color:var(--era2)}
+  .osd .name{font-size:clamp(16px,2.6vw,24px); font-weight:900; line-height:1.15}
+  .osd .genre{font-size:12px; color:#e7e5e4}
+  .lower{
+    position:absolute; left:14px; bottom:44px; z-index:6; pointer-events:none; max-width:82%;
+    opacity:0; transform:translateY(8px); transition:.35s;
+  }
+  .lower.show{opacity:1; transform:none}
+  .lower .era-tag{
+    display:inline-block; background:var(--era); color:#fff; font-size:11px; font-weight:900;
+    letter-spacing:.18em; padding:3px 8px; border-radius:4px 4px 0 0;
+  }
+  .lower .song{
+    background:rgba(0,0,0,.68); padding:7px 10px; border-radius:0 8px 8px 8px;
+    font-size:clamp(13px,2vw,18px); font-weight:800; line-height:1.25;
+  }
+  .lower .by{font-size:12px; font-weight:600; color:#d6d3d1}
+  .vol-osd{
+    position:absolute; right:14px; bottom:44px; z-index:6; pointer-events:none; text-align:center;
+    background:rgba(0,0,0,.55); border-radius:8px; padding:8px 10px; opacity:0; transition:.25s;
+    font-size:12px; font-weight:800; letter-spacing:.14em;
+  }
+  .vol-osd.show{opacity:1}
+  .vol-bar{width:110px; height:8px; background:rgba(255,255,255,.22); border-radius:99px; margin-top:6px; overflow:hidden}
+  .vol-bar i{display:block; height:100%; background:var(--era2); border-radius:99px; transition:width .15s}
+  .standby{
+    position:absolute; inset:0; z-index:7; display:none; place-items:center; text-align:center;
+    background:radial-gradient(ellipse at center,#17171f 0%,#000 75%); padding:20px;
+  }
+  body:not(.power-on) .standby{display:grid}
+  .standby .big{font-size:clamp(26px,5vw,46px); font-weight:900; letter-spacing:.03em}
+  .standby .big span{color:var(--era)}
+  .standby p{color:var(--muted); margin:8px 0 18px}
+  .btn-power-big{
+    background:var(--era); color:#fff; border:0; border-radius:999px; padding:14px 28px;
+    font-size:16px; font-weight:900; letter-spacing:.06em; box-shadow:0 10px 30px rgba(234,88,12,.45);
+  }
+  .btn-power-big:active{transform:scale(.97)}
+  .guide{
+    position:absolute; inset:0; z-index:8; display:none; background:rgba(5,5,10,.88);
+    backdrop-filter:blur(3px); padding:clamp(12px,3vw,28px); overflow:auto;
+  }
+  .guide.open{display:block}
+  .guide h2{margin:0 0 4px; font-size:clamp(18px,3vw,26px); letter-spacing:.06em}
+  .guide p{margin:0 0 14px; color:var(--muted); font-size:13px}
+  .guide-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px}
+  .guide-item{
+    text-align:left; background:var(--panel2); color:var(--text); border:1px solid var(--line);
+    border-radius:12px; padding:12px; min-height:74px;
+  }
+  .guide-item .n{font-size:11px; font-weight:900; letter-spacing:.2em; color:var(--era2)}
+  .guide-item .t{font-size:20px; font-weight:900}
+  .guide-item .g{font-size:11.5px; color:var(--muted); line-height:1.35}
+  .guide-item.active{border-color:var(--era); box-shadow:0 0 0 1px var(--era) inset}
+
+  .tv-foot{
+    display:flex; align-items:center; gap:12px; padding:12px 4px 2px; color:var(--frame-text);
+  }
+  .brand{font-weight:900; letter-spacing:.28em; font-size:12px; opacity:.85}
+  .led{width:8px;height:8px;border-radius:50%;background:#7f1d1d; margin-left:auto}
+  body.power-on .led{background:#22c55e; box-shadow:0 0 8px #22c55e}
+  .viz{display:flex; align-items:flex-end; gap:2.5px; height:18px; margin-left:6px}
+  .viz i{width:4px; height:3px; background:var(--era2); border-radius:2px; opacity:.9}
+  body.playing .viz i{animation:viz .7s ease-in-out infinite alternate}
+  .viz i:nth-child(2n){animation-delay:.12s}.viz i:nth-child(3n){animation-delay:.24s}
+  .viz i:nth-child(4n){animation-delay:.05s}.viz i:nth-child(5n){animation-delay:.3s}
+  @keyframes viz{from{height:3px}to{height:17px}}
+
+  .now{
+    margin-top:14px; display:flex; gap:14px; align-items:center; flex-wrap:wrap;
+    background:var(--panel); border:1px solid var(--line); border-left:5px solid var(--era);
+    border-radius:14px; padding:13px 16px;
+  }
+  .now .lbl{font-size:10.5px; font-weight:900; letter-spacing:.26em; color:var(--era2)}
+  .now .title{font-size:clamp(16px,2.4vw,21px); font-weight:900; line-height:1.25}
+  .now .sub{font-size:12.5px; color:var(--muted)}
+  .now .grow{flex:1; min-width:200px}
+  .btn-share{
+    background:var(--era); color:#fff; border:0; border-radius:10px; padding:11px 16px;
+    font-weight:900; font-size:13px; letter-spacing:.05em; min-height:44px;
+  }
+
+  /* ============ REMOTE ============ */
+  .remote{
+    position:sticky; top:14px; border-radius:34px; padding:20px 16px 22px;
+    background:linear-gradient(165deg,#26262f,#121218 65%);
+    border:1px solid rgba(255,255,255,.1);
+    box-shadow:0 26px 55px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.16);
+    color:#e7e5e4; user-select:none;
+  }
+  .remote .r-brand{text-align:center; font-size:10px; font-weight:900; letter-spacing:.34em; color:#a8a29e; margin-bottom:14px}
+  .r-row{display:flex; gap:10px; justify-content:space-between; margin-bottom:12px}
+  .r-btn{
+    border:1px solid rgba(255,255,255,.1); background:linear-gradient(180deg,#33333f,#1d1d26);
+    color:#f5f5f4; border-radius:14px; min-height:48px; flex:1; font-weight:800; font-size:13px;
+    box-shadow:0 4px 0 rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14);
+    display:grid; place-items:center; gap:1px; padding:7px 4px; line-height:1.1;
+  }
+  .r-btn small{font-size:8.5px; font-weight:800; letter-spacing:.18em; color:#a8a29e}
+  .r-btn:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.55)}
+  .r-btn.power{background:linear-gradient(180deg,#dc2626,#991b1b); border-radius:50%; flex:0 0 52px; width:52px; height:52px; min-height:52px; font-size:19px}
+  .r-btn.guide-btn{flex:1; color:var(--era2)}
+  .r-nums{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:14px 0}
+  .r-num{
+    border:1px solid rgba(255,255,255,.09); background:linear-gradient(180deg,#2b2b36,#191922);
+    color:#fff; border-radius:13px; min-height:52px; font-size:18px; font-weight:900;
+    box-shadow:0 4px 0 rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12); padding:5px 2px; line-height:1.05;
+  }
+  .r-num small{display:block; font-size:8.5px; letter-spacing:.14em; color:#a8a29e; font-weight:800; margin-top:2px}
+  .r-num:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.55)}
+  .r-num.active{border-color:var(--era); color:var(--era2); box-shadow:0 4px 0 rgba(0,0,0,.55), 0 0 0 1px var(--era) inset}
+  .r-rockers{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px}
+  .rocker{background:#17171f; border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:6px; display:grid; gap:6px}
+  .rocker button{
+    border:0; background:linear-gradient(180deg,#33333f,#20202a); color:#fff; border-radius:11px;
+    min-height:44px; font-size:17px; font-weight:900; box-shadow:inset 0 1px 0 rgba(255,255,255,.13);
+  }
+  .rocker button:active{transform:scale(.96)}
+  .rocker .cap{text-align:center; font-size:9px; font-weight:900; letter-spacing:.24em; color:#a8a29e; padding:1px 0}
+  .r-transport{display:grid; grid-template-columns:1fr 1.25fr 1fr; gap:9px; margin-bottom:12px}
+  .r-transport .r-btn{min-height:54px; font-size:17px}
+  .r-transport .play{background:linear-gradient(180deg,var(--era),#c2410c); font-size:20px}
+  .r-colors{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+  .r-colors button{border:0; border-radius:9px; min-height:34px; font-size:9px; font-weight:900; letter-spacing:.1em; color:#fff}
+  .c-red{background:#b91c1c}.c-green{background:#15803d}.c-yellow{background:#a16207}.c-blue{background:#1d4ed8}
+  .r-colors button.off{opacity:.38}
+  .remote .hint{text-align:center; font-size:10.5px; color:#78716c; margin-top:14px; line-height:1.5}
+
+  /* ============ CHANNEL GRID ============ */
+  .channels{margin-top:26px}
+  .channels h2{margin:0 0 4px; font-size:19px; letter-spacing:.05em}
+  .channels p{margin:0 0 14px; color:var(--muted); font-size:13px}
+  .ch-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(158px,1fr)); gap:12px}
+  .ch-card{
+    text-align:left; border-radius:16px; padding:15px; color:var(--text); min-height:112px;
+    background:linear-gradient(160deg,var(--panel2),var(--panel)); border:1px solid var(--line);
+    display:flex; flex-direction:column; gap:3px; transition:transform .15s, border-color .15s;
+  }
+  .ch-card:hover{transform:translateY(-2px)}
+  .ch-card .n{font-size:10.5px; font-weight:900; letter-spacing:.22em; color:var(--muted)}
+  .ch-card .t{font-size:27px; font-weight:900; line-height:1.05}
+  .ch-card .g{font-size:12px; color:var(--muted); line-height:1.4}
+  .ch-card .swatch{height:5px; border-radius:99px; margin-top:auto}
+  .ch-card.active{border-color:var(--era); box-shadow:0 0 0 1px var(--era) inset, 0 12px 28px rgba(0,0,0,.4)}
+  footer{max-width:1180px; margin:0 auto; padding:6px 18px 30px; color:#78716c; font-size:12px; line-height:1.6}
+  .toast{
+    position:fixed; left:50%; bottom:22px; transform:translate(-50%,16px); z-index:50;
+    background:#1c1917; color:#fafaf9; border:1px solid var(--line); border-radius:12px;
+    padding:12px 18px; font-size:14px; font-weight:700; opacity:0; pointer-events:none; transition:.25s;
+    max-width:min(92vw,480px); text-align:center; box-shadow:0 18px 40px rgba(0,0,0,.55);
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+
+  @media (max-width:860px){
+    .stage{grid-template-columns:1fr; gap:18px}
+    .remote{position:static; max-width:340px; margin:0 auto; width:100%}
+    header{padding-top:12px}
+    main{padding:8px 12px 24px}
+    .lower{bottom:40px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span class="tvword">TV</span> LINTAS MASA<small>VIDEO MUSIK 1930 — 2000</small></div>
+  <div class="onair"><span class="dot"></span><span id="onairText">STANDBY</span></div>
+</header>
+
+<main>
+  <div class="stage">
+    <div class="tv-wrap">
+      <div class="tv" id="tvFrame">
+        <div class="screen" id="screen">
+          <div id="playerMount"></div>
+          <canvas class="fx grain" id="grainCanvas" width="220" height="124"></canvas>
+          <div class="fx scan"></div>
+          <div class="fx vig"></div>
+          <canvas id="staticCanvas" width="220" height="124"></canvas>
+          <div class="watermark"><b>TV</b> LINTAS MASA</div>
+          <div class="osd" id="osd">
+            <div class="ch" id="osdCh">CH 1</div>
+            <div class="name" id="osdName">1930</div>
+            <div class="genre" id="osdGenre"></div>
+          </div>
+          <div class="lower" id="lower">
+            <span class="era-tag" id="lowerEra">1930</span>
+            <div class="song"><span id="lowerTitle">—</span><div class="by" id="lowerBy"></div></div>
+          </div>
+          <div class="vol-osd" id="volOsd">VOL <span id="volNum">70</span>
+            <div class="vol-bar"><i id="volFill" style="width:70%"></i></div>
+          </div>
+          <div class="standby">
+            <div>
+              <div class="big"><span>TV</span> LINTAS MASA</div>
+              <p id="standbyText">Delapan dekade video musik, dari big band 1930 sampai pop 2000.<br>Nyalakan TV-nya, lalu ganti dekade pakai remote.</p>
+              <button class="btn-power-big" id="btnPowerBig">⏻ NYALAKAN TV</button>
+            </div>
+          </div>
+          <div class="guide" id="guide">
+            <h2>PANDUAN DEKADE</h2>
+            <p>Pilih dekade, atau pencet angka 1–9 di remote. Tekan GUIDE lagi untuk menutup.</p>
+            <div class="guide-grid" id="guideGrid"></div>
+          </div>
+        </div>
+        <div class="tv-foot">
+          <span class="brand">KREASI&nbsp;TRINITRON</span>
+          <span class="viz" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="led"></span>
+        </div>
+      </div>
+
+      <div class="now">
+        <div class="grow">
+          <div class="lbl">SEKARANG TAYANG · <span id="nowEra">—</span></div>
+          <div class="title" id="nowTitle">TV masih standby</div>
+          <div class="sub" id="nowSub">Pencet tombol power merah di remote untuk mulai nonton.</div>
+        </div>
+        <button class="btn-share" id="btnShare">BAGIKAN LAGU</button>
+      </div>
+    </div>
+
+    <!-- ============ REMOTE ============ -->
+    <aside class="remote" aria-label="Remote TV">
+      <div class="r-brand">KREASI REMOTE</div>
+      <div class="r-row">
+        <button class="r-btn power" id="rPower" aria-label="Power">⏻</button>
+        <button class="r-btn guide-btn" id="rGuide">GUIDE<small>PANDUAN DEKADE</small></button>
+        <button class="r-btn" id="rMute">🔇<small>BISUKAN</small></button>
+      </div>
+
+      <div class="r-nums" id="rNums"></div>
+
+      <div class="r-rockers">
+        <div class="rocker">
+          <button id="rChUp" aria-label="Dekade berikutnya">CH +</button>
+          <div class="cap">DEKADE</div>
+          <button id="rChDown" aria-label="Dekade sebelumnya">CH −</button>
+        </div>
+        <div class="rocker">
+          <button id="rVolUp" aria-label="Volume naik">VOL +</button>
+          <div class="cap">VOLUME</div>
+          <button id="rVolDown" aria-label="Volume turun">VOL −</button>
+        </div>
+      </div>
+
+      <div class="r-transport">
+        <button class="r-btn" id="rPrev" aria-label="Video sebelumnya">⏮</button>
+        <button class="r-btn play" id="rPlay" aria-label="Putar / jeda">▶</button>
+        <button class="r-btn" id="rNext" aria-label="Video berikutnya">⏭</button>
+      </div>
+
+      <div class="r-row">
+        <button class="r-btn" id="rNoise">📺<small>NOISE ERA</small></button>
+        <button class="r-btn" id="rShuffle">🔀<small>ACAK LAGI</small></button>
+        <button class="r-btn" id="rFull">⛶<small>LAYAR PENUH</small></button>
+      </div>
+
+      <div class="r-colors">
+        <button class="c-red" data-ch="3">1980</button>
+        <button class="c-green" data-ch="4">1990</button>
+        <button class="c-yellow" data-ch="5">2000</button>
+        <button class="c-blue" data-ch="8">ACAK</button>
+      </div>
+
+      <div class="hint">Keyboard: 1–9 dekade · ↑↓ volume · ←→ dekade<br>Spasi putar/jeda · N berikutnya · F layar penuh</div>
+    </aside>
+  </div>
+
+  <section class="channels">
+    <h2>PILIH DEKADE</h2>
+    <p>Sama kayak Radio Lintas Masa, tapi ini versi video. Tiap dekade TV-nya ikut berubah rasa: grain, warna, dan bingkainya.</p>
+    <div class="ch-grid" id="chGrid"></div>
+  </section>
+</main>
+
+<footer>
+  TV Lintas Masa · Kreasi Apps — video diputar dari YouTube lewat pemutar resmi, daftar tiap dekade dicari dan diacak otomatis, jadi isinya bisa berubah-ubah kayak siaran TV beneran. Iklan dari YouTube kadang muncul dan tidak bisa dihilangkan dari halaman ini; tombol Lewati iklan bawaan YouTube tetap bisa diklik.
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= DATA DEKADE (sama dengan Radio Lintas Masa) ================= */
+const CHANNELS = [
+  { year:"1930", genre:"Big Band Swing · Classic Jazz · Blues",
+    era:"#b45309", era2:"#fbbf24", grain:.34, scan:.22, filter:"sepia(.55) contrast(1.05) brightness(.96)",
+    frame1:"#4a3220", frame2:"#241407",
+    queries:["1930s big band swing orchestra performance","Benny Goodman Glenn Miller orchestra video","Billie Holiday Ella Fitzgerald 1930s performance","Duke Ellington Count Basie 1930s performance"] },
+  { year:"1940", genre:"Wartime Ballad · Bebop · Jump Blues",
+    era:"#0f766e", era2:"#5eead4", grain:.28, scan:.2, filter:"grayscale(.75) sepia(.18) contrast(1.06)",
+    frame1:"#3d3830", frame2:"#1c1914",
+    queries:["1940s bebop jazz performance Charlie Parker Dizzy Gillespie","Frank Sinatra 1940s performance video","Nat King Cole 1940s performance","1940s jump blues Louis Jordan performance"] },
+  { year:"1950", genre:"Rock n Roll · Doo-Wop · Golden Ballad",
+    era:"#db2777", era2:"#f9a8d4", grain:.2, scan:.18, filter:"grayscale(.3) saturate(.85) contrast(1.03)",
+    frame1:"#57424a", frame2:"#24161c",
+    queries:["1950s rock and roll performance Elvis Presley Chuck Berry","Buddy Holly Little Richard 1950s performance","The Platters doo wop performance video","1950s golden ballad Perry Como Doris Day performance"] },
+  { year:"1960", genre:"British Invasion · Soul · Psychedelic",
+    era:"#7c3aed", era2:"#f472b6", grain:.15, scan:.16, filter:"saturate(1.25) contrast(1.04)",
+    frame1:"#3b2d4d", frame2:"#17102a",
+    queries:["1960s British invasion Beatles Rolling Stones performance","Motown 1960s soul performance Supremes Temptations","Jimi Hendrix The Doors psychedelic live 1960s","1960s pop performance Beach Boys Monkees video"] },
+  { year:"1970", genre:"Disco · Funk · Classic Rock",
+    era:"#ea580c", era2:"#fde68a", grain:.12, scan:.15, filter:"sepia(.22) saturate(1.2) contrast(1.03)",
+    frame1:"#4d3421", frame2:"#221307",
+    queries:["1970s disco official video Bee Gees ABBA Boney M","Led Zeppelin Pink Floyd 1970s live performance","Earth Wind and Fire funk 1970s performance","1970s classic rock official video Queen Eagles"] },
+  { year:"1980", genre:"Synth-Pop · City Pop · Power Ballad",
+    era:"#db2777", era2:"#22d3ee", grain:.1, scan:.2, filter:"saturate(1.3) contrast(1.06)",
+    frame1:"#2b2135", frame2:"#100a1c",
+    queries:["1980s synth pop official music video","city pop 1980s official video Tatsuro Yamashita Mariya Takeuchi","Michael Jackson Madonna 1980s official music video","1980s power ballad official music video"] },
+  { year:"1990", genre:"Grunge · Contemporary R&B · Eurodance",
+    era:"#2563eb", era2:"#93c5fd", grain:.07, scan:.12, filter:"saturate(.92) contrast(1.05)",
+    frame1:"#2c3444", frame2:"#11151f",
+    queries:["1990s grunge official music video Nirvana Pearl Jam Soundgarden","90s R&B official music video TLC Boyz II Men","eurodance 90s official music video Haddaway Corona","1990s alternative rock official music video"] },
+  { year:"2000", genre:"Pop Funk · Indie Rock · Modern R&B",
+    era:"#059669", era2:"#a7f3d0", grain:.03, scan:.05, filter:"saturate(1.08)",
+    frame1:"#e8e6e1", frame2:"#b9b6ae",
+    queries:["2000s pop official music video Britney Spears NSYNC","2000s indie rock official music video The Strokes Arctic Monkeys","2000s R&B official music video Beyonce Usher","2000s pop funk official music video Maroon 5 Outkast"] },
+  { year:"ACAK", genre:"Shuffle semua dekade 1930–2000",
+    era:"#ea580c", era2:"#fbbf24", grain:.1, scan:.12, filter:"none",
+    frame1:"#2a2a33", frame2:"#101016", shuffle:true, queries:[] },
+];
+
+/* Cadangan bila pencarian sedang tidak bisa dihubungi (ID terverifikasi dari katalog Melodify). */
+const FALLBACK = [
+  { id:"V9PVRfjEBTI", title:"BIRDS OF A FEATHER", by:"Billie Eilish" },
+  { id:"DyDfgMOUjCI", title:"bad guy", by:"Billie Eilish" },
+  { id:"5GJWxDKyk3A", title:"Happier Than Ever", by:"Billie Eilish" },
+  { id:"fZeA0PbjcdI", title:"Your Power", by:"Billie Eilish" },
+];
+
+/* Pencarian tanpa server (pola Melodify/KaraokeKreasi): Piped/Invidious publik. */
+const ENDPOINTS = [
+  { type:"piped", base:"https://pipedapi.ducks.party" },
+  { type:"piped", base:"https://api.piped.private.coffee" },
+  { type:"invidious", base:"https://yt.chocolatemoo53.com" },
+  { type:"piped", base:"https://pipedapi.kavin.rocks" },
+  { type:"invidious", base:"https://inv.nadeko.net" },
+];
+
+const $ = id => document.getElementById(id);
+const state = {
+  power:false, ch:5, queue:[], idx:-1, player:null, playerReady:false,
+  volume:70, muted:false, playing:false, loadToken:0, queryRound:0, seen:new Set(),
+};
+try {
+  const savedCh = parseInt(localStorage.getItem("tvlm_channel") || "", 10);
+  if (savedCh >= 0 && savedCh < CHANNELS.length) state.ch = savedCh;
+  const savedVol = parseInt(localStorage.getItem("tvlm_volume") || "", 10);
+  if (savedVol >= 0 && savedVol <= 100) state.volume = savedVol;
+  if (localStorage.getItem("tvlm_noise") === "off") document.body.classList.add("noise-off");
+} catch(e){}
+
+/* ================= UI: remote angka, panduan, grid ================= */
+function buildPickers(){
+  const nums = $("rNums"), guide = $("guideGrid"), grid = $("chGrid");
+  CHANNELS.forEach((c,i)=>{
+    const b = document.createElement("button");
+    b.className = "r-num"; b.dataset.ch = i;
+    b.innerHTML = (i+1) + "<small>" + c.year + "</small>";
+    b.setAttribute("aria-label","Dekade " + c.year);
+    b.onclick = ()=> selectChannel(i);
+    nums.appendChild(b);
+
+    const g = document.createElement("button");
+    g.className = "guide-item"; g.dataset.ch = i;
+    g.innerHTML = '<div class="n">CH ' + (i+1) + '</div><div class="t">' + c.year + '</div><div class="g">' + c.genre + '</div>';
+    g.onclick = ()=>{ toggleGuide(false); selectChannel(i); };
+    guide.appendChild(g);
+
+    const card = document.createElement("button");
+    card.className = "ch-card"; card.dataset.ch = i;
+    card.innerHTML = '<span class="n">CH ' + (i+1) + '</span><span class="t">' + c.year + '</span>' +
+      '<span class="g">' + c.genre + '</span>' +
+      '<span class="swatch" style="background:linear-gradient(90deg,' + c.era + ',' + c.era2 + ')"></span>';
+    card.onclick = ()=> selectChannel(i);
+    grid.appendChild(card);
+  });
+  document.querySelectorAll(".r-colors button").forEach(b=>{
+    b.onclick = ()=> selectChannel(parseInt(b.dataset.ch,10));
+  });
+}
+function markActive(){
+  document.querySelectorAll("[data-ch]").forEach(el=>{
+    el.classList.toggle("active", parseInt(el.dataset.ch,10) === state.ch);
+  });
+}
+
+/* ================= Tema era ================= */
+function applyEra(c){
+  const r = document.documentElement.style;
+  r.setProperty("--era", c.era); r.setProperty("--era2", c.era2);
+  r.setProperty("--grain", c.grain); r.setProperty("--scan", c.scan);
+  r.setProperty("--vfilter", c.filter);
+  r.setProperty("--frame1", c.frame1); r.setProperty("--frame2", c.frame2);
+  r.setProperty("--frame-text", c.year === "2000" ? "#3f3f46" : "#d6d3cd");
+}
+
+/* ================= OSD / toast / static ================= */
+let osdTimer, lowerTimer, volTimer, toastTimer;
+function showOsd(){
+  const c = CHANNELS[state.ch];
+  $("osdCh").textContent = "CH " + (state.ch+1) + " · TV LINTAS MASA";
+  $("osdName").textContent = c.shuffle ? "ACAK SEMUA DEKADE" : c.year;
+  $("osdGenre").textContent = c.genre;
+  $("osd").classList.add("show");
+  clearTimeout(osdTimer); osdTimer = setTimeout(()=>$("osd").classList.remove("show"), 3200);
+}
+function showLower(v){
+  const c = CHANNELS[state.ch];
+  $("lowerEra").textContent = c.shuffle ? "ACAK" : c.year;
+  $("lowerTitle").textContent = v.title;
+  $("lowerBy").textContent = v.by || "";
+  $("lower").classList.add("show");
+  clearTimeout(lowerTimer); lowerTimer = setTimeout(()=>$("lower").classList.remove("show"), 6500);
+}
+function showVol(){
+  $("volNum").textContent = state.muted ? "BISU" : state.volume;
+  $("volFill").style.width = (state.muted ? 0 : state.volume) + "%";
+  $("volOsd").classList.add("show");
+  clearTimeout(volTimer); volTimer = setTimeout(()=>$("volOsd").classList.remove("show"), 1600);
+}
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"), 3400);
+}
+function staticBurst(ms){
+  const cv = $("staticCanvas"), ctx = cv.getContext("2d");
+  const img = ctx.createImageData(cv.width, cv.height);
+  const d = img.data;
+  for (let i=0;i<d.length;i+=4){ const v = Math.random()*255|0; d[i]=d[i+1]=d[i+2]=v; d[i+3]=255; }
+  ctx.putImageData(img,0,0);
+  cv.style.opacity = .85;
+  setTimeout(()=>{ cv.style.opacity = 0; }, ms || 320);
+}
+/* Grain era yang hidup pelan */
+(function grainLoop(){
+  const cv = $("grainCanvas"), ctx = cv.getContext("2d");
+  const img = ctx.createImageData(cv.width, cv.height), d = img.data;
+  setInterval(()=>{
+    if (!state.power || document.body.classList.contains("noise-off")) return;
+    for (let i=0;i<d.length;i+=4){ const v = Math.random()*255|0; d[i]=d[i+1]=d[i+2]=v; d[i+3]=255; }
+    ctx.putImageData(img,0,0);
+  }, 140);
+})();
+
+/* ================= Pencarian video per dekade ================= */
+function fetchJsonTimeout(url, ms){
+  const ctrl = ("AbortController" in window) ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(()=>ctrl.abort(), ms) : null;
+  return fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(r=>{
+    if (timer) clearTimeout(timer);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).catch(e=>{ if (timer) clearTimeout(timer); throw e; });
+}
+const BAD = /karaoke|\bcover\b|reaction|tutorial|sped up|nightcore|8d audio|megamix|\bmix\b|compilation|full album|full concert|playlist|hours|lyric video/i;
+async function searchVideos(query){
+  for (const ep of ENDPOINTS){
+    try {
+      const url = ep.type === "piped"
+        ? ep.base + "/search?q=" + encodeURIComponent(query) + "&filter=videos"
+        : ep.base + "/api/v1/search?q=" + encodeURIComponent(query) + "&type=video&sort_by=relevance";
+      const data = await fetchJsonTimeout(url, 9000);
+      const items = ep.type === "piped" ? (data.items || []) : (Array.isArray(data) ? data : []);
+      const out = [];
+      for (const it of items){
+        let id = "", title = "", by = "", dur = 0;
+        if (ep.type === "piped"){
+          const m = /[?&]v=([\w-]{11})/.exec(it.url || "");
+          id = m ? m[1] : ""; title = it.title || ""; by = it.uploaderName || ""; dur = it.duration || 0;
+          if (it.isShort) continue;
+        } else {
+          id = it.videoId || ""; title = it.title || ""; by = it.author || ""; dur = it.lengthSeconds || 0;
+        }
+        if (!/^[\w-]{11}$/.test(id)) continue;
+        if (dur > 0 && (dur < 60 || dur > 720)) continue;
+        if (BAD.test(title)) continue;
+        out.push({ id, title, by });
+      }
+      if (out.length >= 3) return out;
+    } catch(e){ /* coba endpoint berikutnya */ }
+  }
+  return [];
+}
+function shuffleArr(a){
+  for (let i=a.length-1;i>0;i--){ const j = Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+async function fetchChannelQueue(chIdx){
+  const c = CHANNELS[chIdx];
+  let queries;
+  if (c.shuffle){
+    const pool = CHANNELS.filter(x=>!x.shuffle);
+    queries = shuffleArr(pool.slice()).slice(0,3).map(x=>x.queries[Math.random()*x.queries.length|0]);
+  } else {
+    const start = state.queryRound % c.queries.length;
+    queries = [c.queries[start], c.queries[(start+1) % c.queries.length]];
+  }
+  state.queryRound++;
+  const results = await Promise.all(queries.map(searchVideos));
+  const seen = new Set(), merged = [];
+  for (const list of results) for (const v of list){
+    if (seen.has(v.id) || state.seen.has(v.id)) continue;
+    seen.add(v.id); merged.push(v);
+  }
+  return shuffleArr(merged);
+}
+
+/* ================= Player YouTube resmi ================= */
+function loadYtApi(){
+  return new Promise(resolve=>{
+    if (window.YT && window.YT.Player) return resolve();
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = ()=>{ if (prev) prev(); resolve(); };
+    const s = document.createElement("script");
+    s.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(s);
+  });
+}
+async function ensurePlayer(firstVideoId){
+  await loadYtApi();
+  if (state.player) return;
+  /* Iframe dibuat manual supaya referrerpolicy terpasang sebelum dimuat:
+     tanpa Referer, YouTube menjawab Error 153 untuk semua video. */
+  const iframe = document.createElement("iframe");
+  iframe.id = "ytPlayer";
+  iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+  iframe.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
+  iframe.setAttribute("allowfullscreen", "");
+  iframe.title = "Pemutar video TV Lintas Masa";
+  const params = new URLSearchParams({
+    enablejsapi:"1", autoplay:"1", controls:"1", rel:"0",
+    modestbranding:"1", playsinline:"1", iv_load_policy:"3",
+  });
+  if (/^https?:$/.test(location.protocol)) params.set("origin", location.origin);
+  iframe.src = "https://www.youtube.com/embed/" + firstVideoId + "?" + params.toString();
+  $("playerMount").replaceWith(iframe);
+  await new Promise(resolve=>{
+    state.player = new YT.Player(iframe, {
+      events:{
+        onReady:e=>{
+          state.playerReady = true;
+          e.target.setVolume(state.volume);
+          if (state.muted) e.target.mute();
+          e.target.playVideo();
+          resolve();
+        },
+        onStateChange:e=>{
+          if (e.data === YT.PlayerState.PLAYING) state.errorStreak = 0;
+          state.playing = (e.data === YT.PlayerState.PLAYING);
+          document.body.classList.toggle("playing", state.playing);
+          $("rPlay").textContent = state.playing ? "⏸" : "▶";
+          if (e.data === YT.PlayerState.ENDED && state.power) nextVideo();
+        },
+        onError:e=>{
+          if (!state.power) return;
+          state.errorStreak = (state.errorStreak || 0) + 1;
+          if (e.data === 153 || location.protocol === "file:"){
+            toast("Error 153: YouTube menolak embed dari file lokal. Buka TV ini lewat alamat web (https) atau server lokal, bukan file langsung.");
+            return;
+          }
+          if (state.errorStreak >= 3){
+            toast("Beberapa video berturut-turut gagal diputar. Coba ganti dekade atau pencet Acak Lagi.");
+            return;
+          }
+          toast("Video ini tidak bisa diputar, pindah ke berikutnya…");
+          setTimeout(nextVideo, 600);
+        },
+      }
+    });
+  });
+}
+function playCurrent(){
+  const v = state.queue[state.idx];
+  if (!v) return;
+  state.seen.add(v.id);
+  const c = CHANNELS[state.ch];
+  $("nowEra").textContent = c.shuffle ? "ACAK SEMUA DEKADE" : "DEKADE " + c.year;
+  $("nowTitle").textContent = v.title;
+  $("nowSub").textContent = (v.by ? v.by + " · " : "") + c.genre;
+  document.title = "▶ " + v.title + " — TV Lintas Masa";
+  showLower(v);
+  if (state.player && state.playerReady) state.player.loadVideoById(v.id);
+  /* Isi ulang antrean diam-diam bila hampir habis */
+  if (state.idx >= state.queue.length - 3) refillQueue();
+}
+let refilling = false;
+async function refillQueue(){
+  if (refilling || !state.power) return;
+  refilling = true;
+  const chAtStart = state.ch;
+  try {
+    const more = await fetchChannelQueue(chAtStart);
+    if (state.ch === chAtStart && more.length){
+      const have = new Set(state.queue.map(v=>v.id));
+      state.queue.push(...more.filter(v=>!have.has(v.id)));
+    }
+  } finally { refilling = false; }
+}
+function nextVideo(){
+  if (!state.power) return;
+  if (state.idx < state.queue.length - 1){ state.idx++; playCurrent(); }
+  else refillQueue().then(()=>{ if (state.idx < state.queue.length - 1){ state.idx++; playCurrent(); } });
+}
+function prevVideo(){
+  if (!state.power) return;
+  if (state.idx > 0){ state.idx--; playCurrent(); }
+  else toast("Ini video pertama di dekade ini.");
+}
+
+/* ================= Power & ganti dekade ================= */
+async function selectChannel(i, opts){
+  opts = opts || {};
+  state.ch = i;
+  try { localStorage.setItem("tvlm_channel", String(i)); } catch(e){}
+  applyEra(CHANNELS[i]); markActive();
+  if (!state.power){ if (!opts.silent) toast("TV masih standby — pencet power dulu."); return; }
+  const token = ++state.loadToken;
+  staticBurst(380); showOsd();
+  $("nowEra").textContent = CHANNELS[i].shuffle ? "ACAK SEMUA DEKADE" : "DEKADE " + CHANNELS[i].year;
+  $("nowTitle").textContent = "Mencari siaran " + (CHANNELS[i].shuffle ? "acak" : CHANNELS[i].year) + "…";
+  $("nowSub").textContent = CHANNELS[i].genre;
+  let queue = await fetchChannelQueue(i);
+  if (token !== state.loadToken || !state.power) return;
+  if (!queue.length){
+    queue = shuffleArr(FALLBACK.slice());
+    toast("Pencarian lagi susah dihubungi, putar cadangan dulu. Coba ganti dekade lagi nanti.");
+  }
+  state.queue = queue; state.idx = 0;
+  await ensurePlayer(queue[0].id);
+  if (token !== state.loadToken || !state.power) return;
+  playCurrent();
+}
+async function setPower(on){
+  state.power = on;
+  document.body.classList.toggle("power-on", on);
+  $("onairText").textContent = on ? "ON AIR" : "STANDBY";
+  if (on){
+    staticBurst(420);
+    await selectChannel(state.ch);
+  } else {
+    state.loadToken++;
+    if (state.player && state.playerReady) state.player.stopVideo();
+    state.playing = false; document.body.classList.remove("playing");
+    $("rPlay").textContent = "▶";
+    $("nowTitle").textContent = "TV standby";
+    $("nowSub").textContent = "Pencet tombol power merah di remote untuk nonton lagi.";
+    document.title = "TV Lintas Masa — Video Musik 1930–2000";
+  }
+}
+function toggleGuide(force){
+  const g = $("guide");
+  const open = typeof force === "boolean" ? force : !g.classList.contains("open");
+  g.classList.toggle("open", open);
+}
+
+/* ================= Kontrol remote ================= */
+function togglePlay(){
+  if (!state.power){ setPower(true); return; }
+  if (!state.player || !state.playerReady) return;
+  if (state.playing) state.player.pauseVideo(); else state.player.playVideo();
+}
+function setVolume(v){
+  state.volume = Math.max(0, Math.min(100, v));
+  state.muted = state.volume === 0;
+  try { localStorage.setItem("tvlm_volume", String(state.volume)); } catch(e){}
+  if (state.player && state.playerReady){
+    state.player.setVolume(state.volume);
+    if (state.muted) state.player.mute(); else state.player.unMute();
+  }
+  showVol();
+}
+function toggleMute(){
+  state.muted = !state.muted;
+  if (state.player && state.playerReady){
+    if (state.muted) state.player.mute();
+    else { state.player.unMute(); state.player.setVolume(state.volume || 70); }
+  }
+  showVol();
+}
+function toggleFullscreen(){
+  const el = $("screen");
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (el.requestFullscreen) el.requestFullscreen();
+}
+function toggleNoise(){
+  const off = document.body.classList.toggle("noise-off");
+  try { localStorage.setItem("tvlm_noise", off ? "off" : "on"); } catch(e){}
+  $("rNoise").classList.toggle("off", off);
+  toast(off ? "Noise era dimatikan — gambar bersih." : "Noise era dinyalakan — rasa TV jadulnya balik.");
+}
+
+$("rPower").onclick = ()=> setPower(!state.power);
+$("btnPowerBig").onclick = ()=> setPower(true);
+$("rGuide").onclick = ()=> toggleGuide();
+$("rMute").onclick = toggleMute;
+$("rChUp").onclick = ()=> selectChannel((state.ch + 1) % CHANNELS.length);
+$("rChDown").onclick = ()=> selectChannel((state.ch - 1 + CHANNELS.length) % CHANNELS.length);
+$("rVolUp").onclick = ()=> setVolume(state.volume + 10);
+$("rVolDown").onclick = ()=> setVolume(state.volume - 10);
+$("rPlay").onclick = togglePlay;
+$("rNext").onclick = nextVideo;
+$("rPrev").onclick = prevVideo;
+$("rNoise").onclick = toggleNoise;
+$("rShuffle").onclick = ()=>{ if (state.power){ state.seen.clear(); selectChannel(state.ch); } else toast("TV masih standby — pencet power dulu."); };
+$("rFull").onclick = toggleFullscreen;
+$("btnShare").onclick = async ()=>{
+  const v = state.queue[state.idx];
+  const text = v ? ("Lagi nonton di TV Lintas Masa (" + CHANNELS[state.ch].year + "): " + v.title + " https://youtu.be/" + v.id)
+                 : "TV Lintas Masa — video musik 1930–2000";
+  try {
+    if (navigator.share) await navigator.share({ title:"TV Lintas Masa", text });
+    else { await navigator.clipboard.writeText(text); toast("Tautan lagu disalin."); }
+  } catch(e){ /* pengguna membatalkan */ }
+};
+
+document.addEventListener("keydown", e=>{
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (k >= "1" && k <= "9") selectChannel(parseInt(k,10) - 1);
+  else if (k === "ArrowUp"){ e.preventDefault(); setVolume(state.volume + 10); }
+  else if (k === "ArrowDown"){ e.preventDefault(); setVolume(state.volume - 10); }
+  else if (k === "ArrowRight") selectChannel((state.ch + 1) % CHANNELS.length);
+  else if (k === "ArrowLeft") selectChannel((state.ch - 1 + CHANNELS.length) % CHANNELS.length);
+  else if (k === " "){ e.preventDefault(); togglePlay(); }
+  else if (k === "n" || k === "N") nextVideo();
+  else if (k === "p" || k === "P") prevVideo();
+  else if (k === "m" || k === "M") toggleMute();
+  else if (k === "f" || k === "F") toggleFullscreen();
+  else if (k === "g" || k === "G") toggleGuide();
+  else if (k === "Escape") toggleGuide(false);
+});
+
+/* ================= Mulai ================= */
+buildPickers();
+applyEra(CHANNELS[state.ch]);
+markActive();
+if (location.protocol === "file:"){
+  $("standbyText").innerHTML =
+    "⚠️ File ini dibuka langsung dari penyimpanan, jadi YouTube akan menolak semua video (Error 153).<br>" +
+    "Buka lewat alamat web-nya, atau jalankan server lokal dulu: <b>python3 -m http.server</b> lalu buka <b>localhost:8000</b>.";
+}
+if (document.body.classList.contains("noise-off")) $("rNoise").classList.add("off");
+</script>
+</body>
+</html>
