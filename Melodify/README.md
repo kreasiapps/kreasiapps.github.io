@@ -19,3 +19,9 @@ Perbaikan saat penyalinan:
 - `server.py` tetap disertakan untuk jalan lokal
   (`python3 server.py`, http://localhost:8080, butuh `yt-dlp`);
   endpoint `/api/*` hanya dipakai saat hostname localhost.
+
+- Iklan embed: dicoba audio langsung tanpa embed lewat Piped/Invidious
+  (bebas iklan bila tembus; instance publik sering diblokir YouTube,
+  jadi best-effort dengan jeda 10 menit bila semua endpoint gagal).
+  Cadangannya embed YouTube dengan iklan dibisukan otomatis dan
+  player kecil ditampilkan agar tombol Skip Ad bisa diklik manual.

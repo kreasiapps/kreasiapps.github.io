@@ -116,6 +116,36 @@
       z-index: -1;
       overflow: hidden;
     }
+    /* Saat iklan: player ditampilkan kecil supaya tombol Skip Ad bawaan
+       YouTube bisa diklik manual; suaranya dibisukan otomatis. */
+    #yt-hidden-container.ad-visible {
+      width: min(360px, 92vw);
+      height: 203px;
+      opacity: 1;
+      pointer-events: auto;
+      bottom: 96px;
+      right: 12px;
+      z-index: 60;
+      border-radius: 12px;
+      background: #000;
+      box-shadow: 0 12px 40px rgba(0,0,0,.65);
+    }
+    #yt-hidden-container iframe { width: 100%; height: 100%; }
+    #ad-badge {
+      display: none;
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 2;
+      pointer-events: none;
+      background: rgba(0,0,0,.75);
+      color: #fbbf24;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+    #yt-hidden-container.ad-visible #ad-badge { display: block; }
   </style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden select-none">
@@ -123,6 +153,7 @@
   <audio id="native-audio" preload="auto" playsinline></audio>
 
   <div id="yt-hidden-container">
+    <div id="ad-badge">Iklan dibisukan — Skip di pojok player</div>
     <div id="yt-player"></div>
   </div>
 
@@ -1537,15 +1568,34 @@
       resolveAndPlayByTitle(queue[currentIndex]);
     }
 
+    // Iklan embed YouTube tidak bisa di-skip lewat kode. Yang bisa:
+    // bisukan otomatis + tampilkan player kecil agar tombol Skip Ad
+    // bawaan YouTube bisa diklik manual. Me-reload video saat iklan
+    // justru bisa memicu iklan baru, jadi tidak dilakukan lagi.
+    let adMuted = false;
+    function setAdMode(on) {
+      adMuted = on;
+      document.getElementById('yt-hidden-container').classList.toggle('ad-visible', on);
+      try {
+        if (on) {
+          ytPlayer.mute();
+          showToast('Iklan dibisukan — tombol Skip ada di pojok player');
+        } else {
+          ytPlayer.unMute();
+          ytPlayer.setVolume(document.getElementById('volume-slider').value);
+        }
+      } catch (err) {}
+    }
+
     function checkAndSkipAd() {
       if (activeEngine !== 'youtube' || !ytPlayer || !isYtReady) return;
       try {
         const videoData = ytPlayer.getVideoData();
         const expectedId = queue[currentIndex]?.id;
-        if (videoData && videoData.video_id && expectedId && videoData.video_id !== expectedId) {
-          ytPlayer.loadVideoById({ videoId: expectedId, startSeconds: 0 });
-          showToast('Iklan diblokir otomatis');
-        }
+        if (!videoData || !videoData.video_id || !expectedId) return;
+        const isAd = videoData.video_id !== expectedId;
+        if (isAd && !adMuted) setAdMode(true);
+        else if (!isAd && adMuted) setAdMode(false);
       } catch (err) {}
     }
 
@@ -1621,6 +1671,9 @@
           }
         } catch (err) {}
       }
+
+      if (await tryDirectAudio(track)) return;
+      if (queue[currentIndex] !== track) return;
 
       fallbackToYouTubeEmbed(track);
     }
@@ -1752,7 +1805,7 @@
 
     function setVolume(val) {
       nativeAudio.volume = val / 100;
-      if (isYtReady && ytPlayer) ytPlayer.setVolume(val);
+      if (isYtReady && ytPlayer && !adMuted) ytPlayer.setVolume(val);
       document.getElementById('volume-pct').textContent = `${val}%`;
       updateSliderFill(document.getElementById('volume-slider'));
       const icon = document.querySelector('#btn-mute i');
@@ -1760,6 +1813,7 @@
     }
 
     function toggleMute() {
+      if (adMuted) { showToast('Sedang iklan — suara dibisukan otomatis'); return; }
       const isMuted = nativeAudio.muted || (isYtReady && ytPlayer.isMuted());
       nativeAudio.muted = !isMuted;
       if (isYtReady && ytPlayer) {
@@ -2219,6 +2273,53 @@
       if (!found) return false;
       track.id = found.id;
       return true;
+    }
+
+
+    // --- AUDIO LANGSUNG TANPA EMBED (bebas iklan bila tembus) ---
+    // Instance publik sering diblokir YouTube untuk ekstraksi stream,
+    // jadi ini best-effort: semua endpoint dicoba paralel dengan timeout
+    // pendek, dan bila semuanya gagal jalur ini dimatikan 10 menit agar
+    // lagu berikutnya tidak ikut telat bunyi. Cadangannya embed YouTube
+    // dengan iklan dibisukan (setAdMode).
+    let directAudioOffUntil = Number(localStorage.getItem('melodify_direct_audio_off_until') || 0);
+
+    async function fetchDirectAudioUrl(ep, videoId) {
+      if (ep.type === 'piped') {
+        const data = await fetchJsonTimeout(ep.base + '/streams/' + videoId, 6000);
+        const streams = (data.audioStreams || []).filter(s => s.url);
+        if (!streams.length) throw new Error('tidak ada audioStreams');
+        streams.sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
+        return streams[0].url;
+      }
+      const data = await fetchJsonTimeout(ep.base + '/api/v1/videos/' + videoId, 6000);
+      const formats = (data.adaptiveFormats || []).filter(f => f.url && /^audio\//.test(f.type || ''));
+      if (!formats.length) throw new Error('tidak ada format audio');
+      formats.sort((a, b) => (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0));
+      return formats[0].url;
+    }
+
+    async function tryDirectAudio(track) {
+      if (Date.now() < directAudioOffUntil) return false;
+      let url;
+      try {
+        url = await Promise.any(YT_SEARCH_ENDPOINTS.map(ep => fetchDirectAudioUrl(ep, track.id)));
+      } catch (e) {
+        directAudioOffUntil = Date.now() + 10 * 60 * 1000;
+        localStorage.setItem('melodify_direct_audio_off_until', String(directAudioOffUntil));
+        return false;
+      }
+      if (queue[currentIndex] !== track) return true; // pengguna sudah pindah lagu
+      try {
+        activeEngine = 'native';
+        nativeAudio.src = url;
+        nativeAudio.volume = document.getElementById('volume-slider').value / 100;
+        await nativeAudio.play();
+        return true;
+      } catch (e) {
+        try { nativeAudio.pause(); nativeAudio.removeAttribute('src'); nativeAudio.load(); } catch (err) {}
+        return false;
+      }
     }
 
     async function executeSearch(e) {
