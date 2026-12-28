@@ -123,7 +123,7 @@
       height: 203px;
       opacity: 1;
       pointer-events: auto;
-      bottom: 96px;
+      bottom: 176px;
       right: 12px;
       z-index: 60;
       border-radius: 12px;
@@ -137,7 +137,8 @@
       top: 8px;
       left: 8px;
       z-index: 2;
-      pointer-events: none;
+      pointer-events: auto;
+      cursor: pointer;
       background: rgba(0,0,0,.75);
       color: #fbbf24;
       font-size: 11px;
@@ -153,7 +154,7 @@
   <audio id="native-audio" preload="auto" playsinline></audio>
 
   <div id="yt-hidden-container">
-    <div id="ad-badge">Iklan dibisukan — Skip di pojok player</div>
+    <div id="ad-badge" onclick="exitAdManual()" title="Klik sesudah iklan selesai">Iklan dibisukan — Skip di pojok player</div>
     <div id="yt-player"></div>
   </div>
 
@@ -580,6 +581,7 @@
           <button onclick="openLyricsModal()" class="text-xs font-bold text-neutral-300 hover:text-theme bg-neutral-800/90 hover:bg-neutral-800 px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-neutral-700/70 transition" title="Buka Lirik Karaoke">
             <i class="fa-solid fa-microphone text-theme"></i> Lirik
           </button>
+          <button onclick="toggleAdManual()" id="btn-ad" class="text-amber-400 hover:text-amber-300 text-[11px] font-bold px-2 py-1.5 rounded-full border border-amber-400/40 hover:border-amber-300 transition shrink-0" title="Ada iklan? Klik ini supaya iklannya dibisukan dan tombol Lewati Iklan bisa diklik">Lewati iklan ▸</button>
           <button onclick="toggleMute()" id="btn-mute" class="text-neutral-300 hover:text-white text-sm p-1.5 transition" title="Mute / Unmute">
             <i class="fa-solid fa-volume-high"></i>
           </button>
@@ -1573,12 +1575,22 @@
     // bawaan YouTube bisa diklik manual. Me-reload video saat iklan
     // justru bisa memicu iklan baru, jadi tidak dilakukan lagi.
     let adMuted = false;
-    function setAdMode(on) {
+    let adManual = false;
+    let adStreak = 0;
+    let observedDur = 0;
+    let lastSongT = 0;
+    let prevVideoId = '';
+    let lastSeekAt = 0;
+
+    function setAdMode(on, manual) {
       adMuted = on;
+      adManual = on ? !!manual : false;
+      if (!on) adStreak = 0;
       document.getElementById('yt-hidden-container').classList.toggle('ad-visible', on);
       try {
         if (on) {
           ytPlayer.mute();
+          ytPlayer.setVolume(0);
           showToast('Iklan dibisukan — tombol Skip ada di pojok player');
         } else {
           ytPlayer.unMute();
@@ -1587,15 +1599,64 @@
       } catch (err) {}
     }
 
+    function toggleAdManual() {
+      if (activeEngine !== 'youtube') { showToast('Tidak ada iklan — lagu ini bunyi tanpa embed'); return; }
+      setAdMode(!adMuted, true);
+    }
+
+    function exitAdManual() { if (adMuted) setAdMode(false); }
+
+    function trackDurationSec(track) {
+      const d = track?.duration;
+      if (typeof d === 'number') return d;
+      if (typeof d === 'string' && d.includes(':')) {
+        const parts = d.split(':').map(Number);
+        return parts.reduce((acc, n) => acc * 60 + (n || 0), 0);
+      }
+      return 0;
+    }
+
+    // YouTube sering tetap melaporkan video_id lagu selama iklan, jadi
+    // deteksinya multi-sinyal (pola KaraokeKreasi): video_id beda, ATAU
+    // durasi player menyimpang jauh dari durasi lagu, ATAU waktu putar
+    // jatuh tiba-tiba disertai durasi berubah (iklan tengah), ATAU
+    // judul yang dilaporkan player beda total dari judul lagu.
     function checkAndSkipAd() {
       if (activeEngine !== 'youtube' || !ytPlayer || !isYtReady) return;
+      const track = queue[currentIndex];
+      if (!track) return;
       try {
-        const videoData = ytPlayer.getVideoData();
-        const expectedId = queue[currentIndex]?.id;
-        if (!videoData || !videoData.video_id || !expectedId) return;
-        const isAd = videoData.video_id !== expectedId;
-        if (isAd && !adMuted) setAdMode(true);
-        else if (!isAd && adMuted) setAdMode(false);
+        const vdata = ytPlayer.getVideoData() || {};
+        const vid = vdata.video_id;
+        const d0 = ytPlayer.getDuration() || 0;
+        const t0 = ytPlayer.getCurrentTime() || 0;
+        const expected = trackDurationSec(track);
+        const durKnown = observedDur || expected;
+        let adSignal = false;
+        if (vid && vid !== track.id && vid !== prevVideoId) adSignal = true;
+        else if (d0 > 0 && durKnown > 60 && Math.abs(d0 - durKnown) > 20 && Math.abs(d0 - durKnown) / durKnown > 0.18) adSignal = true;
+        else if (lastSongT > 40 && t0 < lastSongT - 25 && Date.now() - lastSeekAt > 4000 && d0 > 0 && durKnown > 60 && Math.abs(d0 - durKnown) > 10) adSignal = true;
+        else if (vdata.title && track.title) {
+          const tok = x => new Set(String(x).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length >= 3));
+          const a = tok(vdata.title), b = tok(track.title + ' ' + (track.artist || ''));
+          if (a.size >= 2 && b.size >= 2) {
+            let hit = 0; a.forEach(w => { if (b.has(w)) hit++; });
+            if (hit / Math.min(a.size, b.size) < 0.3) adSignal = true;
+          }
+        }
+        if (adSignal) {
+          if (++adStreak >= 2 && !adMuted) setAdMode(true, false);
+        } else {
+          adStreak = 0;
+          if (adMuted && !adManual) {
+            const backToSong = (!durKnown || Math.abs(d0 - durKnown) <= 20) && (!vid || vid === track.id);
+            if (backToSong) setAdMode(false);
+          }
+          if (!adMuted && d0 > 0 && vid === track.id) {
+            if (!expected || Math.abs(d0 - expected) <= 20) observedDur = d0;
+            lastSongT = t0;
+          }
+        }
       } catch (err) {}
     }
 
@@ -1635,6 +1696,8 @@
       recordRecentTrack(track);
       fetchKaraokeLyrics(track);
       stopAllEngines();
+      observedDur = 0; lastSongT = 0; adStreak = 0;
+      if (adMuted) setAdMode(false);
 
       document.querySelector('#btn-play-pause i').className = 'fa-solid fa-circle-notch fa-spin';
       document.querySelector('#full-btn-play i').className = 'fa-solid fa-circle-notch fa-spin';
@@ -1698,6 +1761,7 @@
       }
       activeEngine = 'youtube';
       if (isYtReady && ytPlayer) {
+        try { prevVideoId = (ytPlayer.getVideoData() || {}).video_id || ''; } catch (e) {}
         ytPlayer.loadVideoById(track.id);
         ytPlayer.playVideo();
       } else {
@@ -1794,6 +1858,7 @@
     }
 
     function seekTo(percent) {
+      lastSeekAt = Date.now();
       const dur = getDuration();
       if (!dur || !isFinite(dur)) return;
       const target = (percent / 100) * dur;
