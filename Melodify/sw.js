@@ -1,7 +1,7 @@
 // Melodify service worker — shell saja yang di-cache.
 // Audio, pencarian, lirik, dan API TIDAK di-cache: selalu jaringan.
 const CACHE = 'melodify-shell-v1';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
