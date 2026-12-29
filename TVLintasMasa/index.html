@@ -146,11 +146,6 @@
     border-radius:8px; padding:5px 8px; font-size:12px; font-weight:900; letter-spacing:.04em;
   }
   .pq:hover{background:var(--era)}
-  .pskip{
-    flex:0 0 auto; display:none; border:0; border-radius:8px; padding:7px 10px;
-    background:#facc15; color:#111; font-size:12px; font-weight:900;
-  }
-  .pskip.show{display:block}
   @media (max-width:640px){ .ptime{display:none} .pbtn{width:34px;height:34px} .pbtn.play{width:40px;height:40px} }
 
   .adblock-tip{
@@ -444,7 +439,6 @@
               <button class="pbtn" id="pNext" aria-label="Berikutnya">⏭</button>
               <span class="ptime"><span id="pCur">0:00</span> / <span id="pDur">0:00</span></span>
               <input class="pseek" id="pSeek" type="range" min="0" max="1000" value="0" aria-label="Geser posisi lagu">
-              <button class="pskip" id="pSkipAd">Lewati iklan ▸</button>
               <button class="pq" id="pQuality" title="Kualitas video (klik untuk ganti)">480p</button>
               <button class="pbtn" id="pMute" aria-label="Bisu atau bunyi">🔊</button>
               <button class="pbtn" id="pFs" aria-label="Layar penuh">⛶</button>
@@ -519,6 +513,10 @@
       </div>
 
 
+
+      <div class="r-row" style="margin-top:12px">
+        <button class="r-btn" id="rTicker">SONGTICKER<small id="rTickerState">AUTO-HIDE: ON</small></button>
+      </div>
 
       <div class="hint">Keyboard: 1–9 dekade · ↑↓ volume · ←→ dekade<br>Spasi putar/jeda · N berikutnya · F layar penuh</div>
     </aside>
@@ -872,15 +870,32 @@ function cleanArtist(name){
 function parseArtistTitle(v){
   let title = (v.title || "").trim();
   const by = cleanArtist(v.by);
+  /* Buang embel-embel arsip/tahun di depan judul */
+  title = title
+    .replace(/^\d{4}\s+HITS ARCHIVE\s*:\s*/i, "")
+    .replace(/^[^:]{0,40}\bARCHIVE\b[^:]*:\s*/i, "")
+    .replace(/^\d{4}\s*[-–—:]\s*/, "")
+    .trim();
   let artist = by, song = title;
   const bracket = title.match(/^(.+?)\s*[「『](.+?)[」』]/);
   const dash = title.match(/^(.+?)\s+[-–—]\s+(.+)$/);
   if (bracket){ artist = bracket[1].trim(); song = bracket[2].trim(); }
-  else if (dash){ artist = dash[1].trim(); song = dash[2].trim(); }
-  song = song
-    .replace(/\s*[\(\[](official|music video|official video|official audio|lyrics?|hd|4k|remaster(ed)?|live)[^\)\]]*[\)\]]/gi,"")
+  else if (dash){
+    artist = dash[1].trim(); song = dash[2].trim();
+    /* Pola terbalik "Judul - Artis": sisi kanan cocok nama channel -> tukar */
+    const byKey = by.split(/\s+/).slice(0,2).join(" ").toLowerCase();
+    if (byKey && song.toLowerCase().includes(byKey) && !artist.toLowerCase().includes(byKey)){
+      const t = artist; artist = song; song = t;
+    }
+  }
+  const clean = (x)=> x
+    .replace(/\s*[\(\[](official|music video|official video|official audio|lyrics?|hd|4k|remaster(ed)?|live|his original|her original|original hit|original version)[^\)\]]*[\)\]]/gi,"")
     .replace(/\s*\((19|20)\d{2}\)\s*$/,"")
+    .replace(/\s*\([^)]*\)\s*$/,"")
+    .replace(/^["'“”]+|["'“”]+$/g,"")
+    .replace(/\s{2,}/g," ")
     .trim();
+  artist = clean(artist); song = clean(song);
   if (!artist) artist = by || "TV Lintas Masa";
   return { artist, song: song || title };
 }
@@ -896,12 +911,23 @@ function setMarquee(v){
   $("mqTrack").style.setProperty("--mq-dur", Math.max(10, text.length * 0.42) + "s");
 }
 let barTimer;
+state.tickerAutoHide = true;
+try { if (localStorage.getItem("tvlm_ticker_autohide") === "off") state.tickerAutoHide = false; } catch(e){}
+function syncTickerBtn(){ $("rTickerState").textContent = "AUTO-HIDE: " + (state.tickerAutoHide ? "ON" : "OFF"); }
 function pokeBar(){
   const bar = $("pbar");
   bar.classList.add("show");
   clearTimeout(barTimer);
+  if (!state.tickerAutoHide) return; /* ticker selalu tampil */
   barTimer = setTimeout(()=>{ if (state.playing) bar.classList.remove("show"); }, 3200);
 }
+$("rTicker").onclick = ()=>{
+  state.tickerAutoHide = !state.tickerAutoHide;
+  try { localStorage.setItem("tvlm_ticker_autohide", state.tickerAutoHide ? "on" : "off"); } catch(e){}
+  syncTickerBtn(); pokeBar();
+  toast(state.tickerAutoHide ? "Songticker auto-hide: ON — bar sembunyi saat lagu jalan." : "Songticker auto-hide: OFF — bar selalu tampil.");
+};
+syncTickerBtn();
 function fmtTime(sec){
   sec = Math.max(0, Math.floor(sec || 0));
   return Math.floor(sec/60) + ":" + String(sec%60).padStart(2,"0");
@@ -939,12 +965,6 @@ $("pSeek").addEventListener("input", e=>{
   pokeBar();
 });
 /* Iklan: bar disembunyikan sebentar supaya tombol Lewati bawaan YouTube bisa diklik */
-$("pSkipAd").onclick = ()=>{
-  $("pbar").classList.remove("show");
-  $("clickLayer").style.display = "none";
-  toast("Klik tombol Lewati di pojok kanan bawah video…");
-  setTimeout(()=>{ $("clickLayer").style.display = ""; pokeBar(); }, 9000);
-};
 $("clickLayer").onclick = ()=>{ togglePlay(); pokeBar(); };
 $("clickLayer").ondblclick = ()=> toggleFullscreen();
 $("screen").addEventListener("mousemove", pokeBar);
@@ -987,7 +1007,7 @@ async function selectChannel(i, opts){
 async function setPower(on){
   state.power = on;
   document.body.classList.toggle("power-on", on);
-  $("pSkipAd").classList.toggle("show", on); syncPlayerBar(); pokeBar();
+  syncPlayerBar(); pokeBar();
   $("onairText").textContent = on ? "ON AIR" : "STANDBY";
   if (on){
     staticBurst(420);
