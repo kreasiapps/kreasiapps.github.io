@@ -296,6 +296,112 @@
     main{padding:8px 12px 24px}
     .lower{bottom:96px}
   }
+
+  /* ===== Bodi TV retro putih-merah (acuan foto LG tabung) ===== */
+  .tv{
+    display:flex; gap:clamp(10px,1.6vw,18px); align-items:stretch;
+    border-radius:38px; padding:clamp(16px,2.4vw,28px) clamp(16px,2.4vw,28px) clamp(30px,3.6vw,42px);
+    background:linear-gradient(165deg,#fdfbf7 0%,#f3efe6 55%,#e7e0d2 100%);
+    border:3px solid #d92b20;
+    box-shadow:0 30px 70px rgba(0,0,0,.65), inset 0 0 0 2px rgba(217,43,32,.25), inset 0 -14px 24px rgba(180,60,40,.18);
+    margin-top:112px;
+  }
+  .tv::before,.tv::after{ /* antena teleskopik bentuk V, pangkal nempel di bodi */
+    content:""; position:absolute; top:auto; bottom:calc(100% - 14px); width:3px; height:104px; z-index:-1;
+    background:linear-gradient(180deg,#e5e7eb,#6b7280); border-radius:3px; pointer-events:none;
+  }
+  .tv::before{left:calc(50% - 26px); transform:rotate(-24deg); transform-origin:bottom center; box-shadow:none; opacity:1}
+  .tv::after{left:calc(50% + 23px); transform:rotate(24deg); transform-origin:bottom center}
+  .screen{
+    flex:1 1 auto; min-width:0; aspect-ratio:4/3; border-radius:24px;
+    border:6px solid #1c1c1e;
+    box-shadow:inset 0 0 0 2px #000, inset 0 0 70px rgba(0,0,0,.65), 0 2px 10px rgba(0,0,0,.35);
+  }
+  .tv-side{
+    flex:0 0 clamp(62px,8.5vw,92px); display:flex; flex-direction:column;
+    align-items:center; justify-content:flex-start; gap:clamp(14px,2.4vw,26px);
+    padding-top:clamp(8px,2vw,26px);
+  }
+  .knob{
+    width:clamp(52px,7vw,76px); height:clamp(52px,7vw,76px); border-radius:50%;
+    border:3px solid #b9b3a4; cursor:pointer; position:relative; padding:0;
+    background:radial-gradient(circle at 35% 30%,#f8f6f0,#cfc9b8 55%,#9d9684);
+    box-shadow:0 4px 10px rgba(0,0,0,.35), inset 0 2px 4px rgba(255,255,255,.8), inset 0 -4px 8px rgba(0,0,0,.25);
+    transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+  }
+  .knob::before{content:""; position:absolute; inset:18%; border-radius:50%;
+    background:radial-gradient(circle at 40% 35%,#e9e4d6,#a8a18d 70%,#7d7663);
+    box-shadow:inset 0 2px 5px rgba(0,0,0,.35)}
+  .knob::after{content:""; position:absolute; left:50%; top:7%; width:4px; height:26%;
+    margin-left:-2px; border-radius:3px; background:#d92b20}
+  .knob-lbl{font-size:10px; font-weight:900; letter-spacing:.22em; color:#8a8271; margin-top:-10px}
+  .speaker{
+    margin-top:auto; width:clamp(52px,7vw,76px); aspect-ratio:1; border-radius:50%;
+    background:radial-gradient(circle,#6f6a5c 1.6px,transparent 1.7px) 0 0/9px 9px;
+    opacity:.55; -webkit-mask-image:radial-gradient(circle,#000 62%,transparent 72%);
+            mask-image:radial-gradient(circle,#000 62%,transparent 72%);
+  }
+  .tv-brand{
+    position:absolute; left:0; right:0; bottom:9px; text-align:center;
+    font-weight:900; letter-spacing:.34em; font-size:12px; color:#57534a; pointer-events:none;
+  }
+  .tv-brand b{color:#d92b20}
+  .tv-feet{position:absolute; left:12%; right:12%; bottom:-14px; display:flex; justify-content:space-between; pointer-events:none}
+  .tv-feet i{width:34px; height:16px; background:linear-gradient(#8b9299,#565d63); border-radius:4px 4px 8px 8px}
+  /* Efek tabung CRT */
+  .fx.crt{
+    z-index:3; border-radius:18px;
+    background:radial-gradient(ellipse 108% 96% at center, transparent 62%, rgba(0,0,0,.38) 92%, rgba(0,0,0,.72) 100%);
+    box-shadow:inset 0 0 46px rgba(0,0,0,.55), inset 3px 0 10px rgba(255,60,60,.10), inset -3px 0 10px rgba(60,120,255,.10);
+  }
+  .fx.glass{
+    z-index:3; border-radius:18px;
+    background:linear-gradient(115deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.045) 26%, transparent 42%);
+  }
+  .fx.refresh{
+    z-index:3; height:22%; inset:auto 0 auto 0; top:-24%;
+    background:linear-gradient(180deg,transparent,rgba(255,255,255,.055),transparent);
+    animation:crtRefresh 7s linear infinite;
+  }
+  @keyframes crtRefresh{from{top:-24%}to{top:104%}}
+  body.noise-off .fx.refresh{display:none}
+  @media (max-width:640px){
+    .tv{border-radius:28px; margin-top:52px}
+    .tv::before,.tv::after{height:82px}
+    .tv-side{flex-basis:54px; gap:12px}
+    .knob{width:48px;height:48px}
+    .speaker{width:48px}
+    .standby .big{font-size:26px}
+    .standby p{display:none}
+    .standby .big{margin-bottom:12px}
+    .btn-power-big{padding:11px 18px; font-size:14px}
+  }
+
+  /* ===== Remote retro senada bodi TV ===== */
+  .remote{
+    position:static; align-self:start; display:flex; flex-direction:column;
+    border-radius:34px; padding:22px 16px 18px; margin-top:112px;
+    background:linear-gradient(165deg,#fdfbf7 0%,#f3efe6 55%,#e7e0d2 100%);
+    border:3px solid #d92b20; color:#44403c;
+    box-shadow:0 26px 55px rgba(0,0,0,.6), inset 0 0 0 2px rgba(217,43,32,.2), inset 0 -12px 20px rgba(180,60,40,.16);
+  }
+  .remote .r-brand{color:#8a8271}
+  .remote .r-brand::before{content:"◉ "; color:#d92b20}
+  .r-btn,.r-num,.rocker button{
+    background:linear-gradient(180deg,#fffdf8,#e9e2d2); color:#44403c;
+    border:1px solid #c9c1ac;
+    box-shadow:0 4px 0 #b3ab94, inset 0 1px 0 #fff;
+  }
+  .r-btn small,.r-num small,.rocker .cap{color:#8a8271}
+  .r-btn:active,.r-num:active{box-shadow:0 1px 0 #b3ab94}
+  .r-btn.power{background:radial-gradient(circle at 35% 30%,#f87171,#dc2626 60%,#991b1b); color:#fff; border-color:#991b1b; box-shadow:0 4px 0 #7f1d1d, inset 0 1px 0 rgba(255,255,255,.5)}
+  .r-btn.guide-btn{color:#b91c1c}
+  .r-btn.guide-btn.off{opacity:.45}
+  .r-num.active{border-color:#d92b20; color:#b91c1c; background:linear-gradient(180deg,#fff5f2,#fde3dd); box-shadow:0 4px 0 #b3ab94, 0 0 0 1px #d92b20 inset}
+  .rocker{background:rgba(180,160,120,.14); border:1px solid #d8d0ba}
+  .r-transport .play{background:radial-gradient(circle at 35% 30%,#f87171,#dc2626 10%,#991b1b); color:#fff; border-color:#991b1b; box-shadow:0 4px 0 #7f1d1d}
+  .remote .hint{color:#a39a83; margin-top:14px}
+  @media (max-width:900px){ .remote{margin-top:0} }
 </style>
 </head>
 <body>
@@ -314,6 +420,9 @@
           <canvas class="fx grain" id="grainCanvas" width="220" height="124"></canvas>
           <div class="fx scan"></div>
           <div class="fx vig"></div>
+          <div class="fx crt"></div>
+          <div class="fx glass"></div>
+          <div class="fx refresh"></div>
           <canvas id="staticCanvas" width="220" height="124"></canvas>
           <div class="watermark"><b>TV</b> LINTAS MASA</div>
           <div class="osd" id="osd">
@@ -351,12 +460,16 @@
               <button class="btn-power-big" id="btnPowerBig">⏻ NYALAKAN TV</button>
             </div>
           </div>
-          <div class="guide" id="guide">
-            <h2>PANDUAN DEKADE</h2>
-            <p>Pilih dekade, atau pencet angka 1–9 di remote. Tekan GUIDE lagi untuk menutup.</p>
-            <div class="guide-grid" id="guideGrid"></div>
-          </div>
         </div>
+        <div class="tv-side">
+          <button class="knob" id="knobCh" aria-label="Putar kenop channel" title="Kenop channel: klik untuk dekade berikutnya"></button>
+          <div class="knob-lbl">CHANNEL</div>
+          <button class="knob" id="knobVol" aria-label="Putar kenop volume" title="Kenop volume: klik untuk naikkan volume"></button>
+          <div class="knob-lbl">VOLUME</div>
+          <div class="speaker" aria-hidden="true"></div>
+        </div>
+        <div class="tv-brand"><b>◉</b> KREASI</div>
+        <div class="tv-feet" aria-hidden="true"><i></i><i></i></div>
       </div>
 
       <div class="now">
@@ -380,7 +493,7 @@
       <div class="r-brand">KREASI REMOTE</div>
       <div class="r-row">
         <button class="r-btn power" id="rPower" aria-label="Power">⏻</button>
-        <button class="r-btn guide-btn" id="rGuide">GUIDE<small>PANDUAN DEKADE</small></button>
+        <button class="r-btn guide-btn" id="rNoise">NOISE ERA<small>EFEK TABUNG</small></button>
         <button class="r-btn" id="rMute">🔇<small>BISUKAN</small></button>
       </div>
 
@@ -405,28 +518,12 @@
         <button class="r-btn" id="rNext" aria-label="Video berikutnya">⏭</button>
       </div>
 
-      <div class="r-row">
-        <button class="r-btn" id="rNoise">📺<small>NOISE ERA</small></button>
-        <button class="r-btn" id="rShuffle">🔀<small>ACAK LAGI</small></button>
-        <button class="r-btn" id="rFull">⛶<small>LAYAR PENUH</small></button>
-      </div>
 
-      <div class="r-colors">
-        <button class="c-red" data-ch="3">1980</button>
-        <button class="c-green" data-ch="4">1990</button>
-        <button class="c-yellow" data-ch="5">2000</button>
-        <button class="c-blue" data-ch="8">ACAK</button>
-      </div>
 
       <div class="hint">Keyboard: 1–9 dekade · ↑↓ volume · ←→ dekade<br>Spasi putar/jeda · N berikutnya · F layar penuh</div>
     </aside>
   </div>
 
-  <section class="channels">
-    <h2>PILIH DEKADE</h2>
-    <p>Sama kayak Radio Lintas Masa, tapi ini versi video. Tiap dekade TV-nya ikut berubah rasa: grain, warna, dan bingkainya.</p>
-    <div class="ch-grid" id="chGrid"></div>
-  </section>
 </main>
 
 <footer>
@@ -510,7 +607,7 @@ try {
 
 /* ================= UI: remote angka, panduan, grid ================= */
 function buildPickers(){
-  const nums = $("rNums"), guide = $("guideGrid"), grid = $("chGrid");
+  const nums = $("rNums");
   CHANNELS.forEach((c,i)=>{
     const b = document.createElement("button");
     b.className = "r-num"; b.dataset.ch = i;
@@ -519,22 +616,7 @@ function buildPickers(){
     b.onclick = ()=> selectChannel(i);
     nums.appendChild(b);
 
-    const g = document.createElement("button");
-    g.className = "guide-item"; g.dataset.ch = i;
-    g.innerHTML = '<div class="n">CH ' + (i+1) + '</div><div class="t">' + c.year + '</div><div class="g">' + c.genre + '</div>';
-    g.onclick = ()=>{ toggleGuide(false); selectChannel(i); };
-    guide.appendChild(g);
 
-    const card = document.createElement("button");
-    card.className = "ch-card"; card.dataset.ch = i;
-    card.innerHTML = '<span class="n">CH ' + (i+1) + '</span><span class="t">' + c.year + '</span>' +
-      '<span class="g">' + c.genre + '</span>' +
-      '<span class="swatch" style="background:linear-gradient(90deg,' + c.era + ',' + c.era2 + ')"></span>';
-    card.onclick = ()=> selectChannel(i);
-    grid.appendChild(card);
-  });
-  document.querySelectorAll(".r-colors button").forEach(b=>{
-    b.onclick = ()=> selectChannel(parseInt(b.dataset.ch,10));
   });
 }
 function markActive(){
@@ -920,11 +1002,18 @@ async function setPower(on){
     document.title = "TV Lintas Masa — Video Musik 1930–2000";
   }
 }
-function toggleGuide(force){
-  const g = $("guide");
-  const open = typeof force === "boolean" ? force : !g.classList.contains("open");
-  g.classList.toggle("open", open);
-}
+
+
+/* Kenop TV retro: channel & volume bisa diputar (klik) */
+let knobChDeg = 0, knobVolDeg = 0;
+$("knobCh").onclick = ()=>{
+  knobChDeg += 40; $("knobCh").style.transform = "rotate(" + knobChDeg + "deg)";
+  selectChannel((state.ch + 1) % CHANNELS.length);
+};
+$("knobVol").onclick = ()=>{
+  knobVolDeg += 36; $("knobVol").style.transform = "rotate(" + knobVolDeg + "deg)";
+  setVolume(state.volume >= 100 ? 10 : state.volume + 15);
+};
 
 /* ================= Kontrol remote ================= */
 function togglePlay(){
@@ -964,7 +1053,6 @@ function toggleNoise(){
 
 $("rPower").onclick = ()=> setPower(!state.power);
 $("btnPowerBig").onclick = ()=> setPower(true);
-$("rGuide").onclick = ()=> toggleGuide();
 $("rMute").onclick = toggleMute;
 $("rChUp").onclick = ()=> selectChannel((state.ch + 1) % CHANNELS.length);
 $("rChDown").onclick = ()=> selectChannel((state.ch - 1 + CHANNELS.length) % CHANNELS.length);
@@ -974,8 +1062,6 @@ $("rPlay").onclick = togglePlay;
 $("rNext").onclick = nextVideo;
 $("rPrev").onclick = prevVideo;
 $("rNoise").onclick = toggleNoise;
-$("rShuffle").onclick = ()=>{ if (state.power){ state.seen.clear(); selectChannel(state.ch); } else toast("TV masih standby — pencet power dulu."); };
-$("rFull").onclick = toggleFullscreen;
 $("btnShare").onclick = async ()=>{
   const v = state.queue[state.idx];
   const text = v ? ("Lagi nonton di TV Lintas Masa (" + CHANNELS[state.ch].year + "): " + v.title + " https://youtu.be/" + v.id)
@@ -999,8 +1085,6 @@ document.addEventListener("keydown", e=>{
   else if (k === "p" || k === "P") prevVideo();
   else if (k === "m" || k === "M") toggleMute();
   else if (k === "f" || k === "F") toggleFullscreen();
-  else if (k === "g" || k === "G") toggleGuide();
-  else if (k === "Escape") toggleGuide(false);
 });
 
 /* ================= Mulai ================= */
