@@ -179,3 +179,17 @@ stream kedua host itu lewat proxy dan memberi badge
 "online · via proxy". Playlist + segment lewat proxy terverifikasi
 200 + ACAO `*` dari origin Kreasi; putar di perangkat Agus adalah
 uji penentu berikutnya.
+
+## Player custom (v1.1.2)
+
+Pop-up player memakai kontrol custom khas Kreasi: indikator LIVE +
+judul kamera, play/pause, mute + volume, fullscreen, auto-hide
+2,5 detik saat video jalan dan muncul lagi saat mouse gerak/sentuh,
+target sentuh ≥44px. Berlaku untuk HLS dan snapshot/MJPEG; embed
+iframe memakai kontrol bawaannya sendiri (tidak ada tombol mati).
+Tombol "Buka di portal resmi" di pop-up dihapus atas permintaan
+Agus; atribusi sumber di bawah judul tetap ada, dan tautan portal
+hanya tersisa di teks pesan error sebagai jalan keluar saat stream
+gagal. Jalur proxy Kota Bandung terverifikasi di perangkat Agus
+2026-12-30 05.05 WIB (Alun-Alun 01 Banceuy live, badge
+"online · via proxy").

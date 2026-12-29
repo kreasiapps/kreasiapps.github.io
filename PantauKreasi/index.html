@@ -140,6 +140,27 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 110px;color:var(--muted);fo
 .player-msg{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;
   justify-content:center;color:#e7e5e4;text-align:center;padding:18px;background:rgba(0,0,0,.45)}
 .player-msg[hidden]{display:none}
+/* Kontrol custom khas Kreasi (pop-up player) */
+.pk-ui{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;
+  opacity:1;transition:opacity .25s;z-index:3}
+.pk-ui.hide{opacity:0;pointer-events:none}
+.pk-top{display:flex;align-items:center;gap:8px;padding:10px 12px;color:#fff;
+  background:linear-gradient(rgba(0,0,0,.55),transparent);pointer-events:none}
+.pk-live{background:var(--bad);color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;
+  padding:3px 8px;border-radius:6px;flex:none}
+.pk-title{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.pk-bar{display:flex;align-items:center;gap:4px;padding:8px 10px;
+  background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.pk-btn{min-width:44px;min-height:44px;border:0;border-radius:12px;background:transparent;
+  color:#fff;font-size:19px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.pk-btn:hover{background:rgba(255,255,255,.16)}
+.pk-btn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.pk-vol{width:84px;accent-color:var(--accent);min-height:44px}
+@media (max-width:480px){.pk-vol{width:56px}}
+.pk-spacer{flex:1}
+.player-box:fullscreen{border-radius:0}
+.player-box:fullscreen video,.player-box:fullscreen img{object-fit:contain}
 .wall-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .wall-cell{background:#000;border-radius:12px;overflow:hidden}
 .wall-cell .cap{background:var(--surface2);color:var(--text);font-size:12px;padding:6px 10px;
@@ -213,7 +234,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 110px;color:var(--muted);fo
 </main>
 
 <footer>
-  <p>PantauKreasi v1.1.1 · Bagian dari <a href="https://kreasiapps.github.io/" target="_blank" rel="noopener">Kreasi Apps</a>.
+  <p>PantauKreasi v1.1.2 · Bagian dari <a href="https://kreasiapps.github.io/" target="_blank" rel="noopener">Kreasi Apps</a>.
   <span id="dataInfo"></span>
   Hanya menampilkan stream yang dipublikasikan pengelolanya untuk publik, lengkap dengan tautan sumbernya.
   Kalau kamu pengelola kamera dan ingin tayanganmu dihapus dari daftar ini, hubungi Kreasi Apps — akan langsung diturunkan.</p>
@@ -232,7 +253,6 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 110px;color:var(--muted);fo
     <p id="playerMeta" style="margin-top:0"></p>
     <div class="player-box" id="playerBox"></div>
     <div class="close-row">
-      <a class="btn" id="playerSource" href="#" target="_blank" rel="noopener">Buka di portal resmi ↗</a>
       <button class="btn" type="button" id="playerRetry">↻ Coba lagi</button>
       <button class="btn primary" type="button" data-close style="flex:none">Tutup</button>
     </div>
@@ -580,7 +600,7 @@ function stopPlayers(){
   }
   activePlayers.length=0;
 }
-function mountPlayer(box,cam,onState){
+function mountPlayer(box,cam,onState,opts={}){
   box.innerHTML='';
   const msg=document.createElement('div');
   msg.className='player-msg';msg.innerHTML='⏳ Memuat tayangan…';
@@ -595,6 +615,68 @@ function mountPlayer(box,cam,onState){
   const timeout=setTimeout(()=>{if(!msg.hidden)fail('Tayangan tidak kunjung muncul.');},20000);
   const done=fn=>v=>{clearTimeout(timeout);fn(v);};
 
+  /* Kontrol custom: hanya untuk tipe yang benar-benar bisa dikontrol
+     (HLS video, snapshot/MJPEG). Embed iframe memakai kontrol bawaannya
+     sendiri — tidak ada tombol mati. */
+  const addControls=(media,{audio=false,onToggle=null}={})=>{
+    if(!opts.custom)return;
+    const ui=document.createElement('div');ui.className='pk-ui';
+    ui.innerHTML=`<div class="pk-top"><span class="pk-live">● LIVE</span>`+
+      `<span class="pk-title">${esc(cam.nama)}</span></div>`+
+      `<div class="pk-bar">`+
+      `<button class="pk-btn" type="button" data-pk="play" aria-label="Jeda / putar">⏸</button>`+
+      (audio?`<button class="pk-btn" type="button" data-pk="mute" aria-label="Bisu / bunyi">🔇</button>`+
+      `<input class="pk-vol" type="range" min="0" max="1" step="0.05" value="0" aria-label="Volume">`:'')+
+      `<span class="pk-spacer"></span>`+
+      `<button class="pk-btn" type="button" data-pk="full" aria-label="Layar penuh">⛶</button></div>`;
+    box.appendChild(ui);
+    const playBtn=ui.querySelector('[data-pk="play"]');
+    const muteBtn=ui.querySelector('[data-pk="mute"]');
+    const vol=ui.querySelector('.pk-vol');
+    let playing=true, hideTimer=null;
+    const sync=()=>{
+      playBtn.textContent=playing?'⏸':'▶';
+      if(muteBtn)muteBtn.textContent=(media.muted||media.volume===0)?'🔇':'🔊';
+      if(vol)vol.value=media.muted?0:media.volume;
+    };
+    const show=()=>{
+      ui.classList.remove('hide');
+      clearTimeout(hideTimer);
+      if(playing)hideTimer=setTimeout(()=>ui.classList.add('hide'),2500);
+    };
+    const toggle=()=>{
+      if(onToggle){playing=onToggle(playing);}
+      else if(media.paused){const pr=media.play();if(pr)pr.catch(()=>{playing=false;sync();show();});playing=true;}
+      else{media.pause();playing=false;}
+      sync();show();
+    };
+    playBtn.addEventListener('click',e=>{e.stopPropagation();toggle();});
+    if(muteBtn)muteBtn.addEventListener('click',e=>{
+      e.stopPropagation();
+      media.muted=!media.muted;
+      if(!media.muted&&media.volume===0)media.volume=0.8;
+      sync();show();
+    });
+    if(vol)vol.addEventListener('input',()=>{
+      media.volume=Number(vol.value);media.muted=media.volume===0;sync();show();
+    });
+    ui.querySelector('[data-pk="full"]').addEventListener('click',e=>{
+      e.stopPropagation();
+      if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+      else if(box.requestFullscreen)box.requestFullscreen().catch(()=>{});
+      show();
+    });
+    box.addEventListener('mousemove',show);
+    box.addEventListener('touchstart',show,{passive:true});
+    media.addEventListener&&media.addEventListener('click',toggle);
+    if(media.addEventListener){
+      media.addEventListener('playing',()=>{playing=true;sync();show();});
+      media.addEventListener('pause',()=>{playing=false;sync();show();});
+      media.addEventListener('volumechange',sync);
+    }
+    sync();show();
+  };
+
   if(cam.tipe==='embed'){
     const f=document.createElement('iframe');
     f.src=cam.stream;f.allow='autoplay; fullscreen';f.allowFullscreen=true;
@@ -606,11 +688,17 @@ function mountPlayer(box,cam,onState){
     const tick=()=>{img.src=cam.stream+(cam.stream.includes('?')?'&':'?')+'t='+Date.now();};
     img.onload=done(ok);img.onerror=()=>fail('Gambar kamera gagal dimuat.');
     box.prepend(img);
-    if(cam.tipe==='snapshot'){tick();activePlayers.push({timer:setInterval(tick,5000)});}
-    else img.src=cam.stream;
+    let timer=null;
+    const start=()=>{ if(cam.tipe==='snapshot'){tick();timer=setInterval(tick,5000);
+      activePlayers.push({timer});} else img.src=cam.stream; };
+    start();
+    addControls(img,{onToggle:playing=>{
+      if(playing){ if(timer)clearInterval(timer); if(cam.tipe==='mjpeg')img.removeAttribute('src'); return false; }
+      start(); return true;
+    }});
   }else if(cam.tipe==='hls'){
     const v=document.createElement('video');
-    v.controls=true;v.autoplay=true;v.muted=true;v.playsInline=true;
+    v.controls=!opts.custom;v.autoplay=true;v.muted=true;v.playsInline=true;
     box.prepend(v);
     v.addEventListener('playing',done(ok),{once:true});
     if(v.canPlayType('application/vnd.apple.mpegurl')){
@@ -626,6 +714,7 @@ function mountPlayer(box,cam,onState){
       }).catch(()=>fail('Pustaka pemutar HLS gagal dimuat (perlu internet).'));
     }
     activePlayers.push({video:v});
+    addControls(v,{audio:true});
   }else{
     fail('Kamera ini hanya bisa dibuka di portal resminya.');
   }
@@ -637,14 +726,13 @@ function openPlayer(cam){
   currentCam=cam;
   $('playerTitle').textContent='📹 '+cam.nama;
   $('playerMeta').textContent=`📍 ${cam.area?cam.area+' · ':''}${cam.kota} · Sumber: ${cam.sumber}`;
-  $('playerSource').href=cam.portal;
   $('playerOverlay').classList.add('open');
   stopPlayers();
   mountPlayer($('playerBox'),cam,good=>{
     (good?playedOk:playedBad).add(cam.id);
     (good?playedBad:playedOk).delete(cam.id);
     renderGrid();
-  });
+  },{custom:true});
 }
 $('playerRetry').addEventListener('click',()=>currentCam&&openPlayer(currentCam));
 
