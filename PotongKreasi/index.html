@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PotongKreasi — Editor Video Gratis Tanpa Watermark</title>
+<meta name="description" content="PotongKreasi adalah editor video gratis di browser: potong dan gabung klip, filter, teks, subtitle SRT, musik latar, ekspor tanpa watermark dan tanpa akun. File tetap di perangkatmu.">
+<meta name="theme-color" content="#ea580c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ea580c'/%3E%3Ccircle cx='20' cy='20' r='7' fill='none' stroke='%23fff7ed' stroke-width='5'/%3E%3Ccircle cx='20' cy='44' r='7' fill='none' stroke='%23fff7ed' stroke-width='5'/%3E%3Cpath d='M25 25 L50 46 M25 39 L50 18' stroke='%23fff7ed' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+(function(){try{var t=localStorage.getItem('kreasiapps-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();
+</script>
+<style>
+:root{
+  --accent:#ea580c; --accent-strong:#c2410c; --accent-soft:#fff1e6;
+  --bg:#fdf8f2; --surface:#ffffff; --surface-2:#fff7ed; --text:#292019; --muted:#75665a;
+  --border:#f0e2d4; --input:#ffffff; --shadow:0 10px 30px rgba(154,80,20,.10);
+  --ok:#15803d; --err:#b91c1c; --err-bg:#fef2f2; --radius:16px; --stage:#14100d;
+}
+html[data-theme="dark"]{
+  --accent:#fb923c; --accent-strong:#fdba74; --accent-soft:#3a2413;
+  --bg:#171310; --surface:#221c17; --surface-2:#2a211a; --text:#f5ece3; --muted:#b8a696;
+  --border:#3b2f26; --input:#1c1713; --shadow:0 10px 30px rgba(0,0,0,.35);
+  --ok:#4ade80; --err:#fca5a5; --err-bg:#3a1a1a; --stage:#000000;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+header{position:sticky;top:0;z-index:40;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--border)}
+.header-in{max-width:1280px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;flex:0 0 auto;border-radius:12px;background:var(--accent);display:grid;place-items:center}
+.logo svg{width:28px;height:28px}
+.brand h1{font-size:1.25rem;margin:0;line-height:1.15}
+.brand p{margin:0;color:var(--muted);font-size:.85rem}
+.header-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.ver-badge{display:none;font-size:.78rem;color:var(--accent-strong);background:var(--accent-soft);border:1px solid var(--border);padding:6px 10px;border-radius:999px;white-space:nowrap}
+@media(min-width:720px){.ver-badge{display:block}}
+@media(max-width:560px){
+  .brand p{display:none}
+  .brand h1{font-size:1.08rem}
+  .pill-btn{padding:0 12px;font-size:.95rem}
+  .btn-label{display:none}
+  .header-in{gap:8px;padding:10px 12px}
+  .header-actions{gap:6px}
+}
+.pill-btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-weight:600}
+main{max-width:1280px;margin:0 auto;padding:18px 16px 96px;display:grid;gap:18px}
+@media(min-width:1024px){
+  main{grid-template-columns:400px 1fr;align-items:start;padding-bottom:40px}
+  .form-col{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;padding-right:2px;scrollbar-width:thin}
+}
+@media(max-width:1023px){.stage-col{order:-1}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:16px;scroll-margin-top:76px}
+.card h2{font-size:1rem;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.card h2 .step{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:.85rem;flex:0 0 auto}
+.card .hint{color:var(--muted);font-size:.86rem;margin:0 0 12px}
+.dropzone{border:2px dashed var(--border);border-radius:14px;background:var(--surface-2);padding:20px 14px;text-align:center;cursor:pointer;min-height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.dropzone.drag{border-color:var(--accent);background:var(--accent-soft)}
+.dropzone svg{width:38px;height:38px;color:var(--accent)}
+.dropzone strong{font-size:1rem}
+.dropzone span{color:var(--muted);font-size:.86rem}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-strong)}
+.btn.danger{color:var(--err)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.grow{flex:1}
+.btn.small{min-height:44px;padding:0 10px;font-size:.9rem}
+.field{margin-bottom:14px}
+.field>label{display:block;font-weight:650;font-size:.92rem;margin-bottom:6px}
+.field .sub{color:var(--muted);font-size:.82rem;font-weight:400}
+input[type="text"],select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--border);border-radius:12px;background:var(--input)}
+textarea{min-height:64px;resize:vertical}
+input[type="range"]{width:100%;min-height:44px;accent-color:var(--accent);margin:0}
+input[type="color"]{width:56px;height:44px;border:1.5px solid var(--border);border-radius:12px;background:var(--input);padding:4px;cursor:pointer}
+.slider-row{display:grid;grid-template-columns:1fr 64px;align-items:center;gap:10px}
+.slider-val{font-variant-numeric:tabular-nums;text-align:right;font-weight:650;font-size:.9rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--border);background:var(--surface-2);font-weight:600}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.filter-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.filter-btn{min-height:56px;border-radius:12px;border:1.5px solid var(--border);background:linear-gradient(135deg,#f59e0b,#ea580c 55%,#7c2d12);color:#fff;font-weight:650;font-size:.82rem;text-shadow:0 1px 3px rgba(0,0,0,.55);padding:6px 4px}
+.filter-btn[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
+.stage-wrap{background:var(--stage);border-radius:14px;overflow:hidden;display:grid;place-items:center;border:1px solid var(--border)}
+canvas#stage{width:100%;height:auto;max-height:62vh;display:block}
+canvas#stage.portrait{width:auto;max-width:100%;height:min(62vh,640px)}
+.transport{display:flex;align-items:center;gap:10px;margin-top:12px}
+.play-btn{width:52px;height:52px;flex:0 0 auto;border-radius:50%;border:none;background:var(--accent);color:#fff;display:grid;place-items:center}
+.play-btn svg{width:24px;height:24px}
+.time-label{font-variant-numeric:tabular-nums;font-weight:650;font-size:.92rem;white-space:nowrap}
+.transport input[type="range"]{flex:1}
+.timeline-scroll{overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.timeline{position:relative;display:flex;gap:6px;min-height:86px;align-items:stretch}
+.clip-block{position:relative;border:2px solid var(--border);border-radius:12px;background:var(--surface-2);overflow:hidden;cursor:pointer;min-width:76px;padding:0;text-align:left;display:flex;flex-direction:column}
+.clip-block img{width:100%;height:48px;object-fit:cover;display:block;background:#000}
+.clip-block .clip-meta{padding:4px 8px;font-size:.74rem;line-height:1.3}
+.clip-block .clip-meta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.clip-block .clip-meta span{color:var(--muted);font-variant-numeric:tabular-nums}
+.clip-block.selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.clip-block.current{border-color:var(--ok)}
+.timeline-empty{border:2px dashed var(--border);border-radius:12px;padding:22px;text-align:center;color:var(--muted);width:100%}
+.progress-wrap{height:12px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden}
+.progress-bar{height:100%;width:0;background:var(--accent);transition:width .2s}
+.result-video{width:100%;max-height:360px;border-radius:12px;background:#000;border:1px solid var(--border)}
+.note{font-size:.86rem;color:var(--muted)}
+.note b{color:var(--text)}
+footer{max-width:1280px;margin:0 auto;padding:0 16px 110px;color:var(--muted);font-size:.86rem;text-align:center}
+@media(min-width:1024px){footer{padding-bottom:36px}}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+.bottom-nav a{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);text-decoration:none;font-size:.78rem;font-weight:650}
+.bottom-nav a svg{width:22px;height:22px}
+.bottom-nav a:active{color:var(--accent)}
+@media(min-width:1024px){.bottom-nav{display:none}}
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(20,12,6,.55);display:none;align-items:flex-end;justify-content:center;padding:0}
+.overlay.open{display:flex}
+.modal{background:var(--surface);color:var(--text);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px}
+@media(min-width:720px){.overlay{align-items:center;padding:20px}.modal{border-radius:20px}}
+.modal h2{margin:0 0 6px;font-size:1.15rem}
+.modal p{color:var(--muted);margin:0 0 12px}
+.modal .close-row{display:flex;justify-content:flex-end;margin-top:14px}
+.donate-grid{display:grid;gap:12px}
+@media(min-width:520px){.donate-grid{grid-template-columns:1fr 1fr}}
+.donate-card{border:1px solid var(--border);border-radius:14px;padding:14px;background:var(--surface-2);text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center}
+.donate-card img{width:180px;max-width:100%;border-radius:10px;background:#fff}
+.donate-card .via{font-weight:800;letter-spacing:.04em}
+.donate-card .num{font-size:1.1rem;font-weight:750;font-variant-numeric:tabular-nums}
+.donate-card small{color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(20px);z-index:80;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(min-width:1024px){#toast{bottom:28px}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-in">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="#fff7ed" stroke-width="5" stroke-linecap="round"><circle cx="20" cy="20" r="7"/><circle cx="20" cy="44" r="7"/><path d="M25 25 L50 46 M25 39 L50 18"/></svg></div>
+    <div class="brand">
+      <h1>PotongKreasi</h1>
+      <p>Editor video gratis · tanpa watermark · tanpa akun</p>
+    </div>
+    <div class="header-actions">
+      <span class="ver-badge">v1.0.0 · file tetap di perangkatmu</span>
+      <button class="pill-btn" id="infoBtn" type="button" aria-label="Info"><span aria-hidden="true">ℹ</span><span class="btn-label"> Info</span></button>
+      <button class="pill-btn" id="donateBtn" type="button" aria-label="Donasi"><span aria-hidden="true">☕</span><span class="btn-label"> Donasi</span></button>
+      <button class="pill-btn" id="themeBtn" type="button" aria-label="Ganti tema terang/gelap"><span aria-hidden="true">◐</span><span class="btn-label"> Tema</span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="form-col">
+    <section class="card" id="mediaCard">
+      <h2><span class="step">1</span> Tambah media</h2>
+      <p class="hint">Video dan foto masuk ke timeline berurutan. Semua diproses lokal di browser — tidak ada yang diunggah.</p>
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih video atau foto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="14" rx="3"/><path d="M17 10.5 22 7v10l-5-3.5"/></svg>
+        <strong>Klik atau seret video / foto ke sini</strong>
+        <span>MP4, WebM, MOV yang didukung browser · JPG, PNG, WebP · boleh banyak sekaligus</span>
+      </div>
+      <input class="sr-only" type="file" id="mediaInput" accept="video/*,image/*" multiple>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn grow" id="demoBtn" type="button">Tambah klip contoh</button>
+        <button class="btn grow" id="clearBtn" type="button">Kosongkan proyek</button>
+      </div>
+      <div class="field" style="margin-top:16px">
+        <label for="musicInput">Musik latar <span class="sub">(opsional, berputar mengulang)</span></label>
+        <div class="btn-row">
+          <button class="btn grow" id="musicBtn" type="button">Pilih file audio…</button>
+          <button class="btn" id="musicRemoveBtn" type="button" hidden>Hapus</button>
+        </div>
+        <p class="note" id="musicName">Belum ada musik latar.</p>
+        <input class="sr-only" type="file" id="musicInput" accept="audio/*">
+      </div>
+      <div class="slider-row">
+        <label for="musicVol">Volume musik</label>
+        <span class="slider-val" id="musicVolVal">60%</span>
+      </div>
+      <input type="range" id="musicVol" min="0" max="100" value="60">
+      <div class="field" style="margin-top:8px">
+        <label for="srtInput">Subtitle SRT <span class="sub">(opsional, dibakar ke video saat ekspor)</span></label>
+        <div class="btn-row">
+          <button class="btn grow" id="srtBtn" type="button">Impor file .srt…</button>
+          <button class="btn" id="srtRemoveBtn" type="button" hidden>Hapus</button>
+        </div>
+        <p class="note" id="srtName">Belum ada subtitle.</p>
+        <input class="sr-only" type="file" id="srtInput" accept=".srt,text/plain">
+      </div>
+    </section>
+
+    <section class="card" id="clipCard">
+      <h2><span class="step">2</span> Atur klip terpilih</h2>
+      <p class="hint" id="selectedName">Belum ada klip dipilih. Klik klip di timeline.</p>
+
+      <div id="trimFields">
+        <div class="slider-row"><label for="trimIn">Mulai dari</label><span class="slider-val" id="trimInVal">0,0 dtk</span></div>
+        <input type="range" id="trimIn" min="0" max="10" step="0.1" value="0">
+        <div class="slider-row"><label for="trimOut">Sampai</label><span class="slider-val" id="trimOutVal">0,0 dtk</span></div>
+        <input type="range" id="trimOut" min="0" max="10" step="0.1" value="10">
+      </div>
+      <div id="imageFields" hidden>
+        <div class="slider-row"><label for="imgDur">Durasi tampil foto</label><span class="slider-val" id="imgDurVal">4 dtk</span></div>
+        <input type="range" id="imgDur" min="1" max="15" step="0.5" value="4">
+      </div>
+
+      <div id="speedFields">
+        <div class="slider-row"><label for="speed">Kecepatan</label><span class="slider-val" id="speedVal">1,00×</span></div>
+        <input type="range" id="speed" min="0.25" max="2" step="0.05" value="1">
+      </div>
+      <div id="volumeFields">
+        <div class="slider-row"><label for="clipVol">Volume klip</label><span class="slider-val" id="clipVolVal">100%</span></div>
+        <input type="range" id="clipVol" min="0" max="150" value="100">
+      </div>
+
+      <div class="field">
+        <label>Filter</label>
+        <div class="filter-grid" id="filterGrid"></div>
+      </div>
+      <div class="slider-row"><label for="adjBright">Kecerahan</label><span class="slider-val" id="adjBrightVal">100%</span></div>
+      <input type="range" id="adjBright" min="40" max="160" value="100">
+      <div class="slider-row"><label for="adjContrast">Kontras</label><span class="slider-val" id="adjContrastVal">100%</span></div>
+      <input type="range" id="adjContrast" min="40" max="160" value="100">
+      <div class="slider-row"><label for="adjSat">Saturasi</label><span class="slider-val" id="adjSatVal">100%</span></div>
+      <input type="range" id="adjSat" min="0" max="200" value="100">
+
+      <div class="field">
+        <label>Pas gambar</label>
+        <div class="chips">
+          <button class="chip" id="fitCover" type="button" aria-pressed="true">Penuhi layar</button>
+          <button class="chip" id="fitContain" type="button" aria-pressed="false">Tampil utuh</button>
+        </div>
+      </div>
+      <div class="slider-row"><label for="zoom">Zoom</label><span class="slider-val" id="zoomVal">100%</span></div>
+      <input type="range" id="zoom" min="50" max="250" value="100">
+      <div class="btn-row">
+        <button class="btn small grow" id="rotateBtn" type="button">Putar 90°</button>
+        <button class="btn small grow" id="flipBtn" type="button">Balik cermin</button>
+      </div>
+
+      <div class="field" style="margin-top:16px">
+        <label for="clipText">Teks di klip ini <span class="sub">(judul / caption)</span></label>
+        <textarea id="clipText" placeholder="Tulis teks yang tampil di klip ini…"></textarea>
+      </div>
+      <div class="field">
+        <label>Posisi teks</label>
+        <div class="chips" id="textPosChips">
+          <button class="chip" type="button" data-pos="top" aria-pressed="false">Atas</button>
+          <button class="chip" type="button" data-pos="center" aria-pressed="false">Tengah</button>
+          <button class="chip" type="button" data-pos="bottom" aria-pressed="true">Bawah</button>
+        </div>
+      </div>
+      <div class="slider-row"><label for="textSize">Ukuran teks</label><span class="slider-val" id="textSizeVal">100%</span></div>
+      <input type="range" id="textSize" min="50" max="200" value="100">
+      <div class="field">
+        <label for="textColor">Warna teks</label>
+        <input type="color" id="textColor" value="#ffffff">
+      </div>
+    </section>
+  </div>
+
+  <div class="stage-col">
+    <section class="card" id="previewCard">
+      <h2><span class="step">3</span> Pratinjau</h2>
+      <p class="hint">Yang kamu lihat di sini persis yang diekspor, termasuk filter, teks, dan subtitle.</p>
+      <div class="field">
+        <label>Rasio layar</label>
+        <div class="chips" id="aspectChips">
+          <button class="chip" type="button" data-aspect="16:9" aria-pressed="true">16:9 YouTube</button>
+          <button class="chip" type="button" data-aspect="9:16" aria-pressed="false">9:16 Reels/TikTok</button>
+          <button class="chip" type="button" data-aspect="1:1" aria-pressed="false">1:1 Kotak</button>
+          <button class="chip" type="button" data-aspect="4:3" aria-pressed="false">4:3 Klasik</button>
+          <button class="chip" type="button" data-aspect="3:4" aria-pressed="false">3:4 Potret</button>
+        </div>
+      </div>
+      <div class="btn-row" style="align-items:center;margin-bottom:12px">
+        <label for="bgColor" style="font-weight:650">Latar kosong</label>
+        <input type="color" id="bgColor" value="#000000">
+        <button class="chip" id="bgBlurBtn" type="button" aria-pressed="false">Latar blur dari video</button>
+        <button class="chip" id="fadeBtn" type="button" aria-pressed="true">Transisi fade antar-klip</button>
+      </div>
+      <div class="stage-wrap"><canvas id="stage" width="1280" height="720"></canvas></div>
+      <div class="transport">
+        <button class="play-btn" id="playBtn" type="button" aria-label="Putar / jeda">
+          <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
+        </button>
+        <span class="time-label" id="timeLabel">0:00 / 0:00</span>
+        <input type="range" id="seek" min="0" max="0" step="0.01" value="0" aria-label="Geser posisi putar">
+        <button class="btn small" id="restartBtn" type="button">Dari awal</button>
+      </div>
+    </section>
+
+    <section class="card" id="timelineCard">
+      <h2>Timeline</h2>
+      <p class="hint">Klik klip untuk memilih dan melompat ke posisinya. Lebar blok mengikuti durasi tampil.</p>
+      <div class="timeline-scroll"><div class="timeline" id="timeline"></div></div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn small" id="splitBtn" type="button">✂ Belah di posisi putar</button>
+        <button class="btn small" id="dupBtn" type="button">Duplikat</button>
+        <button class="btn small" id="leftBtn" type="button">← Geser</button>
+        <button class="btn small" id="rightBtn" type="button">Geser →</button>
+        <button class="btn small danger" id="delBtn" type="button">Hapus klip</button>
+      </div>
+    </section>
+
+    <section class="card" id="exportCard">
+      <h2><span class="step">4</span> Ekspor</h2>
+      <p class="hint">Ekspor berjalan <b>real-time</b> selama durasi video (video 1 menit = ekspor ±1 menit), langsung di perangkatmu. Format mengikuti kemampuan browser: MP4 bila didukung, kalau tidak WebM — keduanya tanpa watermark.</p>
+      <div class="btn-row">
+        <button class="btn primary grow" id="exportBtn" type="button">Ekspor video</button>
+        <button class="btn danger" id="exportCancelBtn" type="button" hidden>Batalkan</button>
+      </div>
+      <div id="exportProgress" hidden style="margin-top:14px">
+        <div class="progress-wrap"><div class="progress-bar" id="exportBar"></div></div>
+        <p class="note" id="exportStatus">Menyiapkan…</p>
+      </div>
+      <div id="exportResult" hidden style="margin-top:14px">
+        <video class="result-video" id="resultVideo" controls playsinline></video>
+        <p class="note" id="resultMeta"></p>
+        <a class="btn primary grow" id="downloadBtn" href="#" download>Unduh hasil ekspor</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  PotongKreasi v1.0.0 · Kreasi Apps · ApahUdi © 2026<br>
+  Terinspirasi CanCut (open source MIT) — versi web ini ditulis ulang dari nol agar jalan di Linux, Windows, macOS, dan HP lewat browser.
+</footer>
+
+<nav class="bottom-nav" aria-label="Navigasi">
+  <a href="#mediaCard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Media</a>
+  <a href="#previewCard"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>Pratinjau</a>
+  <a href="#clipCard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5 20 19M8.5 16.5 20 5"/></svg>Klip</a>
+  <a href="#exportCard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg>Ekspor</a>
+</nav>
+
+<div class="overlay" id="infoOverlay" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+  <div class="modal">
+    <h2 id="infoTitle">Tentang PotongKreasi</h2>
+    <p>CanCut aslinya editor video open source (Rust + egui + wgpu + FFmpeg) untuk Windows dan Android — belum ada versi Linux-nya. PotongKreasi adalah clone konsepnya versi web khas Kreasi Apps: jalan di browser mana pun, termasuk Linux Mint, tanpa install.</p>
+    <p><b>Yang bisa:</b> gabung banyak video/foto, potong (trim), belah klip, kecepatan 0,25–2×, volume per klip, 12 filter + atur kecerahan/kontras/saturasi, zoom/putar/cermin, teks per klip, subtitle SRT dibakar ke video, musik latar, transisi fade, rasio 16:9 sampai 9:16, ekspor tanpa watermark dan tanpa akun.</p>
+    <p><b>Batas versi web:</b> ekspor real-time (selama durasi video) dan format mengikuti browser (MP4/WebM). Fitur berat CanCut seperti subtitle otomatis Whisper, hapus latar AI, dan 120 efek GPU belum ada di sini. File tidak pernah diunggah — semua diproses di perangkatmu.</p>
+    <p>Kredit inspirasi: <a href="https://github.com/thumanggors/cancut" target="_blank" rel="noopener">thumanggors/cancut</a> (lisensi MIT). Kode PotongKreasi ditulis ulang dari nol, bukan salinan kode CanCut.</p>
+    <div class="close-row"><button class="btn primary" type="button" data-close>Tutup</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="donateOverlay" role="dialog" aria-modal="true" aria-labelledby="donateTitle">
+  <div class="modal">
+    <h2 id="donateTitle">☕ Traktir Kopi</h2>
+    <p>PotongKreasi gratis dan tanpa iklan. Kalau mau mendukung Kreasi Apps biar terus jalan, boleh pindai QRIS atau lewat DANA di bawah. Terima kasih banyak!</p>
+    <div class="donate-grid">
+      <div class="donate-card">
+        <span class="via">QRIS</span>
+        <img src="https://kreasiapps.github.io/QRIS.png" alt="Kode QRIS donasi Kreasi Apps" onerror="this.closest('.donate-card').style.display='none'">
+        <small>Pindai pakai e-wallet atau m-banking apa pun.<br>Nama merchant: <b>MOCHVPN</b></small>
+      </div>
+      <div class="donate-card">
+        <span class="via">DANA</span>
+        <span class="num">0882-2455-3181</span>
+        <button class="btn primary" type="button" data-copy="088224553181">Salin nomor DANA</button>
+        <small>Atas nama sesuai aplikasi DANA.</small>
+      </div>
+    </div>
+    <div class="close-row"><button class="btn" type="button" data-close>Tutup</button></div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const fmtT=s=>{s=Math.max(0,s||0);const m=Math.floor(s/60),d=Math.floor(s%60);return m+':'+String(d).padStart(2,'0');};
+const fmtD=s=>(Math.round((s||0)*10)/10).toString().replace('.',',')+' dtk';
+let toastTimer=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3200);}
+
+/* tema */
+$('themeBtn').addEventListener('click',()=>{
+  const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=next;
+  try{localStorage.setItem('kreasiapps-theme',next);}catch(e){}
+});
+
+/* modal */
+function openOverlay(id){$(id).classList.add('open');}
+function closeOverlays(){document.querySelectorAll('.overlay.open').forEach(o=>o.classList.remove('open'));}
+$('infoBtn').addEventListener('click',()=>openOverlay('infoOverlay'));
+$('donateBtn').addEventListener('click',()=>openOverlay('donateOverlay'));
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeOverlays));
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeOverlays();}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOverlays();});
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(b.dataset.copy);toast('Nomor DANA tersalin.');}
+  catch(e){toast('Gagal menyalin, salin manual ya: '+b.dataset.copy);}
+}));
+
+/* ---------- state ---------- */
+const ASPECTS={'16:9':[1280,720],'9:16':[720,1280],'1:1':[960,960],'4:3':[960,720],'3:4':[720,960]};
+const FILTERS={
+  'Normal':{b:100,c:100,s:100,sepia:0,gray:0,hue:0},
+  'Cerah':{b:112,c:104,s:112,sepia:0,gray:0,hue:0},
+  'Vivid':{b:104,c:114,s:150,sepia:0,gray:0,hue:0},
+  'Hangat':{b:104,c:102,s:118,sepia:28,gray:0,hue:-8},
+  'Dingin':{b:102,c:104,s:104,sepia:0,gray:0,hue:14},
+  'Senja':{b:102,c:106,s:132,sepia:42,gray:0,hue:-14},
+  'Vintage':{b:104,c:92,s:78,sepia:46,gray:0,hue:0},
+  'Film':{b:98,c:118,s:84,sepia:14,gray:0,hue:0},
+  'Mono':{b:102,c:110,s:100,sepia:0,gray:100,hue:0},
+  'Sepia':{b:104,c:100,s:90,sepia:78,gray:0,hue:0},
+  'Lembut':{b:110,c:88,s:92,sepia:10,gray:0,hue:0},
+  'Malam':{b:82,c:116,s:96,sepia:0,gray:0,hue:8}
+};
+let uid=1;
+const state={
+  clips:[], selectedId:null, t:0, playing:false,
+  aspect:'16:9', bg:'#000000', bgBlur:false, fade:true,
+  music:null, musicVol:0.6, cues:[], srtName:'',
+  exporting:false, exportCancel:false
+};
+const canvas=$('stage'), ctx=canvas.getContext('2d');
+
+function clipDur(c){return Math.max(0.1,(c.out-c.in)/(c.type==='image'?1:c.speed));}
+function totalDur(){return state.clips.reduce((a,c)=>a+clipDur(c),0);}
+function selected(){return state.clips.find(c=>c.id===state.selectedId)||null;}
+function locate(t){
+  let acc=0;
+  for(let i=0;i<state.clips.length;i++){
+    const d=clipDur(state.clips[i]);
+    if(t<acc+d||i===state.clips.length-1)return{clip:state.clips[i],index:i,local:clamp(t-acc,0,d),start:acc,dur:d};
+    acc+=d;
+  }
+  return null;
+}
+function newClipBase(type,name){
+  return{id:uid++,type,name,url:null,el:null,thumb:null,srcDur:6,in:0,out:6,speed:1,volume:1,
+    filter:'Normal',adj:{b:100,c:100,s:100},fit:'cover',zoom:1,rotate:0,flip:false,
+    text:'',textPos:'bottom',textSize:1,textColor:'#ffffff'};
+}
+
+/* ---------- audio ---------- */
+let audioCtx=null, exportDest=null;
+function ensureAudioCtx(){
+  if(audioCtx)return true;
+  try{
+    audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    exportDest=audioCtx.createMediaStreamDestination();
+    return true;
+  }catch(e){return false;}
+}
+function wireAudio(el){
+  if(!el||el._gain)return;
+  if(!ensureAudioCtx())return;
+  try{
+    const src=audioCtx.createMediaElementSource(el);
+    const gain=audioCtx.createGain();
+    src.connect(gain);gain.connect(audioCtx.destination);gain.connect(exportDest);
+    el._gain=gain;
+  }catch(e){/* fallback volume elemen */}
+}
+function setElVolume(el,v){
+  if(!el)return;
+  if(el._gain)el._gain.gain.value=v;else el.volume=clamp(v,0,1);
+}
+
+/* ---------- tambah media ---------- */
+function fixDuration(el){
+  return new Promise(res=>{
+    if(isFinite(el.duration)&&el.duration>0)return res(el.duration);
+    const onSeek=()=>{el.removeEventListener('seeked',onSeek);res(isFinite(el.duration)?el.duration:10);};
+    el.addEventListener('seeked',onSeek);
+    try{el.currentTime=1e7;}catch(e){res(10);}
+    setTimeout(()=>res(isFinite(el.duration)&&el.duration>0?el.duration:10),2500);
+  });
+}
+async function makeVideoClip(file){
+  const c=newClipBase('video',file.name);
+  c.url=URL.createObjectURL(file);
+  const el=document.createElement('video');
+  el.src=c.url;el.preload='auto';el.playsInline=true;el.crossOrigin='anonymous';
+  c.el=el;
+  await new Promise((res,rej)=>{el.onloadedmetadata=res;el.onerror=rej;});
+  c.srcDur=await fixDuration(el);
+  c.in=0;c.out=c.srcDur;
+  el.addEventListener('seeked',()=>{if(!state.playing)render();});
+  /* thumbnail */
+  try{
+    el.currentTime=Math.min(1,c.srcDur/2);
+    await new Promise(r=>{const h=()=>{el.removeEventListener('seeked',h);r();};el.addEventListener('seeked',h);setTimeout(r,1500);});
+    const tc=document.createElement('canvas');tc.width=192;tc.height=108;
+    tc.getContext('2d').drawImage(el,0,0,192,108);
+    c.thumb=tc.toDataURL('image/jpeg',0.7);
+    el.currentTime=0;
+  }catch(e){}
+  return c;
+}
+async function makeImageClip(file){
+  const c=newClipBase('image',file.name);
+  c.url=URL.createObjectURL(file);c.thumb=c.url;
+  const img=new Image();img.src=c.url;c.el=img;
+  await img.decode().catch(()=>new Promise(r=>{img.onload=r;img.onerror=r;}));
+  c.srcDur=15;c.in=0;c.out=4;
+  return c;
+}
+function makeDemoClip(){
+  const c=newClipBase('demo','Klip contoh (hapus saja)');
+  c.srcDur=6;c.in=0;c.out=6;c.text='PotongKreasi — contoh klip';
+  const tc=document.createElement('canvas');tc.width=192;tc.height=108;
+  const g=tc.getContext('2d');const grad=g.createLinearGradient(0,0,192,108);
+  grad.addColorStop(0,'#f59e0b');grad.addColorStop(1,'#c2410c');g.fillStyle=grad;g.fillRect(0,0,192,108);
+  g.fillStyle='#fff7ed';g.font='bold 20px system-ui';g.textAlign='center';g.fillText('Contoh',96,60);
+  c.thumb=tc.toDataURL();
+  return c;
+}
+async function addFiles(fileList){
+  const files=[...fileList].filter(f=>f.type.startsWith('video/')||f.type.startsWith('image/'));
+  if(!files.length){toast('Tidak ada video/foto yang bisa dibaca dari pilihan itu.');return;}
+  toast('Memuat '+files.length+' media…');
+  let added=0;
+  for(const f of files){
+    try{
+      const c=f.type.startsWith('video/')?await makeVideoClip(f):await makeImageClip(f);
+      state.clips.push(c);added++;
+      if(!state.selectedId)state.selectedId=c.id;
+    }catch(e){toast('Gagal memuat '+f.name+' — formatnya mungkin tidak didukung browser ini.');}
+  }
+  if(added){toast(added+' klip masuk timeline.');refreshAll();}
+}
+const dz=$('dropzone'), mediaInput=$('mediaInput');
+dz.addEventListener('click',()=>mediaInput.click());
+dz.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mediaInput.click();}});
+mediaInput.addEventListener('change',()=>{addFiles(mediaInput.files);mediaInput.value='';});
+['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag');}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag');}));
+dz.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+document.addEventListener('paste',e=>{
+  const files=[...(e.clipboardData||{}).files||[]];
+  if(files.length)addFiles(files);
+});
+$('demoBtn').addEventListener('click',()=>{
+  const c=makeDemoClip();state.clips.push(c);state.selectedId=c.id;refreshAll();
+  toast('Klip contoh ditambahkan di akhir timeline.');
+});
+$('clearBtn').addEventListener('click',()=>{
+  pausePlayback();
+  const urls=new Set(state.clips.map(c=>c.url).filter(Boolean));
+  urls.forEach(u=>URL.revokeObjectURL(u));
+  state.clips=[];state.selectedId=null;state.t=0;refreshAll();
+  toast('Proyek dikosongkan.');
+});
+
+/* musik latar */
+$('musicBtn').addEventListener('click',()=>$('musicInput').click());
+$('musicInput').addEventListener('change',()=>{
+  const f=$('musicInput').files[0];$('musicInput').value='';
+  if(!f)return;
+  if(state.music){state.music.el.pause();URL.revokeObjectURL(state.music.url);}
+  const el=document.createElement('audio');
+  const url=URL.createObjectURL(f);
+  el.src=url;el.loop=true;el.preload='auto';
+  state.music={el,url,name:f.name};
+  $('musicName').textContent='Musik: '+f.name;
+  $('musicRemoveBtn').hidden=false;
+  toast('Musik latar dipasang.');
+});
+$('musicRemoveBtn').addEventListener('click',()=>{
+  if(state.music){state.music.el.pause();URL.revokeObjectURL(state.music.url);state.music=null;}
+  $('musicName').textContent='Belum ada musik latar.';
+  $('musicRemoveBtn').hidden=true;
+});
+$('musicVol').addEventListener('input',e=>{
+  state.musicVol=e.target.value/100;
+  $('musicVolVal').textContent=e.target.value+'%';
+  if(state.music)setElVolume(state.music.el,state.musicVol);
+});
+
+/* subtitle SRT */
+function parseSrt(text){
+  const cues=[];
+  const blocks=text.replace(/\r/g,'').split(/\n\n+/);
+  const toSec=s=>{const m=s.trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/);return m?(+m[1])*3600+(+m[2])*60+(+m[3])+(+m[4])/1000:0;};
+  for(const b of blocks){
+    const lines=b.split('\n').filter(l=>l.trim()!=='');
+    const ti=lines.findIndex(l=>l.includes('-->'));
+    if(ti<0)continue;
+    const [a,z]=lines[ti].split('-->');
+    const txt=lines.slice(ti+1).join(' ').replace(/<[^>]+>/g,'').trim();
+    if(txt)cues.push({start:toSec(a),end:toSec(z),text:txt});
+  }
+  return cues.sort((x,y)=>x.start-y.start);
+}
+$('srtBtn').addEventListener('click',()=>$('srtInput').click());
+$('srtInput').addEventListener('change',async()=>{
+  const f=$('srtInput').files[0];$('srtInput').value='';
+  if(!f)return;
+  const cues=parseSrt(await f.text());
+  if(!cues.length){toast('File SRT itu tidak terbaca isinya.');return;}
+  state.cues=cues;state.srtName=f.name;
+  $('srtName').textContent=f.name+' · '+cues.length+' baris subtitle.';
+  $('srtRemoveBtn').hidden=false;
+  render();toast('Subtitle dipasang: '+cues.length+' baris.');
+});
+$('srtRemoveBtn').addEventListener('click',()=>{
+  state.cues=[];state.srtName='';
+  $('srtName').textContent='Belum ada subtitle.';
+  $('srtRemoveBtn').hidden=true;render();
+});
+
+/* ---------- render pratinjau ---------- */
+function filterString(c){
+  const p=FILTERS[c.filter]||FILTERS['Normal'];
+  const b=p.b*c.adj.b/100, ct=p.c*c.adj.c/100, s=p.s*c.adj.s/100;
+  return 'brightness('+b+'%) contrast('+ct+'%) saturate('+s+'%) sepia('+p.sepia+'%) grayscale('+p.gray+'%) hue-rotate('+p.hue+'deg)';
+}
+function drawDemo(c,local,W,H){
+  const g=ctx;const p=local/Math.max(0.1,c.out-c.in);
+  const grad=g.createLinearGradient(0,0,W,H);
+  grad.addColorStop(0,'#f59e0b');grad.addColorStop(0.6,'#ea580c');grad.addColorStop(1,'#7c2d12');
+  g.fillStyle=grad;g.fillRect(0,0,W,H);
+  g.save();
+  for(let i=0;i<5;i++){
+    const x=((p*1.4+i/5)%1.2-0.1)*W;
+    const y=H*0.32+Math.sin(p*Math.PI*4+i)*H*0.08;
+    g.beginPath();g.arc(x,y,H*0.07,0,Math.PI*2);
+    g.fillStyle='rgba(255,247,237,'+(0.35+i*0.13)+')';g.fill();
+  }
+  g.restore();
+  g.fillStyle='#fff7ed';g.textAlign='center';
+  g.font='800 '+Math.round(H*0.085)+'px system-ui,sans-serif';
+  g.fillText('PotongKreasi',W/2,H*0.55);
+  g.font='600 '+Math.round(H*0.038)+'px system-ui,sans-serif';
+  g.fillText('Editor video gratis tanpa watermark',W/2,H*0.63);
+}
+function wrapLines(text,maxW){
+  const words=text.split(/\s+/);const lines=[];let line='';
+  for(const w of words){
+    const test=line?line+' '+w:w;
+    if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=w;}else line=test;
+  }
+  if(line)lines.push(line);
+  return lines;
+}
+function drawTextBlock(text,W,H,pos,sizeMul,color,withBg){
+  if(!text||!text.trim())return;
+  const size=Math.round(H*0.052*sizeMul);
+  ctx.save();
+  ctx.font='800 '+size+'px system-ui,sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const lines=wrapLines(text.trim(),W*0.9);
+  const lh=size*1.25, blockH=lh*lines.length;
+  let cy=pos==='top'?H*0.1+blockH/2:pos==='center'?H/2:H*0.9-blockH/2;
+  if(withBg){
+    const wMax=Math.max(...lines.map(l=>ctx.measureText(l).width));
+    ctx.fillStyle='rgba(0,0,0,0.55)';
+    const pad=size*0.45,bx=W/2-wMax/2-pad,by=cy-blockH/2-pad*0.6;
+    ctx.beginPath();ctx.roundRect(bx,by,wMax+pad*2,blockH+pad*1.2,size*0.35);ctx.fill();
+  }
+  ctx.shadowColor='rgba(0,0,0,0.65)';ctx.shadowBlur=size*0.18;ctx.shadowOffsetY=2;
+  ctx.fillStyle=color;
+  lines.forEach((l,i)=>ctx.fillText(l,W/2,cy-blockH/2+lh*(i+0.5)));
+  ctx.restore();
+}
+function render(){
+  const W=canvas.width,H=canvas.height;
+  ctx.save();
+  ctx.globalAlpha=1;ctx.filter='none';
+  ctx.fillStyle=state.bg;ctx.fillRect(0,0,W,H);
+  const loc=locate(state.t);
+  if(!loc){
+    const grad=ctx.createLinearGradient(0,0,W,H);
+    grad.addColorStop(0,'#2a211a');grad.addColorStop(1,'#14100d');
+    ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#f5ece3';ctx.textAlign='center';
+    ctx.font='800 '+Math.round(H*0.055)+'px system-ui,sans-serif';
+    ctx.fillText('Tambahkan video atau foto',W/2,H*0.48);
+    ctx.font='500 '+Math.round(H*0.033)+'px system-ui,sans-serif';
+    ctx.fillStyle='#b8a696';
+    ctx.fillText('untuk mulai mengedit di PotongKreasi',W/2,H*0.56);
+    ctx.restore();return;
+  }
+  const c=loc.clip;
+  let alpha=1;
+  if(state.fade){
+    const fd=Math.min(0.4,loc.dur/2);
+    const fadeIn=loc.index===0?1:loc.local/fd;
+    const fadeOut=loc.index===state.clips.length-1?1:(loc.dur-loc.local)/fd;
+    alpha=clamp(Math.min(fadeIn,fadeOut),0,1);
+  }
+  if(c.type==='demo'){
+    ctx.globalAlpha=alpha;
+    ctx.filter=filterString(c);
+    drawDemo(c,loc.local*c.speed,W,H);
+    ctx.filter='none';ctx.globalAlpha=1;
+  }else if(c.el){
+    const sw=c.type==='video'?c.el.videoWidth:c.el.naturalWidth;
+    const sh=c.type==='video'?c.el.videoHeight:c.el.naturalHeight;
+    if(sw&&sh){
+      if(state.bgBlur&&c.fit==='contain'){
+        ctx.save();
+        ctx.filter='blur(28px) brightness(65%)';
+        const bs=Math.max(W/sw,H/sh)*1.15;
+        ctx.drawImage(c.el,(W-sw*bs)/2,(H-sh*bs)/2,sw*bs,sh*bs);
+        ctx.restore();
+      }
+      const rot90=c.rotate%180!==0;
+      const ew=rot90?sh:sw, eh=rot90?sw:sh;
+      const base=c.fit==='cover'?Math.max(W/ew,H/eh):Math.min(W/ew,H/eh);
+      const scale=base*c.zoom;
+      ctx.save();
+      ctx.globalAlpha=alpha;
+      ctx.filter=filterString(c);
+      ctx.translate(W/2,H/2);
+      ctx.rotate(c.rotate*Math.PI/180);
+      if(c.flip)ctx.scale(-1,1);
+      ctx.drawImage(c.el,-sw*scale/2,-sh*scale/2,sw*scale,sh*scale);
+      ctx.restore();
+    }
+  }
+  drawTextBlock(c.text,W,H,c.textPos,c.textSize,c.textColor,true);
+  const cue=state.cues.find(q=>state.t>=q.start&&state.t<=q.end);
+  if(cue)drawTextBlock(cue.text,W,H,'bottom',0.82,'#ffffff',true);
+  ctx.restore();
+}
+
+/* ---------- playback ---------- */
+let lastTs=null, scrubbing=false;
+function syncMedia(){
+  const loc=locate(state.t);
+  const seen=new Set();
+  for(const c of state.clips){
+    if(c.type!=='video'||!c.el||seen.has(c.el))continue;
+    seen.add(c.el);
+    if(state.playing&&loc&&loc.clip.el===c.el){
+      wireAudio(c.el);
+      c.el.playbackRate=loc.clip.speed;
+      setElVolume(c.el,loc.clip.volume);
+      const target=loc.clip.in+loc.local*loc.clip.speed;
+      if(Math.abs(c.el.currentTime-target)>0.35)c.el.currentTime=target;
+      if(c.el.paused)c.el.play().catch(()=>{});
+    }else{
+      if(!c.el.paused)c.el.pause();
+    }
+  }
+  if(state.music){
+    if(state.playing){
+      wireAudio(state.music.el);
+      setElVolume(state.music.el,state.musicVol);
+      const d=state.music.el.duration;
+      if(isFinite(d)&&d>0){
+        const target=state.t%d;
+        if(Math.abs(state.music.el.currentTime-target)>0.6)state.music.el.currentTime=target;
+      }
+      if(state.music.el.paused)state.music.el.play().catch(()=>{});
+    }else if(!state.music.el.paused)state.music.el.pause();
+  }
+}
+function seekPausedFrame(){
+  const loc=locate(state.t);
+  if(loc&&loc.clip.type==='video'&&loc.clip.el){
+    const target=loc.clip.in+loc.local*loc.clip.speed;
+    if(Math.abs(loc.clip.el.currentTime-target)>0.05)loc.clip.el.currentTime=target;
+  }
+}
+function updateTransport(){
+  const total=totalDur();
+  $('timeLabel').textContent=fmtT(state.t)+' / '+fmtT(total);
+  const seek=$('seek');
+  seek.max=total||0;
+  if(!scrubbing)seek.value=state.t;
+  $('playIcon').innerHTML=state.playing
+    ?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'
+    :'<path d="M7 4.5v15l13-7.5z"/>';
+  document.querySelectorAll('.clip-block').forEach(b=>{
+    const loc=locate(state.t);
+    b.classList.toggle('current',!!loc&&loc.clip.id===+b.dataset.id);
+  });
+  if(state.exporting){
+    const pct=total?Math.round(state.t/total*100):0;
+    $('exportBar').style.width=pct+'%';
+    $('exportStatus').textContent='Mengekspor… '+pct+'% ('+fmtT(state.t)+' / '+fmtT(total)+') — jangan tutup tab ini.';
+  }
+}
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(lastTs===null)lastTs=ts;
+  const dt=Math.min(0.1,(ts-lastTs)/1000);lastTs=ts;
+  if(state.playing){
+    state.t+=dt;
+    const total=totalDur();
+    if(state.t>=total){
+      state.t=total;
+      pausePlayback();
+      if(state.exporting)finishExport();
+    }else{
+      syncMedia();
+    }
+    render();updateTransport();
+  }
+}
+requestAnimationFrame(loop);
+function startPlayback(){
+  if(!state.clips.length){toast('Tambahkan media dulu ya.');return;}
+  if(state.t>=totalDur()-0.01)state.t=0;
+  ensureAudioCtx();
+  if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();
+  state.playing=true;syncMedia();updateTransport();
+}
+function pausePlayback(){
+  state.playing=false;syncMedia();updateTransport();
+}
+$('playBtn').addEventListener('click',()=>state.playing?pausePlayback():startPlayback());
+$('restartBtn').addEventListener('click',()=>{
+  state.t=0;if(state.playing)syncMedia();else seekPausedFrame();
+  render();updateTransport();
+});
+const seekEl=$('seek');
+seekEl.addEventListener('pointerdown',()=>scrubbing=true);
+seekEl.addEventListener('pointerup',()=>scrubbing=false);
+seekEl.addEventListener('input',()=>{
+  state.t=+seekEl.value;
+  if(state.playing)syncMedia();else seekPausedFrame();
+  render();updateTransport();
+});
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)){
+    e.preventDefault();state.playing?pausePlayback():startPlayback();
+  }
+});
+
+/* ---------- timeline UI ---------- */
+function renderTimeline(){
+  const tl=$('timeline');tl.innerHTML='';
+  if(!state.clips.length){
+    tl.innerHTML='<div class="timeline-empty">Timeline kosong — tambah video/foto di langkah 1, atau pakai klip contoh.</div>';
+    return;
+  }
+  state.clips.forEach(c=>{
+    const b=document.createElement('button');
+    b.type='button';b.className='clip-block'+(c.id===state.selectedId?' selected':'');
+    b.dataset.id=c.id;
+    b.style.flex=clipDur(c)+' 1 0';
+    b.title=c.name;
+    const img=document.createElement('img');
+    img.alt='';if(c.thumb)img.src=c.thumb;
+    const meta=document.createElement('span');meta.className='clip-meta';
+    const name=document.createElement('b');name.textContent=c.name;
+    const dur=document.createElement('span');
+    dur.textContent=fmtD(clipDur(c))+(c.type==='video'&&c.speed!==1?' · '+c.speed.toString().replace('.',',')+'×':'');
+    meta.append(name,dur);b.append(img,meta);
+    b.addEventListener('click',()=>{
+      state.selectedId=c.id;
+      let acc=0;for(const x of state.clips){if(x.id===c.id)break;acc+=clipDur(x);}
+      state.t=acc+0.01;
+      if(state.playing)syncMedia();else seekPausedFrame();
+      refreshAll();
+    });
+    tl.appendChild(b);
+  });
+}
+function cloneClip(c){
+  const n={...c,id:uid++,adj:{...c.adj}};
+  return n;
+}
+$('splitBtn').addEventListener('click',()=>{
+  const loc=locate(state.t);
+  if(!loc){toast('Belum ada klip.');return;}
+  if(loc.local<0.2||loc.dur-loc.local<0.2){toast('Geser posisi putar ke tengah klip dulu, baru belah.');return;}
+  const c=loc.clip;
+  const splitAt=c.in+loc.local*(c.type==='image'?1:c.speed);
+  const n=cloneClip(c);n.in=splitAt;
+  c.out=splitAt;
+  state.clips.splice(loc.index+1,0,n);
+  state.selectedId=n.id;
+  refreshAll();toast('Klip dibelah jadi dua.');
+});
+$('dupBtn').addEventListener('click',()=>{
+  const c=selected();if(!c){toast('Pilih klip dulu.');return;}
+  const n=cloneClip(c);
+  state.clips.splice(state.clips.indexOf(c)+1,0,n);
+  state.selectedId=n.id;refreshAll();toast('Klip diduplikat.');
+});
+function moveSelected(dir){
+  const c=selected();if(!c)return;
+  const i=state.clips.indexOf(c),j=i+dir;
+  if(j<0||j>=state.clips.length)return;
+  [state.clips[i],state.clips[j]]=[state.clips[j],state.clips[i]];
+  refreshAll();
+}
+$('leftBtn').addEventListener('click',()=>moveSelected(-1));
+$('rightBtn').addEventListener('click',()=>moveSelected(1));
+$('delBtn').addEventListener('click',()=>{
+  const c=selected();if(!c){toast('Pilih klip dulu.');return;}
+  state.clips=state.clips.filter(x=>x.id!==c.id);
+  if(c.url&&!state.clips.some(x=>x.url===c.url))URL.revokeObjectURL(c.url);
+  state.selectedId=state.clips.length?state.clips[0].id:null;
+  state.t=clamp(state.t,0,totalDur());
+  refreshAll();toast('Klip dihapus.');
+});
+
+/* ---------- panel klip ---------- */
+const filterGrid=$('filterGrid');
+Object.keys(FILTERS).forEach(name=>{
+  const b=document.createElement('button');
+  b.type='button';b.className='filter-btn';b.textContent=name;b.dataset.filter=name;
+  b.setAttribute('aria-pressed','false');
+  const p=FILTERS[name];
+  b.style.filter='brightness('+p.b+'%) contrast('+p.c+'%) saturate('+p.s+'%) sepia('+p.sepia+'%) grayscale('+p.gray+'%) hue-rotate('+p.hue+'deg)';
+  b.addEventListener('click',()=>{
+    const c=selected();if(!c)return;
+    c.filter=name;syncClipPanel();render();
+  });
+  filterGrid.appendChild(b);
+});
+function syncClipPanel(){
+  const c=selected();
+  $('selectedName').textContent=c?('Terpilih: '+c.name+' · tampil '+fmtD(clipDur(c))):'Belum ada klip dipilih. Klik klip di timeline.';
+  const dis=!c;
+  ['trimIn','trimOut','imgDur','speed','clipVol','adjBright','adjContrast','adjSat','zoom','clipText','textSize','textColor','rotateBtn','flipBtn','fitCover','fitContain'].forEach(id=>$(id).disabled=dis);
+  if(!c)return;
+  $('trimFields').hidden=c.type==='image';
+  $('imageFields').hidden=c.type!=='image';
+  $('speedFields').hidden=c.type==='image';
+  $('volumeFields').hidden=c.type!=='video';
+  const ti=$('trimIn'),to=$('trimOut');
+  ti.max=c.srcDur;to.max=c.srcDur;ti.value=c.in;to.value=c.out;
+  $('trimInVal').textContent=fmtD(c.in);
+  $('trimOutVal').textContent=fmtD(c.out);
+  $('imgDur').value=c.out-c.in;$('imgDurVal').textContent=fmtD(c.out-c.in);
+  $('speed').value=c.speed;$('speedVal').textContent=c.speed.toFixed(2).replace('.',',')+'×';
+  $('clipVol').value=Math.round(c.volume*100);$('clipVolVal').textContent=Math.round(c.volume*100)+'%';
+  $('adjBright').value=c.adj.b;$('adjBrightVal').textContent=c.adj.b+'%';
+  $('adjContrast').value=c.adj.c;$('adjContrastVal').textContent=c.adj.c+'%';
+  $('adjSat').value=c.adj.s;$('adjSatVal').textContent=c.adj.s+'%';
+  $('zoom').value=Math.round(c.zoom*100);$('zoomVal').textContent=Math.round(c.zoom*100)+'%';
+  if(document.activeElement!==$('clipText'))$('clipText').value=c.text;
+  $('textSize').value=Math.round(c.textSize*100);$('textSizeVal').textContent=Math.round(c.textSize*100)+'%';
+  $('textColor').value=c.textColor;
+  $('fitCover').setAttribute('aria-pressed',c.fit==='cover');
+  $('fitContain').setAttribute('aria-pressed',c.fit==='contain');
+  document.querySelectorAll('#textPosChips .chip').forEach(ch=>ch.setAttribute('aria-pressed',ch.dataset.pos===c.textPos));
+  document.querySelectorAll('.filter-btn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===c.filter));
+}
+function onClipChange(rerenderTimeline){
+  syncClipPanel();render();
+  if(rerenderTimeline)renderTimeline();
+  updateTransport();
+}
+$('trimIn').addEventListener('input',e=>{
+  const c=selected();if(!c)return;
+  c.in=clamp(+e.target.value,0,c.out-0.1);
+  state.t=clamp(state.t,0,totalDur());seekPausedFrame();onClipChange(true);
+});
+$('trimOut').addEventListener('input',e=>{
+  const c=selected();if(!c)return;
+  c.out=clamp(+e.target.value,c.in+0.1,c.srcDur);
+  state.t=clamp(state.t,0,totalDur());onClipChange(true);
+});
+$('imgDur').addEventListener('input',e=>{
+  const c=selected();if(!c)return;
+  c.out=c.in+(+e.target.value);onClipChange(true);
+});
+$('speed').addEventListener('input',e=>{
+  const c=selected();if(!c)return;
+  c.speed=+e.target.value;
+  if(state.playing)syncMedia();
+  onClipChange(true);
+});
+$('clipVol').addEventListener('input',e=>{
+  const c=selected();if(!c)return;
+  c.volume=e.target.value/100;
+  if(c.el)setElVolume(c.el,c.volume);
+  onClipChange(false);
+});
+[['adjBright','b'],['adjContrast','c'],['adjSat','s']].forEach(([id,key])=>{
+  $(id).addEventListener('input',e=>{
+    const c=selected();if(!c)return;
+    c.adj[key]=+e.target.value;onClipChange(false);
+  });
+});
+$('zoom').addEventListener('input',e=>{
+  const c=selected();if(!c)return;
+  c.zoom=e.target.value/100;onClipChange(false);
+});
+$('fitCover').addEventListener('click',()=>{const c=selected();if(c){c.fit='cover';onClipChange(false);}});
+$('fitContain').addEventListener('click',()=>{const c=selected();if(c){c.fit='contain';onClipChange(false);}});
+$('rotateBtn').addEventListener('click',()=>{const c=selected();if(c){c.rotate=(c.rotate+90)%360;onClipChange(false);}});
+$('flipBtn').addEventListener('click',()=>{const c=selected();if(c){c.flip=!c.flip;onClipChange(false);}});
+$('clipText').addEventListener('input',e=>{const c=selected();if(c){c.text=e.target.value;render();}});
+document.querySelectorAll('#textPosChips .chip').forEach(ch=>ch.addEventListener('click',()=>{
+  const c=selected();if(c){c.textPos=ch.dataset.pos;onClipChange(false);}
+}));
+$('textSize').addEventListener('input',e=>{const c=selected();if(c){c.textSize=e.target.value/100;onClipChange(false);}});
+$('textColor').addEventListener('input',e=>{const c=selected();if(c){c.textColor=e.target.value;render();}});
+
+/* ---------- proyek ---------- */
+document.querySelectorAll('#aspectChips .chip').forEach(ch=>ch.addEventListener('click',()=>{
+  state.aspect=ch.dataset.aspect;
+  const [w,h]=ASPECTS[state.aspect];
+  canvas.width=w;canvas.height=h;
+  canvas.classList.toggle('portrait',h>w);
+  document.querySelectorAll('#aspectChips .chip').forEach(x=>x.setAttribute('aria-pressed',x===ch));
+  render();
+  toast('Rasio '+state.aspect+' · ekspor '+w+'×'+h+'.');
+}));
+$('bgColor').addEventListener('input',e=>{state.bg=e.target.value;render();});
+$('bgBlurBtn').addEventListener('click',e=>{
+  state.bgBlur=!state.bgBlur;
+  e.currentTarget.setAttribute('aria-pressed',state.bgBlur);render();
+});
+$('fadeBtn').addEventListener('click',e=>{
+  state.fade=!state.fade;
+  e.currentTarget.setAttribute('aria-pressed',state.fade);render();
+});
+
+function refreshAll(){
+  renderTimeline();syncClipPanel();render();updateTransport();
+}
+
+/* ---------- ekspor ---------- */
+let recorder=null,recChunks=[],recMime='',resultUrl=null;
+function pickMime(){
+  const candidates=[
+    'video/mp4;codecs="avc1.640028,mp4a.40.2"',
+    'video/mp4',
+    'video/webm;codecs=vp9,opus',
+    'video/webm;codecs=vp8,opus',
+    'video/webm'
+  ];
+  for(const m of candidates){
+    if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;
+  }
+  return '';
+}
+$('exportBtn').addEventListener('click',()=>{
+  if(state.exporting)return;
+  if(!state.clips.length){toast('Tambahkan media dulu sebelum ekspor.');return;}
+  if(!canvas.captureStream||!window.MediaRecorder){
+    toast('Browser ini tidak mendukung ekspor video. Coba Chrome/Chromium atau Firefox terbaru.');
+    return;
+  }
+  ensureAudioCtx();
+  state.clips.forEach(c=>{if(c.type==='video')wireAudio(c.el);});
+  if(state.music)wireAudio(state.music.el);
+  if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();
+  recMime=pickMime();
+  const stream=canvas.captureStream(30);
+  if(exportDest)exportDest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr));
+  recChunks=[];
+  try{
+    recorder=new MediaRecorder(stream,{
+      mimeType:recMime||undefined,
+      videoBitsPerSecond:8000000,
+      audioBitsPerSecond:192000
+    });
+  }catch(e){
+    toast('Ekspor gagal dimulai di browser ini: '+e.message);
+    return;
+  }
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data);};
+  recorder.onstop=onRecorderStop;
+  state.exporting=true;state.exportCancel=false;
+  $('exportBtn').disabled=true;
+  $('exportCancelBtn').hidden=false;
+  $('exportProgress').hidden=false;
+  $('exportResult').hidden=true;
+  $('exportBar').style.width='0%';
+  state.t=0;
+  recorder.start(250);
+  startPlayback();
+  toast('Ekspor dimulai — berjalan real-time selama durasi video.');
+});
+$('exportCancelBtn').addEventListener('click',()=>{
+  if(!state.exporting)return;
+  state.exportCancel=true;
+  pausePlayback();
+  finishExport();
+});
+function finishExport(){
+  if(recorder&&recorder.state!=='inactive')recorder.stop();
+}
+function onRecorderStop(){
+  const cancelled=state.exportCancel;
+  state.exporting=false;state.exportCancel=false;
+  $('exportBtn').disabled=false;
+  $('exportCancelBtn').hidden=true;
+  $('exportProgress').hidden=true;
+  if(cancelled){toast('Ekspor dibatalkan.');recChunks=[];return;}
+  const type=recMime||'video/webm';
+  const ext=type.includes('mp4')?'mp4':'webm';
+  const blob=new Blob(recChunks,{type});
+  recChunks=[];
+  if(resultUrl)URL.revokeObjectURL(resultUrl);
+  resultUrl=URL.createObjectURL(blob);
+  const stamp=new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+  const name='potongkreasi-'+stamp+'.'+ext;
+  $('resultVideo').src=resultUrl;
+  const dl=$('downloadBtn');
+  dl.href=resultUrl;dl.download=name;
+  dl.textContent='Unduh '+name;
+  $('resultMeta').textContent='Selesai: '+canvas.width+'×'+canvas.height+' · '+fmtT(totalDur())+' · '+(blob.size/1048576).toFixed(1).replace('.',',')+' MB · format '+ext.toUpperCase()+' · tanpa watermark.';
+  $('exportResult').hidden=false;
+  $('exportResult').scrollIntoView({behavior:'smooth',block:'nearest'});
+  toast('Ekspor selesai, tinggal unduh. 🎬');
+}
+
+/* mulai dengan klip contoh supaya pratinjau langsung hidup */
+(function init(){
+  const demo=makeDemoClip();
+  state.clips.push(demo);
+  state.selectedId=demo.id;
+  refreshAll();
+})();
+</script>
+</body>
+</html>
