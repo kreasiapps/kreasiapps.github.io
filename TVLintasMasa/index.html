@@ -187,18 +187,6 @@
   .guide-item .g{font-size:11.5px; color:var(--muted); line-height:1.35}
   .guide-item.active{border-color:var(--era); box-shadow:0 0 0 1px var(--era) inset}
 
-  .tv-foot{
-    display:flex; align-items:center; gap:12px; padding:12px 4px 2px; color:var(--frame-text);
-  }
-  .brand{font-weight:900; letter-spacing:.28em; font-size:12px; opacity:.85}
-  .led{width:8px;height:8px;border-radius:50%;background:#7f1d1d; margin-left:auto}
-  body.power-on .led{background:#22c55e; box-shadow:0 0 8px #22c55e}
-  .viz{display:flex; align-items:flex-end; gap:2.5px; height:18px; margin-left:6px}
-  .viz i{width:4px; height:3px; background:var(--era2); border-radius:2px; opacity:.9}
-  body.playing .viz i{animation:viz .7s ease-in-out infinite alternate}
-  .viz i:nth-child(2n){animation-delay:.12s}.viz i:nth-child(3n){animation-delay:.24s}
-  .viz i:nth-child(4n){animation-delay:.05s}.viz i:nth-child(5n){animation-delay:.3s}
-  @keyframes viz{from{height:3px}to{height:17px}}
 
   .now{
     margin-top:14px; display:flex; gap:14px; align-items:center; flex-wrap:wrap;
@@ -352,11 +340,6 @@
             <p>Pilih dekade, atau pencet angka 1–9 di remote. Tekan GUIDE lagi untuk menutup.</p>
             <div class="guide-grid" id="guideGrid"></div>
           </div>
-        </div>
-        <div class="tv-foot">
-          <span class="brand">KREASI&nbsp;TRINITRON</span>
-          <span class="viz" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-          <span class="led"></span>
         </div>
       </div>
 
