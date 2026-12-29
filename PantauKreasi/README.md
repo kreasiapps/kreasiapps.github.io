@@ -226,3 +226,9 @@ Peta titik default terlipat (tombol "Peta ▸/▾", pilihan tersimpan
 Indikator status kamera jadi titik: hijau online, merah offline,
 kuning belum diketahui — tooltip/aria-label menyebut statusnya
 (termasuk "via proxy"), badge LIVE tetap.
+
+## Frame pop-up tipis (v1.1.6)
+
+Pop-up player: padding dipangkas (desktop sisa frame 12px,
+HP 8px), lebar maks 1100px/97vw, video hampir memenuhi pop-up
+di tema terang/gelap tanpa overflow.
