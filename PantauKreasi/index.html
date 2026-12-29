@@ -213,7 +213,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 110px;color:var(--muted);fo
 </main>
 
 <footer>
-  <p>PantauKreasi v1.1.0 · Bagian dari <a href="https://kreasiapps.github.io/" target="_blank" rel="noopener">Kreasi Apps</a>.
+  <p>PantauKreasi v1.1.1 · Bagian dari <a href="https://kreasiapps.github.io/" target="_blank" rel="noopener">Kreasi Apps</a>.
   <span id="dataInfo"></span>
   Hanya menampilkan stream yang dipublikasikan pengelolanya untuk publik, lengkap dengan tautan sumbernya.
   Kalau kamu pengelola kamera dan ingin tayanganmu dihapus dari daftar ini, hubungi Kreasi Apps — akan langsung diturunkan.</p>
@@ -410,10 +410,24 @@ function renderChips(){
   $('cityChips').querySelectorAll('[data-city]').forEach(b=>
     b.addEventListener('click',()=>{cityFilter=b.dataset.city;renderLimit=PAGE_SIZE;renderChips();renderGrid();drawMap();}));
 }
+/* Host HLS Kota Bandung memblokir CORS lintas-origin (Pelindung hanya
+   mengizinkan origin-nya sendiri, ATCS tanpa header CORS), jadi putarnya
+   lewat proxy Cloudflare Worker whitelist dua host resmi itu saja.
+   Kab. Bandung CORS-nya terbuka, diputar langsung. */
+const PROXY_BASE='https://pantaukreasi-proxy.kreasiapp.workers.dev';
+function proxiedStream(cam){
+  try{
+    const u=new URL(cam.stream);
+    if(u.host==='pelindung.bandung.go.id:3443')return PROXY_BASE+'/p/pelindung'+u.pathname;
+    if(u.host==='atcs-dishub.bandung.go.id:1990')return PROXY_BASE+'/p/atcs'+u.pathname;
+  }catch(e){}
+  return cam.stream;
+}
+const viaProxy=c=>proxiedStream(c)!==c.stream;
 function statusBadge(c){
   if(playedOk.has(c.id))return '<span class="badge online">✓ jalan</span>';
   if(playedBad.has(c.id))return '<span class="badge offline">⚠ gagal</span>';
-  if(c.status==='online')return '<span class="badge online">● online</span>';
+  if(c.status==='online')return `<span class="badge online">● online${viaProxy(c)?' · via proxy':''}</span>`;
   if(c.status==='offline')return '<span class="badge offline">○ offline</span>';
   return `<span class="badge">${esc(String(c.tipe).toUpperCase())}</span>`;
 }
@@ -600,14 +614,14 @@ function mountPlayer(box,cam,onState){
     box.prepend(v);
     v.addEventListener('playing',done(ok),{once:true});
     if(v.canPlayType('application/vnd.apple.mpegurl')){
-      v.src=cam.stream;
+      v.src=proxiedStream(cam);
       v.addEventListener('error',()=>fail('Stream HLS gagal diputar.'),{once:true});
     }else{
       loadHls().then(Hls=>{
         if(!Hls.isSupported()){fail('Browser ini tidak mendukung HLS.');return;}
         const hls=new Hls({maxBufferLength:15});
         activePlayers.push({hls,video:v});
-        hls.loadSource(cam.stream);hls.attachMedia(v);
+        hls.loadSource(proxiedStream(cam));hls.attachMedia(v);
         hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)fail('Stream HLS gagal diputar.');});
       }).catch(()=>fail('Pustaka pemutar HLS gagal dimuat (perlu internet).'));
     }

@@ -1,7 +1,7 @@
 {
  "generated_at": "2026-12-29T21:28:14.596Z",
  "generator": "scripts/build-data.mjs",
- "note": "Hanya CCTV yang dipublikasikan pengelolanya untuk publik. Status dari probe playlist HLS; embed/portal tidak di-probe (unknown).",
+ "note": "Hanya CCTV yang dipublikasikan pengelolanya untuk publik. Status dari probe playlist HLS; embed/portal tidak di-probe (unknown). Kamera Kota Bandung cors=proxy: host memblokir CORS lintas-origin, diputar lewat proxy Worker whitelist; Kab. Bandung cors=open (ACAO * terverifikasi).",
  "report": {
   "sources": {
    "bpjt": {
@@ -5479,7 +5479,8 @@
    "sumber": "Dishub Kab. Bandung",
    "portal": "https://dishub.bandungkab.go.id/cctv",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:09.190Z"
+   "last_checked": "2026-12-29T21:29:09.190Z",
+   "cors": "open"
   },
   {
    "id": "bdg-kab-gading-tutuka-0b6eb25f",
@@ -5493,7 +5494,8 @@
    "sumber": "Dishub Kab. Bandung",
    "portal": "https://dishub.bandungkab.go.id/cctv",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:06.245Z"
+   "last_checked": "2026-12-29T21:29:06.245Z",
+   "cors": "open"
   },
   {
    "id": "bdg-kab-jalan-laswi-kp-seni-giriharja-arah-selatan-2d7dfbec",
@@ -5507,7 +5509,8 @@
    "sumber": "Dishub Kab. Bandung",
    "portal": "https://dishub.bandungkab.go.id/cctv",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.531Z"
+   "last_checked": "2026-12-29T21:29:12.531Z",
+   "cors": "open"
   },
   {
    "id": "bdg-kab-jalan-laswi-kp-seni-giriharja-arah-utara-d4713641",
@@ -5521,7 +5524,8 @@
    "sumber": "Dishub Kab. Bandung",
    "portal": "https://dishub.bandungkab.go.id/cctv",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:09.179Z"
+   "last_checked": "2026-12-29T21:29:09.179Z",
+   "cors": "open"
   },
   {
    "id": "bdg-kab-jembatan-tol-gbi-94423d99",
@@ -5535,7 +5539,8 @@
    "sumber": "Dishub Kab. Bandung",
    "portal": "https://dishub.bandungkab.go.id/cctv",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:09.527Z"
+   "last_checked": "2026-12-29T21:29:09.527Z",
+   "cors": "open"
   },
   {
    "id": "bdg-kab-katapang-a10323ae",
@@ -5549,7 +5554,8 @@
    "sumber": "Dishub Kab. Bandung",
    "portal": "https://dishub.bandungkab.go.id/cctv",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:08.974Z"
+   "last_checked": "2026-12-29T21:29:08.974Z",
+   "cors": "open"
   },
   {
    "id": "bdg-kab-kopo-sayati-bdb7aaff",
@@ -5563,7 +5569,8 @@
    "sumber": "Dishub Kab. Bandung",
    "portal": "https://dishub.bandungkab.go.id/cctv",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:06.239Z"
+   "last_checked": "2026-12-29T21:29:06.239Z",
+   "cors": "open"
   },
   {
    "id": "bdg-kab-pom-mini-arah-utara-dceb13c2",
@@ -5577,7 +5584,8 @@
    "sumber": "Dishub Kab. Bandung",
    "portal": "https://dishub.bandungkab.go.id/cctv",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:09.528Z"
+   "last_checked": "2026-12-29T21:29:09.528Z",
+   "cors": "open"
   },
   {
    "id": "bdg-kab-rancamanyar-d75a2724",
@@ -5591,7 +5599,8 @@
    "sumber": "Dishub Kab. Bandung",
    "portal": "https://dishub.bandungkab.go.id/cctv",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:09.158Z"
+   "last_checked": "2026-12-29T21:29:09.158Z",
+   "cors": "open"
   },
   {
    "id": "bdg-kab-sp-pemda-7217a426",
@@ -5605,7 +5614,8 @@
    "sumber": "Dishub Kab. Bandung",
    "portal": "https://dishub.bandungkab.go.id/cctv",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:05.761Z"
+   "last_checked": "2026-12-29T21:29:05.761Z",
+   "cors": "open"
   },
   {
    "id": "bdg-kab-tol-soroja-8cb295fd",
@@ -5619,7 +5629,8 @@
    "sumber": "Dishub Kab. Bandung",
    "portal": "https://dishub.bandungkab.go.id/cctv",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:06.247Z"
+   "last_checked": "2026-12-29T21:29:06.247Z",
+   "cors": "open"
   },
   {
    "id": "bdg-kota-cctv-alun-alun-01-banceuy-4d31f0ef",
@@ -5633,7 +5644,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:05.389Z"
+   "last_checked": "2026-12-29T21:29:05.389Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-alun-alun-02-asia-afrika-a77edb7d",
@@ -5647,7 +5659,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:05.380Z"
+   "last_checked": "2026-12-29T21:29:05.380Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-antapani-depan-borma-01-d669b756",
@@ -5661,7 +5674,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:05.552Z"
+   "last_checked": "2026-12-29T21:29:05.552Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-antapani-depan-borma-02-e6614d81",
@@ -5675,7 +5689,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:05.516Z"
+   "last_checked": "2026-12-29T21:29:05.516Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-batas-kota-01-a0c45967",
@@ -5689,7 +5704,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:08.038Z"
+   "last_checked": "2026-12-29T21:29:08.038Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-batas-kota-02-4b906ee6",
@@ -5703,7 +5719,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:06.244Z"
+   "last_checked": "2026-12-29T21:29:06.244Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-bch-laswi-1-5c82fd36",
@@ -5717,7 +5734,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:06.246Z"
+   "last_checked": "2026-12-29T21:29:06.246Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-bch-laswi-2-96c86d03",
@@ -5731,7 +5749,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:06.879Z"
+   "last_checked": "2026-12-29T21:29:06.879Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-borma-cikutra-01-ffcea8ed",
@@ -5745,7 +5764,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:07.262Z"
+   "last_checked": "2026-12-29T21:29:07.262Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-borma-cikutra-02-5978e5a4",
@@ -5759,7 +5779,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:06.885Z"
+   "last_checked": "2026-12-29T21:29:06.885Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-braga-01-7983fb9b",
@@ -5773,7 +5794,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:08.037Z"
+   "last_checked": "2026-12-29T21:29:08.037Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-braga-02-ccf5a5e7",
@@ -5787,7 +5809,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:08.299Z"
+   "last_checked": "2026-12-29T21:29:08.299Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-braga-03-474cabfa",
@@ -5801,7 +5824,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:08.297Z"
+   "last_checked": "2026-12-29T21:29:08.297Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-buah-batu-depan-griya-02-a66b180e",
@@ -5815,7 +5839,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:08.744Z"
+   "last_checked": "2026-12-29T21:29:08.744Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-bubat-kordon-01-ca801e12",
@@ -5829,7 +5854,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:08.595Z"
+   "last_checked": "2026-12-29T21:29:08.595Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-burangrang-bpi-01-ecc56779",
@@ -5843,7 +5869,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:08.756Z"
+   "last_checked": "2026-12-29T21:29:08.756Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-burangrang-bpi-02-6cb8c161",
@@ -5857,7 +5884,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:08.725Z"
+   "last_checked": "2026-12-29T21:29:08.725Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-ciateul-01-180951ee",
@@ -5871,7 +5899,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:08.892Z"
+   "last_checked": "2026-12-29T21:29:08.892Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-ciateul-02-bbfe62ad",
@@ -5885,7 +5914,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:09.040Z"
+   "last_checked": "2026-12-29T21:29:09.040Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cibaduyut-dekat-tps-01-66ecc8e0",
@@ -5899,7 +5929,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:09.057Z"
+   "last_checked": "2026-12-29T21:29:09.057Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cibaduyut-dekat-tps-02-128ca620",
@@ -5913,7 +5944,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:09.526Z"
+   "last_checked": "2026-12-29T21:29:09.526Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cicabe-01-71656606",
@@ -5927,7 +5959,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:09.177Z"
+   "last_checked": "2026-12-29T21:29:09.177Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cicabe-02-1165a7ae",
@@ -5941,7 +5974,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:09.529Z"
+   "last_checked": "2026-12-29T21:29:09.529Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cicadas-cikutra-01-d5d7b415",
@@ -5955,7 +5989,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.309Z"
+   "last_checked": "2026-12-29T21:29:12.309Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cicadas-cikutra-02-22b0dd94",
@@ -5969,7 +6004,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:09.528Z"
+   "last_checked": "2026-12-29T21:29:09.528Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cicadas-gateway-01-f5bb793f",
@@ -5983,7 +6019,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:09.529Z"
+   "last_checked": "2026-12-29T21:29:09.529Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cicadas-gateway-02-1ac0078c",
@@ -5997,7 +6034,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.381Z"
+   "last_checked": "2026-12-29T21:29:12.381Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cicendo-kb-kawung-01-8942eac8",
@@ -6011,7 +6049,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.446Z"
+   "last_checked": "2026-12-29T21:29:12.446Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cicendo-kb-kawung-02-86013b38",
@@ -6025,7 +6064,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:10.950Z"
+   "last_checked": "2026-12-29T21:29:10.950Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cicendo-kb-kawung-03-bd30724b",
@@ -6039,7 +6079,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:10.951Z"
+   "last_checked": "2026-12-29T21:29:10.951Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cihampelas-01-2b085c7f",
@@ -6053,7 +6094,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.410Z"
+   "last_checked": "2026-12-29T21:29:12.410Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cihampelas-02-92cf8f00",
@@ -6067,7 +6109,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.440Z"
+   "last_checked": "2026-12-29T21:29:12.440Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cihampelas-gandok-01-7a34e1ae",
@@ -6081,7 +6124,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:10.951Z"
+   "last_checked": "2026-12-29T21:29:10.951Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cihampelas-gandok-02-3f4f9c33",
@@ -6095,7 +6139,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.430Z"
+   "last_checked": "2026-12-29T21:29:12.430Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cijerah-pal-tilu-02-b4f610ec",
@@ -6109,7 +6154,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.306Z"
+   "last_checked": "2026-12-29T21:29:12.306Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cikapundung-river-01-f82710eb",
@@ -6123,7 +6169,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:20.275Z"
+   "last_checked": "2026-12-29T21:29:20.275Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cikutra-tmp-01-505b0009",
@@ -6137,7 +6184,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:10.952Z"
+   "last_checked": "2026-12-29T21:29:10.952Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cikutra-tmp-02-0551c770",
@@ -6151,7 +6199,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:10.953Z"
+   "last_checked": "2026-12-29T21:29:10.953Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cimindi-jembatan-01-2ad48c48",
@@ -6165,7 +6214,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.574Z"
+   "last_checked": "2026-12-29T21:29:12.574Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cimindi-jembatan-02-c747597c",
@@ -6179,7 +6229,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.859Z"
+   "last_checked": "2026-12-29T21:29:12.859Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cimindi-jembatan-03-a65eda8c",
@@ -6193,7 +6244,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.858Z"
+   "last_checked": "2026-12-29T21:29:12.858Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cimindi-kharisma-01-35c5625c",
@@ -6207,7 +6259,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.857Z"
+   "last_checked": "2026-12-29T21:29:12.857Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cimindi-kharisma-02-1553744d",
@@ -6221,7 +6274,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.858Z"
+   "last_checked": "2026-12-29T21:29:12.858Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cimindi-sukaraja-01-165406c5",
@@ -6235,7 +6289,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.862Z"
+   "last_checked": "2026-12-29T21:29:13.862Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cimindi-sukaraja-02-e1a32b48",
@@ -6249,7 +6304,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.858Z"
+   "last_checked": "2026-12-29T21:29:12.858Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cipaganti-nyland-01-bd6892d5",
@@ -6263,7 +6319,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.862Z"
+   "last_checked": "2026-12-29T21:29:12.862Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cipaganti-nyland-02-41ee0d9d",
@@ -6277,7 +6334,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.856Z"
+   "last_checked": "2026-12-29T21:29:12.856Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-dago-1-cikapayang-01-ec3edf5f",
@@ -6291,7 +6349,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.862Z"
+   "last_checked": "2026-12-29T21:29:12.862Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-dago-2-sma-1-01-956e5839",
@@ -6305,7 +6364,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.894Z"
+   "last_checked": "2026-12-29T21:29:12.894Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-dago-2-sma-1-02-da48f4b9",
@@ -6319,7 +6379,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.728Z"
+   "last_checked": "2026-12-29T21:29:12.728Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-dago-3-borromeus-01-722ec194",
@@ -6333,7 +6394,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.861Z"
+   "last_checked": "2026-12-29T21:29:12.861Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-dago-3-borromeus-02-3fb27485",
@@ -6347,7 +6409,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.860Z"
+   "last_checked": "2026-12-29T21:29:12.860Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-dago-tm-radio-01-b2a8f079",
@@ -6361,7 +6424,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:12.861Z"
+   "last_checked": "2026-12-29T21:29:12.861Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-dago-tm-radio-02-0eeda933",
@@ -6375,7 +6439,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.725Z"
+   "last_checked": "2026-12-29T21:29:13.725Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-dalam-kaum-pedestrian-02-9392d178",
@@ -6389,7 +6454,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.273Z"
+   "last_checked": "2026-12-29T21:29:13.273Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-depan-pendopo-01-7e7cac46",
@@ -6403,7 +6469,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.274Z"
+   "last_checked": "2026-12-29T21:29:13.274Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-depan-pendopo-02-9cd12f58",
@@ -6417,7 +6484,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.228Z"
+   "last_checked": "2026-12-29T21:29:13.228Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-depan-rsud-ujung-berung-01-79fc30f2",
@@ -6431,7 +6499,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.266Z"
+   "last_checked": "2026-12-29T21:29:13.266Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-depan-rsud-ujung-berung-02-54650d52",
@@ -6445,7 +6514,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.245Z"
+   "last_checked": "2026-12-29T21:29:13.245Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-dipati-ukur-unikom-01-8c939a11",
@@ -6459,7 +6529,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.227Z"
+   "last_checked": "2026-12-29T21:29:13.227Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-dipati-ukur-unikom-02-3bd1bd37",
@@ -6473,7 +6544,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.235Z"
+   "last_checked": "2026-12-29T21:29:13.235Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-dipatiukur-sekeloa-01-d1b0145b",
@@ -6487,7 +6559,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.244Z"
+   "last_checked": "2026-12-29T21:29:13.244Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-dipatiukur-sekeloa-02-9e9f1c3f",
@@ -6501,7 +6574,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.239Z"
+   "last_checked": "2026-12-29T21:29:13.239Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-dipatiukur-unpad-02-e0c4bc66",
@@ -6515,7 +6589,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.138Z"
+   "last_checked": "2026-12-29T21:29:13.138Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-dpmptsp-01-67debe5f",
@@ -6529,7 +6604,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:20.290Z"
+   "last_checked": "2026-12-29T21:29:20.290Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-dpmptsp-02-2158ee1a",
@@ -6543,7 +6619,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:20.155Z"
+   "last_checked": "2026-12-29T21:29:20.155Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-fly-over-antapani-01-ef58eafb",
@@ -6557,7 +6634,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.259Z"
+   "last_checked": "2026-12-29T21:29:13.259Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-fly-over-antapani-02-707e5360",
@@ -6571,7 +6649,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.664Z"
+   "last_checked": "2026-12-29T21:29:13.664Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-fly-over-cimindi-jl-budi-01-4974e373",
@@ -6585,7 +6664,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.685Z"
+   "last_checked": "2026-12-29T21:29:13.685Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-fly-over-cimindi-jl-budi-02-7bb3779b",
@@ -6599,7 +6679,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.655Z"
+   "last_checked": "2026-12-29T21:29:13.655Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-fly-over-kopo-leuwi-panjang-01-cbb29370",
@@ -6613,7 +6694,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.675Z"
+   "last_checked": "2026-12-29T21:29:13.675Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-fly-over-kopo-leuwi-panjang-02-97dfafc6",
@@ -6627,7 +6709,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.651Z"
+   "last_checked": "2026-12-29T21:29:13.651Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-gasibu-01-1510c9eb",
@@ -6641,7 +6724,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.640Z"
+   "last_checked": "2026-12-29T21:29:13.640Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-gasibu-02-e45055e5",
@@ -6655,7 +6739,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.647Z"
+   "last_checked": "2026-12-29T21:29:13.647Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-gatot-subroto-tsm-01-ea88477b",
@@ -6669,7 +6754,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.641Z"
+   "last_checked": "2026-12-29T21:29:13.641Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-gatot-subroto-tsm-02-4285ce57",
@@ -6683,7 +6769,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.677Z"
+   "last_checked": "2026-12-29T21:29:13.677Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-gatot-subroto-binong-01-d4e54d12",
@@ -6697,7 +6784,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.718Z"
+   "last_checked": "2026-12-29T21:29:13.718Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-gatot-subroto-binong-02-cc71c0ad",
@@ -6711,7 +6799,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.686Z"
+   "last_checked": "2026-12-29T21:29:13.686Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-gedebage-01-956946fb",
@@ -6725,7 +6814,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.656Z"
+   "last_checked": "2026-12-29T21:29:13.656Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-gedebage-02-871e5f67",
@@ -6739,7 +6829,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.519Z"
+   "last_checked": "2026-12-29T21:29:13.519Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-gerbang-kebon-binatang-01-456cc903",
@@ -6753,7 +6844,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.672Z"
+   "last_checked": "2026-12-29T21:29:13.672Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-gerbang-kebon-binatang-02-679992eb",
@@ -6767,7 +6859,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.066Z"
+   "last_checked": "2026-12-29T21:29:14.066Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-husein-01-st-halte-c7cceaa4",
@@ -6781,7 +6874,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.126Z"
+   "last_checked": "2026-12-29T21:29:14.126Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-husein-03-st-halte-1f74f0db",
@@ -6795,7 +6889,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.062Z"
+   "last_checked": "2026-12-29T21:29:14.062Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-itb-kebun-binatang-01-a5a6d85d",
@@ -6809,7 +6904,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.051Z"
+   "last_checked": "2026-12-29T21:29:14.051Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-itb-kebun-binatang-03-1c383157",
@@ -6823,7 +6919,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.071Z"
+   "last_checked": "2026-12-29T21:29:14.071Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jakarta-hkbp-02-d8483585",
@@ -6837,7 +6934,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.088Z"
+   "last_checked": "2026-12-29T21:29:14.088Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jalan-citarum-pet-park-01-a224b280",
@@ -6851,7 +6949,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.067Z"
+   "last_checked": "2026-12-29T21:29:14.067Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jalan-citarum-pet-park-02-618d75b3",
@@ -6865,7 +6964,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.083Z"
+   "last_checked": "2026-12-29T21:29:14.083Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jalan-garut-kpu-prov-02-c0abdb65",
@@ -6879,7 +6979,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:13.935Z"
+   "last_checked": "2026-12-29T21:29:13.935Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jalan-ir-soekarno-01-3a78d4d4",
@@ -6893,7 +6994,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.083Z"
+   "last_checked": "2026-12-29T21:29:14.083Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jalan-kembar-baru-23-sma-11-01-d67af04a",
@@ -6907,7 +7009,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.471Z"
+   "last_checked": "2026-12-29T21:29:14.471Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jalan-kembar-baru-23-sma-11-02-40559442",
@@ -6921,7 +7024,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.531Z"
+   "last_checked": "2026-12-29T21:29:14.531Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jalan-riau-asmtb-01-2f5bda30",
@@ -6935,7 +7039,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.456Z"
+   "last_checked": "2026-12-29T21:29:14.456Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jalan-riau-asmtb-02-41634e17",
@@ -6949,7 +7054,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.475Z"
+   "last_checked": "2026-12-29T21:29:14.475Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jalaprang-01-25501352",
@@ -6963,7 +7069,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.500Z"
+   "last_checked": "2026-12-29T21:29:14.500Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jalaprang-02-2c84eb1e",
@@ -6977,7 +7084,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.464Z"
+   "last_checked": "2026-12-29T21:29:14.464Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jamika-01-5d985188",
@@ -6991,7 +7099,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.476Z"
+   "last_checked": "2026-12-29T21:29:14.476Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jamika-02-4ef33aab",
@@ -7005,7 +7114,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.502Z"
+   "last_checked": "2026-12-29T21:29:14.502Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-alun-alun-ujung-berung-02-d21d0dd1",
@@ -7019,7 +7129,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.490Z"
+   "last_checked": "2026-12-29T21:29:14.490Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-ambon-saparua-01-530a3fac",
@@ -7033,7 +7144,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.335Z"
+   "last_checked": "2026-12-29T21:29:14.335Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-ambon-saparua-02-82d57dd6",
@@ -7047,7 +7159,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.488Z"
+   "last_checked": "2026-12-29T21:29:14.488Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-asia-afrika-bri-tower-01-fbb5b659",
@@ -7061,7 +7174,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.909Z"
+   "last_checked": "2026-12-29T21:29:14.909Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-asia-afrika-bri-tower-02-85c1f2a0",
@@ -7075,7 +7189,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.884Z"
+   "last_checked": "2026-12-29T21:29:14.884Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-cigadung-01-629c9412",
@@ -7089,7 +7204,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.865Z"
+   "last_checked": "2026-12-29T21:29:14.865Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-cigadung-02-0469e22b",
@@ -7103,7 +7219,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.905Z"
+   "last_checked": "2026-12-29T21:29:14.905Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-cikutra-per3an-bojongkoneng-02-4bb8daff",
@@ -7117,7 +7234,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.910Z"
+   "last_checked": "2026-12-29T21:29:14.910Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-kopo-sebrang-miko-mall-01-6f90ffc9",
@@ -7131,7 +7249,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:15.816Z"
+   "last_checked": "2026-12-29T21:29:15.816Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-kopo-sebrang-miko-mall-02-b1f65a66",
@@ -7145,7 +7264,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:15.818Z"
+   "last_checked": "2026-12-29T21:29:15.818Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-purnawarman-bec-01-362dcaec",
@@ -7159,7 +7279,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:15.816Z"
+   "last_checked": "2026-12-29T21:29:15.816Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-purnawarman-bec-02-e946ab88",
@@ -7173,7 +7294,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:15.815Z"
+   "last_checked": "2026-12-29T21:29:15.815Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-riau-yogya-junction-407632bb",
@@ -7187,7 +7309,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:15.816Z"
+   "last_checked": "2026-12-29T21:29:15.816Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-soekarno-hatta-kpu-01-4e8ad7a9",
@@ -7201,7 +7324,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.203Z"
+   "last_checked": "2026-12-29T21:29:16.203Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-soeta-metro-dealer-mercy-01-7d399cde",
@@ -7215,7 +7339,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.227Z"
+   "last_checked": "2026-12-29T21:29:16.227Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-soeta-metro-dealer-mercy-02-3a3fd5b7",
@@ -7229,7 +7354,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.183Z"
+   "last_checked": "2026-12-29T21:29:16.183Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-terusan-buah-batu-01-ac4f0bc3",
@@ -7243,7 +7369,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.228Z"
+   "last_checked": "2026-12-29T21:29:16.228Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-terusan-buah-batu-02-b68399c1",
@@ -7257,7 +7384,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.198Z"
+   "last_checked": "2026-12-29T21:29:16.198Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-tubagus-ismail-01-3125a1f4",
@@ -7271,7 +7399,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.600Z"
+   "last_checked": "2026-12-29T21:29:16.600Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-tubagus-ismail-02-41362dc2",
@@ -7285,7 +7414,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.603Z"
+   "last_checked": "2026-12-29T21:29:16.603Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-waas-batununggal-01-3256108d",
@@ -7299,7 +7429,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.637Z"
+   "last_checked": "2026-12-29T21:29:16.637Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-waas-batununggal-02-95470fcb",
@@ -7313,7 +7444,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.612Z"
+   "last_checked": "2026-12-29T21:29:16.612Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-anggrek-01-7a0d0375",
@@ -7327,7 +7459,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.502Z"
+   "last_checked": "2026-12-29T21:29:14.502Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-anggrek-02-e33a838c",
@@ -7341,7 +7474,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.467Z"
+   "last_checked": "2026-12-29T21:29:14.467Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-antapani-terminal-antapani-01-eaf0545a",
@@ -7355,7 +7489,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.879Z"
+   "last_checked": "2026-12-29T21:29:14.879Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-antapani-terminal-antapani-02-34dac77c",
@@ -7369,7 +7504,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.866Z"
+   "last_checked": "2026-12-29T21:29:14.866Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-arcamanik-01-b78fe126",
@@ -7383,7 +7519,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.872Z"
+   "last_checked": "2026-12-29T21:29:14.872Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-arcamanik-02-41042486",
@@ -7397,7 +7534,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.885Z"
+   "last_checked": "2026-12-29T21:29:14.885Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-cihapit-01-185beb48",
@@ -7411,7 +7549,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.881Z"
+   "last_checked": "2026-12-29T21:29:14.881Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-cihapit-02-f6b9e8b8",
@@ -7425,7 +7564,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:14.898Z"
+   "last_checked": "2026-12-29T21:29:14.898Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-palasari-01-1918b22c",
@@ -7439,7 +7579,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:15.817Z"
+   "last_checked": "2026-12-29T21:29:15.817Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-palasari-02-68419052",
@@ -7453,7 +7594,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:15.814Z"
+   "last_checked": "2026-12-29T21:29:15.814Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-pungkur-pasundan-01-e38ce3d3",
@@ -7467,7 +7609,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:15.816Z"
+   "last_checked": "2026-12-29T21:29:15.816Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-pungkur-pasundan-02-60d1acdd",
@@ -7481,7 +7624,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:15.815Z"
+   "last_checked": "2026-12-29T21:29:15.815Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-purwakarta-gasmin-01-1f7ea5cb",
@@ -7495,7 +7639,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:15.818Z"
+   "last_checked": "2026-12-29T21:29:15.818Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-purwakarta-gasmin-02-99f98c19",
@@ -7509,7 +7654,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:15.815Z"
+   "last_checked": "2026-12-29T21:29:15.815Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-re-martadinata-paviljoen-01-06607976",
@@ -7523,7 +7669,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:15.154Z"
+   "last_checked": "2026-12-29T21:29:15.154Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-re-martadinata-paviljoen-02-a73c5e22",
@@ -7537,7 +7684,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:15.816Z"
+   "last_checked": "2026-12-29T21:29:15.816Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-rumah-sakit-cinambo-01-b5221b7d",
@@ -7551,7 +7699,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:15.815Z"
+   "last_checked": "2026-12-29T21:29:15.815Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-rumah-sakit-cinambo-02-7e1b2fa8",
@@ -7565,7 +7714,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.193Z"
+   "last_checked": "2026-12-29T21:29:16.193Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-rumah-sakit-ujung-berung-01-2a89ddc6",
@@ -7579,7 +7729,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.183Z"
+   "last_checked": "2026-12-29T21:29:16.183Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-rumah-sakit-ujung-berung-02-9b4b5b75",
@@ -7593,7 +7744,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.189Z"
+   "last_checked": "2026-12-29T21:29:16.189Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-surapati-gasibu-01-3d51bef6",
@@ -7607,7 +7759,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.215Z"
+   "last_checked": "2026-12-29T21:29:16.215Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-surapati-gasibu-02-c7442180",
@@ -7621,7 +7774,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.256Z"
+   "last_checked": "2026-12-29T21:29:16.256Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-surya-sumantri-01-ab71f3c3",
@@ -7635,7 +7789,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.200Z"
+   "last_checked": "2026-12-29T21:29:16.200Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-surya-sumantri-02-3280c1e8",
@@ -7649,7 +7804,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.228Z"
+   "last_checked": "2026-12-29T21:29:16.228Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-sutami-01-59a67215",
@@ -7663,7 +7819,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.066Z"
+   "last_checked": "2026-12-29T21:29:16.066Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-sutami-02-04fd20e0",
@@ -7677,7 +7834,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.214Z"
+   "last_checked": "2026-12-29T21:29:16.214Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-turangga-01-45331ebc",
@@ -7691,7 +7849,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.593Z"
+   "last_checked": "2026-12-29T21:29:16.593Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-turangga-02-1ff24747",
@@ -7705,7 +7864,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.613Z"
+   "last_checked": "2026-12-29T21:29:16.613Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-katamso-01-26690e98",
@@ -7719,7 +7879,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.636Z"
+   "last_checked": "2026-12-29T21:29:16.636Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-katamso-02-200b0c92",
@@ -7733,7 +7894,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.593Z"
+   "last_checked": "2026-12-29T21:29:16.593Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-katamso-pahlawan-01-de25dada",
@@ -7747,7 +7909,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.630Z"
+   "last_checked": "2026-12-29T21:29:16.630Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-katamso-pahlawan-02-9c6cb944",
@@ -7761,7 +7924,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.608Z"
+   "last_checked": "2026-12-29T21:29:16.608Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-kebon-kawung-paskal-pasir-kaliki-02-a6dc717e",
@@ -7775,7 +7939,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.667Z"
+   "last_checked": "2026-12-29T21:29:16.667Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-kebon-kawung-paskal-stasiun-01-f226944b",
@@ -7789,7 +7954,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.472Z"
+   "last_checked": "2026-12-29T21:29:16.472Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-kebon-kopi-bandung-95f82284",
@@ -7803,7 +7969,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.624Z"
+   "last_checked": "2026-12-29T21:29:16.624Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-kebon-kopi-cimahi-c2280d7f",
@@ -7817,7 +7984,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.638Z"
+   "last_checked": "2026-12-29T21:29:16.638Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-kepatihan-9eb8d0fc",
@@ -7831,7 +7999,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.608Z"
+   "last_checked": "2026-12-29T21:29:16.608Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-kepatihan-tengah-01-566a92c7",
@@ -7845,7 +8014,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.007Z"
+   "last_checked": "2026-12-29T21:29:17.007Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-kepatihan-tengah-02-948320bd",
@@ -7859,7 +8029,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.012Z"
+   "last_checked": "2026-12-29T21:29:17.012Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-kircon-01-4f2c8242",
@@ -7873,7 +8044,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.001Z"
+   "last_checked": "2026-12-29T21:29:17.001Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-kircon-02-f0714749",
@@ -7887,7 +8059,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.022Z"
+   "last_checked": "2026-12-29T21:29:17.022Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-kopo-bizpark-dpn-bri-kopo-01-479e7728",
@@ -7901,7 +8074,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.046Z"
+   "last_checked": "2026-12-29T21:29:17.046Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-kopo-bizpark-dpn-bri-kopo-02-34872116",
@@ -7915,7 +8089,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.019Z"
+   "last_checked": "2026-12-29T21:29:17.019Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-kopo-rs-bandung-kiwari-01-b85805cf",
@@ -7929,7 +8104,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.045Z"
+   "last_checked": "2026-12-29T21:29:17.045Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-kopo-rs-bandung-kiwari-02-02e0387d",
@@ -7943,7 +8119,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.003Z"
+   "last_checked": "2026-12-29T21:29:17.003Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-martanegara-satpol-pp-02-38a427c3",
@@ -7957,7 +8134,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.033Z"
+   "last_checked": "2026-12-29T21:29:17.033Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-merdeka-aceh-01-a7adb888",
@@ -7971,7 +8149,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.078Z"
+   "last_checked": "2026-12-29T21:29:17.078Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-merdeka-aceh-02-b58682d1",
@@ -7985,7 +8164,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:16.881Z"
+   "last_checked": "2026-12-29T21:29:16.881Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-merdeka-aceh-03-8e343560",
@@ -7999,7 +8179,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.032Z"
+   "last_checked": "2026-12-29T21:29:17.032Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-merdeka-jawa-01-fd05f28f",
@@ -8013,7 +8194,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.047Z"
+   "last_checked": "2026-12-29T21:29:17.047Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-merdeka-jawa-02-2e544449",
@@ -8027,7 +8209,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.017Z"
+   "last_checked": "2026-12-29T21:29:17.017Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-moh-toha-depan-hubdam-01-3805f814",
@@ -8041,7 +8224,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.422Z"
+   "last_checked": "2026-12-29T21:29:17.422Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-moh-toha-depan-hubdam-02-f522123d",
@@ -8055,7 +8239,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.425Z"
+   "last_checked": "2026-12-29T21:29:17.425Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-moh-toha-rs-sartika-asih-01-6400830d",
@@ -8069,7 +8254,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.411Z"
+   "last_checked": "2026-12-29T21:29:17.411Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-moh-toha-rs-sartika-asih-02-d6cb143e",
@@ -8083,7 +8269,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.417Z"
+   "last_checked": "2026-12-29T21:29:17.417Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-mtoha-bkr-01-98659ef0",
@@ -8097,7 +8284,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.431Z"
+   "last_checked": "2026-12-29T21:29:17.431Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-mtoha-inhoftank-01-200d3abc",
@@ -8111,7 +8299,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.456Z"
+   "last_checked": "2026-12-29T21:29:17.456Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-mtoha-inhoftank-04-511ee1f3",
@@ -8125,7 +8314,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.429Z"
+   "last_checked": "2026-12-29T21:29:17.429Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-pasar-baru-02-69f837c1",
@@ -8139,7 +8329,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.455Z"
+   "last_checked": "2026-12-29T21:29:17.455Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-pasar-kiaracondong-01-91a13168",
@@ -8153,7 +8344,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.426Z"
+   "last_checked": "2026-12-29T21:29:17.426Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-pasar-kiaracondong-02-e978645b",
@@ -8167,7 +8359,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.443Z"
+   "last_checked": "2026-12-29T21:29:17.443Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-pasar-kosambi-01-a1fcb768",
@@ -8181,7 +8374,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.291Z"
+   "last_checked": "2026-12-29T21:29:17.291Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-pasar-kosambi-02-c8c1b19e",
@@ -8195,7 +8389,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.444Z"
+   "last_checked": "2026-12-29T21:29:17.444Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-pasar-pagarsih-jamika-02-1a5d9596",
@@ -8209,7 +8404,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.456Z"
+   "last_checked": "2026-12-29T21:29:17.456Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-pasar-sederhana-01-c2f288f3",
@@ -8223,7 +8419,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.485Z"
+   "last_checked": "2026-12-29T21:29:17.485Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-pasar-sederhana-02-ed56aa3e",
@@ -8237,7 +8434,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.833Z"
+   "last_checked": "2026-12-29T21:29:17.833Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-perempatan-kircon-binong-01-cb8420db",
@@ -8251,7 +8449,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.897Z"
+   "last_checked": "2026-12-29T21:29:17.897Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-perempatan-kircon-binong-02-b0239015",
@@ -8265,7 +8464,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.843Z"
+   "last_checked": "2026-12-29T21:29:17.843Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-perempatan-kordon-01-6183a0f7",
@@ -8279,7 +8479,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.867Z"
+   "last_checked": "2026-12-29T21:29:17.867Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-perempatan-kordon-02-1f4e4130",
@@ -8293,7 +8494,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.828Z"
+   "last_checked": "2026-12-29T21:29:17.828Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-perempatan-laswi-gatsu-01-f2b66595",
@@ -8307,7 +8509,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.843Z"
+   "last_checked": "2026-12-29T21:29:17.843Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-perempatan-laswi-gatsu-02-ab99cc49",
@@ -8321,7 +8524,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.866Z"
+   "last_checked": "2026-12-29T21:29:17.866Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-perintis-kemerdekaan-01-47fc1e7e",
@@ -8335,7 +8539,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.822Z"
+   "last_checked": "2026-12-29T21:29:17.822Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-perintis-kemerdekaan-02-320e9928",
@@ -8349,7 +8554,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.838Z"
+   "last_checked": "2026-12-29T21:29:17.838Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-pertigaan-ah-nasution-cijambe-01-39194565",
@@ -8363,7 +8569,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.700Z"
+   "last_checked": "2026-12-29T21:29:17.700Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-pertigaan-ah-nasution-cijambe-02-afd3a5c7",
@@ -8377,7 +8584,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.854Z"
+   "last_checked": "2026-12-29T21:29:17.854Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-pertigaan-ah-nasution-pasir-impun-01-77aa4aa8",
@@ -8391,7 +8599,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.868Z"
+   "last_checked": "2026-12-29T21:29:17.868Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-pertigaan-ah-nasution-pasir-impun-02-1abb4916",
@@ -8405,7 +8614,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:17.859Z"
+   "last_checked": "2026-12-29T21:29:17.859Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-phh-mustofa-pom-bensin-park-hotel-02-20311e91",
@@ -8419,7 +8629,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.231Z"
+   "last_checked": "2026-12-29T21:29:18.231Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-phh-mustofa-ampera-01-45813e83",
@@ -8433,7 +8644,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.237Z"
+   "last_checked": "2026-12-29T21:29:18.237Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-phh-mustofa-ampera-02-32443863",
@@ -8447,7 +8659,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.251Z"
+   "last_checked": "2026-12-29T21:29:18.251Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-phh-mustofa-pusdai-01-4073054f",
@@ -8461,7 +8674,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.269Z"
+   "last_checked": "2026-12-29T21:29:18.269Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-phh-mustofa-pusdai-02-58413db0",
@@ -8475,7 +8689,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.248Z"
+   "last_checked": "2026-12-29T21:29:18.248Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-prapatan-dalem-kaum-otista-karanganyar-02-da4bcd39",
@@ -8489,7 +8704,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.264Z"
+   "last_checked": "2026-12-29T21:29:18.264Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-rajawali-01-8a9655d3",
@@ -8503,7 +8719,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.283Z"
+   "last_checked": "2026-12-29T21:29:18.283Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-rajawali-02-5d85e27b",
@@ -8517,7 +8734,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.246Z"
+   "last_checked": "2026-12-29T21:29:18.246Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-rancanumpang-01-755dab86",
@@ -8531,7 +8749,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.684Z"
+   "last_checked": "2026-12-29T21:29:18.684Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-rancanumpang-02-eeef3178",
@@ -8545,7 +8764,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.675Z"
+   "last_checked": "2026-12-29T21:29:18.675Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-riau-banda-1-859b290a",
@@ -8559,7 +8779,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.715Z"
+   "last_checked": "2026-12-29T21:29:18.715Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-riau-banda-2-38d00693",
@@ -8573,7 +8794,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.655Z"
+   "last_checked": "2026-12-29T21:29:18.655Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-riau-banda-3-81dd6966",
@@ -8587,7 +8809,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.650Z"
+   "last_checked": "2026-12-29T21:29:18.650Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-riau-banda-4-6613cf85",
@@ -8601,7 +8824,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.639Z"
+   "last_checked": "2026-12-29T21:29:18.639Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-sebrang-pasar-baru-01-f90a36d0",
@@ -8615,7 +8839,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.646Z"
+   "last_checked": "2026-12-29T21:29:18.646Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-setiabudi-depan-terminal-ledeng-02-a069b239",
@@ -8629,7 +8854,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.683Z"
+   "last_checked": "2026-12-29T21:29:18.683Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-setiabudi-gerlong-01-f3975620",
@@ -8643,7 +8869,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.640Z"
+   "last_checked": "2026-12-29T21:29:18.640Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-setiabudi-gerlong-02-181fc943",
@@ -8657,7 +8884,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.520Z"
+   "last_checked": "2026-12-29T21:29:18.520Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-setiabudi-gerlong-03-732713b1",
@@ -8671,7 +8899,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.676Z"
+   "last_checked": "2026-12-29T21:29:18.676Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-setiabudi-bungur-01-abdd683d",
@@ -8685,7 +8914,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.660Z"
+   "last_checked": "2026-12-29T21:29:18.660Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-setiabudi-bungur-02-03e98477",
@@ -8699,7 +8929,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.684Z"
+   "last_checked": "2026-12-29T21:29:18.684Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-simpang-braga-02-7fc78180",
@@ -8713,7 +8944,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.671Z"
+   "last_checked": "2026-12-29T21:29:18.671Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-simpang-dago-01-cfdce02a",
@@ -8727,7 +8959,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.059Z"
+   "last_checked": "2026-12-29T21:29:19.059Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-simpang-dago-02-223e2402",
@@ -8741,7 +8974,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.064Z"
+   "last_checked": "2026-12-29T21:29:19.064Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-simpang-dago-03-8024c8c5",
@@ -8755,7 +8989,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.095Z"
+   "last_checked": "2026-12-29T21:29:19.095Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-simpang-kereta-kiara-condong-fly-over-01-0adec1f4",
@@ -8769,7 +9004,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.049Z"
+   "last_checked": "2026-12-29T21:29:19.049Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-simpang-kereta-kiara-condong-fly-over-02-ad9f55a9",
@@ -8783,7 +9019,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.054Z"
+   "last_checked": "2026-12-29T21:29:19.054Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-simpang-pajajaran-01-5a7829c4",
@@ -8797,7 +9034,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.069Z"
+   "last_checked": "2026-12-29T21:29:19.069Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-simpang-pajajaran-02-d1f05cac",
@@ -8811,7 +9049,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.092Z"
+   "last_checked": "2026-12-29T21:29:19.092Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-simpang-pajajaran-03-607a00e0",
@@ -8825,7 +9064,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.049Z"
+   "last_checked": "2026-12-29T21:29:19.049Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-simpang-pajajaran-04-0c7a7774",
@@ -8839,7 +9079,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.085Z"
+   "last_checked": "2026-12-29T21:29:19.085Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-smct-sp3-cibeureum-0c84df22",
@@ -8853,7 +9094,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:20.309Z"
+   "last_checked": "2026-12-29T21:29:20.309Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-smct-sp3-ledeng-fc80848a",
@@ -8867,7 +9109,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:20.293Z"
+   "last_checked": "2026-12-29T21:29:20.293Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-soekarno-hatta-gedebage-01-b442357b",
@@ -8881,7 +9124,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.082Z"
+   "last_checked": "2026-12-29T21:29:19.082Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-soekarno-hatta-gedebage-02-5cf375ab",
@@ -8895,7 +9139,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.123Z"
+   "last_checked": "2026-12-29T21:29:19.123Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-soeta-bubat-01-f4850c0c",
@@ -8909,7 +9154,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.064Z"
+   "last_checked": "2026-12-29T21:29:19.064Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-soeta-bubat-02-8cd654c3",
@@ -8923,7 +9169,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:18.928Z"
+   "last_checked": "2026-12-29T21:29:18.928Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-sor-arcamanik-1-b03831de",
@@ -8937,7 +9184,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.080Z"
+   "last_checked": "2026-12-29T21:29:19.080Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-sor-arcamanik-2-8a895366",
@@ -8951,7 +9199,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.067Z"
+   "last_checked": "2026-12-29T21:29:19.067Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-batununggal-2b04670b",
@@ -8965,7 +9214,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:20.310Z"
+   "last_checked": "2026-12-29T21:29:20.310Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-4-6bddb607",
@@ -8979,7 +9229,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:08.037Z"
+   "last_checked": "2026-12-29T21:29:08.037Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-buahbatu-c4c58b9a",
@@ -8993,7 +9244,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:20.705Z"
+   "last_checked": "2026-12-29T21:29:20.705Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-3-959f327a",
@@ -9007,7 +9259,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:06.243Z"
+   "last_checked": "2026-12-29T21:29:06.243Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-6-64069da9",
@@ -9021,7 +9274,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:08.296Z"
+   "last_checked": "2026-12-29T21:29:08.296Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-lima-aad9514a",
@@ -9035,7 +9289,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:20.704Z"
+   "last_checked": "2026-12-29T21:29:20.704Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-16-ce176ee2",
@@ -9049,7 +9304,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:08.433Z"
+   "last_checked": "2026-12-29T21:29:08.433Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-pahlawan-195f572a",
@@ -9063,7 +9319,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:20.728Z"
+   "last_checked": "2026-12-29T21:29:20.728Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-34-eb380af8",
@@ -9077,7 +9334,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:09.529Z"
+   "last_checked": "2026-12-29T21:29:09.529Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-2-0a145ff7",
@@ -9091,7 +9349,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:05.513Z"
+   "last_checked": "2026-12-29T21:29:05.513Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-sudirman-kemenag-01-eca15a6c",
@@ -9105,7 +9364,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.468Z"
+   "last_checked": "2026-12-29T21:29:19.468Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-sudirman-kemenag-02-8712be5b",
@@ -9119,7 +9379,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.464Z"
+   "last_checked": "2026-12-29T21:29:19.464Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-sukahaji-01-80ab1771",
@@ -9133,7 +9394,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.479Z"
+   "last_checked": "2026-12-29T21:29:19.479Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-sukahaji-02-483eb76f",
@@ -9147,7 +9409,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.502Z"
+   "last_checked": "2026-12-29T21:29:19.502Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-sukahaji-03-c055c464",
@@ -9161,7 +9424,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.475Z"
+   "last_checked": "2026-12-29T21:29:19.475Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-sukahaji-04-0840c9e6",
@@ -9175,7 +9439,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.501Z"
+   "last_checked": "2026-12-29T21:29:19.501Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-sukajadi-sukagalih-01-618595c4",
@@ -9189,7 +9454,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.491Z"
+   "last_checked": "2026-12-29T21:29:19.491Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-sukajadi-setiabudhi-01-928d4d4a",
@@ -9203,7 +9469,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.494Z"
+   "last_checked": "2026-12-29T21:29:19.494Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-sukajadi-setiabudhi-02-51213002",
@@ -9217,7 +9484,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.473Z"
+   "last_checked": "2026-12-29T21:29:19.473Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-surapati-core-01-6c7a6469",
@@ -9231,7 +9499,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.489Z"
+   "last_checked": "2026-12-29T21:29:19.489Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-surapati-core-02-0d7c1a37",
@@ -9245,7 +9514,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.503Z"
+   "last_checked": "2026-12-29T21:29:19.503Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-talaga-bodas-kadin-01-44c2cb1a",
@@ -9259,7 +9529,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.472Z"
+   "last_checked": "2026-12-29T21:29:19.472Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-talaga-bodas-kadin-02-c0b771b3",
@@ -9273,7 +9544,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.877Z"
+   "last_checked": "2026-12-29T21:29:19.877Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-taman-pramuka-01-b1817067",
@@ -9287,7 +9559,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.911Z"
+   "last_checked": "2026-12-29T21:29:19.911Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-taman-pramuka-02-a50d9dd2",
@@ -9301,7 +9574,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.881Z"
+   "last_checked": "2026-12-29T21:29:19.881Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-pustaka-bunga-03-0277ec12",
@@ -9315,7 +9589,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:21.549Z"
+   "last_checked": "2026-12-29T21:29:21.549Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-taman-sari-ws-01-771c201e",
@@ -9329,7 +9604,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.905Z"
+   "last_checked": "2026-12-29T21:29:19.905Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-taman-sari-ws-02-cb94e65b",
@@ -9343,7 +9619,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.883Z"
+   "last_checked": "2026-12-29T21:29:19.883Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-taman-sari-dayang-sumbi-01-8bf3f048",
@@ -9357,7 +9634,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.873Z"
+   "last_checked": "2026-12-29T21:29:19.873Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-taman-sari-dayang-sumbi-02-dbb0e6e3",
@@ -9371,7 +9649,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.887Z"
+   "last_checked": "2026-12-29T21:29:19.887Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-taman-sumbersari-01-ce3ffaa5",
@@ -9385,7 +9664,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.898Z"
+   "last_checked": "2026-12-29T21:29:19.898Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-taman-sumbersari-02-71fa3562",
@@ -9399,7 +9679,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.746Z"
+   "last_checked": "2026-12-29T21:29:19.746Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-tamansari-unisba-01-6cab381e",
@@ -9413,7 +9694,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.866Z"
+   "last_checked": "2026-12-29T21:29:19.866Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-tamansari-unisba-02-c7705190",
@@ -9427,7 +9709,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.884Z"
+   "last_checked": "2026-12-29T21:29:19.884Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-tegalega-01-48e68bb2",
@@ -9441,7 +9724,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.897Z"
+   "last_checked": "2026-12-29T21:29:19.897Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-tegalega-02-59e87384",
@@ -9455,7 +9739,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:19.910Z"
+   "last_checked": "2026-12-29T21:29:19.910Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-terminal-dago-01-383815b6",
@@ -9469,7 +9754,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:20.286Z"
+   "last_checked": "2026-12-29T21:29:20.286Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-terminal-dago-02-2ec3c98d",
@@ -9483,7 +9769,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:20.321Z"
+   "last_checked": "2026-12-29T21:29:20.321Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-terusan-buah-batu-jembatan-tol-01-7ef1317b",
@@ -9497,7 +9784,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:20.290Z"
+   "last_checked": "2026-12-29T21:29:20.290Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-terusan-buah-batu-jembatan-tol-02-ca4c4f61",
@@ -9511,7 +9799,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:20.274Z"
+   "last_checked": "2026-12-29T21:29:20.274Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-alun-alun-bandung-02-2343154f",
@@ -9525,7 +9814,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:22.337Z"
+   "last_checked": "2026-12-29T21:29:22.337Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-alun-alun-bandung-03-120dc8cb",
@@ -9539,7 +9829,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:22.201Z"
+   "last_checked": "2026-12-29T21:29:22.201Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-alun-alun-cicendo-02-01bce660",
@@ -9553,7 +9844,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:22.367Z"
+   "last_checked": "2026-12-29T21:29:22.367Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-alun-alun-cicendo-04-fdcadf96",
@@ -9567,7 +9859,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:22.358Z"
+   "last_checked": "2026-12-29T21:29:22.358Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-alun-alun-cicendo-08-73216f32",
@@ -9581,7 +9874,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:22.737Z"
+   "last_checked": "2026-12-29T21:29:22.737Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-forest-walk-01-fa94550c",
@@ -9595,7 +9889,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:22.806Z"
+   "last_checked": "2026-12-29T21:29:22.806Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-forest-walk-05-c9071b29",
@@ -9609,7 +9904,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:22.769Z"
+   "last_checked": "2026-12-29T21:29:22.769Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-pers-malabar-03-40e450b9",
@@ -9623,7 +9919,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:22.614Z"
+   "last_checked": "2026-12-29T21:29:22.614Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-sukajadi-03-4b0fee43",
@@ -9637,7 +9934,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:23.247Z"
+   "last_checked": "2026-12-29T21:29:23.247Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-sukajadi-04-84b6348d",
@@ -9651,7 +9949,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:23.095Z"
+   "last_checked": "2026-12-29T21:29:23.095Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-tps-tegalega-03-9fab7687",
@@ -9665,7 +9964,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:20.281Z"
+   "last_checked": "2026-12-29T21:29:20.281Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-viaduct-1-01-60d4d7ae",
@@ -9679,7 +9979,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:20.295Z"
+   "last_checked": "2026-12-29T21:29:20.295Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-viaduct-1-02-929a370c",
@@ -9693,7 +9994,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:20.319Z"
+   "last_checked": "2026-12-29T21:29:20.319Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-88-b8a64893",
@@ -9707,7 +10009,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:08.463Z"
+   "last_checked": "2026-12-29T21:29:08.463Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-85-af4ece29",
@@ -9721,7 +10024,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:08.035Z"
+   "last_checked": "2026-12-29T21:29:08.035Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-83-e52352a3",
@@ -9735,7 +10039,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:06.886Z"
+   "last_checked": "2026-12-29T21:29:06.886Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-86-cb4d9ef4",
@@ -9749,7 +10054,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:08.036Z"
+   "last_checked": "2026-12-29T21:29:08.036Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-80-f6096e63",
@@ -9763,7 +10069,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:05.533Z"
+   "last_checked": "2026-12-29T21:29:05.533Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-81-a75f37ad",
@@ -9777,7 +10084,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:06.243Z"
+   "last_checked": "2026-12-29T21:29:06.243Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-82-c36afeb7",
@@ -9791,7 +10099,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:08.281Z"
+   "last_checked": "2026-12-29T21:29:08.281Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-yani-laswi-01-eab6158c",
@@ -9805,7 +10114,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:20.320Z"
+   "last_checked": "2026-12-29T21:29:20.320Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-yani-laswi-02-ab4c5b60",
@@ -9819,7 +10129,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
-   "last_checked": "2026-12-29T21:29:20.349Z"
+   "last_checked": "2026-12-29T21:29:20.349Z",
+   "cors": "proxy"
   },
   {
    "id": "jkt-gerbang-pemuda-c04",
@@ -23399,7 +23710,8 @@
    "sumber": "Dishub Kab. Bandung",
    "portal": "https://dishub.bandungkab.go.id/cctv",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:12.579Z"
+   "last_checked": "2026-12-29T21:29:12.579Z",
+   "cors": "open"
   },
   {
    "id": "bdg-kota-cctv-braga-1-naripan-01-1979a0a6",
@@ -23413,7 +23725,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:08.442Z"
+   "last_checked": "2026-12-29T21:29:08.442Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-braga-1-naripan-02-7b30e211",
@@ -23427,7 +23740,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:08.428Z"
+   "last_checked": "2026-12-29T21:29:08.428Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-cijerah-pal-tilu-01-8053c8a8",
@@ -23441,7 +23755,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:12.490Z"
+   "last_checked": "2026-12-29T21:29:12.490Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cikapundung-river-02-063ac2db",
@@ -23455,7 +23770,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:20.312Z"
+   "last_checked": "2026-12-29T21:29:20.312Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-dalam-kaum-pedestrian-01-47e3f4a9",
@@ -23469,7 +23785,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:12.862Z"
+   "last_checked": "2026-12-29T21:29:12.862Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-depan-terminal-cicaheum-01-3a154c79",
@@ -23483,7 +23800,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:13.264Z"
+   "last_checked": "2026-12-29T21:29:13.264Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-depan-terminal-cicaheum-02-1c882fc4",
@@ -23497,7 +23815,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:13.303Z"
+   "last_checked": "2026-12-29T21:29:13.303Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-dipatiukur-unpad-01-d8f064b8",
@@ -23511,7 +23830,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:13.248Z"
+   "last_checked": "2026-12-29T21:29:13.248Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-itb-kebun-binatang-02-0491199c",
@@ -23525,7 +23845,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:14.058Z"
+   "last_checked": "2026-12-29T21:29:14.058Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jakarta-borma-01-d87efe76",
@@ -23539,7 +23860,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:14.096Z"
+   "last_checked": "2026-12-29T21:29:14.096Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jakarta-borma-02-eda61108",
@@ -23553,7 +23875,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:14.056Z"
+   "last_checked": "2026-12-29T21:29:14.056Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jakarta-hkbp-01-f62cf02a",
@@ -23567,7 +23890,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:14.070Z"
+   "last_checked": "2026-12-29T21:29:14.070Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jalan-ir-soekarno-02-3b60f17c",
@@ -23581,7 +23905,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:14.096Z"
+   "last_checked": "2026-12-29T21:29:14.096Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-ahmad-yani-02-37c438b2",
@@ -23595,7 +23920,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:14.457Z"
+   "last_checked": "2026-12-29T21:29:14.457Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-ahmad-yani-pertigaan-malabar-01-27d51387",
@@ -23609,7 +23935,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:14.493Z"
+   "last_checked": "2026-12-29T21:29:14.493Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-alun-alun-ujung-berung-01-2f082b2a",
@@ -23623,7 +23950,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:14.473Z"
+   "last_checked": "2026-12-29T21:29:14.473Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-asia-afrika-bri-tower-01-0ff-a6dbbe43",
@@ -23637,7 +23965,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:14.941Z"
+   "last_checked": "2026-12-29T21:29:14.941Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-dr-djunjunan-flyover-01-6983988e",
@@ -23651,7 +23980,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:14.745Z"
+   "last_checked": "2026-12-29T21:29:14.745Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-dr-djunjunan-flyover-02-7242431c",
@@ -23665,7 +23995,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:14.897Z"
+   "last_checked": "2026-12-29T21:29:14.897Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-kliningan-sma-8-01-024aedd1",
@@ -23679,7 +24010,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:14.910Z"
+   "last_checked": "2026-12-29T21:29:14.910Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-kliningan-sma-8-02-9b15f3b3",
@@ -23693,7 +24025,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:14.880Z"
+   "last_checked": "2026-12-29T21:29:14.880Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-moch-toha-tegalega-01-3502b6f0",
@@ -23707,7 +24040,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:15.818Z"
+   "last_checked": "2026-12-29T21:29:15.818Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-moch-toha-tegalega-02-c3e74e2c",
@@ -23721,7 +24055,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:15.817Z"
+   "last_checked": "2026-12-29T21:29:15.817Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-sukajadi-pvj-01-f380dfd0",
@@ -23735,7 +24070,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:16.221Z"
+   "last_checked": "2026-12-29T21:29:16.221Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-jl-sukajadi-pvj-02-ceb58f27",
@@ -23749,7 +24085,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:16.198Z"
+   "last_checked": "2026-12-29T21:29:16.198Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-katamso-pahlawan-03-69226598",
@@ -23763,7 +24100,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:16.629Z"
+   "last_checked": "2026-12-29T21:29:16.629Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-lapang-gasibu-02-9388d8cb",
@@ -23777,7 +24115,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:17.037Z"
+   "last_checked": "2026-12-29T21:29:17.037Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-martanegara-satpol-pp-01-84f995df",
@@ -23791,7 +24130,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:17.016Z"
+   "last_checked": "2026-12-29T21:29:17.016Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-pasar-ciroyom-149d5ff1",
@@ -23805,7 +24145,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:17.410Z"
+   "last_checked": "2026-12-29T21:29:17.410Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-pasar-ciroyom-02-b1c49a94",
@@ -23819,7 +24160,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:17.447Z"
+   "last_checked": "2026-12-29T21:29:17.447Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-pasar-pagarsih-kalipah-apo-01-fa4301d9",
@@ -23833,7 +24175,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:06.252Z"
+   "last_checked": "2026-12-29T21:29:06.252Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-pasteur-pasopati-01-283f4bbe",
@@ -23847,7 +24190,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:17.837Z"
+   "last_checked": "2026-12-29T21:29:17.837Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-pasteur-pasopati-02-614b9e10",
@@ -23861,7 +24205,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:17.822Z"
+   "last_checked": "2026-12-29T21:29:17.822Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-per3an-soekarno-asia-afrika-01-5cb8c25d",
@@ -23875,7 +24220,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:17.859Z"
+   "last_checked": "2026-12-29T21:29:17.859Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-pertigaan-cicadas-kircon-01-aca1f88c",
@@ -23889,7 +24235,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:18.241Z"
+   "last_checked": "2026-12-29T21:29:18.241Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-pertigaan-cicadas-kircon-02-35fbb52b",
@@ -23903,7 +24250,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:18.230Z"
+   "last_checked": "2026-12-29T21:29:18.230Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-phh-mustofa-pom-bensin-park-hotel-01-ba2faa4c",
@@ -23917,7 +24265,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:18.275Z"
+   "last_checked": "2026-12-29T21:29:18.275Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-polsek-uber-01-e77850d2",
@@ -23931,7 +24280,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:18.275Z"
+   "last_checked": "2026-12-29T21:29:18.275Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-polsek-uber-02-24556d6b",
@@ -23945,7 +24295,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:18.246Z"
+   "last_checked": "2026-12-29T21:29:18.246Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-prapatan-dalem-kaum-otista-sudirman-01-331ba29a",
@@ -23959,7 +24310,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:18.304Z"
+   "last_checked": "2026-12-29T21:29:18.304Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-pusdai-01-d710b39e",
@@ -23973,7 +24325,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:18.112Z"
+   "last_checked": "2026-12-29T21:29:18.112Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-pusdai-02-1726e7d1",
@@ -23987,7 +24340,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:18.262Z"
+   "last_checked": "2026-12-29T21:29:18.262Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-setiabudi-depan-terminal-ledeng-01-e88f2c43",
@@ -24001,7 +24355,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:18.657Z"
+   "last_checked": "2026-12-29T21:29:18.657Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-simpang-braga-01-off-61a8d9de",
@@ -24015,7 +24370,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:18.657Z"
+   "last_checked": "2026-12-29T21:29:18.657Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-cibaduyut-b5048994",
@@ -24029,7 +24385,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:20.729Z"
+   "last_checked": "2026-12-29T21:29:20.729Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-25-43b8532f",
@@ -24043,7 +24400,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:09.017Z"
+   "last_checked": "2026-12-29T21:29:09.017Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-cihampelas-ptz-0921e0df",
@@ -24057,7 +24415,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:20.730Z"
+   "last_checked": "2026-12-29T21:29:20.730Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-24-89a53d49",
@@ -24071,7 +24430,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:09.033Z"
+   "last_checked": "2026-12-29T21:29:09.033Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-27-ccde9b62",
@@ -24085,7 +24445,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:09.163Z"
+   "last_checked": "2026-12-29T21:29:09.163Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-26-2e7e6166",
@@ -24099,7 +24460,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:09.525Z"
+   "last_checked": "2026-12-29T21:29:09.525Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-cikutra-72f3597a",
@@ -24113,7 +24475,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:20.723Z"
+   "last_checked": "2026-12-29T21:29:20.723Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-cimuncang-51ec668f",
@@ -24127,7 +24490,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:20.700Z"
+   "last_checked": "2026-12-29T21:29:20.700Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-cinambo-barat-375eb433",
@@ -24141,7 +24505,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:05.764Z"
+   "last_checked": "2026-12-29T21:29:05.764Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-cinambo-selatan-398a76c7",
@@ -24155,7 +24520,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:06.256Z"
+   "last_checked": "2026-12-29T21:29:06.256Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-23-bc3edcb8",
@@ -24169,7 +24535,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:08.911Z"
+   "last_checked": "2026-12-29T21:29:08.911Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-cipaganti-ptz-ed8932f6",
@@ -24183,7 +24550,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:20.694Z"
+   "last_checked": "2026-12-29T21:29:20.694Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-gardujati-11aa3b3a",
@@ -24197,7 +24565,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:20.683Z"
+   "last_checked": "2026-12-29T21:29:20.683Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-gatsu-lingkar-a20cd713",
@@ -24211,7 +24580,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:20.690Z"
+   "last_checked": "2026-12-29T21:29:20.690Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-lingkar-buahbatu-f85a253d",
@@ -24225,7 +24595,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:20.702Z"
+   "last_checked": "2026-12-29T21:29:20.702Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-m-ramdhan-b429bcc3",
@@ -24239,7 +24610,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:20.715Z"
+   "last_checked": "2026-12-29T21:29:20.715Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-martanegara-75dbd784",
@@ -24253,7 +24625,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:20.720Z"
+   "last_checked": "2026-12-29T21:29:20.720Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-merdeka-aceh-94fca10a",
@@ -24267,7 +24640,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:20.761Z"
+   "last_checked": "2026-12-29T21:29:20.761Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-moch-toha-7342f78c",
@@ -24281,7 +24655,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:20.569Z"
+   "last_checked": "2026-12-29T21:29:20.569Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-padasuka-adac5a4a",
@@ -24295,7 +24670,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:20.685Z"
+   "last_checked": "2026-12-29T21:29:20.685Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-pasar-caringin-1cd9c7ed",
@@ -24309,7 +24685,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.104Z"
+   "last_checked": "2026-12-29T21:29:21.104Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-pasir-kaliki-b0f70684",
@@ -24323,7 +24700,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.111Z"
+   "last_checked": "2026-12-29T21:29:21.111Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-pasir-kaliki-baru-c8976b88",
@@ -24337,7 +24715,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.109Z"
+   "last_checked": "2026-12-29T21:29:21.109Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-22-8ea540f1",
@@ -24351,7 +24730,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:08.563Z"
+   "last_checked": "2026-12-29T21:29:08.563Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-pasir-koja-44dbecc9",
@@ -24365,7 +24745,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.094Z"
+   "last_checked": "2026-12-29T21:29:21.094Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-pt-inti-0efea0cc",
@@ -24379,7 +24760,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.100Z"
+   "last_checked": "2026-12-29T21:29:21.100Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-rs-ujung-berung-f3e040f3",
@@ -24393,7 +24775,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.137Z"
+   "last_checked": "2026-12-29T21:29:21.137Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-sriwijaya-3ba973eb",
@@ -24407,7 +24790,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.118Z"
+   "last_checked": "2026-12-29T21:29:21.118Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-sulanjana-b246839b",
@@ -24421,7 +24805,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.138Z"
+   "last_checked": "2026-12-29T21:29:21.138Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-sumatra-jawa-b4ce38d5",
@@ -24435,7 +24820,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.093Z"
+   "last_checked": "2026-12-29T21:29:21.093Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-sunda-jawa-ea0db8ad",
@@ -24449,7 +24835,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:06.252Z"
+   "last_checked": "2026-12-29T21:29:06.252Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-sunda-veteran-84fa7a9f",
@@ -24463,7 +24850,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.131Z"
+   "last_checked": "2026-12-29T21:29:21.131Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-talaga-bodas-15f9fda2",
@@ -24477,7 +24865,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.109Z"
+   "last_checked": "2026-12-29T21:29:21.109Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-tamblong-bd2bc400",
@@ -24491,7 +24880,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.129Z"
+   "last_checked": "2026-12-29T21:29:21.129Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-tegalega-11b61543",
@@ -24505,7 +24895,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:20.973Z"
+   "last_checked": "2026-12-29T21:29:20.973Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-telkom-gasibu-d1723f2b",
@@ -24519,7 +24910,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.124Z"
+   "last_checked": "2026-12-29T21:29:21.124Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-sp-tol-pasteur-80f5f120",
@@ -24533,7 +24925,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.168Z"
+   "last_checked": "2026-12-29T21:29:21.168Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-sudirman-01-083936e2",
@@ -24547,7 +24940,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:19.096Z"
+   "last_checked": "2026-12-29T21:29:19.096Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-sudirman-02-850caf08",
@@ -24561,7 +24955,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:19.457Z"
+   "last_checked": "2026-12-29T21:29:19.457Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-sukajadi-rshs-d03c9001",
@@ -24575,7 +24970,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:19.458Z"
+   "last_checked": "2026-12-29T21:29:19.458Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-sukajadi-sukagalih-02-f685ba6a",
@@ -24589,7 +24985,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:19.531Z"
+   "last_checked": "2026-12-29T21:29:19.531Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-suniaraja-03-ea1f5627",
@@ -24603,7 +25000,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:19.339Z"
+   "last_checked": "2026-12-29T21:29:19.339Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-karta-03-de7060bc",
@@ -24617,7 +25015,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.138Z"
+   "last_checked": "2026-12-29T21:29:21.138Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-karta-05-39bd3628",
@@ -24631,7 +25030,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.506Z"
+   "last_checked": "2026-12-29T21:29:21.506Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-lansia-d2aaf224",
@@ -24645,7 +25045,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.513Z"
+   "last_checked": "2026-12-29T21:29:21.513Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-lansia-02-0c013bb5",
@@ -24659,7 +25060,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.509Z"
+   "last_checked": "2026-12-29T21:29:21.509Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-lansia-03-0dbc8ec8",
@@ -24673,7 +25075,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.538Z"
+   "last_checked": "2026-12-29T21:29:21.538Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-lansia-04-d02f7d4f",
@@ -24687,7 +25090,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.579Z"
+   "last_checked": "2026-12-29T21:29:21.579Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-maluku-02-50d966d8",
@@ -24701,7 +25105,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.522Z"
+   "last_checked": "2026-12-29T21:29:21.522Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-musik-1-b1d8b86b",
@@ -24715,7 +25120,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.548Z"
+   "last_checked": "2026-12-29T21:29:21.548Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-musik-2-ceff9a75",
@@ -24729,7 +25135,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.522Z"
+   "last_checked": "2026-12-29T21:29:21.522Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-musik-3-99508eb6",
@@ -24743,7 +25150,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.547Z"
+   "last_checked": "2026-12-29T21:29:21.547Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-palestina-01-4de07f08",
@@ -24757,7 +25165,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.502Z"
+   "last_checked": "2026-12-29T21:29:21.502Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-palestina-02-0c56e06b",
@@ -24771,7 +25180,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.539Z"
+   "last_checked": "2026-12-29T21:29:21.539Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-pasupati-01-a4660e53",
@@ -24785,7 +25195,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.518Z"
+   "last_checked": "2026-12-29T21:29:21.518Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-pasupati-02-2703663d",
@@ -24799,7 +25210,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.383Z"
+   "last_checked": "2026-12-29T21:29:21.383Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-pet-park-7bc1e74c",
@@ -24813,7 +25225,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.534Z"
+   "last_checked": "2026-12-29T21:29:21.534Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-taman-pramuka-03-e11150f4",
@@ -24827,7 +25240,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:19.865Z"
+   "last_checked": "2026-12-29T21:29:19.865Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-radio-03-b2e9afc8",
@@ -24841,7 +25255,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.518Z"
+   "last_checked": "2026-12-29T21:29:21.518Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-taman-sari-dayang-sumbi-03-e67af09d",
@@ -24855,7 +25270,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:19.911Z"
+   "last_checked": "2026-12-29T21:29:19.911Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-sketpark-01-1209bed4",
@@ -24869,7 +25285,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.926Z"
+   "last_checked": "2026-12-29T21:29:21.926Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-sketpark-03-5278a95d",
@@ -24883,7 +25300,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.986Z"
+   "last_checked": "2026-12-29T21:29:21.986Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-tegalega-01-29354330",
@@ -24897,7 +25315,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.922Z"
+   "last_checked": "2026-12-29T21:29:21.922Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-tegalega-02-082ffbf3",
@@ -24911,7 +25330,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.911Z"
+   "last_checked": "2026-12-29T21:29:21.911Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-tegalega-04-4cf4345a",
@@ -24925,7 +25345,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.918Z"
+   "last_checked": "2026-12-29T21:29:21.918Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-tegalega-08-590e53cb",
@@ -24939,7 +25360,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.931Z"
+   "last_checked": "2026-12-29T21:29:21.931Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-tegalega-10-5c3f00f8",
@@ -24953,7 +25375,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.956Z"
+   "last_checked": "2026-12-29T21:29:21.956Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-tegalega-11-2b5b8ddc",
@@ -24967,7 +25390,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.912Z"
+   "last_checked": "2026-12-29T21:29:21.912Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-tegalega-12-3760af04",
@@ -24981,7 +25405,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.948Z"
+   "last_checked": "2026-12-29T21:29:21.948Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-tegalega-13-f5201da8",
@@ -24995,7 +25420,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.930Z"
+   "last_checked": "2026-12-29T21:29:21.930Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-tugu-pramuka-898ccdee",
@@ -25009,7 +25435,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.956Z"
+   "last_checked": "2026-12-29T21:29:21.956Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-taman-tugu-pramuka-3-cf9cc9d0",
@@ -25023,7 +25450,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.928Z"
+   "last_checked": "2026-12-29T21:29:21.928Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-cctv-tamblong-39338c1f",
@@ -25037,7 +25465,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:19.939Z"
+   "last_checked": "2026-12-29T21:29:19.939Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tb-ibrahim-adjie-e6e294a1",
@@ -25051,7 +25480,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.792Z"
+   "last_checked": "2026-12-29T21:29:21.792Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tb-jl-cibaduyut-d2fe1e7e",
@@ -25065,7 +25495,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.944Z"
+   "last_checked": "2026-12-29T21:29:21.944Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tb-jl-djundjunan-6dd8d5f8",
@@ -25079,7 +25510,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.395Z"
+   "last_checked": "2026-12-29T21:29:22.395Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tb-jl-a-h-nasution-cikadut-3c10a944",
@@ -25093,7 +25525,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.944Z"
+   "last_checked": "2026-12-29T21:29:21.944Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tb-jl-cikutra-5ae97520",
@@ -25107,7 +25540,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:21.957Z"
+   "last_checked": "2026-12-29T21:29:21.957Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tb-jl-cikutra-barat-538278ae",
@@ -25121,7 +25555,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.336Z"
+   "last_checked": "2026-12-29T21:29:22.336Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tb-jl-cingised-dd5dc49c",
@@ -25135,7 +25570,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.353Z"
+   "last_checked": "2026-12-29T21:29:22.353Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tb-jl-gd-bage-selatan-jl-derwati-ad28d474",
@@ -25149,7 +25585,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.332Z"
+   "last_checked": "2026-12-29T21:29:22.332Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tb-jl-pagarsih-bc002c3b",
@@ -25163,7 +25600,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.320Z"
+   "last_checked": "2026-12-29T21:29:22.320Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tb-jl-raya-kopo-citarip-352322d8",
@@ -25177,7 +25615,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.327Z"
+   "last_checked": "2026-12-29T21:29:22.327Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tb-jl-rumah-sakit-8450f722",
@@ -25191,7 +25630,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.341Z"
+   "last_checked": "2026-12-29T21:29:22.341Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tb-jl-rumah-sakit-2-2e950a4b",
@@ -25205,7 +25645,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.366Z"
+   "last_checked": "2026-12-29T21:29:22.366Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tb-jl-sudirman-34da17d2",
@@ -25219,7 +25660,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.339Z"
+   "last_checked": "2026-12-29T21:29:22.339Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tb-jl-sukamulya-fa9f945a",
@@ -25233,7 +25675,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.365Z"
+   "last_checked": "2026-12-29T21:29:22.365Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tb-jl-trs-pasirkoja-e98d8a66",
@@ -25247,7 +25690,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.321Z"
+   "last_checked": "2026-12-29T21:29:22.321Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-alun-alun-cicendo-01-6f6acc58",
@@ -25261,7 +25705,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.352Z"
+   "last_checked": "2026-12-29T21:29:22.352Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-alun-alun-cicendo-05-b5456678",
@@ -25275,7 +25720,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.729Z"
+   "last_checked": "2026-12-29T21:29:22.729Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-alun-alun-cicendo-06-61d345c7",
@@ -25289,7 +25735,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.741Z"
+   "last_checked": "2026-12-29T21:29:22.741Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-cihapit-01-7a1f197a",
@@ -25303,7 +25750,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.750Z"
+   "last_checked": "2026-12-29T21:29:22.750Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-cikapayang-dago-04-bb66c7e7",
@@ -25317,7 +25765,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.774Z"
+   "last_checked": "2026-12-29T21:29:22.774Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-forest-walk-02-05aa74b2",
@@ -25331,7 +25780,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.749Z"
+   "last_checked": "2026-12-29T21:29:22.749Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-forest-walk-03-ae3aacb4",
@@ -25345,7 +25795,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.775Z"
+   "last_checked": "2026-12-29T21:29:22.775Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-forest-walk-04-33170dfc",
@@ -25359,7 +25810,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.730Z"
+   "last_checked": "2026-12-29T21:29:22.730Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-forest-walk-06-6df1f7f7",
@@ -25373,7 +25825,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.748Z"
+   "last_checked": "2026-12-29T21:29:22.748Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-pers-malabar-02-a6d1f18e",
@@ -25387,7 +25840,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.763Z"
+   "last_checked": "2026-12-29T21:29:22.763Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-pet-park-04-6b746b6d",
@@ -25401,7 +25855,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.762Z"
+   "last_checked": "2026-12-29T21:29:22.762Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-pet-park-05-57bdfb1c",
@@ -25415,7 +25870,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.777Z"
+   "last_checked": "2026-12-29T21:29:22.777Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-kota-tm-sukajadi-01-280c569c",
@@ -25429,7 +25885,8 @@
    "sumber": "Pelindung Kota Bandung",
    "portal": "https://pelindung.bandung.go.id",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:22.747Z"
+   "last_checked": "2026-12-29T21:29:22.747Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-76-374696f1",
@@ -25443,7 +25900,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:05.517Z"
+   "last_checked": "2026-12-29T21:29:05.517Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-77-be320c6c",
@@ -25457,7 +25915,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:05.512Z"
+   "last_checked": "2026-12-29T21:29:05.512Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-107-846d8d95",
@@ -25471,7 +25930,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:08.862Z"
+   "last_checked": "2026-12-29T21:29:08.862Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-106-55a655ac",
@@ -25485,7 +25945,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:08.628Z"
+   "last_checked": "2026-12-29T21:29:08.628Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-109-288be6fe",
@@ -25499,7 +25960,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:08.926Z"
+   "last_checked": "2026-12-29T21:29:08.926Z",
+   "cors": "proxy"
   },
   {
    "id": "bdg-atcs-108-2428ed95",
@@ -25513,7 +25975,8 @@
    "sumber": "ATCS Dishub Kota Bandung",
    "portal": "https://atcs-dishub.bandung.go.id/",
    "status": "offline",
-   "last_checked": "2026-12-29T21:29:08.732Z"
+   "last_checked": "2026-12-29T21:29:08.732Z",
+   "cors": "proxy"
   }
  ]
 }

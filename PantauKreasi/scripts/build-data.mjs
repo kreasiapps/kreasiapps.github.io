@@ -312,7 +312,7 @@ async function fetchJakcctv(report) {
 const BANDUNG_KOTA_PORTAL = 'https://pelindung.bandung.go.id';
 const BANDUNG_KAB_PORTAL = 'https://dishub.bandungkab.go.id/cctv';
 
-function bandungCam({ id, nama, kota, area, lat, lng, stream, sumber, portal }, report) {
+function bandungCam({ id, nama, kota, area, lat, lng, stream, sumber, portal, cors }, report) {
   const clean = titleCase(String(nama || '').replace(/^cctv\s+/i, ''));
   if (!clean) { report.dropped['tanpa-nama'] = (report.dropped['tanpa-nama'] || 0) + 1; return null; }
   if (isNonPublic(clean)) { report.dropped['non-publik'] = (report.dropped['non-publik'] || 0) + 1; return null; }
@@ -326,6 +326,10 @@ function bandungCam({ id, nama, kota, area, lat, lng, stream, sumber, portal }, 
     lat: la !== null && ln !== null ? la : null,
     lng: la !== null && ln !== null ? ln : null,
     tipe: 'hls', stream, sumber, portal,
+    // cors 'proxy': host memblokir CORS lintas-origin, aplikasi memutar
+    // lewat proxy Cloudflare Worker whitelist (worker/pantaukreasi-proxy.js).
+    // cors 'open': ACAO * terverifikasi playlist + segment.
+    cors: cors || 'unknown',
   };
 }
 
@@ -345,7 +349,7 @@ async function fetchPelindung(report) {
       nama: r.cctv_name, kota: 'Kota Bandung',
       area: dinas.length > 2 ? titleCase(dinas) : 'Kota Bandung',
       lat: r.lat, lng: r.lng ?? r.lon, stream: cleanText(r.stream_cctv || ''),
-      sumber: 'Pelindung Kota Bandung', portal: BANDUNG_KOTA_PORTAL,
+      sumber: 'Pelindung Kota Bandung', portal: BANDUNG_KOTA_PORTAL, cors: 'proxy',
     }, report);
     if (cam) cams.push(cam);
   }
@@ -376,7 +380,7 @@ async function fetchAtcsBandungKota(report) {
           nama: j.name, kota: 'Kota Bandung',
           area: cleanText(l.nama_lokasi || 'ATCS Dishub'),
           lat: l.lat_lokasi, lng: l.lon_lokasi, stream: cleanText(j.src || ''),
-          sumber: 'ATCS Dishub Kota Bandung', portal: base + '/',
+          sumber: 'ATCS Dishub Kota Bandung', portal: base + '/', cors: 'proxy',
         }, report);
         if (cam) cams.push(cam);
       } catch (e) {
@@ -402,7 +406,7 @@ async function fetchBandungKab(report) {
       nama: m[2], kota: 'Kab. Bandung',
       area: m[4] ? titleCase(m[4]) : 'Kab. Bandung',
       lat: m[5], lng: m[6], stream: m[7],
-      sumber: 'Dishub Kab. Bandung', portal: BANDUNG_KAB_PORTAL,
+      sumber: 'Dishub Kab. Bandung', portal: BANDUNG_KAB_PORTAL, cors: 'open',
     }, report);
     if (cam) cams.push(cam);
   }

@@ -156,3 +156,26 @@ operator mana pun.
    HLS yang menolak diputar dari origin lain.
 4. Sumber tambahan bila terbuka: Dishub Jabar, NusantaraHub Kemenhub,
    Kab. Bandung Barat (ATCS KBB).
+
+## Proxy CORS Kota Bandung (v1.1.1)
+
+Uji perangkat Agus 2026-12-30: kamera Pelindung berlabel online gagal
+diputar di PantauKreasi, padahal portal resminya jalan di perangkat
+yang sama. Penyebab terbukti header: URL stream kita sama persis
+dengan portal, tetapi playlist + segment Pelindung hanya mengirim
+`Access-Control-Allow-Origin: https://pelindung.bandung.go.id`, dan
+ATCS Dishub tidak mengirim header CORS — browser di
+kreasiapps.github.io menolak hls.js lintas-origin. Kab. Bandung
+mengirim `Access-Control-Allow-Origin: *` di playlist + segment,
+jadi diputar langsung.
+
+Perbaikan: Cloudflare Worker `pantaukreasi-proxy`
+(`worker/pantaukreasi-proxy.js`, live di
+`https://pantaukreasi-proxy.kreasiapp.workers.dev`) meneruskan HLS
+dua host resmi Kota Bandung saja (`pelindung.bandung.go.id:3443`,
+`atcs-dishub.bandung.go.id:1990`), menulis ulang URL
+playlist/segment, dan menambah CORS `*`. Aplikasi mengarahkan
+stream kedua host itu lewat proxy dan memberi badge
+"online · via proxy". Playlist + segment lewat proxy terverifikasi
+200 + ACAO `*` dari origin Kreasi; putar di perangkat Agus adalah
+uji penentu berikutnya.
