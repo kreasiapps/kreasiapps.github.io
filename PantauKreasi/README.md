@@ -193,3 +193,12 @@ hanya tersisa di teks pesan error sebagai jalan keluar saat stream
 gagal. Jalur proxy Kota Bandung terverifikasi di perangkat Agus
 2026-12-30 05.05 WIB (Alun-Alun 01 Banceuy live, badge
 "online · via proxy").
+
+## Default Kota Bandung + prev/next (v1.1.3)
+
+Filter kota bawaan pengunjung baru langsung "Kota Bandung";
+pilihan manual tersimpan di localStorage `pantaukreasi-city` dan
+dipakai pada kunjungan berikutnya. Pop-up player punya tombol
+‹ Sebelumnya / Berikutnya › (dan panah ←/→ keyboard) yang pindah
+kamera mengikuti urutan daftar filter aktif, memutar balik di ujung
+daftar, stream lama dihentikan sebelum yang baru dimuat.
