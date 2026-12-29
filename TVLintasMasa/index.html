@@ -701,6 +701,17 @@
   .screen{top:14.6%; height:67%}
   #knobCh{top:20.8%}
   #knobVol{top:41.2%}
+
+  .lower{bottom:112px; max-width:72%}
+  .lower .song{font-size:clamp(12px,1.7vw,16px)}
+  .pbar{padding:7px 12px 9px}
+  .marquee span{font-size:clamp(12px,1.6vw,15px)}
+  .prow{margin-top:5px}
+
+  /* Layar lebih lega */
+  header,main,footer{max-width:1420px}
+  .stage{grid-template-columns:minmax(0,1fr) 205px; gap:18px}
+  @media (max-width:860px){ .stage{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -709,7 +720,6 @@
   <div class="logo"><span class="tvword">TV</span> LINTAS MASA<small>VIDEO MUSIK 1930 — 2000</small></div>
   <div class="onair"><span class="dot"></span><span id="onairText">STANDBY</span></div>
 </header>
-  <nav class="type-row" id="typeRow" aria-label="Jenis siaran"></nav>
 
 <main>
   <div class="stage">
@@ -921,18 +931,18 @@ const TYPES = [
   { id:"berita", label:"Berita", min:45, max:3600 },
   { id:"iklan", label:"Iklan", min:10, max:600 },
 ];
-function typeQueries(c){
+function typeQueries(c, type){
   const y = c.year, d = y + "s";
-  if (state.type === "film") return [
+  if (type === "film") return [
     d + " classic film trailer", y + " film scene classic movie",
     d + " movie trailer restored", "classic " + d + " film full movie"];
-  if (state.type === "talkshow") return [
+  if (type === "talkshow") return [
     d + " talk show interview television", y + " TV interview show archive",
     d + " late night talk show guest", "vintage " + d + " television interview"];
-  if (state.type === "berita") return [
+  if (type === "berita") return [
     d + " news broadcast archive", y + " television news report",
     d + " newsreel archive footage", "vintage " + d + " TV news"];
-  if (state.type === "iklan") return [
+  if (type === "iklan") return [
     d + " TV commercials", y + " television advertisement",
     d + " commercial break ads", "vintage " + d + " TV adverts"];
   return c.queries;
@@ -1043,7 +1053,7 @@ function fetchJsonTimeout(url, ms){
   }).catch(e=>{ if (timer) clearTimeout(timer); throw e; });
 }
 const BAD = /karaoke|\bcover\b|reaction|tutorial|sped up|nightcore|8d audio|megamix|\bmix\b|compilation|full album|full concert|playlist|hours|lyric video/i;
-async function searchVideos(query){
+async function searchVideos(query, type){
   for (const ep of ENDPOINTS){
     try {
       const url = ep.type === "tvlm"
@@ -1066,10 +1076,10 @@ async function searchVideos(query){
           id = it.videoId || ""; title = it.title || ""; by = it.author || ""; dur = it.lengthSeconds || 0;
         }
         if (!/^[\w-]{11}$/.test(id)) continue;
-        const tp = TYPES.find(x=>x.id===state.type) || TYPES[0];
+        const tp = TYPES.find(x=>x.id===type) || TYPES[0];
         if (dur > 0 && (dur < tp.min || dur > tp.max)) continue;
-        if (state.type === "musik" && BAD.test(title)) continue;
-        if (state.type !== "musik" && /reaction|tutorial/i.test(title)) continue;
+        if (type === "musik" && BAD.test(title)) continue;
+        if (type !== "musik" && /reaction|tutorial/i.test(title)) continue;
         out.push({ id, title, by });
       }
       if (out.length >= 3) return out;
@@ -1083,17 +1093,24 @@ function shuffleArr(a){
 }
 async function fetchChannelQueue(chIdx){
   const c = CHANNELS[chIdx];
-  let queries;
+  /* Siaran campuran: musik paling sering, diselingi film/talk show/berita/iklan era yang sama */
+  const others = ["film","talkshow","berita","iklan"];
+  const jobs = [];
+  const pickQ = (chan, type)=>{
+    const q = typeQueries(chan, type);
+    return { q: q[(state.queryRound + (Math.random()*q.length|0)) % q.length], type };
+  };
   if (c.shuffle){
     const pool = CHANNELS.filter(x=>!x.shuffle);
-    queries = shuffleArr(pool.slice()).slice(0,3).map(x=>{ const q = typeQueries(x); return q[Math.random()*q.length|0]; });
+    const chans = shuffleArr(pool.slice()).slice(0,3);
+    jobs.push(pickQ(chans[0], "musik"), pickQ(chans[1], "musik"),
+      pickQ(chans[2], others[Math.random()*others.length|0]));
   } else {
-    const tq = typeQueries(c);
-    const start = state.queryRound % tq.length;
-    queries = [tq[start], tq[(start+1) % tq.length]];
+    jobs.push(pickQ(c, "musik"), pickQ(c, "musik"),
+      pickQ(c, others[state.queryRound % others.length]));
   }
   state.queryRound++;
-  const results = await Promise.all(queries.map(searchVideos));
+  const results = await Promise.all(jobs.map(j=>searchVideos(j.q, j.type)));
   const seen = new Set(), merged = [];
   for (const list of results) for (const v of list){
     if (seen.has(v.id) || state.seen.has(v.id)) continue;
@@ -1462,7 +1479,7 @@ document.addEventListener("keydown", e=>{
 });
 
 /* ================= Mulai ================= */
-buildPickers(); buildTypes();
+buildPickers();
 applyEra(CHANNELS[state.ch]);
 markActive();
 if (location.protocol === "file:"){
