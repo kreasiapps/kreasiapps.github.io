@@ -27,11 +27,13 @@ di repo `kreasiapps/kreasiapps.github.io`).
 node scripts/build-data.mjs              # ambil katalog + probe + tulis data/cameras.json
 node scripts/build-data.mjs --no-probe   # katalog saja, status unknown
 node scripts/build-data.mjs --probe-limit 300 --concurrency 8
+node scripts/build-data.mjs --probe-new-only   # probe kamera baru saja, status lama dipertahankan
 ```
 
 Opsi: `--out`, `--probe-limit`, `--concurrency` (default 12),
 `--per-host` (default 2), `--host-delay` ms (default 250),
-`--timeout` ms (default 8000), `--skip-bpjt`, `--skip-jakcctv`.
+`--timeout` ms (default 8000), `--skip-bpjt`, `--skip-jakcctv`,
+`--skip-bandung`, `--probe-new-only`.
 
 Yang dilakukan pipeline:
 
@@ -46,19 +48,30 @@ Yang dilakukan pipeline:
    tidak terjangkau dari mesin pipeline (mis. dibatasi IP Indonesia),
    dipakai fallback 5 kamera Jakarta yang sudah terverifikasi jalan
    di perangkat Agus.
-3. **Entri statis terverifikasi** — 4 kamera Yogyakarta sebagai tautan
+3. **Kota Bandung** — API Pelindung
+   `https://pelindung.bandung.go.id:8443/api/cek` (nama, koordinat,
+   stream HLS `:3443/video/...`) plus ATCS Dishub Kota Bandung
+   (`/ajax/lokasi` → `/ajax/cctv-list` → `/ajax/cctv-info`).
+   Catatan CORS: playlist Pelindung hanya mengizinkan origin
+   `pelindung.bandung.go.id`, jadi hls.js dari domain Kreasi bisa
+   ditolak browser walau probe menyatakan online — kartu memberi
+   jalan ke portal resmi; proxy CORS adalah perbaikan tuntasnya.
+4. **Kab. Bandung** — katalog tertanam di halaman
+   `https://dishub.bandungkab.go.id/cctv` (nama, pengelola, koordinat,
+   stream HLS `cctv.bandungkab.go.id`, CORS terbuka).
+5. **Entri statis terverifikasi** — 4 kamera Yogyakarta sebagai tautan
    portal (portal resminya tidak membuka URL stream).
-4. **Filter non-publik** — kamera ruang sidang/pengadilan, kantin,
+6. **Filter non-publik** — kamera ruang sidang/pengadilan, kantin,
    mushola, ruang tunggu/dalam, lobby, kantor, dll selalu dibuang.
    Duplikat stream/id juga dibuang.
-5. **Probe** — GET playlist HLS (cek `#EXTM3U`) dan snapshot (cek
+7. **Probe** — GET playlist HLS (cek `#EXTM3U`) dan snapshot (cek
    content-type gambar), konkurensi global kecil, dibatasi per host
    plus jeda antar-start, timeout per kamera. Hasilnya `status`
    (`online`/`offline`) + `last_checked` per kamera. Embed dan portal
    tidak di-probe (`unknown`) karena keberhasilan iframe tidak bisa
    dibuktikan dari server. Label "Online" dari portal sumber tidak
    dipercaya — dari sampel awal hanya sebagian yang benar-benar jalan.
-6. Menulis `data/cameras.json` berisi metadata (`generated_at`,
+8. Menulis `data/cameras.json` berisi metadata (`generated_at`,
    laporan per sumber, yang dibuang + alasannya, hasil probe) dan
    daftar `cameras` terurut online → unknown → offline.
 
@@ -96,7 +109,12 @@ embed BaliTower mungkin tidak terjangkau; pipeline otomatis memakai
 fallback terverifikasi untuk Jakarta, dan status embed memang tidak
 di-probe. Probe HLS tol tetap jalan dari mana pun.
 
-## Status sumber (terakhir dicek 2026-12-29)
+Bila suatu sumber gagal diambil (atau dilewati dengan `--skip-*`),
+entri lama sumber itu dari `data/cameras.json` sebelumnya
+dipertahankan dan dicatat sebagai `preserved` di laporan — data
+tidak menyusut diam-diam.
+
+## Status sumber (terakhir dicek 2026-12-30)
 
 - **BPJT**: katalog berhasil diambil penuh dari lingkungan Muse
   (1.530 baris, 82 ruas). Angka akhir + hasil probe ada di
@@ -109,11 +127,17 @@ di-probe. Probe HLS tol tetap jalan dari mana pun.
   ber-IP Indonesia.
 - **Yogyakarta** `cctv.jogjakota.go.id`: ~152 kamera, player MSE,
   URL stream tidak terekspos — tautan portal saja.
-- **Bandung Pelindung**: API `:8443/api/cek` dan HLS
-  `:3443/video/{DAHUA|HIKSVISION}/{kode}.m3u8` sedang down
-  (portal menampilkan "Error: Failed to fetch"). Belum dimasukkan;
-  bila pulih, tambahkan sebagai sumber baru di pipeline dengan
-  filter non-publik yang sama.
+- **Kota Bandung (v1.1.0)**: Pelindung pulih — API `:8443/api/cek`
+  mengembalikan 436 baris, 426 kamera lolos filter (287 online,
+  139 offline saat probe 2026-12-30); ATCS Dishub menambah 25
+  kamera (13 online). Total Kota Bandung 451. CORS Pelindung
+  terbatas origin sendiri (lihat catatan pipeline di atas), jadi
+  putar langsung dari situs Kreasi belum terverifikasi di perangkat.
+- **Kab. Bandung (v1.1.0)**: 12 kamera Dishub Kab. Bandung dari
+  katalog resmi halamannya, 11 online saat probe, CORS terbuka.
+- **Total v1.1.0**: 1.818 kamera (697 online, 198 unknown,
+  923 offline) — 1.346 tol, 451 Kota Bandung, 12 Kab. Bandung,
+  5 Jakarta, 4 Yogyakarta.
 
 ## Prinsip
 
@@ -130,5 +154,5 @@ operator mana pun.
 2. Kartu katalog Kreasi Apps.
 3. Proxy CORS Cloudflare Worker (whitelist host sumber) untuk host
    HLS yang menolak diputar dari origin lain.
-4. Sumber tambahan bila pulih/terbuka: Bandung Pelindung, Dishub
-   Jabar, NusantaraHub Kemenhub.
+4. Sumber tambahan bila terbuka: Dishub Jabar, NusantaraHub Kemenhub,
+   Kab. Bandung Barat (ATCS KBB).

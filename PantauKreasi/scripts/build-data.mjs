@@ -5,7 +5,12 @@
  * Mengambil katalog dari portal resmi yang memang membuka CCTV untuk publik:
  *   1. BPJT (bpjt.pu.go.id/cctv/)        — dataset JSON tertanam di HTML, HLS operator tol
  *   2. JakCCTV (jakcctv.jakarta.go.id)   — katalog publik, embed BaliTower
- *   3. Entri statis terverifikasi        — Yogyakarta (portal saja) + fallback Jakarta
+ *   3. Bandung Kota                      — API Pelindung + ATCS Dishub Kota Bandung
+ *   4. Kab. Bandung                      — katalog tertanam Dishub Kab. Bandung
+ *   5. Entri statis terverifikasi        — Yogyakarta (portal saja) + fallback Jakarta
+ *
+ * Bila suatu sumber gagal diambil, entri lama sumber itu dari
+ * data/cameras.json sebelumnya dipertahankan — data tidak menyusut diam-diam.
  *
  * Lalu: normalisasi ke skema aplikasi, buang kamera non-publik-jalan
  * (ruang sidang/kantin/mushola/ruang dalam/dll), probe playlist HLS
@@ -36,6 +41,7 @@ const opt = (name, def) => {
 const CFG = {
   out: resolve(ROOT, opt('out', 'data/cameras.json')),
   probe: !args.includes('--no-probe'),
+  probeNewOnly: args.includes('--probe-new-only'), // hanya kamera tanpa status probe sebelumnya
   probeLimit: Number(opt('probe-limit', '0')) || Infinity, // 0 = semua
   concurrency: Math.max(1, Number(opt('concurrency', '12')) || 12),
   perHost: Math.max(1, Number(opt('per-host', '2')) || 2),
@@ -43,8 +49,9 @@ const CFG = {
   timeoutMs: Math.max(1000, Number(opt('timeout', '8000')) || 8000),
   skipBpjt: args.includes('--skip-bpjt'),
   skipJakcctv: args.includes('--skip-jakcctv'),
+  skipBandung: args.includes('--skip-bandung'),
 };
-const UA = 'PantauKreasi/1.0 (agregator CCTV publik Kreasi Apps; kontak via kreasiapps.github.io)';
+const UA = 'PantauKreasi/1.1 (agregator CCTV publik Kreasi Apps; kontak via kreasiapps.github.io)';
 
 /* ---------------- util ---------------- */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -72,6 +79,23 @@ async function fetchText(url, { timeoutMs = CFG.timeoutMs, headers = {} } = {}) 
     });
     const text = await res.text();
     return { ok: res.ok, status: res.status, text, url: res.url };
+  } finally { clearTimeout(t); }
+}
+
+async function fetchPost(url, body, { timeoutMs = CFG.timeoutMs, headers = {} } = {}) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      method: 'POST', signal: ctrl.signal, redirect: 'follow',
+      headers: {
+        'User-Agent': UA, 'Accept': '*/*',
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'X-Requested-With': 'XMLHttpRequest', ...headers,
+      },
+      body,
+    });
+    return { ok: res.ok, status: res.status, text: await res.text(), url: res.url };
   } finally { clearTimeout(t); }
 }
 
@@ -272,6 +296,120 @@ async function fetchJakcctv(report) {
   return cams;
 }
 
+/* ---------------- Bandung (Kota + Kabupaten) ----------------
+ * Kota Bandung:
+ *  - Pelindung: GET https://pelindung.bandung.go.id:8443/api/cek
+ *    [{id, cctv_name, lat, lng, stream_cctv, dinas}] — HLS di :3443.
+ *    Catatan: playlist Pelindung hanya mengizinkan CORS origin-nya sendiri,
+ *    jadi hls.js dari domain lain bisa ditolak browser walau probe online;
+ *    kartu tetap memberi jalan ke portal resmi.
+ *  - ATCS Dishub Kota: POST /ajax/lokasi -> /ajax/cctv-list (HTML) ->
+ *    /ajax/cctv-info {name, src}. Jumlahnya kecil (10 lokasi).
+ * Kab. Bandung:
+ *  - https://dishub.bandungkab.go.id/cctv menanam katalognya di HTML:
+ *    {id, name, code, owner, coordinates:[lat,lng], streamUrl} — HLS,
+ *    CORS terbuka. */
+const BANDUNG_KOTA_PORTAL = 'https://pelindung.bandung.go.id';
+const BANDUNG_KAB_PORTAL = 'https://dishub.bandungkab.go.id/cctv';
+
+function bandungCam({ id, nama, kota, area, lat, lng, stream, sumber, portal }, report) {
+  const clean = titleCase(String(nama || '').replace(/^cctv\s+/i, ''));
+  if (!clean) { report.dropped['tanpa-nama'] = (report.dropped['tanpa-nama'] || 0) + 1; return null; }
+  if (isNonPublic(clean)) { report.dropped['non-publik'] = (report.dropped['non-publik'] || 0) + 1; return null; }
+  if (!/^https:\/\//i.test(stream || '') || !/\.m3u8(\?|$)/i.test(stream)) {
+    report.dropped['tanpa-stream-hls'] = (report.dropped['tanpa-stream-hls'] || 0) + 1;
+    return null;
+  }
+  const la = coord(lat, -11.5, 6.5), ln = coord(lng, 94.5, 141.5);
+  return {
+    id, nama: clean, kota, area,
+    lat: la !== null && ln !== null ? la : null,
+    lng: la !== null && ln !== null ? ln : null,
+    tipe: 'hls', stream, sumber, portal,
+  };
+}
+
+async function fetchPelindung(report) {
+  // API ini kadang lambat menjawab pertama kali; timeout longgar sekali saja.
+  const { ok, status, text } = await fetchText(
+    'https://pelindung.bandung.go.id:8443/api/cek', { timeoutMs: 60000 });
+  if (!ok) throw new Error(`HTTP ${status}`);
+  const rows = JSON.parse(text);
+  if (!Array.isArray(rows)) throw new Error('respons bukan array');
+  report.fetched = rows.length;
+  const cams = [];
+  for (const r of rows) {
+    const dinas = cleanText(r.dinas || '');
+    const cam = bandungCam({
+      id: 'bdg-kota-' + slugify(r.cctv_name) + '-' + hash8(r.stream_cctv || r.id),
+      nama: r.cctv_name, kota: 'Kota Bandung',
+      area: dinas.length > 2 ? titleCase(dinas) : 'Kota Bandung',
+      lat: r.lat, lng: r.lng ?? r.lon, stream: cleanText(r.stream_cctv || ''),
+      sumber: 'Pelindung Kota Bandung', portal: BANDUNG_KOTA_PORTAL,
+    }, report);
+    if (cam) cams.push(cam);
+  }
+  return cams;
+}
+
+async function fetchAtcsBandungKota(report) {
+  const base = 'https://atcs-dishub.bandung.go.id';
+  const lok = await fetchPost(base + '/ajax/lokasi', '', { timeoutMs: 30000 });
+  if (!lok.ok) throw new Error(`lokasi HTTP ${lok.status}`);
+  const lokasi = JSON.parse(lok.text);
+  report.fetched = 0;
+  const cams = [];
+  for (const l of lokasi) {
+    const list = await fetchPost(base + '/ajax/cctv-list',
+      'id=' + encodeURIComponent(l.id_lokasi), { timeoutMs: 30000 });
+    if (!list.ok) { report.errors.push(`cctv-list ${l.id_lokasi}: HTTP ${list.status}`); continue; }
+    const ids = [...list.text.matchAll(/showStreamingModal\((\d+)\)/g)].map(m => m[1]);
+    for (const id of [...new Set(ids)]) {
+      report.fetched++;
+      try {
+        const info = await fetchPost(base + '/ajax/cctv-info',
+          'id=' + encodeURIComponent(id), { timeoutMs: 30000 });
+        if (!info.ok) { report.errors.push(`cctv-info ${id}: HTTP ${info.status}`); continue; }
+        const j = JSON.parse(info.text);
+        const cam = bandungCam({
+          id: 'bdg-atcs-' + id + '-' + hash8(j.src || id),
+          nama: j.name, kota: 'Kota Bandung',
+          area: cleanText(l.nama_lokasi || 'ATCS Dishub'),
+          lat: l.lat_lokasi, lng: l.lon_lokasi, stream: cleanText(j.src || ''),
+          sumber: 'ATCS Dishub Kota Bandung', portal: base + '/',
+        }, report);
+        if (cam) cams.push(cam);
+      } catch (e) {
+        report.errors.push(`cctv-info ${id}: ${e.cause?.code || e.name}`);
+      }
+      await sleep(250); // jangan membanjiri server ATCS
+    }
+    await sleep(250);
+  }
+  return cams;
+}
+
+async function fetchBandungKab(report) {
+  const { ok, status, text } = await fetchText(BANDUNG_KAB_PORTAL, { timeoutMs: 30000 });
+  if (!ok) throw new Error(`HTTP ${status}`);
+  const re = /\{\s*id:\s*(\d+),\s*name:\s*"([^"]+)",\s*code:\s*"([^"]*)",\s*owner:\s*"([^"]*)",\s*coordinates:\s*\[([-\d.]+),\s*([-\d.]+)\],\s*streamUrl:\s*"([^"]+)"\s*\}/g;
+  const rows = [...text.matchAll(re)];
+  report.fetched = rows.length;
+  const cams = [];
+  for (const m of rows) {
+    const cam = bandungCam({
+      id: 'bdg-kab-' + slugify(m[2]) + '-' + hash8(m[7]),
+      nama: m[2], kota: 'Kab. Bandung',
+      area: m[4] ? titleCase(m[4]) : 'Kab. Bandung',
+      lat: m[5], lng: m[6], stream: m[7],
+      sumber: 'Dishub Kab. Bandung', portal: BANDUNG_KAB_PORTAL,
+    }, report);
+    if (cam) cams.push(cam);
+  }
+  if (!rows.length) throw new Error('katalog tertanam tidak ditemukan di halaman');
+  return cams;
+}
+
 /* ---------------- probe HLS ----------------
  * GET playlist saja (bukan segmen video), baca secukupnya, cek #EXTM3U.
  * Konkurensi global kecil + batas per host + jeda antar-start per host,
@@ -308,7 +446,8 @@ async function probeOne(cam) {
 }
 
 async function probeAll(cams, report) {
-  const probeable = cams.filter(c => c.tipe === 'hls' || c.tipe === 'snapshot');
+  const probeable = cams.filter(c => (c.tipe === 'hls' || c.tipe === 'snapshot')
+    && (!CFG.probeNewOnly || !c.last_checked));
   // Selang-seling antar host supaya satu host besar (mis. 500 kamera)
   // tidak memblokir antrean host lain.
   const byHost = new Map();
@@ -327,7 +466,8 @@ async function probeAll(cams, report) {
     }
   }
   const targets = interleaved.slice(0, CFG.probeLimit);
-  report.probe = { targets: targets.length, online: 0, offline: 0, skipped: probeable.length - targets.length };
+  report.probe = { targets: targets.length, online: 0, offline: 0, skipped: probeable.length - targets.length,
+    ...(CFG.probeNewOnly ? { note: 'hanya kamera baru yang di-probe; status lama dipertahankan' } : {}) };
   const hostActive = new Map(), hostNextStart = new Map();
   let i = 0, done = 0;
   async function worker() {
@@ -360,19 +500,43 @@ async function main() {
   const report = { sources: {}, dropped: {}, errors: [] };
   let cams = [];
 
+  // Data sebelumnya: untuk mempertahankan entri sumber yang gagal diambil
+  // (data tidak menyusut diam-diam) dan status probe terakhir.
+  let prevCameras = [];
+  try {
+    const prev = JSON.parse(await readFile(CFG.out, 'utf8'));
+    if (Array.isArray(prev.cameras)) prevCameras = prev.cameras;
+  } catch { /* belum ada data sebelumnya */ }
+  const preserve = (label, predicate, r) => {
+    const old = prevCameras.filter(predicate).map(c => ({ ...c }));
+    if (old.length) {
+      r.preserved = old.length;
+      r.kept = old.length;
+      cams.push(...old);
+      console.log(`${label}: entri lama dipertahankan (${old.length} kamera)`);
+    }
+    return old.length;
+  };
+
   if (!CFG.skipBpjt) {
     const r = { fetched: 0, dropped: {} };
     try {
       const list = await fetchBpjt(r);
+      if (!list.length) throw new Error('katalog kosong');
       r.kept = list.length;
       cams.push(...list);
       console.log(`BPJT: ${r.fetched} baris katalog -> ${r.kept} kamera (HLS/embed/snapshot)`);
     } catch (e) {
       r.error = e.cause?.code || e.message || e.name;
       console.log(`BPJT: GAGAL diambil (${r.error})`);
+      preserve('BPJT', c => c.kota === 'Jalan Tol', r);
     }
     report.sources.bpjt = r;
     for (const [k, v] of Object.entries(r.dropped)) report.dropped['bpjt:' + k] = v;
+  } else {
+    const r = { skipped: true };
+    preserve('BPJT (dilewati)', c => c.kota === 'Jalan Tol', r);
+    report.sources.bpjt = r;
   }
 
   if (!CFG.skipJakcctv) {
@@ -384,12 +548,76 @@ async function main() {
       console.log(`JakCCTV: ${r.fetched} kamera dari katalog${r.fallback ? ' (katalog tidak terjangkau, pakai fallback terverifikasi)' : ''} -> ${r.kept} kamera embed`);
     } catch (e) {
       r.error = e.cause?.code || e.message || e.name;
-      r.fallback = true;
-      r.kept = JAKCCTV_FALLBACK.length;
-      cams.push(...JAKCCTV_FALLBACK.map(c => ({ ...c })));
-      console.log(`JakCCTV: GAGAL (${r.error}), pakai fallback terverifikasi`);
+      if (!preserve('JakCCTV', c => c.kota === 'Jakarta', r)) {
+        r.fallback = true;
+        r.kept = JAKCCTV_FALLBACK.length;
+        cams.push(...JAKCCTV_FALLBACK.map(c => ({ ...c })));
+      }
+      console.log(`JakCCTV: GAGAL (${r.error})`);
     }
     report.sources.jakcctv = r;
+  } else {
+    const r = { skipped: true };
+    preserve('JakCCTV (dilewati)', c => c.kota === 'Jakarta', r);
+    report.sources.jakcctv = r;
+  }
+
+  if (!CFG.skipBandung) {
+    // Kota Bandung: Pelindung (utama) + ATCS Dishub (tambahan sudut lain).
+    const rk = { fetched: 0, dropped: {}, errors: [] };
+    const kotaList = [];
+    try {
+      const list = await fetchPelindung(rk);
+      rk.pelindung = list.length;
+      kotaList.push(...list);
+      console.log(`Pelindung Kota Bandung: ${rk.fetched} baris API -> ${list.length} kamera`);
+    } catch (e) {
+      rk.error = 'pelindung: ' + (e.cause?.code || e.message || e.name);
+      console.log(`Pelindung Kota Bandung: GAGAL diambil (${rk.error})`);
+    }
+    try {
+      const ra = { fetched: 0, dropped: {}, errors: [] };
+      const list = await fetchAtcsBandungKota(ra);
+      rk.atcs = list.length;
+      rk.atcsFetched = ra.fetched;
+      rk.errors.push(...ra.errors);
+      for (const [k, v] of Object.entries(ra.dropped))
+        rk.dropped[k] = (rk.dropped[k] || 0) + v;
+      kotaList.push(...list);
+      console.log(`ATCS Dishub Kota Bandung: ${ra.fetched} kamera katalog -> ${list.length} kamera`);
+    } catch (e) {
+      rk.errors.push('atcs: ' + (e.cause?.code || e.message || e.name));
+      console.log(`ATCS Dishub Kota Bandung: GAGAL diambil (${rk.errors[rk.errors.length - 1]})`);
+    }
+    if (kotaList.length) {
+      rk.kept = kotaList.length;
+      cams.push(...kotaList);
+    } else {
+      preserve('Kota Bandung', c => c.kota === 'Kota Bandung', rk);
+    }
+    report.sources.bandungKota = rk;
+    for (const [k, v] of Object.entries(rk.dropped)) report.dropped['bandung-kota:' + k] = v;
+
+    const rb = { fetched: 0, dropped: {}, errors: [] };
+    try {
+      const list = await fetchBandungKab(rb);
+      if (!list.length) throw new Error('katalog kosong');
+      rb.kept = list.length;
+      cams.push(...list);
+      console.log(`Dishub Kab. Bandung: ${rb.fetched} baris katalog -> ${rb.kept} kamera`);
+    } catch (e) {
+      rb.error = e.cause?.code || e.message || e.name;
+      console.log(`Dishub Kab. Bandung: GAGAL diambil (${rb.error})`);
+      preserve('Kab. Bandung', c => c.kota === 'Kab. Bandung', rb);
+    }
+    report.sources.bandungKab = rb;
+    for (const [k, v] of Object.entries(rb.dropped)) report.dropped['bandung-kab:' + k] = v;
+  } else {
+    const rk = { skipped: true }, rb = { skipped: true };
+    preserve('Kota Bandung (dilewati)', c => c.kota === 'Kota Bandung', rk);
+    preserve('Kab. Bandung (dilewati)', c => c.kota === 'Kab. Bandung', rb);
+    report.sources.bandungKota = rk;
+    report.sources.bandungKab = rb;
   }
 
   cams.push(...STATIC_CAMERAS.map(c => ({ ...c })));
@@ -409,9 +637,8 @@ async function main() {
 
   // Pertahankan status probe run sebelumnya untuk stream yang sama,
   // supaya --no-probe / probe terbatas tidak menghapus hasil cek terakhir.
-  try {
-    const prev = JSON.parse(await readFile(CFG.out, 'utf8'));
-    const prevByStream = new Map((prev.cameras || [])
+  {
+    const prevByStream = new Map(prevCameras
       .filter(c => c.stream && c.last_checked).map(c => [c.stream, c]));
     let carried = 0;
     for (const c of final) {
@@ -420,7 +647,7 @@ async function main() {
     }
     if (carried) console.log(`Status probe sebelumnya dipertahankan untuk ${carried} kamera`);
     report.carriedStatus = carried;
-  } catch { /* belum ada data sebelumnya */ }
+  }
 
   if (CFG.probe) {
     console.log(`Probe HLS: konkurensi ${CFG.concurrency}, per host ${CFG.perHost}, timeout ${CFG.timeoutMs}ms…`);

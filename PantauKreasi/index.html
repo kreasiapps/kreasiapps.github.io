@@ -213,7 +213,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 110px;color:var(--muted);fo
 </main>
 
 <footer>
-  <p>PantauKreasi v1.0.0 · Bagian dari <a href="https://kreasiapps.github.io/" target="_blank" rel="noopener">Kreasi Apps</a>.
+  <p>PantauKreasi v1.1.0 · Bagian dari <a href="https://kreasiapps.github.io/" target="_blank" rel="noopener">Kreasi Apps</a>.
   <span id="dataInfo"></span>
   Hanya menampilkan stream yang dipublikasikan pengelolanya untuk publik, lengkap dengan tautan sumbernya.
   Kalau kamu pengelola kamera dan ingin tayanganmu dihapus dari daftar ini, hubungi Kreasi Apps — akan langsung diturunkan.</p>
@@ -348,8 +348,12 @@ let DATA_META = null; // {generated_at,total} dari data/cameras.json bila termua
 const PORTALS = [
   {nama:'JakCCTV — Jakarta', desc:'CCTV publik Pemprov DKI Jakarta (BaliTower), ratusan titik se-Jakarta.',
    url:'https://jakcctv.jakarta.go.id/publik'},
-  {nama:'Pelindung — Kota Bandung', desc:'Pemantauan lingkungan & lalu lintas Kota Bandung. Saat dicek 29 Des 2026 server datanya sedang down.',
+  {nama:'Pelindung — Kota Bandung', desc:'Pemantauan lingkungan & lalu lintas Kota Bandung, ratusan CCTV publik Diskominfo.',
    url:'https://pelindung.bandung.go.id'},
+  {nama:'ATCS Dishub — Kota Bandung', desc:'Live streaming CCTV simpang Dishub Kota Bandung.',
+   url:'https://atcs-dishub.bandung.go.id/'},
+  {nama:'Dishub — Kab. Bandung', desc:'Pantauan CCTV langsung Kabupaten Bandung (Soreang dan sekitarnya).',
+   url:'https://dishub.bandungkab.go.id/cctv'},
   {nama:'BPJT — CCTV Jalan Tol', desc:'Kamera ruas tol seluruh Indonesia dari Badan Pengatur Jalan Tol.',
    url:'https://bpjt.pu.go.id/cctv/'},
   {nama:'NusantaraHub — Kemenhub', desc:'CCTV lalu lintas Kementerian Perhubungan untuk jalur mudik & arteri.',
