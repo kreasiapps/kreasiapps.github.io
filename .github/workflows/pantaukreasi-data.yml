@@ -1,0 +1,37 @@
+name: PantauKreasi — perbarui data kamera
+
+on:
+  schedule:
+    - cron: '17 */6 * * *' # tiap 6 jam
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pantaukreasi-data
+  cancel-in-progress: false
+
+jobs:
+  build-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Ambil katalog + probe stream
+        working-directory: PantauKreasi
+        run: node scripts/build-data.mjs
+      - name: Commit bila data berubah
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add PantauKreasi/data/cameras.json
+          if git diff --cached --quiet; then
+            echo "Data tidak berubah."
+          else
+            git commit -m "PantauKreasi: perbarui data kamera"
+            git push
+          fi
