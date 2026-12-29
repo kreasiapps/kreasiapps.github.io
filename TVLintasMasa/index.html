@@ -86,7 +86,7 @@
   .osd .name{font-size:clamp(16px,2.6vw,24px); font-weight:900; line-height:1.15}
   .osd .genre{font-size:12px; color:#e7e5e4}
   .lower{
-    position:absolute; left:14px; bottom:44px; z-index:6; pointer-events:none; max-width:82%;
+    position:absolute; left:14px; bottom:96px; z-index:6; pointer-events:none; max-width:82%;
     opacity:0; transform:translateY(8px); transition:.35s;
   }
   .lower.show{opacity:1; transform:none}
@@ -99,6 +99,56 @@
     font-size:clamp(13px,2vw,18px); font-weight:800; line-height:1.25;
   }
   .lower .by{font-size:12px; font-weight:600; color:#d6d3d1}
+
+  /* ===== Player custom: bar bawah + teks berjalan ===== */
+  .click-layer{position:absolute; left:0; right:0; top:0; height:calc(100% - 96px); z-index:5; cursor:pointer}
+  body:not(.power-on) .click-layer, body:not(.power-on) .pbar{display:none}
+  .pbar{
+    position:absolute; left:10px; right:10px; bottom:10px; z-index:9;
+    background:linear-gradient(180deg,rgba(10,10,16,.55),rgba(10,10,16,.88));
+    border:1px solid rgba(255,255,255,.14); border-radius:14px;
+    padding:8px 12px 10px; backdrop-filter:blur(6px);
+    opacity:0; transform:translateY(8px); transition:.3s; pointer-events:none;
+  }
+  .pbar.show{opacity:1; transform:none; pointer-events:auto}
+  .marquee{overflow:hidden; white-space:nowrap; mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+  .marquee-track{display:inline-flex; gap:64px; padding-right:64px; animation:marquee var(--mq-dur,18s) linear infinite; will-change:transform}
+  .marquee span{font-weight:900; font-size:clamp(13px,1.9vw,17px); letter-spacing:.02em; color:#fff}
+  .marquee b{color:var(--era2); font-weight:900}
+  @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .prow{display:flex; align-items:center; gap:8px; margin-top:6px}
+  .pbtn{
+    flex:0 0 auto; width:38px; height:38px; border-radius:50%; border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.08); color:#fff; font-size:15px; display:grid; place-items:center;
+  }
+  .pbtn:hover{background:var(--era)}
+  .pbtn.play{width:44px; height:44px; font-size:17px; background:var(--era); border-color:transparent}
+  .ptime{flex:0 0 auto; font-size:12px; font-weight:700; color:#e7e5e4; font-variant-numeric:tabular-nums}
+  .pseek{flex:1 1 auto; accent-color:var(--era); height:22px; cursor:pointer}
+  .pq{
+    flex:0 0 auto; border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.08); color:#fff;
+    border-radius:8px; padding:5px 8px; font-size:12px; font-weight:900; letter-spacing:.04em;
+  }
+  .pq:hover{background:var(--era)}
+  .pskip{
+    flex:0 0 auto; display:none; border:0; border-radius:8px; padding:7px 10px;
+    background:#facc15; color:#111; font-size:12px; font-weight:900;
+  }
+  .pskip.show{display:block}
+  @media (max-width:640px){ .ptime{display:none} .pbtn{width:34px;height:34px} .pbtn.play{width:40px;height:40px} }
+
+  .adblock-tip{
+    display:none; align-items:center; gap:10px; margin-top:10px;
+    background:rgba(250,204,21,.12); border:1px solid rgba(250,204,21,.45);
+    border-radius:12px; padding:10px 14px; font-size:13px; line-height:1.45;
+  }
+  .adblock-tip.show{display:flex}
+  .adblock-tip b{color:#facc15}
+  .adblock-tip .grow{flex:1}
+  .adblock-tip button{
+    flex:0 0 auto; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.08);
+    color:inherit; border-radius:8px; padding:5px 10px; font-size:12px; font-weight:800;
+  }
   .vol-osd{
     position:absolute; right:14px; bottom:44px; z-index:6; pointer-events:none; text-align:center;
     background:rgba(0,0,0,.55); border-radius:8px; padding:8px 10px; opacity:0; transition:.25s;
@@ -240,7 +290,7 @@
     .remote{position:static; max-width:340px; margin:0 auto; width:100%}
     header{padding-top:12px}
     main{padding:8px 12px 24px}
-    .lower{bottom:40px}
+    .lower{bottom:96px}
   }
 </style>
 </head>
@@ -270,6 +320,22 @@
           <div class="lower" id="lower">
             <span class="era-tag" id="lowerEra">1930</span>
             <div class="song"><span id="lowerTitle">—</span><div class="by" id="lowerBy"></div></div>
+          </div>
+
+          <div class="click-layer" id="clickLayer" title="Klik untuk putar/jeda"></div>
+          <div class="pbar" id="pbar">
+            <div class="marquee"><div class="marquee-track" id="mqTrack"><span id="mqText1">TV LINTAS MASA</span><span id="mqText2">TV LINTAS MASA</span></div></div>
+            <div class="prow">
+              <button class="pbtn" id="pPrev" aria-label="Sebelumnya">⏮</button>
+              <button class="pbtn play" id="pPlay" aria-label="Putar atau jeda">▶</button>
+              <button class="pbtn" id="pNext" aria-label="Berikutnya">⏭</button>
+              <span class="ptime"><span id="pCur">0:00</span> / <span id="pDur">0:00</span></span>
+              <input class="pseek" id="pSeek" type="range" min="0" max="1000" value="0" aria-label="Geser posisi lagu">
+              <button class="pskip" id="pSkipAd">Lewati iklan ▸</button>
+              <button class="pq" id="pQuality" title="Kualitas video (klik untuk ganti)">480p</button>
+              <button class="pbtn" id="pMute" aria-label="Bisu atau bunyi">🔊</button>
+              <button class="pbtn" id="pFs" aria-label="Layar penuh">⛶</button>
+            </div>
           </div>
           <div class="vol-osd" id="volOsd">VOL <span id="volNum">70</span>
             <div class="vol-bar"><i id="volFill" style="width:70%"></i></div>
@@ -302,6 +368,12 @@
         </div>
         <button class="btn-share" id="btnShare">BAGIKAN LAGU</button>
       </div>
+      <div class="adblock-tip" id="adblockTip">
+        <span aria-hidden="true">🛡️</span>
+        <span class="grow"><b>Tips nonton nyaman:</b> aktifkan adblocker seperti <b>uBlock Origin</b> di browser kamu supaya iklan YouTube tidak muncul di TV ini. Di HP bisa pakai Firefox + uBlock Origin.</span>
+        <button id="adblockTipClose" aria-label="Tutup tips adblocker">Tutup</button>
+      </div>
+
     </div>
 
     <!-- ============ REMOTE ============ -->
@@ -371,7 +443,7 @@ const CHANNELS = [
   { year:"1930", genre:"Big Band Swing · Classic Jazz · Blues",
     era:"#b45309", era2:"#fbbf24", grain:.34, scan:.22, filter:"sepia(.55) contrast(1.05) brightness(.96)",
     frame1:"#4a3220", frame2:"#241407",
-    queries:["1930s big band swing orchestra performance","Benny Goodman Glenn Miller orchestra video","Billie Holiday Ella Fitzgerald 1930s performance","Duke Ellington Count Basie 1930s performance"] },
+    queries:["Benny Goodman Duke Ellington 1930s orchestra performance","Benny Goodman Glenn Miller orchestra video","Billie Holiday Ella Fitzgerald 1930s performance","Duke Ellington Count Basie 1930s performance"] },
   { year:"1940", genre:"Wartime Ballad · Bebop · Jump Blues",
     era:"#0f766e", era2:"#5eead4", grain:.28, scan:.2, filter:"grayscale(.75) sepia(.18) contrast(1.06)",
     frame1:"#3d3830", frame2:"#1c1914",
@@ -391,11 +463,11 @@ const CHANNELS = [
   { year:"1980", genre:"Synth-Pop · City Pop · Power Ballad",
     era:"#db2777", era2:"#22d3ee", grain:.1, scan:.2, filter:"saturate(1.3) contrast(1.06)",
     frame1:"#2b2135", frame2:"#100a1c",
-    queries:["1980s synth pop official music video","city pop 1980s official video Tatsuro Yamashita Mariya Takeuchi","Michael Jackson Madonna 1980s official music video","1980s power ballad official music video"] },
+    queries:["Depeche Mode Duran Duran A-ha 1980s official music video","city pop 1980s official video Tatsuro Yamashita Mariya Takeuchi","Michael Jackson Madonna 1980s official music video","Bon Jovi Journey Heart 1980s power ballad official video"] },
   { year:"1990", genre:"Grunge · Contemporary R&B · Eurodance",
     era:"#2563eb", era2:"#93c5fd", grain:.07, scan:.12, filter:"saturate(.92) contrast(1.05)",
     frame1:"#2c3444", frame2:"#11151f",
-    queries:["1990s grunge official music video Nirvana Pearl Jam Soundgarden","90s R&B official music video TLC Boyz II Men","eurodance 90s official music video Haddaway Corona","1990s alternative rock official music video"] },
+    queries:["1990s grunge official music video Nirvana Pearl Jam Soundgarden","90s R&B official music video TLC Boyz II Men","eurodance 90s official music video Haddaway Corona","Radiohead Oasis R.E.M. 1990s official music video"] },
   { year:"2000", genre:"Pop Funk · Indie Rock · Modern R&B",
     era:"#059669", era2:"#a7f3d0", grain:.03, scan:.05, filter:"saturate(1.08)",
     frame1:"#e8e6e1", frame2:"#b9b6ae",
@@ -413,8 +485,10 @@ const FALLBACK = [
   { id:"fZeA0PbjcdI", title:"Your Power", by:"Billie Eilish" },
 ];
 
-/* Pencarian tanpa server (pola Melodify/KaraokeKreasi): Piped/Invidious publik. */
+/* Pencarian: API sendiri (salinan API ytrss + /api/search) lebih dulu,
+   Piped/Invidious publik jadi cadangan. */
 const ENDPOINTS = [
+  { type:"tvlm", base:"https://tvlintasmasa.pages.dev" },
   { type:"piped", base:"https://pipedapi.ducks.party" },
   { type:"piped", base:"https://api.piped.private.coffee" },
   { type:"invidious", base:"https://yt.chocolatemoo53.com" },
@@ -542,15 +616,19 @@ const BAD = /karaoke|\bcover\b|reaction|tutorial|sped up|nightcore|8d audio|mega
 async function searchVideos(query){
   for (const ep of ENDPOINTS){
     try {
-      const url = ep.type === "piped"
+      const url = ep.type === "tvlm"
+        ? ep.base + "/api/search?q=" + encodeURIComponent(query)
+        : ep.type === "piped"
         ? ep.base + "/search?q=" + encodeURIComponent(query) + "&filter=videos"
         : ep.base + "/api/v1/search?q=" + encodeURIComponent(query) + "&type=video&sort_by=relevance";
-      const data = await fetchJsonTimeout(url, 9000);
-      const items = ep.type === "piped" ? (data.items || []) : (Array.isArray(data) ? data : []);
+      const data = await fetchJsonTimeout(url, ep.type === "tvlm" ? 6000 : 9000);
+      const items = ep.type === "piped" || ep.type === "tvlm" ? (data.items || data.videos || []) : (Array.isArray(data) ? data : []);
       const out = [];
       for (const it of items){
         let id = "", title = "", by = "", dur = 0;
-        if (ep.type === "piped"){
+        if (ep.type === "tvlm"){
+          id = it.videoId || ""; title = it.title || ""; by = it.channelName || ""; dur = it.duration || 0;
+        } else if (ep.type === "piped"){
           const m = /[?&]v=([\w-]{11})/.exec(it.url || "");
           id = m ? m[1] : ""; title = it.title || ""; by = it.uploaderName || ""; dur = it.duration || 0;
           if (it.isShort) continue;
@@ -614,7 +692,7 @@ async function ensurePlayer(firstVideoId){
   iframe.setAttribute("allowfullscreen", "");
   iframe.title = "Pemutar video TV Lintas Masa";
   const params = new URLSearchParams({
-    enablejsapi:"1", autoplay:"1", controls:"1", rel:"0",
+    enablejsapi:"1", autoplay:"1", controls:"0", disablekb:"1", fs:"0", rel:"0",
     modestbranding:"1", playsinline:"1", iv_load_policy:"3",
   });
   if (/^https?:$/.test(location.protocol)) params.set("origin", location.origin);
@@ -627,12 +705,14 @@ async function ensurePlayer(firstVideoId){
           state.playerReady = true;
           e.target.setVolume(state.volume);
           if (state.muted) e.target.mute();
-          e.target.playVideo();
+          applyQuality(e.target); e.target.playVideo();
           resolve();
         },
         onStateChange:e=>{
           if (e.data === YT.PlayerState.PLAYING) state.errorStreak = 0;
           state.playing = (e.data === YT.PlayerState.PLAYING);
+          if (state.playing) applyQuality(e.target);
+          syncPlayerBar(); pokeBar();
           document.body.classList.toggle("playing", state.playing);
           $("rPlay").textContent = state.playing ? "⏸" : "▶";
           if (e.data === YT.PlayerState.ENDED && state.power) nextVideo();
@@ -664,8 +744,8 @@ function playCurrent(){
   $("nowTitle").textContent = v.title;
   $("nowSub").textContent = (v.by ? v.by + " · " : "") + c.genre;
   document.title = "▶ " + v.title + " — TV Lintas Masa";
-  showLower(v);
-  if (state.player && state.playerReady) state.player.loadVideoById(v.id);
+  showLower(v); setMarquee(v); pokeBar();
+  if (state.player && state.playerReady) state.player.loadVideoById({videoId:v.id, suggestedQuality:QUALITY[state.qualityIdx].yt});
   /* Isi ulang antrean diam-diam bila hampir habis */
   if (state.idx >= state.queue.length - 3) refillQueue();
 }
@@ -693,6 +773,113 @@ function prevVideo(){
   else toast("Ini video pertama di dekade ini.");
 }
 
+
+/* ================= Player custom: teks berjalan + bar ================= */
+const QUALITY = [
+  { label:"360p", yt:"medium" },
+  { label:"480p", yt:"large" },
+  { label:"720p", yt:"hd720" },
+  { label:"1080p", yt:"hd1080" },
+];
+state.qualityIdx = 1; /* default 480p */
+function applyQuality(player){
+  try { (player || state.player)?.setPlaybackQuality(QUALITY[state.qualityIdx].yt); } catch(e){}
+}
+function cleanArtist(name){
+  return (name || "").replace(/\s*-\s*Topic$/i,"").replace(/\s*Official.*$/i,"").trim();
+}
+function parseArtistTitle(v){
+  let title = (v.title || "").trim();
+  const by = cleanArtist(v.by);
+  let artist = by, song = title;
+  const bracket = title.match(/^(.+?)\s*[「『](.+?)[」』]/);
+  const dash = title.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+  if (bracket){ artist = bracket[1].trim(); song = bracket[2].trim(); }
+  else if (dash){ artist = dash[1].trim(); song = dash[2].trim(); }
+  song = song
+    .replace(/\s*[\(\[](official|music video|official video|official audio|lyrics?|hd|4k|remaster(ed)?|live)[^\)\]]*[\)\]]/gi,"")
+    .replace(/\s*\((19|20)\d{2}\)\s*$/,"")
+    .trim();
+  if (!artist) artist = by || "TV Lintas Masa";
+  return { artist, song: song || title };
+}
+function setMarquee(v){
+  const c = CHANNELS[state.ch];
+  const yearMatch = (v.title || "").match(/\b(19[3-9]\d|200\d)\b/);
+  const year = c.shuffle ? (yearMatch ? yearMatch[1] : "ACAK") : c.year;
+  const { artist, song } = parseArtistTitle(v);
+  const text = `(${year}) ${artist} - ${song}`;
+  const html = `<b>(${year})</b> ${artist} - ${song}`;
+  $("mqText1").innerHTML = html;
+  $("mqText2").innerHTML = html;
+  $("mqTrack").style.setProperty("--mq-dur", Math.max(10, text.length * 0.42) + "s");
+}
+let barTimer;
+function pokeBar(){
+  const bar = $("pbar");
+  bar.classList.add("show");
+  clearTimeout(barTimer);
+  barTimer = setTimeout(()=>{ if (state.playing) bar.classList.remove("show"); }, 3200);
+}
+function fmtTime(sec){
+  sec = Math.max(0, Math.floor(sec || 0));
+  return Math.floor(sec/60) + ":" + String(sec%60).padStart(2,"0");
+}
+function syncPlayerBar(){
+  $("pPlay").textContent = state.playing ? "⏸" : "▶";
+  $("pMute").textContent = state.muted ? "🔇" : "🔊";
+  $("pQuality").textContent = QUALITY[state.qualityIdx].label;
+}
+setInterval(()=>{
+  if (!state.player || !state.playerReady || !state.power) return;
+  try {
+    const cur = state.player.getCurrentTime() || 0;
+    const dur = state.player.getDuration() || 0;
+    $("pCur").textContent = fmtTime(cur);
+    $("pDur").textContent = fmtTime(dur);
+    if (dur > 0 && document.activeElement !== $("pSeek"))
+      $("pSeek").value = Math.round(cur / dur * 1000);
+  } catch(e){}
+}, 500);
+$("pPlay").onclick = ()=>{ togglePlay(); pokeBar(); };
+$("pPrev").onclick = ()=>{ prevVideo(); pokeBar(); };
+$("pNext").onclick = ()=>{ nextVideo(); pokeBar(); };
+$("pMute").onclick = ()=>{ setVolume(state.muted ? 70 : 0); syncPlayerBar(); pokeBar(); };
+$("pFs").onclick = ()=>{ toggleFullscreen(); pokeBar(); };
+$("pQuality").onclick = ()=>{
+  state.qualityIdx = (state.qualityIdx + 1) % QUALITY.length;
+  applyQuality(); syncPlayerBar(); pokeBar();
+  toast("Kualitas video: " + QUALITY[state.qualityIdx].label);
+};
+$("pSeek").addEventListener("input", e=>{
+  if (!state.player || !state.playerReady) return;
+  const dur = state.player.getDuration() || 0;
+  if (dur > 0) state.player.seekTo(dur * e.target.value / 1000, true);
+  pokeBar();
+});
+/* Iklan: bar disembunyikan sebentar supaya tombol Lewati bawaan YouTube bisa diklik */
+$("pSkipAd").onclick = ()=>{
+  $("pbar").classList.remove("show");
+  $("clickLayer").style.display = "none";
+  toast("Klik tombol Lewati di pojok kanan bawah video…");
+  setTimeout(()=>{ $("clickLayer").style.display = ""; pokeBar(); }, 9000);
+};
+$("clickLayer").onclick = ()=>{ togglePlay(); pokeBar(); };
+$("clickLayer").ondblclick = ()=> toggleFullscreen();
+$("screen").addEventListener("mousemove", pokeBar);
+$("screen").addEventListener("touchstart", pokeBar, { passive:true });
+
+
+/* Tips adblocker: tampil sekali, bisa ditutup permanen */
+try {
+  if (localStorage.getItem("tvlm_adblock_tip") !== "off")
+    $("adblockTip").classList.add("show");
+} catch(e){ $("adblockTip").classList.add("show"); }
+$("adblockTipClose").onclick = ()=>{
+  $("adblockTip").classList.remove("show");
+  try { localStorage.setItem("tvlm_adblock_tip","off"); } catch(e){}
+};
+
 /* ================= Power & ganti dekade ================= */
 async function selectChannel(i, opts){
   opts = opts || {};
@@ -719,6 +906,7 @@ async function selectChannel(i, opts){
 async function setPower(on){
   state.power = on;
   document.body.classList.toggle("power-on", on);
+  $("pSkipAd").classList.toggle("show", on); syncPlayerBar(); pokeBar();
   $("onairText").textContent = on ? "ON AIR" : "STANDBY";
   if (on){
     staticBurst(420);
