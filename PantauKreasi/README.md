@@ -202,3 +202,19 @@ dipakai pada kunjungan berikutnya. Pop-up player punya tombol
 ‹ Sebelumnya / Berikutnya › (dan panah ←/→ keyboard) yang pindah
 kamera mengikuti urutan daftar filter aktif, memutar balik di ujung
 daftar, stream lama dihentikan sebelum yang baru dimuat.
+
+## Thumbnail asli (v1.1.4)
+
+Kartu tidak lagi kotak hitam. Tidak ada sumber yang membuka
+endpoint snapshot resmi (dicek 2026-12-30), jadi pipeline mengambil
+satu frame dari stream HLS kamera online memakai ffmpeg
+(`thumbs/<id>.jpg.b64` base64 teks karena jalur push repo hanya
+menerima berkas teks; aplikasi memuatnya lazy per kartu tampil,
+256px, konkurensi 8, timeout
+25 dtk/kamera, kegagalan tidak menggagalkan pipeline). Hasil run
+pertama: 591 dari 697 kamera online dapat gambar asli
+(Kota Bandung 287, Jalan Tol 295, Kab. Bandung 9), total gambar ±2,8 MB.
+Kamera tanpa thumbnail memakai gradasi oranye Kreasi + ikon/nama
+kota. Thumbnail bersifat statis: diperbarui tiap pipeline jalan
+(workflow 6 jam), bukan tayangan live. File workflow manual
+menyertakan langkah memastikan ffmpeg + commit folder thumbs.

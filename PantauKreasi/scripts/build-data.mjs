@@ -25,7 +25,8 @@
  * Prinsip: hanya stream yang dipublikasikan pengelolanya untuk publik.
  * Jangan tambahkan kamera bocor / default password / ruang dalam.
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, stat, unlink } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -50,6 +51,9 @@ const CFG = {
   skipBpjt: args.includes('--skip-bpjt'),
   skipJakcctv: args.includes('--skip-jakcctv'),
   skipBandung: args.includes('--skip-bandung'),
+  thumbs: !args.includes('--no-thumbs'),
+  thumbsOnly: args.includes('--thumbs-only'), // hanya ambil thumbnail dari data yang ada
+  thumbConcurrency: Math.max(1, Number(opt('thumb-concurrency', '8')) || 8),
 };
 const UA = 'PantauKreasi/1.1 (agregator CCTV publik Kreasi Apps; kontak via kreasiapps.github.io)';
 
@@ -499,6 +503,49 @@ async function probeAll(cams, report) {
 }
 
 /* ---------------- main ---------------- */
+/* Thumbnail: tidak ada sumber yang membuka endpoint snapshot resmi
+   (dicek 2026-12-30: Pelindung/Kab. Bandung .jpg = 404/bukan gambar),
+   jadi satu frame diambil dari stream HLS kamera online memakai ffmpeg
+   (320px, kualitas rendah, target <=20KB). Kegagalan per kamera tidak
+   menggagalkan pipeline; kamera itu memakai fallback gradasi di UI. */
+function grabFrame(stream, dest) {
+  return new Promise(resolvePromise => {
+    execFile('ffmpeg', ['-v', 'error', '-y',
+      '-rw_timeout', '15000000', '-i', stream,
+      '-frames:v', '1', '-vf', 'scale=256:-2', '-q:v', '8', dest],
+      { timeout: 25000 }, err => resolvePromise(!err));
+  });
+}
+async function grabThumbs(cams, report) {
+  const targets = cams.filter(c => c.status === 'online' && c.tipe === 'hls' && c.stream);
+  const dir = resolve(ROOT, 'thumbs');
+  await mkdir(dir, { recursive: true });
+  let ok = 0, fail = 0, bytes = 0, i = 0;
+  const queue = [...targets];
+  async function worker() {
+    while (queue.length) {
+      const c = queue.shift();
+      const file = `${c.id}.jpg`;
+      const dest = resolve(dir, file);
+      const good = await grabFrame(c.stream, dest);
+      let size = 0;
+      if (good) { try { size = (await stat(dest)).size; } catch {} }
+      if (good && size > 1000) {
+        // Disimpan base64 teks (.jpg.b64): jalur push repo Kreasi hanya
+        // menerima berkas teks; aplikasi memuatnya lazy per kartu tampil.
+        const b64 = (await readFile(dest)).toString('base64');
+        await writeFile(dest + '.b64', b64, 'utf8');
+        await unlink(dest).catch(() => {});
+        c.thumb = `thumbs/${file}.b64`; ok++; bytes += size;
+      } else { delete c.thumb; fail++; }
+      if (++i % 100 === 0) console.log(`  thumbnail ${i}/${targets.length} (ok ${ok})`);
+    }
+  }
+  await Promise.all(Array.from({ length: CFG.thumbConcurrency }, worker));
+  report.thumbs = { targets: targets.length, ok, fail, totalKB: Math.round(bytes / 1024) };
+  console.log(`Thumbnail: ${ok}/${targets.length} kamera online dapat gambar asli, total ${Math.round(bytes / 1024)} KB`);
+}
+
 async function main() {
   const started = new Date();
   const report = { sources: {}, dropped: {}, errors: [] };
@@ -507,10 +554,19 @@ async function main() {
   // Data sebelumnya: untuk mempertahankan entri sumber yang gagal diambil
   // (data tidak menyusut diam-diam) dan status probe terakhir.
   let prevCameras = [];
+  let prevPayload = null;
   try {
-    const prev = JSON.parse(await readFile(CFG.out, 'utf8'));
-    if (Array.isArray(prev.cameras)) prevCameras = prev.cameras;
+    prevPayload = JSON.parse(await readFile(CFG.out, 'utf8'));
+    if (Array.isArray(prevPayload.cameras)) prevCameras = prevPayload.cameras;
   } catch { /* belum ada data sebelumnya */ }
+  if (CFG.thumbsOnly) {
+    if (!prevPayload) { console.error('--thumbs-only butuh data/cameras.json yang sudah ada'); process.exit(1); }
+    await grabThumbs(prevPayload.cameras, report);
+    prevPayload.report = { ...(prevPayload.report || {}), thumbs: report.thumbs };
+    await writeFile(CFG.out, JSON.stringify(prevPayload, null, 1) + '\n', 'utf8');
+    console.log(`Tulis ${CFG.out} (thumbs-only)`);
+    return;
+  }
   const preserve = (label, predicate, r) => {
     const old = prevCameras.filter(predicate).map(c => ({ ...c }));
     if (old.length) {
@@ -671,6 +727,8 @@ async function main() {
   const rank = { online: 0, unknown: 1, offline: 2 };
   final.sort((a, b) => (rank[a.status] - rank[b.status])
     || a.kota.localeCompare(b.kota) || a.nama.localeCompare(b.nama));
+
+  if (CFG.thumbs) await grabThumbs(final, report);
 
   const payload = {
     generated_at: started.toISOString(),

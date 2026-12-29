@@ -75,11 +75,15 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 96px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
   overflow:hidden;display:flex;flex-direction:column}
-.thumb{position:relative;aspect-ratio:16/9;background:#000;display:flex;align-items:center;justify-content:center}
+.thumb{position:relative;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:linear-gradient(135deg,#7c2d12,#ea580c 55%,#f59e0b)}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb .ph-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;color:rgba(255,255,255,.92);
+  font-weight:700;font-size:13px;text-align:center;padding:0 12px}
 .thumb .ph{color:#d6d3d1;font-size:34px}
-.thumb .live{position:absolute;top:10px;left:10px;background:var(--bad);color:#fff;font-size:11px;
+.thumb .live{position:absolute;top:10px;left:10px;z-index:2;background:var(--bad);color:#fff;font-size:11px;
   font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:6px}
-.thumb .badge{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.65);color:#fff;
+.thumb .badge{position:absolute;top:10px;right:10px;z-index:2;background:rgba(0,0,0,.65);color:#fff;
   font-size:11px;padding:3px 8px;border-radius:6px}
 .thumb .live.offline{background:#57534e}
 .thumb .badge.online{background:var(--ok)}
@@ -234,7 +238,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 110px;color:var(--muted);fo
 </main>
 
 <footer>
-  <p>PantauKreasi v1.1.3 · Bagian dari <a href="https://kreasiapps.github.io/" target="_blank" rel="noopener">Kreasi Apps</a>.
+  <p>PantauKreasi v1.1.4 · Bagian dari <a href="https://kreasiapps.github.io/" target="_blank" rel="noopener">Kreasi Apps</a>.
   <span id="dataInfo"></span>
   Hanya menampilkan stream yang dipublikasikan pengelolanya untuk publik, lengkap dengan tautan sumbernya.
   Kalau kamu pengelola kamera dan ingin tayanganmu dihapus dari daftar ini, hubungi Kreasi Apps — akan langsung diturunkan.</p>
@@ -457,6 +461,15 @@ function checkedText(c){
   if(isNaN(t))return '';
   return ' · dicek '+t.toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 }
+const thumbObserver='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+  for(const e of entries){
+    if(!e.isIntersecting)continue;
+    const img=e.target;thumbObserver.unobserve(img);
+    fetch(img.dataset.thumb).then(r=>r.ok?r.text():Promise.reject())
+      .then(b64=>{img.src='data:image/jpeg;base64,'+b64.trim();})
+      .catch(()=>img.remove());
+  }
+},{rootMargin:'200px'}):null;
 function renderGrid(){
   const list=visible();
   const shown=list.slice(0,renderLimit);
@@ -465,7 +478,7 @@ function renderGrid(){
   $('moreInfo').textContent=`Menampilkan ${shown.length.toLocaleString('id-ID')} dari ${list.length.toLocaleString('id-ID')} kamera`;
   $('grid').innerHTML=shown.map(c=>`
     <article class="card">
-      <div class="thumb"><span class="ph" aria-hidden="true">📹</span>
+      <div class="thumb"><span class="ph-wrap"><span class="ph" aria-hidden="true">📹</span>${esc(c.kota)}</span>${c.thumb?`<img data-thumb="${esc(c.thumb)}" alt="">`:''}
         <span class="live${c.status==='offline'&&!playedOk.has(c.id)?' offline':''}">${c.status==='offline'&&!playedOk.has(c.id)?'○ OFFLINE':'● LIVE'}</span>${statusBadge(c)}</div>
       <div class="card-body">
         <h3>${esc(c.nama)}</h3>
@@ -482,6 +495,7 @@ function renderGrid(){
         </div>
       </div>
     </article>`).join('');
+  if(thumbObserver)$('grid').querySelectorAll('img[data-thumb]').forEach(img=>thumbObserver.observe(img));
   $('grid').querySelectorAll('[data-play]').forEach(b=>
     b.addEventListener('click',()=>openPlayer(byId(b.dataset.play))));
   $('grid').querySelectorAll('[data-fav]').forEach(b=>
