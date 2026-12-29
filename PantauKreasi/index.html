@@ -63,7 +63,12 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 96px}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-text);font-weight:700}
 .map-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
   padding:14px;margin:0 0 18px}
-.map-card h2{margin:0 0 4px;font-size:17px}
+.map-card h2{margin:0;font-size:17px}
+.map-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.map-toggle{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--text);font-weight:700}
+#mapBody{margin-top:10px}
+#mapBody[hidden]{display:none}
 .map-card p{margin:0 0 10px;color:var(--muted);font-size:14px}
 #mapWrap{position:relative;border-radius:12px;overflow:hidden;background:var(--surface2)}
 #mapCanvas{display:block;width:100%;height:auto}
@@ -83,11 +88,14 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 96px}
 .thumb .ph{color:#d6d3d1;font-size:34px}
 .thumb .live{position:absolute;top:10px;left:10px;z-index:2;background:var(--bad);color:#fff;font-size:11px;
   font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:6px}
-.thumb .badge{position:absolute;top:10px;right:10px;z-index:2;background:rgba(0,0,0,.65);color:#fff;
-  font-size:11px;padding:3px 8px;border-radius:6px}
 .thumb .live.offline{background:#57534e}
-.thumb .badge.online{background:var(--ok)}
-.thumb .badge.offline{background:#57534e}
+/* Indikator status: titik hijau online, merah offline, abu belum diketahui */
+.status-dot{position:absolute;top:10px;right:10px;z-index:2;width:16px;height:16px;border-radius:50%;
+  border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.55);background:#a8a29e}
+.status-dot.online{background:#22c55e}
+.status-dot.offline{background:#ef4444}
+.status-dot.unknown{background:#eab308}
+.meta .status-dot{position:static;display:inline-block;vertical-align:-2px;width:11px;height:11px;border-width:1px}
 .more-row{display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px 0 4px}
 .more-row small{color:var(--muted)}
 .card-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
@@ -217,10 +225,15 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 110px;color:var(--muted);fo
   <div class="chips" id="cityChips" role="group" aria-label="Filter kota"></div>
 
   <section class="map-card" id="peta">
-    <h2>🗺️ Peta titik pantau</h2>
-    <p>Titik oranye = kota/area yang punya kamera di daftar ini. Ketuk titiknya untuk memfilter.</p>
-    <div id="mapWrap">
-      <canvas id="mapCanvas" width="1000" height="420" aria-label="Peta Indonesia dengan titik kota kamera"></canvas>
+    <div class="map-head">
+      <h2>🗺️ Peta titik pantau</h2>
+      <button class="map-toggle" id="mapToggle" type="button" aria-expanded="false" aria-controls="mapBody">Peta ▸</button>
+    </div>
+    <div id="mapBody" hidden>
+      <p>Titik oranye = kota/area yang punya kamera di daftar ini. Ketuk titiknya untuk memfilter.</p>
+      <div id="mapWrap">
+        <canvas id="mapCanvas" width="1000" height="420" aria-label="Peta Indonesia dengan titik kota kamera"></canvas>
+      </div>
     </div>
   </section>
 
@@ -238,7 +251,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 110px;color:var(--muted);fo
 </main>
 
 <footer>
-  <p>PantauKreasi v1.1.4 · Bagian dari <a href="https://kreasiapps.github.io/" target="_blank" rel="noopener">Kreasi Apps</a>.
+  <p>PantauKreasi v1.1.5 · Bagian dari <a href="https://kreasiapps.github.io/" target="_blank" rel="noopener">Kreasi Apps</a>.
   <span id="dataInfo"></span>
   Hanya menampilkan stream yang dipublikasikan pengelolanya untuk publik, lengkap dengan tautan sumbernya.
   Kalau kamu pengelola kamera dan ingin tayanganmu dihapus dari daftar ini, hubungi Kreasi Apps — akan langsung diturunkan.</p>
@@ -448,12 +461,13 @@ function proxiedStream(cam){
   return cam.stream;
 }
 const viaProxy=c=>proxiedStream(c)!==c.stream;
-function statusBadge(c){
-  if(playedOk.has(c.id))return '<span class="badge online">✓ jalan</span>';
-  if(playedBad.has(c.id))return '<span class="badge offline">⚠ gagal</span>';
-  if(c.status==='online')return `<span class="badge online">● online${viaProxy(c)?' · via proxy':''}</span>`;
-  if(c.status==='offline')return '<span class="badge offline">○ offline</span>';
-  return `<span class="badge">${esc(String(c.tipe).toUpperCase())}</span>`;
+function statusDot(c){
+  let cls='unknown',label='Status belum diketahui';
+  if(playedOk.has(c.id)){cls='online';label='Online — terbukti jalan di browser ini';}
+  else if(playedBad.has(c.id)){cls='offline';label='Gagal diputar di browser ini';}
+  else if(c.status==='online'){cls='online';label='Online'+(viaProxy(c)?' · via proxy':'');}
+  else if(c.status==='offline'){cls='offline';label='Offline';}
+  return `<span class="status-dot ${cls}" role="img" aria-label="${esc(label)}" title="${esc(label)}"></span>`;
 }
 function checkedText(c){
   if(!c.last_checked)return '';
@@ -479,7 +493,7 @@ function renderGrid(){
   $('grid').innerHTML=shown.map(c=>`
     <article class="card">
       <div class="thumb"><span class="ph-wrap"><span class="ph" aria-hidden="true">📹</span>${esc(c.kota)}</span>${c.thumb?`<img data-thumb="${esc(c.thumb)}" alt="">`:''}
-        <span class="live${c.status==='offline'&&!playedOk.has(c.id)?' offline':''}">${c.status==='offline'&&!playedOk.has(c.id)?'○ OFFLINE':'● LIVE'}</span>${statusBadge(c)}</div>
+        <span class="live${c.status==='offline'&&!playedOk.has(c.id)?' offline':''}">${c.status==='offline'&&!playedOk.has(c.id)?'○ OFFLINE':'● LIVE'}</span>${statusDot(c)}</div>
       <div class="card-body">
         <h3>${esc(c.nama)}</h3>
         <div class="meta">📍 ${c.area?esc(c.area)+' · ':''}${esc(c.kota)}</div>
@@ -756,8 +770,8 @@ function openPlayer(cam){
   if(!cam)return;
   currentCam=cam;
   $('playerTitle').textContent='📹 '+cam.nama;
-  $('playerMeta').textContent=`📍 ${cam.area?cam.area+' · ':''}${cam.kota} · Sumber: ${cam.sumber}`+
-    (cam.status==='online'?` · ● online${viaProxy(cam)?' via proxy':''}`:cam.status==='offline'?' · ○ offline':'');
+  $('playerMeta').innerHTML=`📍 ${esc(cam.area?cam.area+' · ':'')}${esc(cam.kota)} · Sumber: ${esc(cam.sumber)} `+statusDot(cam)+
+    (cam.status==='online'?(viaProxy(cam)?' online · via proxy':' online'):cam.status==='offline'?' offline':'');
   $('playerOverlay').classList.add('open');
   stopPlayers();
   mountPlayer($('playerBox'),cam,good=>{
@@ -809,10 +823,21 @@ document.querySelectorAll('[data-nav]').forEach(b=>
   b.addEventListener('click',()=>{
     document.querySelectorAll('[data-nav]').forEach(x=>x.removeAttribute('aria-current'));
     b.setAttribute('aria-current','true');
+    if(b.dataset.nav==='peta')setMapOpen(true);
     $(b.dataset.nav).scrollIntoView({behavior:'smooth'});
   }));
 
-function renderAll(){renderStats();renderChips();renderGrid();renderPortals();drawMap();}
+function setMapOpen(open,save=true){
+  $('mapBody').hidden=!open;
+  $('mapToggle').setAttribute('aria-expanded',String(open));
+  $('mapToggle').textContent=open?'Peta ▾':'Peta ▸';
+  if(save)localStorage.setItem('pantaukreasi-map',open?'open':'closed');
+  if(open)drawMap();
+}
+$('mapToggle').addEventListener('click',()=>setMapOpen($('mapBody').hidden));
+setMapOpen(localStorage.getItem('pantaukreasi-map')==='open',false);
+
+function renderAll(){renderStats();renderChips();renderGrid();renderPortals();if(!$('mapBody').hidden)drawMap();}
 
 /* Muat data pipeline bila tersedia; gagal (file lokal/offline) -> fallback tertanam. */
 async function loadPipelineData(){

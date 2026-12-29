@@ -218,3 +218,11 @@ Kamera tanpa thumbnail memakai gradasi oranye Kreasi + ikon/nama
 kota. Thumbnail bersifat statis: diperbarui tiap pipeline jalan
 (workflow 6 jam), bukan tayangan live. File workflow manual
 menyertakan langkah memastikan ffmpeg + commit folder thumbs.
+
+## Peta terlipat + titik status (v1.1.5)
+
+Peta titik default terlipat (tombol "Peta ▸/▾", pilihan tersimpan
+`pantaukreasi-map`; tombol Peta di navigasi bawah membuka lipatan).
+Indikator status kamera jadi titik: hijau online, merah offline,
+kuning belum diketahui — tooltip/aria-label menyebut statusnya
+(termasuk "via proxy"), badge LIVE tetap.
