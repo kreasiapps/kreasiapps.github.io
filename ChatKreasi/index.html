@@ -3,7 +3,8 @@
   HI, GA USAH NGINTIP
   GA ADA APA-APA DISINI
   MENDING CHAT AJA
-  ChatKreasi v1.1.0 — messenger mirip WhatsApp, peer-to-peer tanpa server chat.
+  ChatKreasi v2.0.0 — messenger mirip WhatsApp/BBM: PIN publik tanpa nomor telepon/email,
+  server Cloudflare hanya mengantar envelope terenkripsi ujung-ke-ujung.
   Admin Apah Udi (PIN hash, bisa diganti): clear history semua perangkat, buat/hapus grup.
 -->
 <html lang="id">
@@ -293,7 +294,8 @@ html[data-theme="dark"] .modal label{color:var(--green)}
     <p class="sub">Temanmu memasukkan kode ini (atau membuka tautan/QR) untuk mulai chat denganmu. Kalian harus sama-sama membuka ChatKreasi supaya pesan terkirim.</p>
     <label>Nama saya</label>
     <input type="text" id="myNameInput" maxlength="40" placeholder="Nama kamu">
-    <label>Kode saya</label>
+    <div id="identityBox"></div>
+    <label>Kode lama (peer-to-peer)</label>
     <div class="code-big" id="myCodeBig">···-···</div>
     <div id="qrBox"></div>
     <div class="actions col">
@@ -310,9 +312,9 @@ html[data-theme="dark"] .modal label{color:var(--green)}
 <div class="overlay" id="newChatModal">
   <div class="modal">
     <h2>Chat baru</h2>
-    <p class="sub">Masukkan kode temanmu (contoh: <b>K7M-2QX</b>) atau tempel tautan undangannya.</p>
-    <label>Kode / tautan teman</label>
-    <input type="text" id="friendCodeInput" placeholder="K7M-2QX" autocomplete="off" autocapitalize="characters">
+    <p class="sub">Masukkan <b>PIN BBM</b> temanmu (contoh: <b>2C4A9F7B</b>) atau tempel tautan undangannya.</p>
+    <label>PIN BBM / tautan teman</label>
+    <input type="text" id="friendCodeInput" placeholder="2C4A9F7B" autocomplete="off" autocapitalize="characters">
     <label>Nama teman (opsional)</label>
     <input type="text" id="friendNameInput" maxlength="40" placeholder="Nama teman">
     <div class="actions">
@@ -524,7 +526,7 @@ function seed(){
   return {
     me:{name:"Saya",code:newCode()},
     admin:{pinHash:null,prevHash:null,applied:[]},
-    outbox:{},
+    outbox:{},identity:null,pubCache:{},serverOutbox:[],
     myStatus:"Ngopi heula ☕",
     theme:null,
     contacts:[
@@ -548,6 +550,8 @@ try{state=JSON.parse(localStorage.getItem(LS_KEY))||seed();}catch(e){state=seed(
 if(!state.me||!state.me.code)state=seed();
 if(!state.admin)state.admin={pinHash:null,prevHash:null,applied:[]};
 if(!state.outbox)state.outbox={};
+if(!state.pubCache)state.pubCache={};
+if(!state.serverOutbox)state.serverOutbox=[];
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}
   catch(e){toast("Penyimpanan browser penuh — foto/pesan suara lama mungkin perlu dihapus.");}}
 const contactById=id=>state.contacts.find(c=>c.id===id);
@@ -578,7 +582,7 @@ function renderContacts(){
     const ms=msgsOf(c.id),m=ms[ms.length-1];
     const online=c.type!=="peer"||onlinePeers.has(c.id);
     return `<div class="chat-item ${c.id===currentId?"active":""}" data-id="${c.id}">
-      <div class="avatar lg" style="background:${colorOf(c.id)}">${c.type==="group"?icon("users"):esc(initial(c.name))}${online&&c.type==="peer"?'<span class="dot"></span>':""}</div>
+      <div class="avatar lg" style="background:${colorOf(c.id)}">${c.type==="group"?icon("users"):esc(initial(c.name))}${(online&&c.type==="peer")||(c.type==="server"&&onlinePins.has(c.code))?'<span class="dot"></span>':""}</div>
       <div class="grow">
         <div class="ci-top"><div class="ci-name">${esc(c.name)}</div>
         <div class="ci-time ${c.unread?"unread":""}">${m?fmtListTime(m.time):""}</div></div>
@@ -660,6 +664,7 @@ function headStatusText(c){
   if(typingPeers.has(c.id))return (c.type==="group"&&typingNames[c.id]?typingNames[c.id]+" ":"")+"mengetik…";
   if(c.type==="group")return c.about||"";
   if(c.type==="demo")return "online";
+  if(c.type==="server")return onlinePins.has(c.code)?"online":"terakhir dilihat belum lama ini";
   return onlinePeers.has(c.id)?"online":"terakhir dilihat belum lama ini";
 }
 function renderHead(){
@@ -678,6 +683,11 @@ function openChat(id){
   $("app").classList.add("chat-open");
   renderHead();renderMessages(true);renderContacts();syncComposer();
   sendReadAcks(c);
+  if(c.type==="server"||c.serverGroup)
+    for(const m of msgsOf(c.id))if(m.from==="them"&&m.senderCode&&!m._readSent){
+      m._readSent=true;
+      wsRelay(m.senderCode,{kind:"receipt",msgId:m.id,groupId:c.serverGroup?c.gid:undefined,status:"read"});
+    }
   setTimeout(()=>$("msgInput").focus(),60);
 }
 $("backBtn").onclick=()=>{$("app").classList.remove("chat-open");};
@@ -692,6 +702,12 @@ function sendMessage(payload){
   const c=contactById(currentId);if(!c)return;
   const m={id:uid(),from:"me",time:Date.now(),status:"sent",...payload};
   if(replyTo){m.replyText=replyTo.type==="image"?"📷 Foto":replyTo.type==="audio"?"🎤 Pesan suara":replyTo.text;replyTo=null;$("replyBar").classList.remove("show");}
+  if(c.type==="server"||(c.type==="group"&&c.serverGroup)){
+    m.status="sent";
+    addMessage(c,m);
+    sendServerMessage(c,m);
+    return;
+  }
   if(c.type==="group"&&c.real){
     let anyOnline=false;
     for(const mem of c.members){
@@ -969,7 +985,12 @@ function sendTyping(){
   const c=contactById(currentId);
   if(!c)return;
   const now=Date.now();if(now-lastTypingSent<1800)return;lastTypingSent=now;
-  if(c.type==="peer"){
+  if(c.type==="server"){
+    wsRelay(c.code,{kind:"typing"});
+  }else if(c.type==="group"&&c.serverGroup){
+    for(const mem of c.members)if(mem.code!==state.identity?.pin)
+      wsRelay(mem.code,{kind:"typing",groupId:c.gid});
+  }else if(c.type==="peer"){
     const conn=conns[c.id];
     if(conn&&conn.open)conn.send({kind:"typing"});
   }else if(c.type==="group"&&c.real){
@@ -1021,8 +1042,8 @@ function endCallUI(){
 }
 async function startCall(video){
   const c=contactById(currentId);if(!c)return;
-  if(c.type!=="peer"){toast(c.real?"Panggilan grup belum tersedia, baru panggilan per orang.":"Panggilan hanya untuk kontak beneran, bukan demo. Bagikan kodemu dulu ya.");return;}
-  if(!onlinePeers.has(c.id)){toast(c.name+" belum online. Minta dia membuka ChatKreasi dulu.");tryConnect(c,true);return;}
+  if(c.type!=="peer"&&c.type!=="server"){toast(c.real?"Panggilan grup belum tersedia, baru panggilan per orang.":"Panggilan hanya untuk kontak beneran, bukan demo. Bagikan kodemu dulu ya.");return;}
+  if(c.type==="peer"&&!onlinePeers.has(c.id)){toast(c.name+" belum online. Minta dia membuka ChatKreasi dulu.");tryConnect(c,true);return;}
   try{
     localStream=await getMedia(video);
     $("localVideo").srcObject=localStream;
@@ -1072,31 +1093,24 @@ document.addEventListener("keydown",e=>{
 });
 function refreshMe(){
   $("myNameLabel").textContent=state.me.name;
-  $("myCodeLabel").textContent="kode: "+fmtCode(state.me.code);
+  $("myCodeLabel").textContent=state.identity?"PIN: "+state.identity.pin:"kode: "+fmtCode(state.me.code);
   $("myAvatar").textContent=initial(state.me.name);
 }
-$("profileBtn").onclick=()=>{
-  $("myNameInput").value=state.me.name;
-  $("myCodeBig").textContent=fmtCode(state.me.code);
-  const box=$("qrBox");box.innerHTML="";
-  if(typeof QRCode!=="undefined"){
-    try{new QRCode(box,{text:inviteLink(),width:190,height:190,correctLevel:QRCode.CorrectLevel.M});}
-    catch(e){box.innerHTML='<span style="color:var(--muted);font-size:13px">QR tidak tersedia, pakai tautan saja.</span>';}
-  }
-  show("profileModal");
-};
+$("profileBtn").onclick=openProfile;
 $("myNameInput").addEventListener("change",()=>{
   const v=$("myNameInput").value.trim();if(!v)return;
   state.me.name=v;save();refreshMe();renderStatus();
+  if(state.identity)api("/api/name",{method:"POST",body:{name:v}}).catch(()=>{});
   Object.values(conns).forEach(conn=>{if(conn.open)conn.send({kind:"hello",name:v});});
   toast("Nama diperbarui.");
 });
+const myInviteLink=()=>state.identity?location.origin+location.pathname+"?pin="+state.identity.pin:inviteLink();
 $("copyLinkBtn").onclick=async()=>{
-  try{await navigator.clipboard.writeText(inviteLink());toast("Tautan undangan tersalin. Kirim ke temanmu ya.");}
-  catch(e){toast(inviteLink());}
+  try{await navigator.clipboard.writeText(myInviteLink());toast("Tautan undangan tersalin. Kirim ke temanmu ya.");}
+  catch(e){toast(myInviteLink());}
 };
 $("shareLinkBtn").onclick=async()=>{
-  const data={title:"ChatKreasi",text:"Chat sama aku di ChatKreasi, kodeku "+fmtCode(state.me.code),url:inviteLink()};
+  const data={title:"ChatKreasi",text:state.identity?"Chat sama aku di ChatKreasi, PIN BBM-ku "+state.identity.pin:"Chat sama aku di ChatKreasi, kodeku "+fmtCode(state.me.code),url:myInviteLink()};
   if(navigator.share){try{await navigator.share(data);}catch(e){}}
   else $("copyLinkBtn").click();
 };
@@ -1119,6 +1133,13 @@ function parseCode(raw){
   return m?m[1].toUpperCase():null;
 }
 $("startChatBtn").onclick=()=>{
+  const rawPin=$("friendCodeInput").value.toUpperCase().replace(/[^0-9A-F]/g,"");
+  const pinMatch=$("friendCodeInput").value.match(/pin=([0-9A-Fa-f]{8})/);
+  if(pinMatch||/^[0-9A-F]{8}$/.test(rawPin)){
+    hide("newChatModal");
+    addServerContactByPin(pinMatch?pinMatch[1]:rawPin);
+    return;
+  }
   const code=parseCode($("friendCodeInput").value);
   if(!code){toast("Kode tidak valid. Contoh yang benar: K7M-2QX");return;}
   if(code===state.me.code){toast("Itu kodemu sendiri 😄 Minta kode temanmu ya.");return;}
@@ -1142,10 +1163,13 @@ $("headWho").onclick=()=>{
   $("infoName").textContent=c.name;
   $("infoNameInput").value=c.name;
   const av=$("infoAvatar");av.innerHTML=c.type==="group"?icon("users"):esc(initial(c.name));av.style.background=colorOf(c.id);
-  $("infoSub").textContent=c.type==="peer"?("Kode: "+fmtCode(c.code)+" · "+headStatusText(c)):headStatusText(c);
+  $("infoSub").textContent=c.type==="server"?("PIN BBM: "+c.code+" · "+headStatusText(c))
+    :c.type==="peer"?("Kode: "+fmtCode(c.code)+" · "+headStatusText(c)):headStatusText(c);
   $("deleteChatBtn").textContent=(c.type==="group"&&c.real)?"Hapus riwayat lokal":"Hapus chat";
   renderInfoExtra(c);
-  $("infoNote").textContent=(c.type==="group"&&c.real)
+  $("infoNote").textContent=c.type==="server"
+    ?"Kontak PIN BBM: pesan terenkripsi ujung-ke-ujung, server hanya mengantar dan menyimpan envelope terenkripsi sampai penerima online. Tanpa nomor telepon, tanpa email."
+    :(c.type==="group"&&c.real)
     ?"Grup peer-to-peer: pesan dikirim langsung ke perangkat tiap anggota tanpa server. Anggota yang offline menerima pesan saat berikutnya online dan terhubung ke pengirim. Hapus grup untuk semua hanya bisa oleh admin Apah Udi (buka mode admin dulu)."
     :c.type==="peer"
     ?"Chat ini peer-to-peer: pesan dikirim langsung ke perangkat temanmu dan tersimpan hanya di browser masing-masing. Kalian harus sama-sama membuka ChatKreasi supaya pesan, foto, dan panggilan tersambung."
@@ -1168,6 +1192,259 @@ $("deleteChatBtn").onclick=()=>{
   $("emptyState").style.display="";
   renderContacts();toast("Chat dihapus dari perangkat ini.");
 };
+
+/* ================= Server PIN BBM (v2) ================= */
+const SERVER="https://chatkreasi.kreasiapp.workers.dev";
+let ws=null,wsPing=null,pendingInvitePin=null;
+const onlinePins=new Set();
+const sharedKeyCache={};
+const b64urlEnc=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+function b64urlDec(str){str=str.replace(/-/g,"+").replace(/_/g,"/");while(str.length%4)str+="=";
+  return Uint8Array.from(atob(str),c=>c.charCodeAt(0));}
+async function api(path,opts={}){
+  const headers={"Content-Type":"application/json",...(opts.headers||{})};
+  if(state.identity&&state.identity.token)headers.Authorization="Bearer "+state.identity.token;
+  const r=await fetch(SERVER+path,{...opts,headers,
+    body:opts.body?JSON.stringify(opts.body):undefined});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(data.error||("Server menjawab "+r.status));
+  return data;
+}
+async function registerIdentity(){
+  const name=($("myNameInput").value||state.me.name||"").trim();
+  if(!name||name==="Saya"){toast("Isi nama kamu dulu di atas, lalu aktifkan PIN.");$("myNameInput").focus();return;}
+  state.me.name=name;
+  const sign=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);
+  const ecdh=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveKey"]);
+  const [signPriv,signPub,ecdhPriv,ecdhPub]=await Promise.all([
+    crypto.subtle.exportKey("jwk",sign.privateKey),crypto.subtle.exportKey("jwk",sign.publicKey),
+    crypto.subtle.exportKey("jwk",ecdh.privateKey),crypto.subtle.exportKey("jwk",ecdh.publicKey)]);
+  const data=await api("/api/register",{method:"POST",body:{name,signPub,ecdhPub}});
+  state.identity={pin:data.pin,name,token:data.token,signPriv,signPub,ecdhPriv,ecdhPub,clearEpoch:0};
+  save();refreshMe();renderIdentityBox();
+  toast("PIN BBM kamu aktif: "+data.pin);
+  await initServer();
+  if(pendingInvitePin){const pin=pendingInvitePin;pendingInvitePin=null;addServerContactByPin(pin);}
+}
+async function refreshSession(){
+  const idn=state.identity;if(!idn)return false;
+  try{
+    const {nonce}=await api("/api/challenge?pin="+idn.pin);
+    const key=await crypto.subtle.importKey("jwk",idn.signPriv,{name:"ECDSA",namedCurve:"P-256"},false,["sign"]);
+    const sig=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},key,new TextEncoder().encode(nonce));
+    const data=await api("/api/session",{method:"POST",body:{pin:idn.pin,signature:b64urlEnc(sig)}});
+    idn.token=data.token;save();return true;
+  }catch(e){return false;}
+}
+async function sharedKey(pin){
+  if(sharedKeyCache[pin])return sharedKeyCache[pin];
+  let pub=state.pubCache[pin];
+  if(!pub){const u=await api("/api/users/"+pin);pub=u.ecdhPub;state.pubCache[pin]=pub;save();}
+  const pubKey=await crypto.subtle.importKey("jwk",pub,{name:"ECDH",namedCurve:"P-256"},false,[]);
+  const priv=await crypto.subtle.importKey("jwk",state.identity.ecdhPriv,{name:"ECDH",namedCurve:"P-256"},false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"ECDH",public:pubKey},priv,
+    {name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  sharedKeyCache[pin]=key;return key;
+}
+async function encryptFor(pin,obj){
+  const key=await sharedKey(pin);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(obj)));
+  return {iv:b64urlEnc(iv.buffer),ct:b64urlEnc(ct)};
+}
+async function decryptFrom(pin,envelope){
+  const key=await sharedKey(pin);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64urlDec(envelope.iv)},key,b64urlDec(envelope.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function ensureServerContact(pin,name){
+  let c=state.contacts.find(x=>x.type==="server"&&x.code===pin);
+  if(!c){c={id:"pin-"+pin,name:name||pin,type:"server",code:pin,unread:0,lastAt:Date.now()};
+    state.contacts.unshift(c);save();}
+  else if(name&&c.name!==name){c.name=name;save();}
+  return c;
+}
+async function addServerContactByPin(pin){
+  pin=String(pin||"").toUpperCase().replace(/[^0-9A-F]/g,"");
+  if(!/^[0-9A-F]{8}$/.test(pin)){toast("PIN BBM harus 8 karakter hex, contoh 2C4A9F7B.");return;}
+  if(state.identity&&pin===state.identity.pin){toast("Itu PIN kamu sendiri 😄");return;}
+  if(!state.identity){pendingInvitePin=pin;openProfile();toast("Aktifkan PIN BBM kamu dulu, lalu kontak ini ditambahkan.");return;}
+  try{
+    const u=await api("/api/users/"+pin);
+    state.pubCache[pin]=u.ecdhPub;save();
+    const c=ensureServerContact(pin,u.name);
+    renderContacts();openChat(c.id);
+  }catch(e){toast(e.message);}
+}
+function wsRelay(to,data){
+  if(ws&&ws.readyState===1)ws.send(JSON.stringify({kind:"relay",to,data}));
+}
+async function sendServerMessage(c,m){
+  const payload={type:m.type,text:m.text,dataUrl:m.dataUrl,replyText:m.replyText,time:m.time,msgId:m.id};
+  const recipients=c.type==="server"?[c.code]
+    :c.members.map(x=>x.code).filter(code=>code!==state.identity.pin);
+  try{
+    const envelopes=[];
+    for(const pin of recipients)
+      envelopes.push({to:pin,groupId:c.serverGroup?c.gid:undefined,msgId:m.id,...await encryptFor(pin,payload)});
+    await api("/api/messages",{method:"POST",body:{envelopes}});
+    if(m.status!=="read"&&m.status!=="delivered")m.status="sent";
+  }catch(e){
+    m.status="pending";
+    state.serverOutbox.push({contactId:c.id,msgId:m.id});
+    toast("Belum terkirim ke server, akan dicoba lagi saat online.");
+  }
+  save();renderContacts();if(currentId===c.id)renderMessages();
+}
+async function flushServerOutbox(){
+  if(!state.serverOutbox.length)return;
+  const items=[...state.serverOutbox];state.serverOutbox=[];
+  for(const item of items){
+    const c=contactById(item.contactId);
+    const m=c&&msgsOf(c.id).find(x=>x.id===item.msgId);
+    if(c&&m)await sendServerMessage(c,m);
+  }
+}
+async function receiveEnvelope(row){
+  let payload;
+  try{payload=await decryptFrom(row.from,row.envelope);}catch(e){return;}
+  let target;
+  if(row.groupId){
+    target=state.contacts.find(x=>x.type==="group"&&x.gid===row.groupId);
+    if(!target){await syncServerGroups();target=state.contacts.find(x=>x.type==="group"&&x.gid===row.groupId);}
+    if(!target)return;
+  }else{
+    let name=row.from;
+    try{const u=await api("/api/users/"+row.from);name=u.name;state.pubCache[row.from]=u.ecdhPub;}catch(e){}
+    target=ensureServerContact(row.from,name);
+  }
+  if(msgsOf(target.id).some(x=>x.id===payload.msgId))return;
+  const senderName=(target.members||[]).find(x=>x.code===row.from)?.name;
+  const m={id:payload.msgId,from:"them",type:payload.type,text:payload.text,dataUrl:payload.dataUrl,
+    replyText:payload.replyText,time:payload.time||row.created,senderCode:row.from,
+    sender:target.type==="group"?(senderName||row.from):undefined};
+  const seen=currentId===target.id&&(innerWidth>820||$("app").classList.contains("chat-open"));
+  if(!seen)target.unread=(target.unread||0)+1;
+  addMessage(target,m);
+  wsRelay(row.from,{kind:"receipt",msgId:m.id,groupId:row.groupId||undefined,status:seen?"read":"delivered"});
+  save();
+}
+async function fetchInbox(){
+  try{
+    const {messages}=await api("/api/inbox");
+    for(const row of messages)await receiveEnvelope(row);
+    if(messages.length)await api("/api/inbox/ack",{method:"POST",body:{ids:messages.map(m=>m.id)}});
+  }catch(e){}
+}
+function ensureServerGroup(meta){
+  let g=state.contacts.find(x=>x.type==="group"&&x.gid===meta.gid);
+  if(!g){g={id:"sgroup-"+meta.gid,gid:meta.gid,name:meta.name,type:"group",real:true,serverGroup:true,
+    members:meta.members,adminCode:meta.adminCode,unread:0,lastAt:Date.now()};
+    state.contacts.unshift(g);}
+  else{g.name=meta.name;g.members=meta.members;g.adminCode=meta.adminCode;}
+  g.about=g.members.map(m=>m.name).join(", ");
+  save();return g;
+}
+async function syncServerGroups(){
+  try{
+    const me=await api("/api/me");
+    const ids=new Set(me.groups.map(g=>g.gid));
+    for(const meta of me.groups)ensureServerGroup(meta);
+    for(const c of [...state.contacts])
+      if(c.serverGroup&&!ids.has(c.gid))removeContactLocal(c);
+    if(me.clearEpoch)applyClearEpoch(me.clearEpoch,me.clearId,true);
+    renderContacts();if(currentId)renderHead();
+    return me;
+  }catch(e){return null;}
+}
+function applyClearEpoch(epoch,id,silent){
+  if(!state.identity||!epoch||epoch<=(state.identity.clearEpoch||0))return;
+  state.identity.clearEpoch=epoch;
+  clearAllHistoryLocal();
+  state.serverOutbox=[];
+  save();
+  if(!silent)toast("Riwayat chat dibersihkan oleh admin (Apah Udi).");
+}
+function handleServerMsg(data){
+  if(data.kind==="presence-list"){
+    onlinePins.clear();(data.pins||[]).forEach(p=>onlinePins.add(p));
+    renderContacts();if(currentId)renderHead();
+  }else if(data.kind==="message"){
+    receiveEnvelope(data).then(()=>api("/api/inbox/ack",{method:"POST",body:{ids:[data.id]}}).catch(()=>{}));
+  }else if(data.kind==="group"){
+    ensureServerGroup(data.group);renderContacts();
+    toast("Kamu masuk grup \u201C"+data.group.name+"\u201D.");
+  }else if(data.kind==="group-deleted"){
+    const g=state.contacts.find(x=>x.type==="group"&&x.gid===data.gid);
+    if(g)removeContactLocal(g);
+    toast("Grup \u201C"+data.name+"\u201D dihapus oleh admin.");
+  }else if(data.kind==="admin-clear"){
+    applyClearEpoch(data.epoch,data.id);
+  }else if(data.kind==="relay"){
+    const d=data.data||{};
+    if(d.kind==="typing"){
+      const target=d.groupId?state.contacts.find(x=>x.type==="group"&&x.gid===d.groupId)
+        :state.contacts.find(x=>x.type==="server"&&x.code===data.from);
+      if(target){typingPeers.add(target.id);
+        typingNames[target.id]=(target.members||[]).find(x=>x.code===data.from)?.name||data.from;
+        renderContacts();if(currentId===target.id){renderHead();renderMessages();}
+        clearTimeout(target._typingT);
+        target._typingT=setTimeout(()=>{typingPeers.delete(target.id);renderContacts();
+          if(currentId===target.id){renderHead();renderMessages();}},2600);}
+    }else if(d.kind==="receipt"){
+      const rank={pending:0,sent:1,delivered:2,read:3};
+      const target=d.groupId?state.contacts.find(x=>x.type==="group"&&x.gid===d.groupId)
+        :state.contacts.find(x=>x.type==="server"&&x.code===data.from);
+      const m=target&&msgsOf(target.id).find(x=>x.id===d.msgId);
+      if(m&&(rank[d.status]||0)>(rank[m.status]||0)){m.status=d.status;save();
+        if(currentId===target.id)renderMessages();renderContacts();}
+    }
+  }
+}
+function connectWS(){
+  if(!state.identity)return;
+  if(ws&&(ws.readyState===0||ws.readyState===1))return;
+  ws=new WebSocket(SERVER.replace("https:","wss:")+"/ws?token="+encodeURIComponent(state.identity.token));
+  ws.onmessage=e=>{try{handleServerMsg(JSON.parse(e.data));}catch(err){}};
+  ws.onopen=()=>{flushServerOutbox();fetchInbox();};
+  ws.onclose=()=>{clearInterval(wsPing);setTimeout(async()=>{
+    if(await refreshSession())connectWS();else setTimeout(connectWS,8000);
+  },3000);};
+  clearInterval(wsPing);
+  wsPing=setInterval(()=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({kind:"ping"}));},25000);
+}
+async function initServer(){
+  if(!state.identity)return;
+  let me=await syncServerGroups();
+  if(!me&&await refreshSession())me=await syncServerGroups();
+  connectWS();
+  await fetchInbox();
+  await flushServerOutbox();
+}
+function renderIdentityBox(){
+  const box=$("identityBox");if(!box)return;
+  if(state.identity){
+    box.innerHTML=`<label>PIN BBM saya</label><div class="code-big">${state.identity.pin}</div>
+      <p class="sub" style="margin:4px 0 0">Bagikan PIN ini supaya teman bisa menambahmu. Tanpa nomor telepon, tanpa email.</p>`;
+  }else{
+    box.innerHTML=`<label>PIN BBM</label>
+      <p class="sub" style="margin-bottom:10px">Aktifkan PIN BBM supaya bisa chat walau teman offline, seperti WhatsApp/BBM. Tanpa nomor telepon, tanpa email.</p>
+      <button class="btn primary" id="activatePinBtn" style="width:100%">Aktifkan PIN BBM saya</button>`;
+    $("activatePinBtn").onclick=()=>registerIdentity().catch(e=>toast(e.message));
+  }
+}
+function openProfile(){
+  $("myNameInput").value=state.me.name;
+  $("myCodeBig").textContent=fmtCode(state.me.code);
+  renderIdentityBox();
+  const box=$("qrBox");box.innerHTML="";
+  const link=state.identity?location.origin+location.pathname+"?pin="+state.identity.pin:inviteLink();
+  if(typeof QRCode!=="undefined"){
+    try{new QRCode(box,{text:link,width:190,height:190,correctLevel:QRCode.CorrectLevel.M});}
+    catch(e){box.innerHTML='<span style="color:var(--muted);font-size:13px">QR tidak tersedia, pakai tautan saja.</span>';}
+  }
+  show("profileModal");
+}
 
 /* ================= Admin (Apah Udi) & grup ================= */
 const DEFAULT_ADMIN_HASH="1bbdb4102db92e9a76cb7fd570b9cd95c8d38d5564cbc6ce7c45c9f70e6f6a9f";
@@ -1331,7 +1608,15 @@ $("adminClearAllBtn").onclick=()=>{
       }
       state.admin.applied=[...state.admin.applied.slice(-49),id];
       clearAllHistoryLocal(true);
-      toast("Perintah clear terkirim: "+online+" perangkat online, "+queued+" menunggu online.");
+      let serverNote="";
+      if(state.identity){
+        try{
+          const r=await api("/api/admin/clear",{method:"POST",body:{ts,proofs}});
+          state.identity.clearEpoch=r.epoch;save();
+          serverNote=" Server: semua perangkat PIN bersih saat berikutnya membuka aplikasi.";
+        }catch(e){serverNote=" Server gagal: "+e.message;}
+      }
+      toast("Perintah clear terkirim: "+online+" perangkat online, "+queued+" menunggu online."+serverNote);
     });
 };
 $("changePinBtn").onclick=async()=>{
@@ -1343,6 +1628,10 @@ $("changePinBtn").onclick=async()=>{
   const proofs=await adminProofs("pin:"+newHash,ts);
   for(const c of state.contacts.filter(x=>x.type==="peer"))
     sendOrQueue(c,{kind:"admin-pin",id,ts,newHash,proofs});
+  if(state.identity){
+    try{await api("/api/admin/pin",{method:"POST",body:{newHash,ts,proofs}});}
+    catch(e){toast("Server menolak ganti PIN: "+e.message);return;}
+  }
   state.admin.prevHash=adminHash();
   state.admin.pinHash=newHash;
   state.admin.applied=[...state.admin.applied.slice(-49),id];
@@ -1354,7 +1643,8 @@ function openCreateGroup(){
   if(!adminUnlocked){hide("newChatModal");openAdmin();
     toast("Buat grup khusus admin Apah Udi. Masukkan PIN dulu ya.");return;}
   hide("newChatModal");hide("adminModal");
-  const peers=state.contacts.filter(c=>c.type==="peer");
+  const peers=state.identity?state.contacts.filter(c=>c.type==="server")
+    :state.contacts.filter(c=>c.type==="peer");
   $("groupMemberPick").innerHTML=peers.length?peers.map(c=>
     `<label class="check-row"><input type="checkbox" value="${c.code}" data-name="${esc(c.name)}">
      <span class="avatar" style="background:${colorOf(c.id)};width:36px;height:36px;font-size:14px">${esc(initial(c.name))}</span>
@@ -1366,12 +1656,27 @@ function openCreateGroup(){
 }
 $("createGroupBtn").onclick=openCreateGroup;
 $("adminCreateGroupBtn").onclick=openCreateGroup;
-$("doCreateGroupBtn").onclick=()=>{
+$("doCreateGroupBtn").onclick=async()=>{
   const name=$("groupNameInput").value.trim();
   if(!name){toast("Nama grup belum diisi.");return;}
   const picked=[...$("groupMemberPick").querySelectorAll("input:checked")]
     .map(i=>({code:i.value,name:i.dataset.name}));
   if(!picked.length){toast("Pilih minimal satu anggota.");return;}
+  if(state.identity){
+    try{
+      const ts=Date.now();
+      const proofs=await adminProofs("group-create",ts);
+      const {group}=await api("/api/groups",{method:"POST",
+        body:{name,members:picked.map(m=>m.code),ts,proofs}});
+      const g=ensureServerGroup(group);
+      g.lastAt=Date.now();
+      addMessage(g,{id:uid(),from:"them",type:"text",sender:"Sistem",
+        text:"Kamu membuat grup \u201C"+name+"\u201D.",time:Date.now()});
+      hide("createGroupModal");renderContacts();openChat(g.id);
+      toast("Grup \u201C"+name+"\u201D dibuat di server. Anggota offline masuk saat mereka online.");
+    }catch(e){toast(e.message);}
+    return;
+  }
   const gid=uid();
   const g=ensureGroup({gid,name,adminCode:state.me.code,adminName:state.me.name,
     members:[{code:state.me.code,name:state.me.name},...picked]});
@@ -1388,7 +1693,7 @@ function renderInfoExtra(c){
   const box=$("infoExtra");
   if(!(c.type==="group"&&c.real)){box.innerHTML="";return;}
   const isAdminHere=adminUnlocked;
-  const candidates=state.contacts.filter(x=>x.type==="peer"&&!c.members.some(m=>m.code===x.code));
+  const candidates=state.contacts.filter(x=>(c.serverGroup?x.type==="server":x.type==="peer")&&!c.members.some(m=>m.code===x.code));
   box.innerHTML=
     '<label>Anggota grup ('+c.members.length+')</label><div class="member-list">'+
     c.members.map(m=>`<div class="member-row"><span class="avatar" style="background:${colorOf("peer-"+m.code)}">${esc(initial(m.name))}</span>
@@ -1403,9 +1708,21 @@ function renderInfoExtra(c){
     (isAdminHere?'<button class="btn danger" id="deleteGroupBtn">Hapus grup untuk semua anggota</button>':"")+
     '<button class="btn ghost" id="leaveGroupBtn">Keluar dari grup</button></div>';
   const addBtn=$("addMembersBtn");
-  if(addBtn)addBtn.onclick=()=>{
+  if(addBtn)addBtn.onclick=async()=>{
     const picked=[...box.querySelectorAll(".add-member:checked")].map(i=>({code:i.value,name:i.dataset.name}));
     if(!picked.length){toast("Pilih anggota yang mau ditambah.");return;}
+    if(c.serverGroup){
+      try{
+        const ts=Date.now();
+        const proofs=await adminProofs("group-members:"+c.gid,ts);
+        const {group}=await api("/api/groups/"+c.gid+"/members",{method:"POST",
+          body:{members:picked.map(m=>m.code),ts,proofs}});
+        ensureServerGroup(group);
+        hide("infoModal");renderContacts();renderHead();
+        toast(picked.length+" anggota ditambahkan ke grup.");
+      }catch(e){toast(e.message);}
+      return;
+    }
     c.members=[...c.members,...picked];
     c.about=c.members.map(m=>m.name).join(", ");
     save();
@@ -1424,6 +1741,13 @@ function renderInfoExtra(c){
       "Ya, hapus grup",async()=>{
         const ts=Date.now();
         const proofs=await adminProofs("group-delete:"+c.gid,ts);
+        if(c.serverGroup){
+          try{await api("/api/groups/"+c.gid,{method:"DELETE",body:{ts,proofs}});}
+          catch(e){toast(e.message);return;}
+          removeContactLocal(c);
+          toast("Grup dihapus untuk semua anggota.");
+          return;
+        }
         for(const m of c.members){
           if(m.code===state.me.code)continue;
           sendOrQueue(ensurePeerContact(m.code,m.name),
@@ -1437,7 +1761,11 @@ function renderInfoExtra(c){
     hide("infoModal");
     showConfirm("Keluar dari grup?",
       "Kamu keluar dari \u201C"+c.name+"\u201D dan riwayat grup di perangkat ini dihapus.",
-      "Ya, keluar",()=>{
+      "Ya, keluar",async()=>{
+        if(c.serverGroup){
+          try{await api("/api/groups/"+c.gid+"/leave",{method:"POST",body:{}});}catch(e){}
+          removeContactLocal(c);toast("Kamu keluar dari grup.");return;
+        }
         for(const m of c.members){
           if(m.code===state.me.code)continue;
           const mc=state.contacts.find(x=>x.type==="peer"&&x.code===m.code);
@@ -1467,6 +1795,13 @@ $("hangBtn").innerHTML=icon("phone");
 $("searchInput").addEventListener("input",renderContacts);
 applyTheme();refreshMe();renderStatus();renderContacts();syncComposer();
 initPeer();
+initServer();
+/* tautan undangan ?pin=PINBBM */
+const invitePin=(location.search.match(/pin=([0-9A-Fa-f]{8})/)||[])[1];
+if(invitePin){
+  history.replaceState(null,"",location.pathname);
+  setTimeout(()=>addServerContactByPin(invitePin),700);
+}
 /* tautan undangan ?chat=KODE */
 const inviteCode=parseCode(location.search);
 if(inviteCode&&inviteCode!==state.me.code){
