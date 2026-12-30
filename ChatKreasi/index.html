@@ -3,7 +3,7 @@
   HI, GA USAH NGINTIP
   GA ADA APA-APA DISINI
   MENDING CHAT AJA
-  ChatKreasi v2.5.0 — messenger mirip WhatsApp/BBM: PIN publik tanpa nomor telepon/email,
+  ChatKreasi v2.5.1 — messenger mirip WhatsApp/BBM: PIN publik tanpa nomor telepon/email,
   server Cloudflare hanya mengantar envelope terenkripsi ujung-ke-ujung.
   Admin Apah Udi (PIN hash, bisa diganti): clear history semua perangkat, buat/hapus grup.
 -->
@@ -1938,7 +1938,11 @@ function renderIdentityBox(){
     else $("useInviteBtn").onclick=()=>{
       const v=$("inviteInput").value.trim();
       const m=v.match(/invite=([a-f0-9]{48})/i)||v.match(/^([a-f0-9]{48})$/i);
-      if(!m){toast("Link invite tidak dikenali. Salin link utuh dari KreasiApps ya.");return;}
+      if(!m){
+        if(/[?&]pin=[0-9a-f]{8}/i.test(v))toast("Itu link PIN kontak, bukan link invite. Link invite dari KreasiApps bentuknya ?invite=… dibuat admin dari panel perisai.");
+        else toast("Link invite tidak dikenali. Salin link utuh dari KreasiApps ya (bentuknya ?invite=…).");
+        return;
+      }
       localStorage.setItem("chatkreasi-invite",m[1].toLowerCase());
       renderIdentityBox();toast("Link invite diterima. Isi namamu lalu aktifkan PIN.");
     };
