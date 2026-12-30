@@ -3,7 +3,8 @@
   HI, GA USAH NGINTIP
   GA ADA APA-APA DISINI
   MENDING CHAT AJA
-  ChatKreasi v1.0.1 — messenger mirip WhatsApp, peer-to-peer tanpa server chat.
+  ChatKreasi v1.1.0 — messenger mirip WhatsApp, peer-to-peer tanpa server chat.
+  Admin Apah Udi (PIN hash, bisa diganti): clear history semua perangkat, buat/hapus grup.
 -->
 <html lang="id">
 <head>
@@ -183,6 +184,14 @@ html[data-theme="dark"] .modal label{color:var(--green)}
 .modal .actions{display:flex;justify-content:flex-end;gap:6px;margin-top:22px;flex-wrap:wrap}
 .modal .actions.col{flex-direction:column;align-items:stretch}
 .note{font-size:13px;color:var(--muted);line-height:1.6;background:var(--panel-2);border-radius:9px;padding:12px 14px;margin-top:16px}
+.modal input[type=password]{width:100%;border:none;border-bottom:2px solid var(--green-dark);outline:none;background:none;padding:7px 2px;font-size:16px;color:var(--text);letter-spacing:2px}
+.check-row{display:flex;align-items:center;gap:12px;padding:9px 4px;cursor:pointer;font-size:15.5px}
+.check-row input{width:20px;height:20px;accent-color:var(--green-dark);flex:none}
+.check-row .sub2{font-size:12.5px;color:var(--muted)}
+.member-list{margin:6px 0 4px}
+.member-row{display:flex;align-items:center;gap:11px;padding:7px 2px;font-size:15px}
+.member-row .avatar{width:36px;height:36px;font-size:14px}
+.admin-badge{display:inline-block;background:var(--green-dark);color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:2px 8px;margin-left:7px;vertical-align:2px}
 #toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:#233138;color:#e9edef;padding:12px 20px;border-radius:10px;font-size:14.5px;box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:92vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #imgViewer img{max-width:94vw;max-height:88dvh;border-radius:8px}
@@ -229,6 +238,7 @@ html[data-theme="dark"] .modal label{color:var(--green)}
         <div class="avatar" id="myAvatar" style="background:#00a884">S</div>
         <div class="me-name"><span id="myNameLabel">Saya</span><span class="me-code" id="myCodeLabel">kode: …</span></div>
         <button class="icon-btn" id="themeBtn" title="Tema terang/gelap" aria-label="Tema"></button>
+        <button class="icon-btn" id="adminBtn" title="Admin (Apah Udi)" aria-label="Admin"></button>
         <button class="icon-btn" id="profileBtn" title="Kode & undangan saya" aria-label="Profil"></button>
         <button class="icon-btn" id="newChatBtn" title="Chat baru" aria-label="Chat baru"></button>
       </div>
@@ -307,6 +317,7 @@ html[data-theme="dark"] .modal label{color:var(--green)}
     <input type="text" id="friendNameInput" maxlength="40" placeholder="Nama teman">
     <div class="actions">
       <button class="btn ghost" data-close>Batal</button>
+      <button class="btn ghost" id="createGroupBtn">Buat grup baru</button>
       <button class="btn primary" id="startChatBtn">Mulai chat</button>
     </div>
   </div>
@@ -322,6 +333,7 @@ html[data-theme="dark"] .modal label{color:var(--green)}
     </div>
     <label>Nama kontak</label>
     <input type="text" id="infoNameInput" maxlength="40">
+    <div id="infoExtra"></div>
     <div class="note" id="infoNote"></div>
     <div class="actions">
       <button class="btn danger" id="deleteChatBtn">Hapus chat</button>
@@ -383,6 +395,68 @@ html[data-theme="dark"] .modal label{color:var(--green)}
     <button id="muteBtn" title="Bisu" aria-label="Bisu"></button>
     <button id="camBtn" title="Kamera" aria-label="Kamera"></button>
     <button id="hangBtn" class="hang" title="Akhiri" aria-label="Akhiri panggilan"></button>
+  </div>
+</div>
+
+<!-- ===== Modal admin ===== -->
+<div class="overlay" id="adminModal">
+  <div class="modal">
+    <h2>Admin <span class="admin-badge">APAH UDI</span></h2>
+    <div id="adminLocked">
+      <p class="sub">Masukkan PIN admin untuk membuka fitur admin: clear history semua perangkat, buat grup, dan hapus grup.</p>
+      <label>PIN admin</label>
+      <input type="password" id="adminPinInput" inputmode="numeric" autocomplete="off" placeholder="••••••••">
+      <div class="actions">
+        <button class="btn ghost" data-close>Batal</button>
+        <button class="btn primary" id="adminUnlockBtn">Buka admin</button>
+      </div>
+    </div>
+    <div id="adminPanel" style="display:none">
+      <p class="sub">Mode admin aktif di perangkat ini. Perintah clear history dikirim ke semua kontak yang dikenal; perangkat yang sedang offline menerimanya saat berikutnya online dan terhubung ke perangkat ini.</p>
+      <div class="actions col">
+        <button class="btn primary" id="adminCreateGroupBtn">Buat grup baru</button>
+        <button class="btn danger" id="adminClearAllBtn">Clear history di SEMUA perangkat</button>
+        <button class="btn ghost" id="adminClearLocalBtn">Clear history perangkat ini saja</button>
+      </div>
+      <label>PIN admin baru</label>
+      <input type="password" id="newPinInput" inputmode="numeric" autocomplete="off" placeholder="PIN baru (min. 4 digit)">
+      <label>Ulangi PIN baru</label>
+      <input type="password" id="newPinInput2" inputmode="numeric" autocomplete="off" placeholder="Ulangi PIN baru">
+      <div class="actions">
+        <button class="btn ghost" id="adminLockBtn">Kunci admin</button>
+        <button class="btn primary" id="changePinBtn">Ganti PIN</button>
+        <button class="btn ghost" data-close>Tutup</button>
+      </div>
+      <div class="note">PIN hanya disimpan sebagai hash. Mengganti PIN menyebarkan hash baru ke perangkat yang terhubung (yang offline menyusul saat online). Karena ini aplikasi tanpa server, keamanan PIN bersifat tingkat keluarga — jangan pakai PIN yang sama dengan PIN penting lain.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal buat grup ===== -->
+<div class="overlay" id="createGroupModal">
+  <div class="modal">
+    <h2>Buat grup baru</h2>
+    <p class="sub">Pilih anggota dari kontak yang sudah pernah chat denganmu. Anggota otomatis masuk grup saat perangkatnya online.</p>
+    <label>Nama grup</label>
+    <input type="text" id="groupNameInput" maxlength="48" placeholder="mis. Keluarga Kreasi">
+    <label>Anggota</label>
+    <div id="groupMemberPick"></div>
+    <div class="actions">
+      <button class="btn ghost" data-close>Batal</button>
+      <button class="btn primary" id="doCreateGroupBtn">Buat grup</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal konfirmasi ===== -->
+<div class="overlay" id="confirmModal">
+  <div class="modal">
+    <h2 id="confirmTitle">Yakin?</h2>
+    <p class="sub" id="confirmBody"></p>
+    <div class="actions">
+      <button class="btn ghost" data-close>Batal</button>
+      <button class="btn danger" id="confirmYesBtn">Ya, lanjutkan</button>
+    </div>
   </div>
 </div>
 
@@ -449,6 +523,8 @@ function seed(){
   const now=Date.now();
   return {
     me:{name:"Saya",code:newCode()},
+    admin:{pinHash:null,prevHash:null,applied:[]},
+    outbox:{},
     myStatus:"Ngopi heula ☕",
     theme:null,
     contacts:[
@@ -470,6 +546,8 @@ function seed(){
 let state;
 try{state=JSON.parse(localStorage.getItem(LS_KEY))||seed();}catch(e){state=seed();}
 if(!state.me||!state.me.code)state=seed();
+if(!state.admin)state.admin={pinHash:null,prevHash:null,applied:[]};
+if(!state.outbox)state.outbox={};
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}
   catch(e){toast("Penyimpanan browser penuh — foto/pesan suara lama mungkin perlu dihapus.");}}
 const contactById=id=>state.contacts.find(c=>c.id===id);
@@ -577,8 +655,9 @@ function renderMessages(forceBottom){
   });
   if(forceBottom||nearBottom)area.scrollTop=area.scrollHeight;
 }
+const typingNames={};
 function headStatusText(c){
-  if(typingPeers.has(c.id))return "mengetik…";
+  if(typingPeers.has(c.id))return (c.type==="group"&&typingNames[c.id]?typingNames[c.id]+" ":"")+"mengetik…";
   if(c.type==="group")return c.about||"";
   if(c.type==="demo")return "online";
   return onlinePeers.has(c.id)?"online":"terakhir dilihat belum lama ini";
@@ -613,13 +692,26 @@ function sendMessage(payload){
   const c=contactById(currentId);if(!c)return;
   const m={id:uid(),from:"me",time:Date.now(),status:"sent",...payload};
   if(replyTo){m.replyText=replyTo.type==="image"?"📷 Foto":replyTo.type==="audio"?"🎤 Pesan suara":replyTo.text;replyTo=null;$("replyBar").classList.remove("show");}
+  if(c.type==="group"&&c.real){
+    let anyOnline=false;
+    for(const mem of c.members){
+      if(mem.code===state.me.code)continue;
+      const mc=ensurePeerContact(mem.code,mem.name);
+      const sent=sendOrQueue(mc,{kind:"group-msg",group:groupMeta(c),
+        msg:{...m,from:"them",sender:state.me.name,senderCode:state.me.code}},{msgId:m.id,groupId:c.id});
+      if(sent)anyOnline=true;
+    }
+    m.status=anyOnline?"sent":"pending";
+    addMessage(c,m);
+    return;
+  }
   if(c.type==="peer"){
     const conn=conns[c.id];
     if(conn&&conn.open){conn.send({kind:"msg",msg:{...m,from:"them"}});m.status="sent";}
     else{m.status="pending";tryConnect(c,false);}
   }
   addMessage(c,m);
-  if(c.type!=="peer")demoReply(c,m);
+  if(c.type!=="peer"&&!c.real)demoReply(c,m);
 }
 function demoReply(c,userMsg){
   setTimeout(()=>{ // centang biru
@@ -791,6 +883,7 @@ function setupConn(c,conn){
       conn.send({kind:"msg",msg:{...m,from:"them"}});m.status="sent";flushed=true;
     }
     if(flushed){save();if(currentId===c.id)renderMessages();}
+    flushOutbox(c);
     renderContacts();if(currentId===c.id)renderHead();
   });
   conn.on("data",data=>handleData(c,data));
@@ -798,21 +891,57 @@ function setupConn(c,conn){
     renderContacts();if(currentId===c.id)renderHead();};
   conn.on("close",down);conn.on("error",down);
 }
-function handleData(c,data){
+async function handleData(c,data){
   if(!data||typeof data!=="object")return;
+  if(data.kind==="admin-clear"||data.kind==="admin-pin"){await handleAdminCommand(c,data);return;}
+  if(data.kind==="group-invite"||data.kind==="group-update"){ensureGroup(data.group);save();renderContacts();
+    if(currentId)renderHead();toast("Kamu masuk grup \u201C"+data.group.name+"\u201D.");return;}
+  if(data.kind==="group-msg"&&data.msg){
+    const g=ensureGroup(data.group);
+    const m={...data.msg,from:"them"};
+    if(msgsOf(g.id).some(x=>x.id===m.id))return;
+    const seen=currentId===g.id&&(innerWidth>820||$("app").classList.contains("chat-open"));
+    if(!seen)g.unread=(g.unread||0)+1;
+    addMessage(g,m);
+    const conn=conns[c.id];
+    if(conn&&conn.open)conn.send({kind:"ack",id:m.id,groupId:g.gid,status:seen?"read":"delivered"});
+    return;
+  }
+  if(data.kind==="group-delete"){
+    const g=state.contacts.find(x=>x.type==="group"&&x.gid===data.gid);
+    if(!g)return;
+    const fromAdmin=c.code&&g.adminCode===c.code;
+    const proofOk=data.adminProofs?await verifyAdminProofs("group-delete:"+data.gid,data.ts,data.adminProofs):false;
+    if(fromAdmin||proofOk){removeContactLocal(g);toast("Grup \u201C"+g.name+"\u201D dihapus oleh admin.");}
+    return;
+  }
+  if(data.kind==="group-leave"){
+    const g=state.contacts.find(x=>x.type==="group"&&x.gid===data.gid);
+    if(g&&c.code){g.members=g.members.filter(m=>m.code!==c.code);g.about=g.members.map(m=>m.name).join(", ");
+      addMessage(g,{id:uid(),from:"them",type:"text",sender:"Sistem",text:c.name+" keluar dari grup.",time:Date.now()});
+      save();renderContacts();if(currentId===g.id)renderHead();}
+    return;
+  }
   if(data.kind==="hello"){
     if(data.name&&c.name!==data.name){c.name=data.name;save();renderContacts();if(currentId===c.id)renderHead();}
     return;
   }
   if(data.kind==="typing"){
-    typingPeers.add(c.id);renderContacts();if(currentId===c.id){renderHead();renderMessages();}
-    clearTimeout(c._typingT);
-    c._typingT=setTimeout(()=>{typingPeers.delete(c.id);renderContacts();if(currentId===c.id){renderHead();renderMessages();}},2600);
+    const g=data.groupId?state.contacts.find(x=>x.type==="group"&&x.gid===data.groupId):null;
+    const target=g||c;
+    typingPeers.add(target.id);typingNames[target.id]=c.name;
+    renderContacts();if(currentId===target.id){renderHead();renderMessages();}
+    clearTimeout(target._typingT);
+    target._typingT=setTimeout(()=>{typingPeers.delete(target.id);renderContacts();
+      if(currentId===target.id){renderHead();renderMessages();}},2600);
     return;
   }
   if(data.kind==="ack"){
-    const m=msgsOf(c.id).find(x=>x.id===data.id);
-    if(m&&m.status!==data.status){m.status=data.status;save();if(currentId===c.id)renderMessages();renderContacts();}
+    const rank={pending:0,sent:1,delivered:2,read:3};
+    const g=data.groupId?state.contacts.find(x=>x.type==="group"&&x.gid===data.groupId):null;
+    const m=msgsOf(g?g.id:c.id).find(x=>x.id===data.id);
+    if(m&&(rank[data.status]||0)>(rank[m.status]||0)){m.status=data.status;save();
+      if(currentId===(g?g.id:c.id))renderMessages();renderContacts();}
     return;
   }
   if(data.kind==="msg"&&data.msg){
@@ -838,10 +967,19 @@ function sendReadAcks(c){
 let lastTypingSent=0;
 function sendTyping(){
   const c=contactById(currentId);
-  if(!c||c.type!=="peer")return;
+  if(!c)return;
   const now=Date.now();if(now-lastTypingSent<1800)return;lastTypingSent=now;
-  const conn=conns[c.id];
-  if(conn&&conn.open)conn.send({kind:"typing"});
+  if(c.type==="peer"){
+    const conn=conns[c.id];
+    if(conn&&conn.open)conn.send({kind:"typing"});
+  }else if(c.type==="group"&&c.real){
+    for(const mem of c.members){
+      if(mem.code===state.me.code)continue;
+      const mc=state.contacts.find(x=>x.type==="peer"&&x.code===mem.code);
+      const conn=mc&&conns[mc.id];
+      if(conn&&conn.open)conn.send({kind:"typing",groupId:c.gid});
+    }
+  }
 }
 /* coba lagi kirim antrean tiap 45 detik */
 setInterval(()=>{
@@ -883,7 +1021,7 @@ function endCallUI(){
 }
 async function startCall(video){
   const c=contactById(currentId);if(!c)return;
-  if(c.type!=="peer"){toast("Panggilan hanya untuk kontak beneran, bukan demo. Bagikan kodemu dulu ya.");return;}
+  if(c.type!=="peer"){toast(c.real?"Panggilan grup belum tersedia, baru panggilan per orang.":"Panggilan hanya untuk kontak beneran, bukan demo. Bagikan kodemu dulu ya.");return;}
   if(!onlinePeers.has(c.id)){toast(c.name+" belum online. Minta dia membuka ChatKreasi dulu.");tryConnect(c,true);return;}
   try{
     localStream=await getMedia(video);
@@ -1005,7 +1143,11 @@ $("headWho").onclick=()=>{
   $("infoNameInput").value=c.name;
   const av=$("infoAvatar");av.innerHTML=c.type==="group"?icon("users"):esc(initial(c.name));av.style.background=colorOf(c.id);
   $("infoSub").textContent=c.type==="peer"?("Kode: "+fmtCode(c.code)+" · "+headStatusText(c)):headStatusText(c);
-  $("infoNote").textContent=c.type==="peer"
+  $("deleteChatBtn").textContent=(c.type==="group"&&c.real)?"Hapus riwayat lokal":"Hapus chat";
+  renderInfoExtra(c);
+  $("infoNote").textContent=(c.type==="group"&&c.real)
+    ?"Grup peer-to-peer: pesan dikirim langsung ke perangkat tiap anggota tanpa server. Anggota yang offline menerima pesan saat berikutnya online dan terhubung ke pengirim. Hapus grup untuk semua hanya bisa oleh admin Apah Udi (buka mode admin dulu)."
+    :c.type==="peer"
     ?"Chat ini peer-to-peer: pesan dikirim langsung ke perangkat temanmu dan tersimpan hanya di browser masing-masing. Kalian harus sama-sama membuka ChatKreasi supaya pesan, foto, dan panggilan tersambung."
     :"Kontak demo untuk mencoba tampilan dan fitur ChatKreasi. Balasannya otomatis, bukan orang beneran.";
   show("infoModal");
@@ -1027,8 +1169,289 @@ $("deleteChatBtn").onclick=()=>{
   renderContacts();toast("Chat dihapus dari perangkat ini.");
 };
 
+/* ================= Admin (Apah Udi) & grup ================= */
+const DEFAULT_ADMIN_HASH="1bbdb4102db92e9a76cb7fd570b9cd95c8d38d5564cbc6ce7c45c9f70e6f6a9f";
+let adminUnlocked=false,adminTries=0,adminLockUntil=0;
+async function sha256Hex(str){
+  if(crypto&&crypto.subtle){
+    const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(str));
+    return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  let h1=0xdeadbeef,h2=0x41c6ce57; /* cadangan bila WebCrypto tidak ada */
+  for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);
+    h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
+  return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0");
+}
+const adminHash=()=>state.admin.pinHash||DEFAULT_ADMIN_HASH;
+const pinHashOf=pin=>sha256Hex("chatkreasi-admin:"+pin);
+async function adminProofs(action,ts){
+  const proofs=[await sha256Hex(adminHash()+":"+action+":"+ts)];
+  if(state.admin.prevHash)proofs.push(await sha256Hex(state.admin.prevHash+":"+action+":"+ts));
+  return proofs;
+}
+async function verifyAdminProofs(action,ts,proofs){
+  if(!Array.isArray(proofs)||!ts||ts>Date.now()+5*60000)return false;
+  const mine=await sha256Hex(adminHash()+":"+action+":"+ts);
+  return proofs.includes(mine);
+}
+function ensurePeerContact(code,name){
+  let c=state.contacts.find(x=>x.type==="peer"&&x.code===code);
+  if(!c){c={id:"peer-"+code,name:name||("Teman "+fmtCode(code)),type:"peer",code,unread:0,lastAt:Date.now()};
+    state.contacts.unshift(c);save();}
+  return c;
+}
+function sendOrQueue(c,data,meta){
+  const conn=conns[c.id];
+  if(conn&&conn.open){conn.send(data);return true;}
+  (state.outbox[c.id]=state.outbox[c.id]||[]).push({data,...(meta||{})});
+  save();tryConnect(c,false);
+  return false;
+}
+function flushOutbox(c){
+  const q=state.outbox[c.id];
+  if(!q||!q.length)return;
+  const conn=conns[c.id];
+  if(!conn||!conn.open)return;
+  state.outbox[c.id]=[];
+  for(const item of q){
+    conn.send(item.data);
+    if(item.msgId&&item.groupId){
+      const g=contactById(item.groupId);
+      const m=g&&msgsOf(g.id).find(x=>x.id===item.msgId);
+      if(m&&m.status==="pending")m.status="sent";
+    }
+  }
+  save();renderContacts();if(currentId)renderMessages();
+}
+function clearAllHistoryLocal(keepAdminCmds){
+  for(const c of state.contacts){state.messages[c.id]=[];c.unread=0;}
+  if(keepAdminCmds){
+    /* perintah admin/grup yang masih antre ke perangkat offline jangan ikut terhapus */
+    for(const k of Object.keys(state.outbox))
+      state.outbox[k]=state.outbox[k].filter(i=>/^(admin-|group-invite|group-delete)/.test(i.data.kind));
+  }else state.outbox={};
+  save();renderContacts();if(currentId)renderMessages(true);
+}
+async function handleAdminCommand(c,data){
+  if(state.admin.applied.includes(data.id))return;
+  if(data.kind==="admin-clear"){
+    if(!await verifyAdminProofs("clear-history",data.ts,data.proofs))return;
+    state.admin.applied=[...state.admin.applied.slice(-49),data.id];
+    clearAllHistoryLocal();
+    toast("Riwayat chat dibersihkan oleh admin (Apah Udi).");
+  }else if(data.kind==="admin-pin"){
+    if(!await verifyAdminProofs("pin:"+data.newHash,data.ts,data.proofs))return;
+    state.admin.applied=[...state.admin.applied.slice(-49),data.id];
+    state.admin.prevHash=adminHash();
+    state.admin.pinHash=data.newHash;
+    save();
+  }
+}
+function groupMeta(c){
+  return {gid:c.gid,name:c.name,members:c.members,adminCode:c.adminCode,adminName:c.adminName};
+}
+function ensureGroup(meta){
+  let g=state.contacts.find(x=>x.type==="group"&&x.gid===meta.gid);
+  if(!g){
+    g={id:"group-"+meta.gid,gid:meta.gid,name:meta.name,type:"group",real:true,
+       members:meta.members,adminCode:meta.adminCode,adminName:meta.adminName,
+       unread:0,lastAt:Date.now()};
+    state.contacts.unshift(g);
+  }else{
+    g.name=meta.name;g.members=meta.members;g.adminCode=meta.adminCode;g.adminName=meta.adminName;
+  }
+  g.about=g.members.map(m=>m.name).join(", ");
+  save();
+  return g;
+}
+function removeContactLocal(c){
+  state.contacts=state.contacts.filter(x=>x.id!==c.id);
+  delete state.messages[c.id];delete state.outbox[c.id];
+  if(conns[c.id]){try{conns[c.id].close();}catch(e){}delete conns[c.id];}
+  onlinePeers.delete(c.id);typingPeers.delete(c.id);
+  if(currentId===c.id){currentId=null;$("chatView").classList.remove("open");
+    $("app").classList.remove("chat-open");$("emptyState").style.display="";}
+  save();renderContacts();
+}
+let confirmCb=null;
+function showConfirm(title,body,btnLabel,cb){
+  $("confirmTitle").textContent=title;
+  $("confirmBody").textContent=body;
+  $("confirmYesBtn").textContent=btnLabel;
+  confirmCb=cb;show("confirmModal");
+}
+$("confirmYesBtn").onclick=()=>{hide("confirmModal");if(confirmCb)confirmCb();confirmCb=null;};
+function openAdmin(){
+  $("adminLocked").style.display=adminUnlocked?"none":"";
+  $("adminPanel").style.display=adminUnlocked?"":"none";
+  $("adminPinInput").value="";
+  show("adminModal");
+  if(!adminUnlocked)setTimeout(()=>$("adminPinInput").focus(),80);
+}
+$("adminBtn").onclick=openAdmin;
+async function tryUnlockAdmin(){
+  if(Date.now()<adminLockUntil){toast("Terlalu banyak percobaan. Tunggu sebentar ya.");return;}
+  const pin=$("adminPinInput").value.trim();
+  if(!pin)return;
+  if(await pinHashOf(pin)===adminHash()){
+    adminUnlocked=true;adminTries=0;openAdmin();
+    toast("Mode admin Apah Udi aktif.");
+  }else{
+    adminTries++;
+    if(adminTries>=5){adminLockUntil=Date.now()+30000;adminTries=0;
+      toast("PIN salah 5 kali. Admin dikunci 30 detik.");}
+    else toast("PIN admin salah.");
+    $("adminPinInput").value="";
+  }
+}
+$("adminUnlockBtn").onclick=tryUnlockAdmin;
+$("adminPinInput").addEventListener("keydown",e=>{if(e.key==="Enter")tryUnlockAdmin();});
+$("adminLockBtn").onclick=()=>{adminUnlocked=false;hide("adminModal");toast("Mode admin dikunci.");};
+$("adminClearLocalBtn").onclick=()=>{
+  showConfirm("Clear history perangkat ini?",
+    "Semua riwayat chat di perangkat ini dihapus. Kontak dan grup tetap ada. Tindakan ini tidak bisa dibatalkan.",
+    "Ya, bersihkan",()=>{clearAllHistoryLocal(true);toast("Riwayat perangkat ini sudah bersih.");});
+};
+$("adminClearAllBtn").onclick=()=>{
+  showConfirm("Clear history SEMUA perangkat?",
+    "Semua riwayat chat di perangkat ini dan semua perangkat kontak yang dikenal akan dihapus. Perangkat offline menerimanya saat berikutnya online dan terhubung ke perangkat ini, jadi biarkan ChatKreasi terbuka sampai mereka online. Tidak bisa dibatalkan.",
+    "Ya, bersihkan semua",async()=>{
+      const ts=Date.now(),id=uid();
+      const proofs=await adminProofs("clear-history",ts);
+      const targets=new Map();
+      for(const c of state.contacts){
+        if(c.type==="peer")targets.set(c.code,c);
+        if(c.type==="group"&&c.real)for(const m of c.members)
+          if(m.code!==state.me.code&&!targets.has(m.code))
+            targets.set(m.code,ensurePeerContact(m.code,m.name));
+      }
+      let online=0,queued=0;
+      for(const c of targets.values()){
+        if(sendOrQueue(c,{kind:"admin-clear",id,ts,proofs}))online++;else queued++;
+      }
+      state.admin.applied=[...state.admin.applied.slice(-49),id];
+      clearAllHistoryLocal(true);
+      toast("Perintah clear terkirim: "+online+" perangkat online, "+queued+" menunggu online.");
+    });
+};
+$("changePinBtn").onclick=async()=>{
+  const a=$("newPinInput").value.trim(),b=$("newPinInput2").value.trim();
+  if(a.length<4){toast("PIN baru minimal 4 digit.");return;}
+  if(a!==b){toast("PIN baru dan ulangannya tidak sama.");return;}
+  const newHash=await pinHashOf(a);
+  const ts=Date.now(),id=uid();
+  const proofs=await adminProofs("pin:"+newHash,ts);
+  for(const c of state.contacts.filter(x=>x.type==="peer"))
+    sendOrQueue(c,{kind:"admin-pin",id,ts,newHash,proofs});
+  state.admin.prevHash=adminHash();
+  state.admin.pinHash=newHash;
+  state.admin.applied=[...state.admin.applied.slice(-49),id];
+  $("newPinInput").value="";$("newPinInput2").value="";
+  save();
+  toast("PIN admin diganti. Perangkat lain menerima hash barunya saat terhubung.");
+};
+function openCreateGroup(){
+  if(!adminUnlocked){hide("newChatModal");openAdmin();
+    toast("Buat grup khusus admin Apah Udi. Masukkan PIN dulu ya.");return;}
+  hide("newChatModal");hide("adminModal");
+  const peers=state.contacts.filter(c=>c.type==="peer");
+  $("groupMemberPick").innerHTML=peers.length?peers.map(c=>
+    `<label class="check-row"><input type="checkbox" value="${c.code}" data-name="${esc(c.name)}">
+     <span class="avatar" style="background:${colorOf(c.id)};width:36px;height:36px;font-size:14px">${esc(initial(c.name))}</span>
+     <span>${esc(c.name)}<br><span class="sub2">${fmtCode(c.code)} · ${onlinePeers.has(c.id)?"online":"offline"}</span></span></label>`
+  ).join(""):'<p class="sub">Belum ada kontak. Chat dulu dengan temanmu pakai kode undangan, baru mereka bisa dimasukkan grup.</p>';
+  $("groupNameInput").value="";
+  show("createGroupModal");
+  setTimeout(()=>$("groupNameInput").focus(),80);
+}
+$("createGroupBtn").onclick=openCreateGroup;
+$("adminCreateGroupBtn").onclick=openCreateGroup;
+$("doCreateGroupBtn").onclick=()=>{
+  const name=$("groupNameInput").value.trim();
+  if(!name){toast("Nama grup belum diisi.");return;}
+  const picked=[...$("groupMemberPick").querySelectorAll("input:checked")]
+    .map(i=>({code:i.value,name:i.dataset.name}));
+  if(!picked.length){toast("Pilih minimal satu anggota.");return;}
+  const gid=uid();
+  const g=ensureGroup({gid,name,adminCode:state.me.code,adminName:state.me.name,
+    members:[{code:state.me.code,name:state.me.name},...picked]});
+  g.lastAt=Date.now();
+  addMessage(g,{id:uid(),from:"them",type:"text",sender:"Sistem",
+    text:"Kamu membuat grup \u201C"+name+"\u201D.",time:Date.now()});
+  for(const m of picked)
+    sendOrQueue(ensurePeerContact(m.code,m.name),{kind:"group-invite",group:groupMeta(g)});
+  hide("createGroupModal");
+  renderContacts();openChat(g.id);
+  toast("Grup \u201C"+name+"\u201D dibuat. Anggota offline masuk saat mereka online.");
+};
+function renderInfoExtra(c){
+  const box=$("infoExtra");
+  if(!(c.type==="group"&&c.real)){box.innerHTML="";return;}
+  const isAdminHere=adminUnlocked;
+  const candidates=state.contacts.filter(x=>x.type==="peer"&&!c.members.some(m=>m.code===x.code));
+  box.innerHTML=
+    '<label>Anggota grup ('+c.members.length+')</label><div class="member-list">'+
+    c.members.map(m=>`<div class="member-row"><span class="avatar" style="background:${colorOf("peer-"+m.code)}">${esc(initial(m.name))}</span>
+      <span>${esc(m.name)}${m.code===state.me.code?" (kamu)":""}${m.code===c.adminCode?'<span class="admin-badge">ADMIN</span>':""}</span></div>`).join("")+
+    '</div>'+
+    (isAdminHere&&candidates.length?
+      '<label>Tambah anggota</label>'+candidates.map(x=>
+        `<label class="check-row"><input type="checkbox" class="add-member" value="${x.code}" data-name="${esc(x.name)}"><span>${esc(x.name)}</span></label>`).join("")+
+      '<div class="actions" style="justify-content:flex-start;margin-top:8px"><button class="btn ghost" id="addMembersBtn">Tambah ke grup</button></div>'
+      :"")+
+    '<div class="actions col" style="margin-top:14px">'+
+    (isAdminHere?'<button class="btn danger" id="deleteGroupBtn">Hapus grup untuk semua anggota</button>':"")+
+    '<button class="btn ghost" id="leaveGroupBtn">Keluar dari grup</button></div>';
+  const addBtn=$("addMembersBtn");
+  if(addBtn)addBtn.onclick=()=>{
+    const picked=[...box.querySelectorAll(".add-member:checked")].map(i=>({code:i.value,name:i.dataset.name}));
+    if(!picked.length){toast("Pilih anggota yang mau ditambah.");return;}
+    c.members=[...c.members,...picked];
+    c.about=c.members.map(m=>m.name).join(", ");
+    save();
+    for(const m of c.members){
+      if(m.code===state.me.code)continue;
+      sendOrQueue(ensurePeerContact(m.code,m.name),{kind:"group-invite",group:groupMeta(c)});
+    }
+    hide("infoModal");renderContacts();renderHead();
+    toast(picked.length+" anggota ditambahkan ke grup.");
+  };
+  const delBtn=$("deleteGroupBtn");
+  if(delBtn)delBtn.onclick=()=>{
+    hide("infoModal");
+    showConfirm("Hapus grup untuk semua?",
+      "Grup \u201C"+c.name+"\u201D dan riwayatnya dihapus dari perangkat semua anggota. Anggota offline menerimanya saat berikutnya online. Tidak bisa dibatalkan.",
+      "Ya, hapus grup",async()=>{
+        const ts=Date.now();
+        const proofs=await adminProofs("group-delete:"+c.gid,ts);
+        for(const m of c.members){
+          if(m.code===state.me.code)continue;
+          sendOrQueue(ensurePeerContact(m.code,m.name),
+            {kind:"group-delete",gid:c.gid,id:uid(),ts,adminProofs:proofs});
+        }
+        removeContactLocal(c);
+        toast("Grup dihapus untuk semua anggota.");
+      });
+  };
+  $("leaveGroupBtn").onclick=()=>{
+    hide("infoModal");
+    showConfirm("Keluar dari grup?",
+      "Kamu keluar dari \u201C"+c.name+"\u201D dan riwayat grup di perangkat ini dihapus.",
+      "Ya, keluar",()=>{
+        for(const m of c.members){
+          if(m.code===state.me.code)continue;
+          const mc=state.contacts.find(x=>x.type==="peer"&&x.code===m.code);
+          if(mc)sendOrQueue(mc,{kind:"group-leave",gid:c.gid});
+        }
+        removeContactLocal(c);
+        toast("Kamu keluar dari grup.");
+      });
+  };
+}
+
 /* ================= Inisialisasi ================= */
 $("themeBtn").innerHTML=icon("moon");
+$("adminBtn").innerHTML=icon("shield");
 $("profileBtn").innerHTML=icon("qr");
 $("newChatBtn").innerHTML=icon("dots");
 $("fabBtn").innerHTML=icon("message");
