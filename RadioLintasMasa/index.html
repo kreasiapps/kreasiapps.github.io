@@ -303,10 +303,6 @@ body[data-era="y1990"] .overlay-bar .toggle[aria-pressed="true"]{color:#9fd08a}
           <button class="tbtn" id="pauseBtn" type="button" title="Jeda" aria-label="Jeda">❚❚</button>
           <button class="tbtn" id="nextBtn" type="button" title="Lagu berikutnya" aria-label="Lagu berikutnya">⏭</button>
         </div>
-        <label class="vol" aria-label="Volume">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
-          <input type="range" id="volume" min="0" max="100" value="85" aria-label="Volume">
-        </label>
       </div>
     </div>
     <div class="tuning-flash" id="flash"></div>
@@ -318,7 +314,7 @@ body[data-era="y1990"] .overlay-bar .toggle[aria-pressed="true"]{color:#9fd08a}
       <div class="era-of" id="nowEra"></div>
       <div class="title" id="nowTitle">Radio siap diputar</div>
       <div class="by" id="nowBy">Pilih dekade, lalu tekan putar.</div>
-      <p class="hint">Lagu diputar dari YouTube lewat pemutar resmi, daftar tiap dekade dicari dan diacak otomatis jadi isinya berubah-ubah kayak siaran radio beneran. Iklan dari YouTube kadang muncul dan tidak bisa dihilangkan dari halaman ini — untuk kenyamanan tanpa iklan, gunakan adblocker seperti uBlock Origin atau AdGuard di browser kamu.</p>
+      <p class="hint">Saran : Untuk kenyamanan tanpa iklan, gunakan adblocker seperti uBlock Origin atau AdGuard di browser atau HP kamu.</p>
     </div>
   </section>
 
@@ -384,13 +380,11 @@ const ENDPOINTS = [
 const BAD = /karaoke|\bcover\b|reaction|tutorial|sped up|nightcore|8d audio|megamix|\bmix\b|compilation|full album|full concert|playlist|hours|lyric video|documentary|dokumenter|sejarah|history of|explained|lecture|biography|biografi|tribute to|story of|kisah/i;
 
 const state = { eraIdx:0, queue:[], idx:-1, player:null, playerReady:false,
-  started:false, playing:false, volume:85, seen:new Set(),
+  started:false, playing:false, volume:100, seen:new Set(),
   queryRound:0, loadToken:0, errorStreak:0 };
 try{
   const e = parseInt(localStorage.getItem("rlm_yt_era")||"",10);
   if(e>=0 && e<ERAS.length) state.eraIdx = e;
-  const v = parseInt(localStorage.getItem("rlm_yt_volume")||"",10);
-  if(v>=0 && v<=100) state.volume = v;
 }catch(err){}
 const era = () => ERAS[state.eraIdx];
 
@@ -658,12 +652,6 @@ $("#playBtn").onclick = ()=>{ startRadio(); };
 $("#pauseBtn").onclick = ()=>{ if(state.player && state.playerReady) state.player.pauseVideo(); };
 $("#nextBtn").onclick = nextSong;
 $("#prevBtn").onclick = prevSong;
-$("#volume").value = state.volume;
-$("#volume").addEventListener("input", e=>{
-  state.volume = parseInt(e.target.value,10)||0;
-  try{ localStorage.setItem("rlm_yt_volume", String(state.volume)); }catch(err){}
-  if(state.player && state.playerReady) state.player.setVolume(state.volume);
-});
 document.addEventListener("keydown", e=>{
   if(e.target.matches("input,textarea,select")) return;
   if(e.code==="Space"){ e.preventDefault();
