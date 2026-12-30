@@ -3,7 +3,7 @@
   HI, GA USAH NGINTIP
   GA ADA APA-APA DISINI
   MENDING CHAT AJA
-  ChatKreasi v2.4.1 — messenger mirip WhatsApp/BBM: PIN publik tanpa nomor telepon/email,
+  ChatKreasi v2.5.0 — messenger mirip WhatsApp/BBM: PIN publik tanpa nomor telepon/email,
   server Cloudflare hanya mengantar envelope terenkripsi ujung-ke-ujung.
   Admin Apah Udi (PIN hash, bisa diganti): clear history semua perangkat, buat/hapus grup.
 -->
@@ -237,6 +237,55 @@ html[data-theme="dark"] .modal label{color:var(--green)}
   #emptyState{display:none}
   .fab{bottom:20px}
 }
+
+/* ===== v2.5: UI mirip WhatsApp + warna tema ===== */
+body::before{display:none!important}
+#app{grid-template-columns:minmax(330px,30%) 1fr;max-width:none;width:100%;height:100dvh;margin:0;box-shadow:none}
+.side-head{background:var(--panel);padding:14px 16px 8px;min-height:0}
+.brand-wrap{flex:1;min-width:0}
+.brand{font-size:23px;font-weight:700;color:var(--green-dark);letter-spacing:-.3px;line-height:1.15}
+.brand-wrap .me-code{font-size:12px;color:var(--muted)}
+.search-wrap{padding:6px 14px 8px}
+.search-box{border-radius:24px;height:42px;padding:0 16px}
+#filterChips{display:flex;gap:8px;padding:2px 14px 10px;overflow-x:auto;scrollbar-width:none}
+#filterChips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:6px 14px;border-radius:16px;background:var(--panel-2);color:var(--muted);font-size:14px;font-weight:500;border:1px solid transparent}
+.chip.on{background:var(--chip-on,#d9fdd3);color:var(--green-dark);border-color:var(--green-dark)}
+html[data-theme="dark"] .chip.on{color:var(--green)}
+.chat-item{padding:10px 14px}
+.avatar.lg{width:49px;height:49px}
+.chat-head{background:var(--panel);border-bottom:1px solid var(--border);padding:8px 16px}
+#msgArea{background-color:var(--chat-bg);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23000' stroke-opacity='.05' stroke-width='1.6'%3E%3Ccircle cx='22' cy='26' r='9'/%3E%3Cpath d='M70 14l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'/%3E%3Cpath d='M18 78c6-8 16-8 22 0-6 8-16 8-22 0z'/%3E%3Ccircle cx='92' cy='84' r='12'/%3E%3Cpath d='M52 58h18M61 49v18'/%3E%3Cpath d='M96 44c4 6 4 12 0 18M88 44c-4 6-4 12 0 18'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:120px 120px}
+html[data-theme="dark"] #msgArea{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.045' stroke-width='1.6'%3E%3Ccircle cx='22' cy='26' r='9'/%3E%3Cpath d='M70 14l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'/%3E%3Cpath d='M18 78c6-8 16-8 22 0-6 8-16 8-22 0z'/%3E%3Ccircle cx='92' cy='84' r='12'/%3E%3Cpath d='M52 58h18M61 49v18'/%3E%3Cpath d='M96 44c4 6 4 12 0 18M88 44c-4 6-4 12 0 18'/%3E%3C/g%3E%3C/svg%3E")}
+#composer{background:transparent;padding:8px 14px 12px;position:relative}
+#inputBox{border-radius:28px;padding:6px 8px 6px 14px;box-shadow:var(--shadow);gap:2px}
+#inputBox .icon-btn{width:42px;height:42px;color:var(--muted)}
+#sendBtn{box-shadow:var(--shadow)}
+#emojiPanel{background:var(--panel);border-top:1px solid var(--border)}
+#replyBar{background:transparent;padding:6px 14px 0}
+.fab{background:var(--green-dark)}
+#emptyState{background:var(--panel-2);border-bottom:6px solid var(--green-dark)}
+.file-card{display:flex;align-items:center;gap:11px;min-width:min(280px,62vw);padding:4px 2px}
+.file-ic{width:44px;height:52px;flex:none;border-radius:6px;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800;letter-spacing:.4px;background:#8696a0}
+.file-meta{flex:1;min-width:0}
+.file-name{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-size{font-size:12.5px;color:var(--muted);margin-top:2px}
+.file-dl{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--green-dark);flex:none}
+.file-dl:hover{background:rgba(134,150,160,.18)}
+#attachMenu{position:absolute;left:14px;bottom:74px;background:var(--panel);border-radius:14px;box-shadow:0 8px 28px rgba(11,20,26,.3);padding:8px;display:none;z-index:6;min-width:230px}
+#attachMenu.show{display:block}
+#attachMenu button{display:flex;align-items:center;gap:13px;width:100%;padding:11px 12px;border-radius:10px;font-size:15px;text-align:left}
+#attachMenu button:hover{background:var(--hover)}
+#attachMenu .am-ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.swatches{display:flex;flex-wrap:wrap;gap:12px;margin:6px 0 4px}
+.swatch{width:46px;height:46px;border-radius:50%;border:3px solid transparent;position:relative}
+.swatch.on{border-color:var(--text)}
+.mode-row{display:flex;gap:10px;margin:6px 0 4px}
+.mode-row .btn{flex:1}
+#localVideo.mirror{transform:scaleX(-1)}
+@media(max-width:820px){#app{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -246,14 +295,19 @@ html[data-theme="dark"] .modal label{color:var(--green)}
     <aside id="sidebar">
       <div class="side-head">
         <div class="avatar" id="myAvatar" style="background:#00a884">S</div>
-        <div class="me-name"><span id="myNameLabel">Saya</span><span class="me-code" id="myCodeLabel">kode: …</span></div>
-        <button class="icon-btn" id="themeBtn" title="Tema terang/gelap" aria-label="Tema"></button>
+        <div class="brand-wrap"><div class="brand">ChatKreasi</div><span class="me-code" id="myCodeLabel">kode: …</span><span id="myNameLabel" hidden>Saya</span></div>
+        <button class="icon-btn" id="themeBtn" title="Tema & warna" aria-label="Tema dan warna"></button>
         <button class="icon-btn" id="adminBtn" title="Admin (Apah Udi)" aria-label="Admin"></button>
         <button class="icon-btn" id="profileBtn" title="Kode & undangan saya" aria-label="Profil"></button>
         <button class="icon-btn" id="newChatBtn" title="Chat baru" aria-label="Chat baru"></button>
       </div>
       <div class="search-wrap">
         <div class="search-box"><span data-icon="search"></span><input id="searchInput" type="text" placeholder="Cari atau mulai chat baru" autocomplete="off"></div>
+      </div>
+      <div id="filterChips">
+        <button class="chip on" data-filter="all">Semua</button>
+        <button class="chip" data-filter="unread">Belum dibaca</button>
+        <button class="chip" data-filter="group">Grup</button>
       </div>
       <div id="statusStrip"></div>
       <div id="chatList"></div>
@@ -286,10 +340,17 @@ html[data-theme="dark"] .modal label{color:var(--green)}
       <div id="replyBar"><div class="q" id="replyQuote"></div><button class="icon-btn" id="replyCancel" aria-label="Batal balas"></button></div>
       <div id="recHint"><i></i><span id="recTime">Merekam… 0:00 — ketuk tombol merah untuk mengirim</span></div>
       <div id="composer">
-        <button class="icon-btn" id="emojiBtn" title="Emoji" aria-label="Emoji"></button>
-        <button class="icon-btn" id="attachBtn" title="Lampirkan foto" aria-label="Lampirkan foto"></button>
+        <div id="attachMenu">
+          <button id="attachPhoto"><span class="am-ic" style="background:#e91e63" data-icon="image"></span>Foto</button>
+          <button id="attachDoc"><span class="am-ic" style="background:#7f66ff" data-icon="file"></span>Dokumen <span style="color:var(--muted);font-size:12.5px">Word, PDF, APK, dll · maks 25 MB</span></button>
+        </div>
         <input type="file" id="fileInput" accept="image/*" hidden>
-        <div id="inputBox"><textarea id="msgInput" rows="1" placeholder="Ketik pesan"></textarea></div>
+        <input type="file" id="docInput" hidden>
+        <div id="inputBox">
+          <button class="icon-btn" id="emojiBtn" title="Emoji" aria-label="Emoji"></button>
+          <textarea id="msgInput" rows="1" placeholder="Ketik pesan"></textarea>
+          <button class="icon-btn" id="attachBtn" title="Lampirkan" aria-label="Lampirkan"></button>
+        </div>
         <button id="sendBtn" aria-label="Kirim"></button>
       </div>
     </section>
@@ -313,6 +374,27 @@ html[data-theme="dark"] .modal label{color:var(--green)}
       <button class="btn ghost" id="newCodeBtn">Ganti kode baru</button>
     </div>
     <div class="note">Riwayat chat tersimpan hanya di browser ini. Mengganti kode membuat tautan lama tidak berlaku; temanmu perlu kode yang baru.</div>
+    <div class="actions"><button class="btn primary" data-close>Tutup</button></div>
+  </div>
+</div>
+
+<!-- ===== Modal tema & warna ===== -->
+<div class="overlay" id="themeModal">
+  <div class="modal">
+    <h2>Tema &amp; warna</h2>
+    <p class="sub">Pilih mode terang/gelap dan warna aksen ChatKreasi. Tersimpan di perangkat ini.</p>
+    <label>Mode</label>
+    <div class="mode-row">
+      <button class="btn ghost" id="modeLightBtn">☀️ Terang</button>
+      <button class="btn ghost" id="modeDarkBtn">🌙 Gelap</button>
+    </div>
+    <label>Warna aksen</label>
+    <div class="swatches" id="accentSwatches"></div>
+    <label>Warna sendiri</label>
+    <div style="display:flex;align-items:center;gap:12px">
+      <input type="color" id="accentCustom" value="#00a884" style="width:56px;height:44px;border:none;background:none;cursor:pointer">
+      <span class="sub" style="margin:0">Ketuk kotak warna, pilih sesukamu.</span>
+    </div>
     <div class="actions"><button class="btn primary" data-close>Tutup</button></div>
   </div>
 </div>
@@ -408,6 +490,7 @@ html[data-theme="dark"] .modal label{color:var(--green)}
   <div class="call-btns">
     <button id="muteBtn" title="Bisu" aria-label="Bisu"></button>
     <button id="camBtn" title="Kamera" aria-label="Kamera"></button>
+    <button id="flipBtn" title="Balik kamera depan/belakang" aria-label="Balik kamera"></button>
     <button id="hangBtn" class="hang" title="Akhiri" aria-label="Akhiri panggilan"></button>
   </div>
 </div>
@@ -427,6 +510,12 @@ html[data-theme="dark"] .modal label{color:var(--green)}
     </div>
     <div id="adminPanel" style="display:none">
       <p class="sub">Mode admin aktif di perangkat ini. Perintah clear history dikirim ke semua kontak yang dikenal; perangkat yang sedang offline menerimanya saat berikutnya online dan terhubung ke perangkat ini.</p>
+      <label>Link invite KreasiApps untuk user baru</label>
+      <p class="sub" style="margin-bottom:10px">User baru wajib memakai link invite dari KreasiApps — tanpa link invite tidak bisa login/daftar. Satu link untuk satu orang, berlaku 7 hari.</p>
+      <div class="actions col">
+        <button class="btn primary" id="adminInviteBtn">🔗 Buat link invite</button>
+      </div>
+      <div id="inviteList" style="margin-top:10px"></div>
       <div class="actions col">
         <button class="btn primary" id="adminCreateGroupBtn">Buat grup baru</button>
         <button class="btn danger" id="adminClearAllBtn">Clear history di SEMUA perangkat</button>
@@ -498,7 +587,12 @@ const ICONS={
  message:'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
  qr:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/>',
- users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'
+ users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+ palette:'<circle cx="12" cy="12" r="10"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/><path d="M12 22c4 0 10-2.5 10-8 0-4-3-6-6-6h-2a2 2 0 0 0-1.6 3.2c.5.7.2 1.8-.7 2.1L10 14a2 2 0 0 0 2 8z" transform="translate(-1.5 -1) scale(.92)"/>',
+ file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+ image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+ download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+ flip:'<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>'
 };
 const icon=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;
 document.querySelectorAll("[data-icon]").forEach(el=>el.innerHTML=icon(el.dataset.icon));
@@ -573,24 +667,56 @@ let currentId=null, replyTo=null;
 const onlinePeers=new Set(), typingPeers=new Set();
 
 /* ================= Tema ================= */
+const ACCENTS=["#00a884","#ea580c","#2563eb","#7c3aed","#db2777","#dc2626","#0891b2","#65a30d","#111b21"];
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
+  if(f>=0){r+=(255-r)*f;g+=(255-g)*f;b+=(255-b)*f;}else{r*=1+f;g*=1+f;b*=1+f;}
+  return "#"+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");}
+function applyAccent(){
+  const a=state.accent||"#00a884",dark=document.documentElement.dataset.theme==="dark";
+  const st=document.documentElement.style;
+  st.setProperty("--green-dark",a);
+  st.setProperty("--green",shade(a,.18));
+  st.setProperty("--teal",shade(a,-.12));
+  st.setProperty("--teal-dark",shade(a,-.22));
+  st.setProperty("--bubble-me",dark?shade(a,-.55):shade(a,.82));
+  st.setProperty("--chip-on",dark?shade(a,-.6):shade(a,.85));
+  const av=$("myAvatar");if(av)av.style.background=a;
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.content=a);
+}
 function applyTheme(){const dark=state.theme?state.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
   document.documentElement.dataset.theme=dark?"dark":"light";
-  $("themeBtn").innerHTML=icon(dark?"sun":"moon");}
-$("themeBtn").onclick=()=>{state.theme=document.documentElement.dataset.theme==="dark"?"light":"dark";save();applyTheme();};
+  $("themeBtn").innerHTML=icon("palette");applyAccent();}
+function renderAccentSwatches(){
+  $("accentSwatches").innerHTML=ACCENTS.map(c=>
+    `<button class="swatch ${(state.accent||"#00a884")===c?"on":""}" data-accent="${c}" style="background:${c}" aria-label="Warna ${c}"></button>`).join("");
+  document.querySelectorAll("[data-accent]").forEach(el=>el.onclick=()=>{
+    state.accent=el.dataset.accent;save();applyAccent();renderAccentSwatches();});
+  $("accentCustom").value=state.accent||"#00a884";
+}
+$("themeBtn").onclick=()=>{renderAccentSwatches();show("themeModal");};
+$("modeLightBtn").onclick=()=>{state.theme="light";save();applyTheme();};
+$("modeDarkBtn").onclick=()=>{state.theme="dark";save();applyTheme();};
+$("accentCustom").oninput=e=>{state.accent=e.target.value;save();applyAccent();renderAccentSwatches();};
 
 /* ================= Render daftar chat ================= */
 function previewOf(c){
   if(typingPeers.has(c.id))return '<span class="typing">mengetik…</span>';
   const ms=msgsOf(c.id),m=ms[ms.length-1];
   if(!m)return esc(c.about||"");
-  const body=m.type==="image"?"📷 Foto":m.type==="audio"?"🎤 Pesan suara":esc(m.text||"");
+  const body=m.type==="image"?"📷 Foto":m.type==="audio"?"🎤 Pesan suara":m.type==="file"?"📄 "+esc(m.fileName||"Dokumen"):esc(m.text||"");
   const who=m.from==="me"?ticksHtml(m.status)+" ":m.sender?`<b style="color:${colorOf(m.sender)}">${esc(m.sender)}:</b> `:"";
   return who+body;
 }
+let chatFilter="all";
+document.querySelectorAll("#filterChips .chip").forEach(ch=>ch.onclick=()=>{
+  chatFilter=ch.dataset.filter;
+  document.querySelectorAll("#filterChips .chip").forEach(x=>x.classList.toggle("on",x===ch));
+  renderContacts();});
 function renderContacts(){
   const q=($("searchInput").value||"").toLowerCase();
   const list=[...state.contacts].sort((a,b)=>(b.lastAt||0)-(a.lastAt||0))
-    .filter(c=>c.name.toLowerCase().includes(q));
+    .filter(c=>c.name.toLowerCase().includes(q))
+    .filter(c=>chatFilter==="all"||(chatFilter==="unread"?(c.unread||0)>0:c.type==="group"));
   $("chatList").innerHTML=list.length?list.map(c=>{
     const ms=msgsOf(c.id),m=ms[ms.length-1];
     const online=c.type!=="peer"||onlinePeers.has(c.id);
@@ -710,6 +836,7 @@ function bubbleHtml(c,m){
   if(m.replyText)inner+=`<div class="reply-quote">${esc(m.replyText)}</div>`;
   if(m.type==="image")inner+=`<img class="photo" src="${m.dataUrl}" alt="Foto" data-photo="${m.id}">`;
   else if(m.type==="audio")inner+=`<audio controls src="${m.dataUrl}"></audio>`;
+  else if(m.type==="file")inner+=fileCardHtml(m);
   else inner+=`<span class="msg-text">${linkify(m.text||"")}</span>`;
   inner+=`<span class="meta">${fmtTime(m.time)}${mine?ticksHtml(m.status):""}</span>`;
   return `<div class="row ${mine?"me":"them"}"><div class="bubble" data-mid="${m.id}">
@@ -717,6 +844,37 @@ function bubbleHtml(c,m){
       <button data-act="reply" title="Balas">${icon("reply")}</button>
       ${mine?`<button data-act="del" title="Hapus">${icon("trash")}</button>`:""}
     </span>${inner}</div></div>`;
+}
+const fmtSize=b=>b<1024?b+" B":b<1048576?(b/1024).toFixed(0)+" KB":(b/1048576).toFixed(1).replace(".",",")+" MB";
+const EXT_COLORS={pdf:"#dc2626",doc:"#2563eb",docx:"#2563eb",xls:"#16a34a",xlsx:"#16a34a",ppt:"#ea580c",pptx:"#ea580c",apk:"#65a30d",zip:"#ca8a04",rar:"#ca8a04",mp3:"#db2777",mp4:"#7c3aed",txt:"#64748b"};
+function fileCardHtml(m){
+  const ext=(String(m.fileName||"").split(".").pop()||"").toLowerCase();
+  return `<div class="file-card">
+    <span class="file-ic" style="background:${EXT_COLORS[ext]||"#8696a0"}">${esc((ext||"file").slice(0,4).toUpperCase())}</span>
+    <span class="file-meta"><span class="file-name">${esc(m.fileName||"Dokumen")}</span>
+    <span class="file-size" style="display:block">${fmtSize(m.size||0)}${ext?" · "+ext.toUpperCase():""}</span></span>
+    <button class="file-dl" data-download="${m.id}" title="Unduh" aria-label="Unduh berkas">${icon("download")}</button>
+  </div>`;
+}
+async function downloadFile(m){
+  try{
+    let blob;
+    if(m.dataUrl){blob=await (await fetch(m.dataUrl)).blob();}
+    else{
+      toast("Mengunduh "+(m.fileName||"berkas")+"…");
+      const r=await fetch(SERVER+"/api/files/"+m.fileId,
+        {headers:state.identity?{Authorization:"Bearer "+state.identity.token}:{}});
+      if(!r.ok)throw new Error("server "+r.status);
+      const ct=await r.arrayBuffer();
+      const key=await crypto.subtle.importKey("raw",b64urlDec(m.key),{name:"AES-GCM"},false,["decrypt"]);
+      const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64urlDec(m.iv)},key,ct);
+      blob=new Blob([pt],{type:m.mime||"application/octet-stream"});
+    }
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);a.download=m.fileName||"berkas";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  }catch(e){toast("Gagal mengunduh berkas. Coba lagi ya.");}
 }
 function renderMessages(forceBottom){
   const c=contactById(currentId);if(!c)return;
@@ -732,6 +890,8 @@ function renderMessages(forceBottom){
   if(typingPeers.has(c.id))html+=`<div class="row them"><div class="bubble typing-bubble"><i></i><i></i><i></i></div></div>`;
   area.innerHTML=html;
   area.querySelectorAll("[data-photo]").forEach(img=>img.onclick=()=>{$("imgViewerImg").src=img.src;show("imgViewer");});
+  area.querySelectorAll("[data-download]").forEach(btn=>btn.onclick=()=>{
+    const m=msgsOf(c.id).find(x=>x.id===btn.dataset.download);if(m)downloadFile(m);});
   area.querySelectorAll(".bubble").forEach(b=>{
     b.querySelectorAll("[data-act]").forEach(btn=>btn.onclick=e=>{
       e.stopPropagation();
@@ -789,7 +949,7 @@ function addMessage(c,m){
 function sendMessage(payload){
   const c=contactById(currentId);if(!c)return;
   const m={id:uid(),from:"me",time:Date.now(),status:"sent",...payload};
-  if(replyTo){m.replyText=replyTo.type==="image"?"📷 Foto":replyTo.type==="audio"?"🎤 Pesan suara":replyTo.text;replyTo=null;$("replyBar").classList.remove("show");}
+  if(replyTo){m.replyText=replyTo.type==="image"?"📷 Foto":replyTo.type==="audio"?"🎤 Pesan suara":replyTo.type==="file"?"📄 "+(replyTo.fileName||"Dokumen"):replyTo.text;replyTo=null;$("replyBar").classList.remove("show");}
   if(c.type==="server"||(c.type==="group"&&c.serverGroup)){
     m.status="sent";
     addMessage(c,m);
@@ -876,8 +1036,41 @@ $("emojiPanel").querySelectorAll("button").forEach(b=>b.onclick=()=>{
   input.value+=b.textContent;syncComposer();input.focus();});
 $("emojiBtn").onclick=()=>$("emojiPanel").classList.toggle("show");
 
+/* Lampiran: foto / dokumen */
+$("attachBtn").onclick=e=>{e.stopPropagation();$("attachMenu").classList.toggle("show");};
+document.addEventListener("click",e=>{
+  if(!$("attachMenu").contains(e.target))$("attachMenu").classList.remove("show");});
+$("attachPhoto").onclick=()=>{$("attachMenu").classList.remove("show");$("fileInput").click();};
+$("attachDoc").onclick=()=>{$("attachMenu").classList.remove("show");$("docInput").click();};
+$("docInput").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)sendDocument(f);};
+async function sendDocument(f){
+  const c=contactById(currentId);if(!c)return;
+  if(f.size>25*1024*1024){toast("Berkas terlalu besar — maks 25 MB ya.");return;}
+  const serverChat=c.type==="server"||(c.type==="group"&&c.serverGroup);
+  if(!serverChat){
+    if(f.size>1500*1024){toast("Berkas besar hanya bisa ke kontak PIN KreasiChat. Yang ini maks ±1,5 MB.");return;}
+    const r=new FileReader();
+    r.onload=()=>sendMessage({type:"file",fileName:f.name,mime:f.type,size:f.size,dataUrl:r.result});
+    r.readAsDataURL(f);return;
+  }
+  if(!state.identity){toast("Aktifkan PIN KreasiChat dulu untuk kirim dokumen.");return;}
+  try{
+    toast("Mengunggah "+f.name+" ("+fmtSize(f.size)+")…");
+    const key=await crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt","decrypt"]);
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,await f.arrayBuffer());
+    const r=await fetch(SERVER+"/api/files",{method:"POST",
+      headers:{Authorization:"Bearer "+state.identity.token,"Content-Type":"application/octet-stream"},
+      body:ct});
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(data.error||("server "+r.status));
+    const rawKey=await crypto.subtle.exportKey("raw",key);
+    sendMessage({type:"file",fileName:f.name,mime:f.type||"application/octet-stream",
+      size:f.size,fileId:data.id,key:b64urlEnc(rawKey),iv:b64urlEnc(iv.buffer)});
+  }catch(e){toast("Gagal mengunggah berkas: "+e.message);}
+}
+
 /* Foto */
-$("attachBtn").onclick=()=>$("fileInput").click();
 $("fileInput").onchange=e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   const img=new Image(),url=URL.createObjectURL(f);
@@ -1185,9 +1378,30 @@ async function startServerCall(c,video){
     endCallUI(false);
   },45000);
 }
+let facing="user";
 async function getMedia(video){
-  return navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:"user"}:false});
+  return navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:{ideal:facing}}:false});
 }
+$("flipBtn").innerHTML=icon("flip");
+$("flipBtn").onclick=async()=>{
+  if(!localStream||!localStream.getVideoTracks().length)return;
+  const next=facing==="user"?"environment":"user";
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:next}}})
+      .catch(()=>navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:next}}}));
+    const track=stream.getVideoTracks()[0];
+    const old=localStream.getVideoTracks()[0];
+    const senders=[...(rtc?rtc.getSenders():[]),
+      ...(activeCall&&activeCall.peerConnection?activeCall.peerConnection.getSenders():[])];
+    for(const sd of senders)if(sd.track&&sd.track.kind==="video")await sd.replaceTrack(track);
+    if(old){localStream.removeTrack(old);old.stop();}
+    localStream.addTrack(track);
+    facing=next;
+    const lv=$("localVideo");lv.srcObject=localStream;
+    lv.classList.toggle("mirror",facing==="user");
+    toast(facing==="user"?"Kamera depan":"Kamera belakang");
+  }catch(e){toast("Kamera "+(next==="user"?"depan":"belakang")+" tidak bisa dibuka di perangkat ini.");}
+};
 function showCallUI(c,video,stateText){
   callContact=c;
   $("callName").textContent=c.name;
@@ -1196,6 +1410,8 @@ function showCallUI(c,video,stateText){
   av.style.display=video?"none":"grid";
   $("localVideo").style.display=video?"block":"none";
   $("camBtn").style.display=video?"grid":"none";
+  $("flipBtn").style.display=video?"grid":"none";
+  $("localVideo").classList.toggle("mirror",facing==="user");
   $("callOverlay").classList.add("show");
 }
 function wireCall(call){
@@ -1422,7 +1638,10 @@ async function registerIdentity(){
   const [signPriv,signPub,ecdhPriv,ecdhPub]=await Promise.all([
     crypto.subtle.exportKey("jwk",sign.privateKey),crypto.subtle.exportKey("jwk",sign.publicKey),
     crypto.subtle.exportKey("jwk",ecdh.privateKey),crypto.subtle.exportKey("jwk",ecdh.publicKey)]);
-  const data=await api("/api/register",{method:"POST",body:{name,signPub,ecdhPub}});
+  const invite=localStorage.getItem("chatkreasi-invite")||"";
+  if(!invite){toast("User baru wajib memakai link invite dari KreasiApps.");return;}
+  const data=await api("/api/register",{method:"POST",body:{name,signPub,ecdhPub,invite}});
+  localStorage.removeItem("chatkreasi-invite");
   state.identity={pin:data.pin,name,token:data.token,signPriv,signPub,ecdhPriv,ecdhPub,clearEpoch:0};
   save();refreshMe();renderIdentityBox();
   toast("PIN KreasiChat kamu aktif: "+data.pin);
@@ -1706,10 +1925,23 @@ function renderIdentityBox(){
       ib.onclick=async()=>{deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;ib.style.display="none";};}
     if(isIOS()&&!isStandalone())$("iosInstallHint").style.display="block";
   }else{
+    const inv=localStorage.getItem("chatkreasi-invite");
     box.innerHTML=`<label>PIN KreasiChat</label>
-      <p class="sub" style="margin-bottom:10px">Aktifkan PIN KreasiChat supaya bisa chat walau teman offline, seperti WhatsApp/BBM. Tanpa nomor telepon, tanpa email.</p>
-      <button class="btn primary" id="activatePinBtn" style="width:100%">Aktifkan PIN KreasiChat saya</button>`;
-    $("activatePinBtn").onclick=()=>registerIdentity().catch(e=>toast(e.message));
+      <p class="sub" style="margin-bottom:10px">Aktifkan PIN KreasiChat supaya bisa chat walau teman offline. Tanpa nomor telepon, tanpa email.</p>
+      ${inv
+        ?`<p class="sub" style="margin-bottom:10px;color:var(--green-dark);font-weight:600">🔗 Link invite dari KreasiApps terdeteksi — kamu bisa daftar.</p>
+          <button class="btn primary" id="activatePinBtn" style="width:100%">Aktifkan PIN KreasiChat saya</button>`
+        :`<p class="sub" style="margin-bottom:10px">🔒 User baru wajib memakai <b>link invite dari KreasiApps</b>. Tanpa link invite tidak bisa login. Minta link-nya ke KreasiApps, lalu buka link itu — atau tempel di sini:</p>
+          <input type="text" id="inviteInput" placeholder="Tempel link invite dari KreasiApps" autocomplete="off">
+          <button class="btn primary" id="useInviteBtn" style="width:100%;margin-top:10px">Pakai link invite</button>`}`;
+    if(inv)$("activatePinBtn").onclick=()=>registerIdentity().catch(e=>toast(e.message));
+    else $("useInviteBtn").onclick=()=>{
+      const v=$("inviteInput").value.trim();
+      const m=v.match(/invite=([a-f0-9]{48})/i)||v.match(/^([a-f0-9]{48})$/i);
+      if(!m){toast("Link invite tidak dikenali. Salin link utuh dari KreasiApps ya.");return;}
+      localStorage.setItem("chatkreasi-invite",m[1].toLowerCase());
+      renderIdentityBox();toast("Link invite diterima. Isi namamu lalu aktifkan PIN.");
+    };
   }
 }
 function openProfile(){
@@ -1840,6 +2072,7 @@ $("confirmYesBtn").onclick=()=>{hide("confirmModal");if(confirmCb)confirmCb();co
 function openAdmin(){
   $("adminLocked").style.display=adminUnlocked?"none":"";
   $("adminPanel").style.display=adminUnlocked?"":"none";
+  if(adminUnlocked)renderInvites();
   $("adminPinInput").value="";
   show("adminModal");
   if(!adminUnlocked)setTimeout(()=>$("adminPinInput").focus(),80);
@@ -1934,6 +2167,42 @@ function openCreateGroup(){
   setTimeout(()=>$("groupNameInput").focus(),80);
 }
 $("createGroupBtn").onclick=openCreateGroup;
+async function renderInvites(){
+  const box=$("inviteList");if(!box||!adminUnlocked)return;
+  try{
+    const ts=Date.now();
+    const {invites}=await api("/api/admin/invites",
+      {method:"POST",body:{ts,proofs:await adminProofs("invite-list",ts)}});
+    box.innerHTML=invites.length?invites.map(inv=>{
+      const st=inv.used_by?("dipakai "+inv.used_by)
+        :inv.expires<Date.now()?"kedaluwarsa":"aktif s.d. "+new Date(inv.expires).toLocaleDateString("id-ID");
+      return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)">
+        <span style="flex:1;min-width:0;font-size:13.5px">🔗 ${esc(inv.note||"Link invite")}
+          <span style="color:var(--muted);display:block;font-size:12px">${st}</span></span>
+        ${!inv.used_by&&inv.expires>=Date.now()
+          ?`<button class="btn ghost" data-invite-revoke="${inv.id}" style="padding:6px 12px;min-height:36px">Cabut</button>`:""}
+      </div>`;}).join("")
+      :'<p class="sub" style="margin:0">Belum ada link invite.</p>';
+    box.querySelectorAll("[data-invite-revoke]").forEach(btn=>btn.onclick=async()=>{
+      const ts2=Date.now();
+      await api("/api/admin/invite-revoke",{method:"POST",
+        body:{id:btn.dataset.inviteRevoke,ts:ts2,proofs:await adminProofs("invite-revoke:"+btn.dataset.inviteRevoke,ts2)}});
+      toast("Link invite dicabut.");renderInvites();
+    });
+  }catch(e){box.innerHTML='<p class="sub" style="margin:0">Daftar invite tidak bisa dimuat.</p>';}
+}
+$("adminInviteBtn").onclick=async()=>{
+  try{
+    const ts=Date.now();
+    const data=await api("/api/admin/invite",
+      {method:"POST",body:{ts,proofs:await adminProofs("invite-create",ts)}});
+    const link=location.origin+location.pathname+"?invite="+data.token;
+    try{await navigator.clipboard.writeText(link);toast("Link invite dibuat & tersalin — kirim ke user baru.");}
+    catch(e){prompt("Salin link invite ini:",link);}
+    if(navigator.share)navigator.share({title:"ChatKreasi",text:"Link invite KreasiApps untuk ChatKreasi (sekali pakai, 7 hari): "+link}).catch(()=>{});
+    renderInvites();
+  }catch(e){toast("Gagal membuat link invite: "+e.message);}
+};
 $("adminCreateGroupBtn").onclick=openCreateGroup;
 $("doCreateGroupBtn").onclick=async()=>{
   const name=$("groupNameInput").value.trim();
@@ -2076,6 +2345,14 @@ applyTheme();refreshMe();renderStatus();renderContacts();syncComposer();
 initPeer();
 initServer();
 initPWA();
+/* link invite admin ?invite=TOKEN — wajib untuk user baru */
+const inviteToken=(location.search.match(/invite=([a-f0-9]{48})/i)||[])[1];
+if(inviteToken){
+  localStorage.setItem("chatkreasi-invite",inviteToken.toLowerCase());
+  history.replaceState(null,"",location.pathname);
+  if(!state.identity)setTimeout(()=>{openProfile();
+    toast("Link invite dari KreasiApps diterima. Isi namamu, lalu aktifkan PIN KreasiChat.");},600);
+}
 /* tautan undangan ?pin=PINBBM */
 const invitePin=(location.search.match(/pin=([0-9A-Fa-f]{8})/)||[])[1];
 if(invitePin){
