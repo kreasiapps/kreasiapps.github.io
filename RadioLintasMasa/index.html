@@ -265,6 +265,11 @@ body[data-era="y1990"] .overlay-bar .toggle[aria-pressed="true"]{color:#9fd08a}
 .yt-now .by{color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yt-now .hint{color:var(--muted);font-size:12.5px;line-height:1.55;margin-top:9px}
 @media(max-width:640px){.yt-now .title{-webkit-line-clamp:3}}
+.songticker{overflow:hidden;white-space:nowrap;margin:0 2px 8px;padding:6px 0;
+  border-bottom:1px dashed rgba(255,220,170,.25);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.ticker-track{display:inline-flex;gap:48px;will-change:transform;animation:tickerMove 18s linear infinite}
+.ticker-track span{font-size:13.5px;font-weight:700;letter-spacing:.4px;color:#ffe9c4;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+@keyframes tickerMove{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 24px))}}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);z-index:60;max-width:min(520px,92vw);
   background:rgba(16,11,8,.92);color:#fff3e0;border:1px solid rgba(255,210,150,.35);border-radius:14px;
   padding:11px 16px;font-size:13.5px;line-height:1.5;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;text-align:center}
@@ -290,6 +295,7 @@ body[data-era="y1990"] .overlay-bar .toggle[aria-pressed="true"]{color:#9fd08a}
     </div>
     <div class="onair"><span class="dot" id="onairDot2"></span><span id="onairText2">STANDBY</span></div>
     <div class="overlay-bar">
+      <div class="songticker" aria-label="Lagu yang sedang diputar"><div class="ticker-track" id="tickerTrack"><span id="tickerText">Radio Lintas Masa — pilih dekade, lalu tekan putar</span><span id="tickerText2" aria-hidden="true"></span></div></div>
       <div class="controls">
         <div class="transport">
           <button class="tbtn" id="prevBtn" type="button" title="Lagu sebelumnya" aria-label="Lagu sebelumnya">⏮</button>
@@ -568,6 +574,7 @@ function playCurrent(){
   state.seen.add(v.id);
   $("#nowTitle").textContent = v.title;
   $("#nowBy").textContent = v.by || "YouTube";
+  setTicker(v);
   document.title = "♪ "+v.title+" — Radio Lintas Masa "+era().year;
   if(state.player && state.playerReady)
     state.player.loadVideoById({videoId:v.id, suggestedQuality:"medium"});
