@@ -3,7 +3,7 @@
   HI, GA USAH NGINTIP
   GA ADA APA-APA DISINI
   MENDING CHAT AJA
-  ChatKreasi v1.0.0 — messenger mirip WhatsApp, peer-to-peer tanpa server chat.
+  ChatKreasi v1.0.1 — messenger mirip WhatsApp, peer-to-peer tanpa server chat.
 -->
 <html lang="id">
 <head>
@@ -154,8 +154,8 @@ html[data-theme="dark"] .reply-quote{background:rgba(233,237,239,.09)}
 #emojiPanel button:hover{background:var(--hover)}
 #composer{display:flex;align-items:flex-end;gap:6px;padding:8px 12px;background:var(--composer)}
 #composer .icon-btn{color:var(--muted);width:44px;height:44px}
-#inputBox{flex:1;background:var(--input);border-radius:24px;padding:11px 16px;display:flex;align-items:center}
-#msgInput{flex:1;border:none;outline:none;background:none;resize:none;font-size:15.5px;max-height:120px;line-height:1.4;color:var(--text)}
+#inputBox{flex:1;background:var(--input);border-radius:24px;padding:11px 16px;display:flex;align-items:center;cursor:text;min-height:48px}
+#msgInput{flex:1;min-width:0;border:none;outline:none;background:none;resize:none;font-size:16px;max-height:120px;min-height:24px;line-height:1.4;color:var(--text);display:block}
 #msgInput::placeholder{color:var(--muted)}
 #sendBtn{width:48px;height:48px;border-radius:50%;background:var(--green-dark);color:#fff;display:grid;place-items:center;flex:none}
 #sendBtn.recording{background:var(--danger);animation:pulse 1s infinite}
@@ -597,7 +597,7 @@ function openChat(id){
   $("emptyState").style.display="none";
   $("chatView").classList.add("open");
   $("app").classList.add("chat-open");
-  renderHead();renderMessages(true);renderContacts();
+  renderHead();renderMessages(true);renderContacts();syncComposer();
   sendReadAcks(c);
   setTimeout(()=>$("msgInput").focus(),60);
 }
@@ -652,7 +652,9 @@ function demoReply(c,userMsg){
 /* Composer */
 const input=$("msgInput");
 function syncComposer(){
-  input.style.height="auto";input.style.height=Math.min(input.scrollHeight,120)+"px";
+  input.style.height="auto";
+  const h=input.scrollHeight; /* 0 bila chatView masih tersembunyi */
+  input.style.height=(h?Math.min(Math.max(h,24),120):24)+"px";
   $("sendBtn").innerHTML=icon(input.value.trim()?"send":"mic");
 }
 input.addEventListener("input",()=>{syncComposer();sendTyping();});
@@ -669,6 +671,7 @@ $("sendBtn").onclick=()=>{
   if(input.value.trim())submitText();else startRecording();
 };
 $("replyCancel").onclick=()=>{replyTo=null;$("replyBar").classList.remove("show");};
+$("inputBox").addEventListener("click",()=>input.focus());
 
 /* Emoji */
 const EMOJIS=["😀","😂","🥰","😍","😎","🤔","😅","😭","😴","🤯","🥳","😇","🙏","👍","👎","👏","🔥","❤️","💯","🎉","☕","🍚","🚀","🎵","⚽","🌧️","☀️","🌙","⭐","✅","❌","⏰","📷","🎤","💬","👋","🤝","💪","🙌","😜"];
