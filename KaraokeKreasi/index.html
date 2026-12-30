@@ -1,20 +1,4 @@
 <!doctype html>
-<!--
-  +--------------------------------------------------+
-  |                                                  |
-  |   HI, GA USAH NGINTIP                            |
-  |   GA ADA APA-APA DISINI                          |
-  |   MENDING NONTON AJA                             |
-  |                                                  |
-  |            .-=========-.                         |
-  |            \ KARAOKE  /                          |
-  |            \ KREASI   /                          |
-  |            \          /                          |
-  |               '====='                            |
-  |             __/_____\__                          |
-  |                                                  |
-  +--------------------------------------------------+
--->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -260,6 +244,9 @@ footer summary{cursor:pointer;font-weight:750;color:var(--text);padding:6px 0}
 .miclevel i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--good),var(--accent2),var(--bad));transition:width .07s linear}
 .micbtn{width:100%;min-height:60px;font-size:1.05rem}
 .micbtn.live{background:linear-gradient(145deg,#dc2626,#991b1b);color:#fff;border-color:transparent;animation:micpulse 1.6s ease-in-out infinite}
+.micselect{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:0 10px;margin:0 0 8px;font:inherit;font-size:.88rem}
+.localmicbtn{width:100%;min-height:48px;margin:0 0 4px}
+.localmicbtn.live{background:linear-gradient(145deg,#dc2626,#991b1b);color:#fff;border-color:transparent;animation:micpulse 1.6s ease-in-out infinite}
 @keyframes micpulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.45)}50%{box-shadow:0 0 0 12px rgba(220,38,38,0)}}
 
 /* ---------- mode remote HP ---------- */
@@ -381,7 +368,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
   .singer input{min-height:42px;padding:9px 12px}
   .qempty{padding:14px 12px}
   .micpanel{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
-  .micpanel h3,.micpanel .micstatus,.micpanel .qrow{grid-column:1/3}
+  .micpanel h3,.micpanel .micstatus,.micpanel .qrow,.micpanel .micselect,.micpanel .localmicbtn,.micpanel .miclevel{grid-column:1/3}
   .microw{flex-direction:column;align-items:stretch;gap:1px;margin:3px 0}
   .microw span:first-child{width:auto}
   .microw input[type=range]{min-height:26px;width:100%}
@@ -496,15 +483,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
         <button class="btn primary" id="addSongBtn">＋ Tambah lagu ke antrean</button>
       </div>
       <div class="micpanel" id="micPanel">
-        <h3>🎤 Mikrofon HP</h3>
-        <p class="micstatus" id="micStatus">Belum ada mic tersambung. Pindai QR Remote, lalu di HP tekan <b>Gunakan HP ini sebagai Mic</b>.</p>
-        <div class="microw"><span>Volume mic</span><input type="range" id="micVol" min="0" max="150" value="90" aria-label="Volume mikrofon HP"></div>
+        <h3>🎤 Mikrofon</h3>
+        <p class="micstatus" id="micStatus">Belum ada mic tersambung. Colok headset/mic ke port headphone perangkat ini lalu tekan <b>Gunakan mic colokan</b>, atau pindai QR Remote dan jadikan HP sebagai mic.</p>
+        <select class="micselect" id="localMicDevice" aria-label="Pilih perangkat mikrofon colokan">
+          <option value="">Otomatis (mic colokan/headset bila terdeteksi)</option>
+        </select>
+        <button class="btn primary localmicbtn" id="localMicBtn">🎧 Gunakan mic colokan</button>
+        <div class="miclevel" id="localMicLevelWrap" style="display:none" aria-hidden="true"><i id="localMicLevel"></i></div>
+        <div class="microw"><span>Volume mic</span><input type="range" id="micVol" min="0" max="150" value="90" aria-label="Volume mikrofon"></div>
         <div class="microw"><span>Echo</span><input type="range" id="micEcho" min="0" max="80" value="22" aria-label="Echo mikrofon"></div>
         <div class="qrow">
           <button class="btn small" id="micMuteBtn">Bisukan mic</button>
           <button class="btn small" id="micAudioBtn" style="display:none">Aktifkan suara mic</button>
         </div>
-        <p class="hint" style="margin:10px 0 0">Suara mic lewat Wi-Fi ada jeda kecil dari musiknya. Paling enak: mic dekat mulut, HP agak jauh dari speaker TV, atau pakai headset biar tidak dengung (feedback).</p>
+        <p class="hint" style="margin:10px 0 0">Mic colokan: pakai headset ber-mic (jack combo 3,5&nbsp;mm/TRRS) atau mic USB, lalu pilih perangkatnya di daftar bila muncul. Kalau daftarnya kosong/tidak ada nama headset, port-nya mungkin hanya untuk headphone keluar — perlu splitter TRRS atau mic USB. Mic HP lewat Wi-Fi ada jeda kecil; jauhkan dari speaker biar tidak dengung.</p>
       </div>
     </aside>
   </main>
@@ -660,7 +652,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
       2. Tekan <b>▶ Putar</b> untuk langsung, <b>+ Antrean</b> untuk giliran berikutnya, <b>⚡ Prioritas</b> untuk menyalip antrean.<br>
       3. Nama penyanyi bisa diisi dari HP remote supaya gilirannya jelas.</p>
       <h3>HP jadi remote &amp; mikrofon</h3>
-      <p class="hint">Tekan <b>QR &amp; Mic</b>, pindai kodenya dengan kamera HP. Dari HP bisa cari lagu, isi antrean, kontrol putaran, favorit, nilai penampilan — dan HP-nya bisa jadi <b>mikrofon</b> yang suaranya keluar dari speaker layar ini. Mic dekat mulut dan jauhkan HP dari speaker TV supaya tidak dengung; headset paling enak. Ada jeda kecil khas Wi-Fi.</p>
+      <p class="hint">Tekan <b>QR &amp; Mic</b>, pindai kodenya dengan kamera HP. Dari HP bisa cari lagu, isi antrean, kontrol putaran, favorit, nilai penampilan — dan HP-nya bisa jadi <b>mikrofon</b> yang suaranya keluar dari speaker layar ini. Headset/mic yang dicolok langsung ke port headphone perangkat ini juga bisa dipakai dari panel <b>Mikrofon</b> — pilih perangkatnya lalu tekan <b>Gunakan mic colokan</b>. Mic dekat mulut dan jauhkan HP dari speaker TV supaya tidak dengung; headset paling enak. Ada jeda kecil khas Wi-Fi.</p>
       <h3>Klik video</h3>
       <p class="hint">Klik/tap video untuk jeda atau putar lagi, klik dua kali untuk layar penuh. Bar kontrol di bawah video muncul saat mouse bergerak atau layar disentuh, lalu hilang sendiri. Ada iklan? Klik <b>Lewati iklan ▸</b> di bar itu (atau tekan tombol <b>I</b>) — iklan dibisukan dan tombol Lewati Iklan bawaan YouTube jadi bisa diklik; sesudah iklan selesai klik pill petunjuk di atas video.</p>
       <h3>Remote TV</h3>
@@ -771,7 +763,7 @@ const ARTISTS=[
 let queue=store.get("kk-queue",[]);
 let favorites=store.get("kk-favorites",[]);
 let historyList=store.get("kk-history",[]);
-let settings=Object.assign({tempo:100,vocalGuide:false,theme:"dark",volume:90,quality:"hd720"},store.get("kk-settings",{}));
+let settings=Object.assign({tempo:100,vocalGuide:false,theme:"dark",volume:90,quality:"hd720",micDeviceId:""},store.get("kk-settings",{}));
 let nowPlaying=null, isPlaying=false, player=null, playerReady=false, pendingVideo=null, fallbackMode=false;
 let searchMode="queue"; /* queue | priority */
 let nadaFilter="";
@@ -1491,7 +1483,7 @@ function ensureMicAudio(){
   micCtx._revIn=revIn;
   return micCtx;
 }
-function attachMic(peerId,stream,call){
+function attachMic(peerId,stream,call,labelOverride){
   const ctx=ensureMicAudio();
   if(!ctx){toast("Browser layar ini tidak mendukung audio mic.");return}
   detachMic(peerId,true);
@@ -1505,19 +1497,28 @@ function attachMic(peerId,stream,call){
   const gain=ctx.createGain();gain.gain.value=1;
   src.connect(gain);gain.connect(micMaster);
   gain.connect(micEchoSend);gain.connect(ctx._revIn);
-  const label=micNames.get(peerId)||("Mic HP "+(micPeers.size+1));
-  micPeers.set(peerId,{gain,el,label,call});
+  const label=labelOverride||micNames.get(peerId)||("Mic HP "+(micPeers.size+1));
+  micPeers.set(peerId,{gain,el,label,call,stream,local:peerId==="local"});
   if(ctx.state==="suspended"){
     $("#micAudioBtn").style.display="";
     toast("🎤 Mic tersambung — tekan Aktifkan suara mic di panel Mikrofon HP");
   }else toast("🎤 "+label+" tersambung — silakan nyanyi!");
   renderMicPanel();
+  return micPeers.get(peerId);
 }
+let localMicStream=null,localMicRaf=0;
 function detachMic(peerId,silent){
   const m=micPeers.get(peerId);
   if(!m)return;
   try{m.gain.disconnect()}catch(e){}
   try{m.el.srcObject=null;m.el.remove()}catch(e){}
+  if(m.local){
+    if(m.stream)m.stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});
+    if(localMicStream===m.stream)localMicStream=null;
+    cancelAnimationFrame(localMicRaf);
+    const wrap=$("#localMicLevelWrap");if(wrap)wrap.style.display="none";
+    const lvl=$("#localMicLevel");if(lvl)lvl.style.width="0%";
+  }
   micPeers.delete(peerId);
   if(!silent)toast("🎤 "+m.label+" terputus");
   renderMicPanel();
@@ -1525,12 +1526,18 @@ function detachMic(peerId,silent){
 function renderMicPanel(){
   const box=$("#micStatus");if(!box)return;
   if(!micPeers.size){
-    box.innerHTML='Belum ada mic tersambung. Pindai QR Remote, lalu di HP tekan <b>Gunakan HP ini sebagai Mic</b>.';
+    box.innerHTML='Belum ada mic tersambung. Colok headset/mic ke port headphone perangkat ini lalu tekan <b>Gunakan mic colokan</b>, atau pindai QR Remote dan jadikan HP sebagai mic.';
   }else{
     box.innerHTML=[...micPeers.values()].map(m=>'<span class="live">● LIVE</span> '+esc(m.label)).join("<br>")
       +(micMuted?'<br><b>Sedang dibisukan dari layar ini.</b>':"");
   }
   $("#micMuteBtn").textContent=micMuted?"Bunyikan mic lagi":"Bisukan mic";
+  const lb=$("#localMicBtn");
+  if(lb){
+    const live=micPeers.has("local");
+    lb.classList.toggle("live",live);
+    lb.textContent=live?"⏹ Matikan mic colokan":"🎧 Gunakan mic colokan";
+  }
 }
 $("#micVol").addEventListener("input",e=>{
   if(micMaster&&!micMuted)micMaster.gain.value=(+e.target.value)/100;
@@ -1548,6 +1555,96 @@ $("#micAudioBtn").onclick=()=>{
   const ctx=ensureMicAudio();
   if(ctx)ctx.resume().then(()=>{$("#micAudioBtn").style.display="none";toast("🎤 Suara mic aktif")});
 };
+/* ---------- mic colokan (headset 3,5mm / USB di perangkat ini) ----------
+   Masuk graph WebAudio yang sama dengan mic HP: volume, echo,
+   reverb, limiter. Tanpa echo-cancellation/noise-suppression
+   supaya suara nyanyi tidak dipompa prosesor telepon. */
+async function refreshLocalMicDevices(){
+  const sel=$("#localMicDevice");if(!sel||!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return;
+  try{
+    const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="audioinput");
+    const cur=settings.micDeviceId||"";
+    sel.innerHTML='<option value="">Otomatis (mic colokan/headset bila terdeteksi)</option>'
+      +devs.map((d,i)=>'<option value="'+esc(d.deviceId)+'">'+esc(d.label||("Mikrofon "+(i+1)+" (nama muncul sesudah izin mic)"))+"</option>").join("");
+    sel.value=[...sel.options].some(o=>o.value===cur)?cur:"";
+  }catch(e){}
+}
+async function startLocalMic(deviceId){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    toast("Browser ini tidak mendukung akses mikrofon. Buka KaraokeKreasi lewat https di Chrome/Edge/Safari terbaru.");
+    return;
+  }
+  const btn=$("#localMicBtn");btn.disabled=true;btn.textContent="Meminta izin mikrofon…";
+  const constraints=id=>({audio:{
+    ...(id?{deviceId:{exact:id}}:{}),
+    echoCancellation:false,noiseSuppression:false,autoGainControl:false,
+    channelCount:1,latency:{ideal:0}
+  }});
+  let stream;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia(constraints(deviceId));
+  }catch(err){
+    if(deviceId&&(err.name==="OverconstrainedError"||err.name==="NotFoundError")){
+      toast("Perangkat mic tersimpan tidak ditemukan — mencoba mic otomatis.");
+      try{stream=await navigator.mediaDevices.getUserMedia(constraints(""))}catch(err2){stream=null;err=err2}
+    }
+    if(!stream){
+      btn.disabled=false;renderMicPanel();
+      toast(err&&err.name==="NotAllowedError"
+        ?"Izin mikrofon ditolak. Izinkan mic untuk situs ini, lalu tekan lagi."
+        :err&&err.name==="NotFoundError"
+        ?"Tidak ada mikrofon terdeteksi. Cek colokan headset/TRRS atau mic USB-nya."
+        :"Mikrofon colokan tidak bisa dibuka ("+((err&&err.name)||"error")+"). Mungkin sedang dipakai aplikasi lain.");
+      return;
+    }
+  }
+  btn.disabled=false;
+  const track=stream.getAudioTracks()[0];
+  const trackLabel=track?track.label:"";
+  settings.micDeviceId=(track&&track.getSettings&&track.getSettings().deviceId)||deviceId||"";
+  saveAll();
+  localMicStream=stream;
+  const entry=attachMic("local",stream,null,"Mic colokan"+(trackLabel?": "+trackLabel.slice(0,42):""));
+  const ctx=ensureMicAudio();
+  if(ctx&&ctx.state==="suspended")ctx.resume().catch(()=>{});
+  if(track)track.onended=()=>{
+    if(micPeers.has("local")){detachMic("local",true);toast("🎧 Mic colokan terputus — cek jack/USB-nya, lalu nyalakan lagi.")}
+  };
+  /* meter level mic colokan */
+  if(entry&&ctx){
+    try{
+      const an=ctx.createAnalyser();an.fftSize=512;entry.gain.connect(an);
+      const buf=new Uint8Array(an.frequencyBinCount);
+      $("#localMicLevelWrap").style.display="";
+      const tick=()=>{
+        if(!micPeers.has("local"))return;
+        an.getByteTimeDomainData(buf);
+        let peak=0;for(const v of buf)peak=Math.max(peak,Math.abs(v-128)/128);
+        $("#localMicLevel").style.width=Math.min(100,Math.round(peak*170))+"%";
+        localMicRaf=requestAnimationFrame(tick);
+      };
+      tick();
+    }catch(e){}
+  }
+  refreshLocalMicDevices();
+}
+function stopLocalMic(){
+  detachMic("local",true);
+  renderMicPanel();
+  toast("Mic colokan dimatikan");
+}
+$("#localMicBtn").onclick=()=>{
+  if(micPeers.has("local"))stopLocalMic();
+  else startLocalMic($("#localMicDevice").value||settings.micDeviceId||"");
+};
+$("#localMicDevice").onchange=e=>{
+  settings.micDeviceId=e.target.value;saveAll();
+  if(micPeers.has("local")){stopLocalMic();startLocalMic(e.target.value)}
+  else toast(e.target.value?"Perangkat mic dipilih — tekan Gunakan mic colokan":"Mic otomatis dipilih — tekan Gunakan mic colokan");
+};
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)
+  navigator.mediaDevices.addEventListener("devicechange",refreshLocalMicDevices);
+refreshLocalMicDevices();
 function refreshRemoteModal(){
   const url=remoteUrl();
   $("#remoteLink").value=url;
