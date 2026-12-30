@@ -255,7 +255,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 110px;color:var(--muted);fo
 </main>
 
 <footer>
-  <p>PantauKreasi v1.1.7 · Bagian dari <a href="https://kreasiapps.github.io/" target="_blank" rel="noopener">Kreasi Apps</a>.
+  <p>PantauKreasi v1.2.0 · Bagian dari <a href="https://kreasiapps.github.io/" target="_blank" rel="noopener">Kreasi Apps</a>.
   <span id="dataInfo"></span>
   Hanya menampilkan stream yang dipublikasikan pengelolanya untuk publik, lengkap dengan tautan sumbernya.
   Kalau kamu pengelola kamera dan ingin tayanganmu dihapus dari daftar ini, hubungi Kreasi Apps — akan langsung diturunkan.</p>
@@ -347,40 +347,19 @@ const FALLBACK_CAMERAS = [
    area:'Jawa Timur', lat:null, lng:null, tipe:'hls',
    stream:'https://api-cctv.margaharjaya.co.id/hls/aksesbandararahperak/stream.m3u8',
    sumber:'BPJT / Marga Harjaya', portal:'https://bpjt.pu.go.id/cctv/'},
-  /* Jakarta — embed resmi BaliTower via JakCCTV publik */
-  {id:'jkt-thamrin-c09', nama:'Simpang Jl. MH Thamrin C09', kota:'Jakarta',
-   area:'Jakarta Pusat', lat:-6.195, lng:106.823, tipe:'embed',
-   stream:'https://dki-jkt.balitower.co.id:7028/502493_JKP_SATPOL-PP_SIMPANG-JL.-MH.-THAMRIN-C09_CCTV-01/embed.html',
-   sumber:'JakCCTV / BaliTower', portal:'https://jakcctv.jakarta.go.id/publik'},
-  {id:'jkt-gerbang-pemuda-c04', nama:'Jl. Gerbang Pemuda C04', kota:'Jakarta',
-   area:'Jakarta Pusat', lat:-6.212, lng:106.802, tipe:'embed',
-   stream:'https://dki-jkt.balitower.co.id:7028/502506_JKP_SATPOL-PP_JL.-GERBANG-PEMUDA-C04_CCTV-01/embed.html',
-   sumber:'JakCCTV / BaliTower', portal:'https://jakcctv.jakarta.go.id/publik'},
-  {id:'jkt-gatsu-c11', nama:'Jl. Jend. Gatot Subroto C11', kota:'Jakarta',
-   area:'Jakarta Pusat', lat:-6.229, lng:106.812, tipe:'embed',
-   stream:'https://dki-jkt.balitower.co.id:7028/502507_JKP_SATPOL-PP_JL.-JEND.-GATOT-SUBROTO-C11_CCTV-01/embed.html',
-   sumber:'JakCCTV / BaliTower', portal:'https://jakcctv.jakarta.go.id/publik'},
-  {id:'jkt-gatsu-c14', nama:'Jl. Jend. Gatot Subroto C14', kota:'Jakarta',
-   area:'Jakarta Pusat', lat:-6.232, lng:106.816, tipe:'embed',
-   stream:'https://dki-jkt.balitower.co.id:7028/503303_JKP_POLDA_JL.-JEND.-GATOT-SUBROTO-C14_CCTV-01/embed.html',
-   sumber:'JakCCTV / BaliTower', portal:'https://jakcctv.jakarta.go.id/publik'},
-  {id:'jkt-gatsu-c13', nama:'Jl. Jend. Gatot Subroto C13', kota:'Jakarta',
-   area:'Jakarta Pusat', lat:-6.231, lng:106.814, tipe:'embed',
-   stream:'https://dki-jkt.balitower.co.id:7028/503300_JKP_POLDA_JL.-JEND.-GATOT-SUBROTO-C13_CCTV-01/embed.html',
-   sumber:'JakCCTV / BaliTower', portal:'https://jakcctv.jakarta.go.id/publik'},
-  /* Yogyakarta — portal resmi tidak membuka URL stream, jadi tautan portal */
-  {id:'jog-malioboro-pajeksan', nama:'Malioboro Simpang Pajeksan–Suryatmajan', kota:'Yogyakarta',
-   area:'Malioboro', lat:-7.796, lng:110.365, tipe:'portal', stream:'',
-   sumber:'Pemkot Yogyakarta', portal:'https://cctv.jogjakota.go.id/'},
-  {id:'jog-malioboro-mall-utara', nama:'Malioboro Mall Utara', kota:'Yogyakarta',
-   area:'Malioboro', lat:-7.793, lng:110.366, tipe:'portal', stream:'',
-   sumber:'Pemkot Yogyakarta', portal:'https://cctv.jogjakota.go.id/'},
-  {id:'jog-simpang-km-nol', nama:'Simpang KM Nol (PTZ)', kota:'Yogyakarta',
-   area:'KM Nol', lat:-7.799, lng:110.364, tipe:'portal', stream:'',
-   sumber:'Pemkot Yogyakarta', portal:'https://cctv.jogjakota.go.id/'},
-  {id:'jog-simpang-gondomanan', nama:'Simpang Gondomanan (PTZ)', kota:'Yogyakarta',
-   area:'Gondomanan', lat:-7.800, lng:110.371, tipe:'portal', stream:'',
-   sumber:'Pemkot Yogyakarta', portal:'https://cctv.jogjakota.go.id/'},
+  /* Kota Cimahi — HLS resmi Cimahi Smart City, CORS terbuka (dicek 2026-12-30) */
+  {id:'cimahi-46', nama:'Jl. Jend. Amir Machmud (Simpang Cihanjuang Depan BJB)', kota:'Kota Cimahi',
+   area:'Cimahi Smart City', lat:null, lng:null, tipe:'hls',
+   stream:'https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=46',
+   sumber:'Cimahi Smart City / Dishub Kota Cimahi', portal:'https://smartcity.cimahikota.go.id/cctv'},
+  {id:'cimahi-116', nama:'Simpang Alun-Alun Gandawijaya 2', kota:'Kota Cimahi',
+   area:'Cimahi Smart City', lat:null, lng:null, tipe:'hls',
+   stream:'https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=116',
+   sumber:'Cimahi Smart City / Dishub Kota Cimahi', portal:'https://smartcity.cimahikota.go.id/cctv'},
+  {id:'cimahi-133', nama:'Jl. Kolonel Masturi (Simpang Citeureup)', kota:'Kota Cimahi',
+   area:'Cimahi Smart City', lat:null, lng:null, tipe:'hls',
+   stream:'https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=133',
+   sumber:'Cimahi Smart City / Dishub Kota Cimahi', portal:'https://smartcity.cimahikota.go.id/cctv'},
 ];
 
 let CAMERAS = FALLBACK_CAMERAS.slice();
@@ -396,7 +375,7 @@ let renderLimit=PAGE_SIZE;
 const playedOk=new Set(), playedBad=new Set();
 
 function saveFavs(){localStorage.setItem(FAV_KEY,JSON.stringify([...favs]));}
-function cities(){return ['Semua',...new Set(CAMERAS.map(c=>c.kota))];}
+function cities(){const order=['Kota Bandung','Kab. Bandung','Kota Cimahi','Jalan Tol'];const have=[...new Set(CAMERAS.map(c=>c.kota))];return ['Semua',...order.filter(k=>have.includes(k)),...have.filter(k=>!order.includes(k))];}
 function visible(){
   return CAMERAS.filter(c=>{
     if(cityFilter!=='Semua'&&c.kota!==cityFilter)return false;

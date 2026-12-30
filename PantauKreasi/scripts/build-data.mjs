@@ -4,10 +4,10 @@
  *
  * Mengambil katalog dari portal resmi yang memang membuka CCTV untuk publik:
  *   1. BPJT (bpjt.pu.go.id/cctv/)        — dataset JSON tertanam di HTML, HLS operator tol
- *   2. JakCCTV (jakcctv.jakarta.go.id)   — katalog publik, embed BaliTower
- *   3. Bandung Kota                      — API Pelindung + ATCS Dishub Kota Bandung
- *   4. Kab. Bandung                      — katalog tertanam Dishub Kab. Bandung
- *   5. Entri statis terverifikasi        — Yogyakarta (portal saja) + fallback Jakarta
+ *   2. Bandung Kota                      — API Pelindung + ATCS Dishub Kota Bandung
+ *   3. Kab. Bandung                      — katalog tertanam Dishub Kab. Bandung
+ *   4. Kota Cimahi                       — katalog resmi Cimahi Smart City
+ *      (demo-cctv.cimahikota.go.id), HLS go2rtc CORS terbuka
  *
  * Bila suatu sumber gagal diambil, entri lama sumber itu dari
  * data/cameras.json sebelumnya dipertahankan — data tidak menyusut diam-diam.
@@ -49,7 +49,7 @@ const CFG = {
   hostDelayMs: Math.max(0, Number(opt('host-delay', '250')) || 0),
   timeoutMs: Math.max(1000, Number(opt('timeout', '8000')) || 8000),
   skipBpjt: args.includes('--skip-bpjt'),
-  skipJakcctv: args.includes('--skip-jakcctv'),
+  skipCimahi: args.includes('--skip-cimahi'),
   skipBandung: args.includes('--skip-bandung'),
   thumbs: !args.includes('--no-thumbs'),
   thumbsOnly: args.includes('--thumbs-only'), // hanya ambil thumbnail dari data yang ada
@@ -65,10 +65,10 @@ const hash8 = s => createHash('sha1').update(String(s)).digest('hex').slice(0, 8
 const cleanText = s => String(s ?? '')
   .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'")
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
-const titleCase = s => cleanText(s).toLowerCase()
+const titleCase = s => cleanText(s).toLowerCase().replace(/\bjl\./g, 'jl')
   .replace(/\b([a-z])/g, m => m.toUpperCase())
   .replace(/\b(Jl|Km|Gt|Cctv|Tol|Dki|Polda|Satpol|Pp)\b/g,
-    m => ({ Jl: 'Jl.', Km: 'KM', Gt: 'GT', Cctv: 'CCTV', Tol: 'Tol', Dki: 'DKI', Polda: 'Polda', Satpol: 'Satpol', Pp: 'PP' }[m]));
+    m => ({ Jl: 'Jl.', Km: 'KM', Gt: 'GT', Cctv: 'CCTV', Tol: 'Tol', Dki: 'DKI', Polda: 'Polda', Satpol: 'Satpol', Pp: 'PP' }[m])).replace(/\bBjb\b/g, 'BJB');
 function coord(v, min, max) {
   const n = typeof v === 'string' ? parseFloat(v.replace(',', '.')) : Number(v);
   return Number.isFinite(n) && n >= min && n <= max ? Math.round(n * 1e6) / 1e6 : null;
@@ -114,39 +114,6 @@ const isNonPublic = name => {
   const n = ' ' + String(name || '').toLowerCase() + ' ';
   return NON_PUBLIC.some(k => n.includes(k));
 };
-
-/* ---------------- entri statis terverifikasi ----------------
- * Dipakai apa adanya (Yogyakarta) dan sebagai fallback JakCCTV bila
- * katalognya tidak terjangkau dari mesin yang menjalankan pipeline. */
-const STATIC_CAMERAS = [
-  { id: 'jog-malioboro-pajeksan', nama: 'Malioboro Simpang Pajeksan–Suryatmajan', kota: 'Yogyakarta',
-    area: 'Malioboro', lat: -7.796, lng: 110.365, tipe: 'portal', stream: '',
-    sumber: 'Pemkot Yogyakarta', portal: 'https://cctv.jogjakota.go.id/' },
-  { id: 'jog-malioboro-mall-utara', nama: 'Malioboro Mall Utara', kota: 'Yogyakarta',
-    area: 'Malioboro', lat: -7.793, lng: 110.366, tipe: 'portal', stream: '',
-    sumber: 'Pemkot Yogyakarta', portal: 'https://cctv.jogjakota.go.id/' },
-  { id: 'jog-simpang-km-nol', nama: 'Simpang KM Nol (PTZ)', kota: 'Yogyakarta',
-    area: 'KM Nol', lat: -7.799, lng: 110.364, tipe: 'portal', stream: '',
-    sumber: 'Pemkot Yogyakarta', portal: 'https://cctv.jogjakota.go.id/' },
-  { id: 'jog-simpang-gondomanan', nama: 'Simpang Gondomanan (PTZ)', kota: 'Yogyakarta',
-    area: 'Gondomanan', lat: -7.800, lng: 110.371, tipe: 'portal', stream: '',
-    sumber: 'Pemkot Yogyakarta', portal: 'https://cctv.jogjakota.go.id/' },
-];
-const JAKCCTV_FALLBACK = [
-  ['jkt-thamrin-c09', 'Simpang Jl. MH Thamrin C09', -6.195, 106.823,
-   'https://dki-jkt.balitower.co.id:7028/502493_JKP_SATPOL-PP_SIMPANG-JL.-MH.-THAMRIN-C09_CCTV-01/embed.html'],
-  ['jkt-gerbang-pemuda-c04', 'Jl. Gerbang Pemuda C04', -6.212, 106.802,
-   'https://dki-jkt.balitower.co.id:7028/502506_JKP_SATPOL-PP_JL.-GERBANG-PEMUDA-C04_CCTV-01/embed.html'],
-  ['jkt-gatsu-c11', 'Jl. Jend. Gatot Subroto C11', -6.229, 106.812,
-   'https://dki-jkt.balitower.co.id:7028/502507_JKP_SATPOL-PP_JL.-JEND.-GATOT-SUBROTO-C11_CCTV-01/embed.html'],
-  ['jkt-gatsu-c14', 'Jl. Jend. Gatot Subroto C14', -6.232, 106.816,
-   'https://dki-jkt.balitower.co.id:7028/503303_JKP_POLDA_JL.-JEND.-GATOT-SUBROTO-C14_CCTV-01/embed.html'],
-  ['jkt-gatsu-c13', 'Jl. Jend. Gatot Subroto C13', -6.231, 106.814,
-   'https://dki-jkt.balitower.co.id:7028/503300_JKP_POLDA_JL.-JEND.-GATOT-SUBROTO-C13_CCTV-01/embed.html'],
-].map(([id, nama, lat, lng, stream]) => ({
-  id, nama, kota: 'Jakarta', area: 'Jakarta Pusat', lat, lng, tipe: 'embed', stream,
-  sumber: 'JakCCTV / BaliTower', portal: 'https://jakcctv.jakarta.go.id/publik',
-}));
 
 /* ---------------- BPJT ----------------
  * Dataset tertanam sebagai objek JSON di HTML halaman /cctv/.
@@ -235,71 +202,6 @@ async function fetchBpjt(report) {
   return cams;
 }
 
-/* ---------------- JakCCTV ----------------
- * Coba endpoint katalog publik per halaman; respons bisa JSON berisi
- * potongan HTML kartu (iframe embed) atau daftar objek. Apa pun bentuknya,
- * yang diambil hanya URL embed BaliTower + judul terdekatnya.
- * Bila gagal/kosong -> fallback 5 kamera terverifikasi. */
-const EMBED_RE = /https:\/\/dki-jkt\.balitower\.co\.id:7028\/([A-Za-z0-9._-]+)\/embed\.html/g;
-function camsFromEmbedUrls(text, seen) {
-  const cams = [];
-  for (const m of text.matchAll(EMBED_RE)) {
-    const stream = m[0], slug = m[1];
-    if (seen.has(stream)) continue;
-    seen.add(stream);
-    // slug contoh: 502493_JKP_SATPOL-PP_SIMPANG-JL.-MH.-THAMRIN-C09_CCTV-01
-    const parts = slug.split('_').filter(Boolean);
-    const camNo = parts.length && /^CCTV-/i.test(parts[parts.length - 1]) ? parts.pop() : '';
-    const numeric = parts.length && /^\d+$/.test(parts[0]) ? parts.shift() : '';
-    const wilayah = parts.length && /^JK[A-Z]$/i.test(parts[0]) ? parts.shift() : '';
-    const namaRaw = parts.join(' ').replace(/-/g, ' ');
-    const nama = titleCase(namaRaw) + (camNo ? ' · ' + camNo.replace('-', ' ') : '');
-    if (!namaRaw || isNonPublic(nama)) continue;
-    cams.push({
-      id: 'jkt-' + slugify(slug) + '-' + hash8(stream),
-      nama, kota: 'Jakarta',
-      area: wilayah ? 'Jakarta (' + wilayah.toUpperCase() + ')' : 'Jakarta',
-      lat: null, lng: null, tipe: 'embed', stream,
-      sumber: 'JakCCTV / BaliTower', portal: 'https://jakcctv.jakarta.go.id/publik',
-      _numeric: numeric,
-    });
-  }
-  return cams;
-}
-async function fetchJakcctv(report) {
-  const seen = new Set();
-  const cams = [];
-  let pagesOk = 0;
-  for (let page = 1; page <= 12; page++) {
-    const url = `https://jakcctv.jakarta.go.id/publik/data?q=&page=${page}`;
-    let res;
-    try { res = await fetchText(url, { timeoutMs: 20000 }); }
-    catch (e) { report.errors.push(`halaman ${page}: ${e.cause?.code || e.name}`); break; }
-    if (!res.ok) { report.errors.push(`halaman ${page}: HTTP ${res.status}`); break; }
-    pagesOk++;
-    const found = camsFromEmbedUrls(res.text, seen);
-    cams.push(...found);
-    if (!found.length) break; // halaman habis / bentuk respons berubah
-    await sleep(400); // jangan membanjiri portal
-  }
-  if (!cams.length) {
-    // cadangan kedua: halaman publiknya sendiri
-    try {
-      const res = await fetchText('https://jakcctv.jakarta.go.id/publik', { timeoutMs: 20000 });
-      if (res.ok) cams.push(...camsFromEmbedUrls(res.text, seen));
-      else report.errors.push(`halaman publik: HTTP ${res.status}`);
-    } catch (e) { report.errors.push(`halaman publik: ${e.cause?.code || e.name}`); }
-  }
-  report.fetched = cams.length;
-  report.pagesOk = pagesOk;
-  if (!cams.length) {
-    report.fallback = true;
-    return JAKCCTV_FALLBACK.map(c => ({ ...c }));
-  }
-  for (const c of cams) delete c._numeric;
-  return cams;
-}
-
 /* ---------------- Bandung (Kota + Kabupaten) ----------------
  * Kota Bandung:
  *  - Pelindung: GET https://pelindung.bandung.go.id:8443/api/cek
@@ -316,7 +218,7 @@ async function fetchJakcctv(report) {
 const BANDUNG_KOTA_PORTAL = 'https://pelindung.bandung.go.id';
 const BANDUNG_KAB_PORTAL = 'https://dishub.bandungkab.go.id/cctv';
 
-function bandungCam({ id, nama, kota, area, lat, lng, stream, sumber, portal, cors }, report) {
+function hlsCam({ id, nama, kota, area, lat, lng, stream, sumber, portal, cors }, report) {
   const clean = titleCase(String(nama || '').replace(/^cctv\s+/i, ''));
   if (!clean) { report.dropped['tanpa-nama'] = (report.dropped['tanpa-nama'] || 0) + 1; return null; }
   if (isNonPublic(clean)) { report.dropped['non-publik'] = (report.dropped['non-publik'] || 0) + 1; return null; }
@@ -348,7 +250,7 @@ async function fetchPelindung(report) {
   const cams = [];
   for (const r of rows) {
     const dinas = cleanText(r.dinas || '');
-    const cam = bandungCam({
+    const cam = hlsCam({
       id: 'bdg-kota-' + slugify(r.cctv_name) + '-' + hash8(r.stream_cctv || r.id),
       nama: r.cctv_name, kota: 'Kota Bandung',
       area: dinas.length > 2 ? titleCase(dinas) : 'Kota Bandung',
@@ -379,7 +281,7 @@ async function fetchAtcsBandungKota(report) {
           'id=' + encodeURIComponent(id), { timeoutMs: 30000 });
         if (!info.ok) { report.errors.push(`cctv-info ${id}: HTTP ${info.status}`); continue; }
         const j = JSON.parse(info.text);
-        const cam = bandungCam({
+        const cam = hlsCam({
           id: 'bdg-atcs-' + id + '-' + hash8(j.src || id),
           nama: j.name, kota: 'Kota Bandung',
           area: cleanText(l.nama_lokasi || 'ATCS Dishub'),
@@ -405,7 +307,7 @@ async function fetchBandungKab(report) {
   report.fetched = rows.length;
   const cams = [];
   for (const m of rows) {
-    const cam = bandungCam({
+    const cam = hlsCam({
       id: 'bdg-kab-' + slugify(m[2]) + '-' + hash8(m[7]),
       nama: m[2], kota: 'Kab. Bandung',
       area: m[4] ? titleCase(m[4]) : 'Kab. Bandung',
@@ -415,6 +317,45 @@ async function fetchBandungKab(report) {
     if (cam) cams.push(cam);
   }
   if (!rows.length) throw new Error('katalog tertanam tidak ditemukan di halaman');
+  return cams;
+}
+
+
+/* ---------------- Kota Cimahi ----------------
+ * Portal publik resmi Cimahi Smart City
+ * (https://smartcity.cimahikota.go.id/cctv) menanam player dari
+ * https://demo-cctv.cimahikota.go.id/ — halaman katalog resminya
+ * memuat kartu per channel (?channel=N + nama titik), dan player-nya
+ * iframe go2rtc /rtc/stream.html?src=N. Stream HLS resminya
+ * /rtc/api/stream.m3u8?src=N dengan Access-Control-Allow-Origin: *
+ * di playlist induk + turunan (dicek 2026-12-30 dengan Origin
+ * kreasiapps.github.io), jadi diputar langsung tanpa proxy.
+ * Katalog tidak memuat koordinat -> lat/lng null (peta melewatinya). */
+const CIMAHI_CATALOG = 'https://demo-cctv.cimahikota.go.id/';
+const CIMAHI_PORTAL = 'https://smartcity.cimahikota.go.id/cctv';
+async function fetchCimahi(report) {
+  const { ok, status, text } = await fetchText(CIMAHI_CATALOG, { timeoutMs: 30000 });
+  if (!ok) throw new Error(`HTTP ${status}`);
+  const cards = [...text.matchAll(/href="\/\?channel=(\d+)"[^>]*>\s*<h3>([^<]+)<\/h3>/g)];
+  report.fetched = cards.length;
+  const cams = [];
+  for (const m of cards) {
+    const stream = `${CIMAHI_CATALOG}rtc/api/stream.m3u8?src=${m[1]}`;
+    const cam = hlsCam({
+      id: 'cimahi-' + m[1] + '-' + hash8(stream),
+      nama: cleanText(m[2]), kota: 'Kota Cimahi',
+      area: 'Cimahi Smart City', lat: null, lng: null, stream,
+      sumber: 'Cimahi Smart City / Dishub Kota Cimahi',
+      portal: CIMAHI_PORTAL, cors: 'open',
+    }, report);
+    if (cam) {
+      // Snapshot resmi go2rtc untuk thumbnail (frame HLS-nya sulit
+      // ditangkap ffmpeg); bukan dipakai sebagai stream.
+      cam.snapshot = `${CIMAHI_CATALOG}rtc/api/frame.jpeg?src=${m[1]}`;
+      cams.push(cam);
+    }
+  }
+  if (!cards.length) throw new Error('kartu channel tidak ditemukan di katalog resmi');
   return cams;
 }
 
@@ -525,9 +466,17 @@ async function grabThumbs(cams, report) {
   async function worker() {
     while (queue.length) {
       const c = queue.shift();
+      // Thumbnail lama yang masih ada dipakai lagi (tidak ambil ulang
+      // ratusan frame tiap run); hanya kamera baru yang diambilkan.
+      if (c.thumb) {
+        try {
+          const sz = (await stat(resolve(ROOT, c.thumb))).size;
+          if (sz > 1000) { ok++; bytes += Math.round(sz * 0.75); i++; continue; }
+        } catch { /* file hilang, ambil ulang di bawah */ }
+      }
       const file = `${c.id}.jpg`;
       const dest = resolve(dir, file);
-      const good = await grabFrame(c.stream, dest);
+      const good = await grabFrame(c.snapshot || c.stream, dest);
       let size = 0;
       if (good) { try { size = (await stat(dest)).size; } catch {} }
       if (good && size > 1000) {
@@ -599,27 +548,25 @@ async function main() {
     report.sources.bpjt = r;
   }
 
-  if (!CFG.skipJakcctv) {
-    const r = { fetched: 0, errors: [] };
+  if (!CFG.skipCimahi) {
+    const r = { fetched: 0, dropped: {}, errors: [] };
     try {
-      const list = await fetchJakcctv(r);
+      const list = await fetchCimahi(r);
+      if (!list.length) throw new Error('katalog kosong');
       r.kept = list.length;
       cams.push(...list);
-      console.log(`JakCCTV: ${r.fetched} kamera dari katalog${r.fallback ? ' (katalog tidak terjangkau, pakai fallback terverifikasi)' : ''} -> ${r.kept} kamera embed`);
+      console.log(`Cimahi Smart City: ${r.fetched} kartu katalog -> ${r.kept} kamera`);
     } catch (e) {
       r.error = e.cause?.code || e.message || e.name;
-      if (!preserve('JakCCTV', c => c.kota === 'Jakarta', r)) {
-        r.fallback = true;
-        r.kept = JAKCCTV_FALLBACK.length;
-        cams.push(...JAKCCTV_FALLBACK.map(c => ({ ...c })));
-      }
-      console.log(`JakCCTV: GAGAL (${r.error})`);
+      console.log(`Kota Cimahi: GAGAL diambil (${r.error})`);
+      preserve('Kota Cimahi', c => c.kota === 'Kota Cimahi', r);
     }
-    report.sources.jakcctv = r;
+    report.sources.cimahi = r;
+    for (const [k, v] of Object.entries(r.dropped)) report.dropped['cimahi:' + k] = v;
   } else {
     const r = { skipped: true };
-    preserve('JakCCTV (dilewati)', c => c.kota === 'Jakarta', r);
-    report.sources.jakcctv = r;
+    preserve('Kota Cimahi (dilewati)', c => c.kota === 'Kota Cimahi', r);
+    report.sources.cimahi = r;
   }
 
   if (!CFG.skipBandung) {
@@ -680,9 +627,6 @@ async function main() {
     report.sources.bandungKab = rb;
   }
 
-  cams.push(...STATIC_CAMERAS.map(c => ({ ...c })));
-  report.sources.statis = { kept: STATIC_CAMERAS.length };
-
   // buang non-publik (jaring pengaman terakhir) + dedupe stream & id
   const seenStream = new Set(), seenId = new Set(), final = [];
   for (const c of cams) {
@@ -699,11 +643,12 @@ async function main() {
   // supaya --no-probe / probe terbatas tidak menghapus hasil cek terakhir.
   {
     const prevByStream = new Map(prevCameras
-      .filter(c => c.stream && c.last_checked).map(c => [c.stream, c]));
+      .filter(c => c.stream && (c.last_checked || c.thumb)).map(c => [c.stream, c]));
     let carried = 0;
     for (const c of final) {
       const p = prevByStream.get(c.stream);
       if (p && !c.last_checked) { c.status = p.status; c.last_checked = p.last_checked; carried++; }
+      if (p && p.thumb && !c.thumb) c.thumb = p.thumb;
     }
     if (carried) console.log(`Status probe sebelumnya dipertahankan untuk ${carried} kamera`);
     report.carriedStatus = carried;

@@ -9,7 +9,7 @@ di repo `kreasiapps/kreasiapps.github.io`).
 
 - `index.html` memuat `data/cameras.json` (fetch relatif) bila tersedia.
   Bila gagal — dibuka sebagai file lokal, offline, atau data belum ada —
-  aplikasi memakai daftar fallback tertanam 11 kamera terverifikasi.
+  aplikasi memakai daftar fallback tertanam 5 kamera terverifikasi (2 tol + 3 Cimahi).
 - Kartu dirender bertahap 60 per halaman ("Tampilkan lagi") supaya HP
   tidak berat walau datanya ribuan. Pencarian, filter kota, peta titik,
   dinding pantau maks 4 kamera, dan favorit tetap jalan.
@@ -32,7 +32,7 @@ node scripts/build-data.mjs --probe-new-only   # probe kamera baru saja, status 
 
 Opsi: `--out`, `--probe-limit`, `--concurrency` (default 12),
 `--per-host` (default 2), `--host-delay` ms (default 250),
-`--timeout` ms (default 8000), `--skip-bpjt`, `--skip-jakcctv`,
+`--timeout` ms (default 8000), `--skip-bpjt`, `--skip-cimahi`,
 `--skip-bandung`, `--probe-new-only`.
 
 Yang dilakukan pipeline:
@@ -43,12 +43,7 @@ Yang dilakukan pipeline:
    Stream `.m3u8` jadi tipe `hls`, snapshot JPEG jadi `snapshot`,
    halaman player operator HTTPS jadi `embed`. Stream HTTP polos
    dibuang (mixed content tidak akan jalan di halaman HTTPS).
-2. **JakCCTV** `https://jakcctv.jakarta.go.id/publik/data?q=&page=N` —
-   mengambil URL embed BaliTower dari katalog publik. Bila katalog
-   tidak terjangkau dari mesin pipeline (mis. dibatasi IP Indonesia),
-   dipakai fallback 5 kamera Jakarta yang sudah terverifikasi jalan
-   di perangkat Agus.
-3. **Kota Bandung** — API Pelindung
+2. **Kota Bandung** — API Pelindung
    `https://pelindung.bandung.go.id:8443/api/cek` (nama, koordinat,
    stream HLS `:3443/video/...`) plus ATCS Dishub Kota Bandung
    (`/ajax/lokasi` → `/ajax/cctv-list` → `/ajax/cctv-info`).
@@ -56,22 +51,28 @@ Yang dilakukan pipeline:
    `pelindung.bandung.go.id`, jadi hls.js dari domain Kreasi bisa
    ditolak browser walau probe menyatakan online — kartu memberi
    jalan ke portal resmi; proxy CORS adalah perbaikan tuntasnya.
-4. **Kab. Bandung** — katalog tertanam di halaman
+3. **Kab. Bandung** — katalog tertanam di halaman
    `https://dishub.bandungkab.go.id/cctv` (nama, pengelola, koordinat,
    stream HLS `cctv.bandungkab.go.id`, CORS terbuka).
-5. **Entri statis terverifikasi** — 4 kamera Yogyakarta sebagai tautan
-   portal (portal resminya tidak membuka URL stream).
-6. **Filter non-publik** — kamera ruang sidang/pengadilan, kantin,
+4. **Kota Cimahi** — katalog resmi Cimahi Smart City
+   `https://demo-cctv.cimahikota.go.id/` (kartu per channel, player
+   go2rtc di portal `https://smartcity.cimahikota.go.id/cctv`).
+   Stream HLS `/rtc/api/stream.m3u8?src=N`, CORS terbuka
+   (`Access-Control-Allow-Origin: *` playlist induk + turunan,
+   dicek 2026-12-30) jadi diputar langsung tanpa proxy; snapshot
+   resmi `/rtc/api/frame.jpeg?src=N` dipakai untuk thumbnail.
+   Katalog tidak memuat koordinat.
+5. **Filter non-publik** — kamera ruang sidang/pengadilan, kantin,
    mushola, ruang tunggu/dalam, lobby, kantor, dll selalu dibuang.
    Duplikat stream/id juga dibuang.
-7. **Probe** — GET playlist HLS (cek `#EXTM3U`) dan snapshot (cek
+6. **Probe** — GET playlist HLS (cek `#EXTM3U`) dan snapshot (cek
    content-type gambar), konkurensi global kecil, dibatasi per host
    plus jeda antar-start, timeout per kamera. Hasilnya `status`
    (`online`/`offline`) + `last_checked` per kamera. Embed dan portal
    tidak di-probe (`unknown`) karena keberhasilan iframe tidak bisa
    dibuktikan dari server. Label "Online" dari portal sumber tidak
    dipercaya — dari sampel awal hanya sebagian yang benar-benar jalan.
-8. Menulis `data/cameras.json` berisi metadata (`generated_at`,
+7. Menulis `data/cameras.json` berisi metadata (`generated_at`,
    laporan per sumber, yang dibuang + alasannya, hasil probe) dan
    daftar `cameras` terurut online → unknown → offline.
 
@@ -104,10 +105,9 @@ jobs:
           git push
 ```
 
-Catatan: dari runner Actions (IP luar Indonesia) katalog JakCCTV dan
-embed BaliTower mungkin tidak terjangkau; pipeline otomatis memakai
-fallback terverifikasi untuk Jakarta, dan status embed memang tidak
-di-probe. Probe HLS tol tetap jalan dari mana pun.
+Catatan: portal `smartcity.cimahikota.go.id` menolak koneksi dari
+jaringan Muse (kemungkinan dibatasi IP Indonesia), tetapi katalog
++ stream `demo-cctv.cimahikota.go.id` terjangkau dan terprobe.
 
 Bila suatu sumber gagal diambil (atau dilewati dengan `--skip-*`),
 entri lama sumber itu dari `data/cameras.json` sebelumnya
@@ -119,14 +119,6 @@ tidak menyusut diam-diam.
 - **BPJT**: katalog berhasil diambil penuh dari lingkungan Muse
   (1.530 baris, 82 ruas). Angka akhir + hasil probe ada di
   `report` dalam `data/cameras.json`.
-- **JakCCTV**: 52 kamera publik; katalog dan port embed BaliTower
-  7028 menolak koneksi dari jaringan Muse (kemungkinan dibatasi IP
-  Indonesia) — terkonfirmasi jalan live di Chrome Mint Agus
-  2026-12-29 16.52 WIB (Thamrin C09, Gatot Subroto C13). Pipeline
-  memakai fallback 5 kamera sampai katalog bisa diambil dari mesin
-  ber-IP Indonesia.
-- **Yogyakarta** `cctv.jogjakota.go.id`: ~152 kamera, player MSE,
-  URL stream tidak terekspos — tautan portal saja.
 - **Kota Bandung (v1.1.0)**: Pelindung pulih — API `:8443/api/cek`
   mengembalikan 436 baris, 426 kamera lolos filter (287 online,
   139 offline saat probe 2026-12-30); ATCS Dishub menambah 25
@@ -135,9 +127,13 @@ tidak menyusut diam-diam.
   putar langsung dari situs Kreasi belum terverifikasi di perangkat.
 - **Kab. Bandung (v1.1.0)**: 12 kamera Dishub Kab. Bandung dari
   katalog resmi halamannya, 11 online saat probe, CORS terbuka.
-- **Total v1.1.0**: 1.818 kamera (697 online, 198 unknown,
-  923 offline) — 1.346 tol, 451 Kota Bandung, 12 Kab. Bandung,
-  5 Jakarta, 4 Yogyakarta.
+- **Kota Cimahi (v1.2.0)**: 17 kamera dari katalog resmi Cimahi
+  Smart City, 16 online + 1 offline (Sangkuriang) saat probe
+  2026-12-30, 15 thumbnail asli dari snapshot resmi, CORS terbuka.
+  Jakarta + Yogyakarta dihapus atas permintaan Agus.
+- **Total v1.2.0**: 1.826 kamera (713 online, 189 unknown,
+  924 offline) — 1.346 tol, 451 Kota Bandung, 17 Kota Cimahi,
+  12 Kab. Bandung.
 
 ## Prinsip
 
@@ -239,3 +235,14 @@ Section "Portal resmi sumber" (8 kartu portal + tombol "Buka portal
 resmi") dihapus total atas permintaan Agus, termasuk markup, data
 `PORTALS`, fungsi render, dan CSS-nya. Atribusi sumber per kartu
 kamera tetap ada.
+
+## Ganti Jakarta/Yogyakarta dengan Cimahi (v1.2.0)
+
+Atas permintaan Agus, Jakarta (JakCCTV) dan Yogyakarta dihapus
+total dari pipeline, data, fallback tertanam, dan chip filter.
+Penggantinya Kota Cimahi: 17 kamera HLS resmi Cimahi Smart City
+(16 online, 1 offline saat probe), CORS terbuka sehingga tidak
+perlu proxy, thumbnail dari snapshot resmi `frame.jpeg`.
+Chip kota: Semua / Kota Bandung / Kab. Bandung / Kota Cimahi /
+Jalan Tol, default tetap Kota Bandung. Thumbnail lama yang masih
+ada kini dipakai ulang pipeline (tidak ambil ulang ratusan frame).

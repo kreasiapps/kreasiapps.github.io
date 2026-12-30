@@ -1,73 +1,49 @@
 {
- "generated_at": "2026-12-29T21:28:14.596Z",
+ "generated_at": "2026-12-30T00:31:02.067Z",
  "generator": "scripts/build-data.mjs",
- "note": "Hanya CCTV yang dipublikasikan pengelolanya untuk publik. Status dari probe playlist HLS; embed/portal tidak di-probe (unknown). Kamera Kota Bandung cors=proxy: host memblokir CORS lintas-origin, diputar lewat proxy Worker whitelist; Kab. Bandung cors=open (ACAO * terverifikasi).",
+ "note": "Hanya CCTV yang dipublikasikan pengelolanya untuk publik. Status dari probe playlist HLS; embed/portal tidak di-probe (unknown).",
  "report": {
   "sources": {
    "bpjt": {
-    "fetched": 1530,
-    "dropped": {
-     "http-bukan-https": 71,
-     "tanpa-stream": 2
-    },
-    "kept": 1457
+    "skipped": true,
+    "preserved": 1346,
+    "kept": 1346
    },
-   "jakcctv": {
-    "fetched": 0,
-    "errors": [
-     "halaman 1: UND_ERR_SOCKET",
-     "halaman publik: UND_ERR_SOCKET"
-    ],
-    "pagesOk": 0,
-    "fallback": true,
-    "kept": 5
+   "cimahi": {
+    "fetched": 17,
+    "dropped": {},
+    "errors": [],
+    "kept": 17
    },
    "bandungKota": {
-    "fetched": 436,
-    "dropped": {
-     "non-publik": 3,
-     "tanpa-stream-hls": 7
-    },
-    "errors": [],
-    "pelindung": 426,
-    "atcs": 25,
-    "atcsFetched": 25,
+    "skipped": true,
+    "preserved": 451,
     "kept": 451
    },
    "bandungKab": {
-    "fetched": 12,
-    "dropped": {},
-    "errors": [],
+    "skipped": true,
+    "preserved": 12,
     "kept": 12
-   },
-   "statis": {
-    "kept": 4
    }
   },
-  "dropped": {
-   "bpjt:http-bukan-https": 71,
-   "bpjt:tanpa-stream": 2,
-   "bandung-kota:non-publik": 3,
-   "bandung-kota:tanpa-stream-hls": 7,
-   "duplikat": 111
-  },
+  "dropped": {},
   "errors": [],
-  "carriedStatus": 1157,
+  "carriedStatus": 17,
   "probe": {
-   "targets": 463,
-   "online": 311,
-   "offline": 152,
+   "targets": 0,
+   "online": 0,
+   "offline": 0,
    "skipped": 0,
    "note": "hanya kamera baru yang di-probe; status lama dipertahankan"
   },
   "thumbs": {
-   "targets": 697,
-   "ok": 591,
-   "fail": 106,
-   "totalKB": 4639
+   "targets": 713,
+   "ok": 693,
+   "fail": 20,
+   "totalKB": 3274
   }
  },
- "total": 1818,
+ "total": 1826,
  "cameras": [
   {
    "id": "tol-gempol-pasuruan-gempol-pasuruan-km-797-550-6151b091",
@@ -606,7 +582,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:58:26.877Z"
+   "last_checked": "2026-12-29T09:58:26.877Z",
+   "thumb": "thumbs/tol-akses-tanjung-priok-atp-gt-koja-timur-f44f763d.jpg.b64"
   },
   {
    "id": "tol-akses-tanjung-priok-atp-gt-semper-i-4e70231a",
@@ -620,7 +597,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:58:34.508Z"
+   "last_checked": "2026-12-29T09:58:34.508Z",
+   "thumb": "thumbs/tol-akses-tanjung-priok-atp-gt-semper-i-4e70231a.jpg.b64"
   },
   {
    "id": "tol-akses-tanjung-priok-atp-gt-semper-ii-a868f462",
@@ -649,7 +627,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:58:43.120Z"
+   "last_checked": "2026-12-29T09:58:43.120Z",
+   "thumb": "thumbs/tol-akses-tanjung-priok-atp-km-58-400-a-8d41a69b.jpg.b64"
   },
   {
    "id": "tol-akses-tanjung-priok-atp-km-58-400-b-0a68bad2",
@@ -678,7 +657,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:58:59.094Z"
+   "last_checked": "2026-12-29T09:58:59.094Z",
+   "thumb": "thumbs/tol-akses-tanjung-priok-atp-km-59-000-a-0c983ff2.jpg.b64"
   },
   {
    "id": "tol-akses-tanjung-priok-atp-km-59-000-b-bcd8a0e6",
@@ -722,7 +702,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:59:20.990Z"
+   "last_checked": "2026-12-29T09:59:20.990Z",
+   "thumb": "thumbs/tol-akses-tanjung-priok-atp-km-59-400-b-bc67f8c1.jpg.b64"
   },
   {
    "id": "tol-akses-tanjung-priok-atp-km-60-000-b-7de926f7",
@@ -781,7 +762,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:59:37.660Z"
+   "last_checked": "2026-12-29T09:59:37.660Z",
+   "thumb": "thumbs/tol-akses-tanjung-priok-atp-km-60-800-b-4b14613c.jpg.b64"
   },
   {
    "id": "tol-akses-tanjung-priok-atp-km-61-400-a-5cb9307c",
@@ -855,7 +837,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:59:58.748Z"
+   "last_checked": "2026-12-29T09:59:58.748Z",
+   "thumb": "thumbs/tol-akses-tanjung-priok-atp-km-63-000-b-a2f0bed2.jpg.b64"
   },
   {
    "id": "tol-akses-tanjung-priok-atp-km-64-100-a-43046144",
@@ -899,7 +882,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:00:10.054Z"
+   "last_checked": "2026-12-29T10:00:10.054Z",
+   "thumb": "thumbs/tol-akses-tanjung-priok-atp-km-65-000-a-24a3ca00.jpg.b64"
   },
   {
    "id": "tol-akses-tanjung-priok-atp-km-66-400-e3abfff9",
@@ -958,7 +942,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:58:44.547Z"
+   "last_checked": "2026-12-29T09:58:44.547Z",
+   "thumb": "thumbs/tol-tangerang-merak-balaraja-barat-entrance-95a434c2.jpg.b64"
   },
   {
    "id": "tol-tangerang-merak-balaraja-barat-exit-8ab2932e",
@@ -986,7 +971,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:59:08.695Z"
+   "last_checked": "2026-12-29T09:59:08.695Z",
+   "thumb": "thumbs/tol-tangerang-merak-balaraja-timur-entrance-0d97d09d.jpg.b64"
   },
   {
    "id": "tol-tangerang-merak-balaraja-timur-exit-32bf0250",
@@ -1029,7 +1015,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:05:51.693Z"
+   "last_checked": "2026-12-29T10:05:51.693Z",
+   "thumb": "thumbs/tol-bayung-lencir-tempino-jambi-baleno-09-650-b-490e9be1.jpg.b64"
   },
   {
    "id": "tol-bayung-lencir-tempino-jambi-baleno-10-650-a-1919d4ef",
@@ -1073,7 +1060,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:05:48.050Z"
+   "last_checked": "2026-12-29T10:05:48.050Z",
+   "thumb": "thumbs/tol-bayung-lencir-tempino-jambi-baleno-11-950-a-69037be1.jpg.b64"
   },
   {
    "id": "tol-bayung-lencir-tempino-jambi-baleno-11-950-b-671361e5",
@@ -1087,7 +1075,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:05:47.642Z"
+   "last_checked": "2026-12-29T10:05:47.642Z",
+   "thumb": "thumbs/tol-bayung-lencir-tempino-jambi-baleno-11-950-b-671361e5.jpg.b64"
   },
   {
    "id": "tol-bayung-lencir-tempino-jambi-baleno-12-700-a-20d6c83e",
@@ -1176,7 +1165,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:06:31.004Z"
+   "last_checked": "2026-12-29T10:06:31.004Z",
+   "thumb": "thumbs/tol-bayung-lencir-tempino-jambi-baleno-16-095-b-52499e20.jpg.b64"
   },
   {
    "id": "tol-bayung-lencir-tempino-jambi-baleno-16-950-a-0771f8a6",
@@ -1280,7 +1270,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:07:40.242Z"
+   "last_checked": "2026-12-29T10:07:40.242Z",
+   "thumb": "thumbs/tol-pekanbaru-bangkinang-bangpang-59-990-a-d8a12f97.jpg.b64"
   },
   {
    "id": "tol-pekanbaru-bangkinang-bangpang-59-990-b-d31977cb",
@@ -1563,7 +1554,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:07:04.518Z"
+   "last_checked": "2026-12-29T10:07:04.518Z",
+   "thumb": "thumbs/tol-bengkulu-taba-penanjung-bengtab-km-06-000-b-79e86474.jpg.b64"
   },
   {
    "id": "tol-bengkulu-taba-penanjung-bengtab-km-06-900-a-0c73002d",
@@ -1637,7 +1629,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:07:16.220Z"
+   "last_checked": "2026-12-29T10:07:16.220Z",
+   "thumb": "thumbs/tol-bengkulu-taba-penanjung-bengtab-km-08-800-a-526debdb.jpg.b64"
   },
   {
    "id": "tol-bengkulu-taba-penanjung-bengtab-km-08-800-b-57de837f",
@@ -1651,7 +1644,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:07:15.169Z"
+   "last_checked": "2026-12-29T10:07:15.169Z",
+   "thumb": "thumbs/tol-bengkulu-taba-penanjung-bengtab-km-08-800-b-57de837f.jpg.b64"
   },
   {
    "id": "tol-bengkulu-taba-penanjung-bengtab-km-09-800-a-e71e54c8",
@@ -1739,7 +1733,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:05:13.455Z"
+   "last_checked": "2026-12-29T10:05:13.455Z",
+   "thumb": "thumbs/tol-binjai-langsa-binsa-km-24-000-b-fe548ceb.jpg.b64"
   },
   {
    "id": "tol-binjai-langsa-binsa-km-25-093-a-2b2c479d",
@@ -1783,7 +1778,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:05:08.579Z"
+   "last_checked": "2026-12-29T10:05:08.579Z",
+   "thumb": "thumbs/tol-binjai-langsa-binsa-km-26-093-a-bab1e1a0.jpg.b64"
   },
   {
    "id": "tol-binjai-langsa-binsa-km-26-093-b-68619a87",
@@ -1812,7 +1808,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:05:05.837Z"
+   "last_checked": "2026-12-29T10:05:05.837Z",
+   "thumb": "thumbs/tol-binjai-langsa-binsa-km-27-150-a-4afd0fb5.jpg.b64"
   },
   {
    "id": "tol-binjai-langsa-binsa-km-27-150-b-4f5f26c2",
@@ -2096,7 +2093,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:58:42.962Z"
+   "last_checked": "2026-12-29T09:58:42.962Z",
+   "thumb": "thumbs/tol-pejagan-pemalang-gt-brebes-timur-exit-1bf92f97.jpg.b64"
   },
   {
    "id": "tol-pejagan-pemalang-gt-tegal-entrance-be0d2c85",
@@ -2260,7 +2258,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:06:38.642Z"
+   "last_checked": "2026-12-29T10:06:38.642Z",
+   "thumb": "thumbs/tol-indrapura-kisaran-inkis-km-127-200-b-e2a63ecb.jpg.b64"
   },
   {
    "id": "tol-indrapura-kisaran-inkis-km-128-200-a-aac68b24",
@@ -2334,7 +2333,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:06:44.433Z"
+   "last_checked": "2026-12-29T10:06:44.433Z",
+   "thumb": "thumbs/tol-indrapura-kisaran-inkis-km-130-100-b-351af558.jpg.b64"
   },
   {
    "id": "tol-indrapura-kisaran-inkis-km-130-800-a-50aca255",
@@ -2363,7 +2363,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:06:49.384Z"
+   "last_checked": "2026-12-29T10:06:49.384Z",
+   "thumb": "thumbs/tol-indrapura-kisaran-inkis-km-130-800-b-0c06b7c2.jpg.b64"
   },
   {
    "id": "tol-indrapura-kisaran-inkis-km-131-650-b-9c0884eb",
@@ -2422,7 +2423,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:58:44.813Z"
+   "last_checked": "2026-12-29T09:58:44.813Z",
+   "thumb": "thumbs/tol-cawang-tj-priok-ancol-timur-jembatan-tiga-pluit-interchange--48f18e9b.jpg.b64"
   },
   {
    "id": "tol-cawang-tj-priok-ancol-timur-jembatan-tiga-pluit-interchange--0a2b6046",
@@ -2436,7 +2438,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:58:27.524Z"
+   "last_checked": "2026-12-29T09:58:27.524Z",
+   "thumb": "thumbs/tol-cawang-tj-priok-ancol-timur-jembatan-tiga-pluit-interchange--0a2b6046.jpg.b64"
   },
   {
    "id": "tol-cawang-tj-priok-ancol-timur-jembatan-tiga-pluit-interchange--31418e58",
@@ -2450,7 +2453,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:58:35.689Z"
+   "last_checked": "2026-12-29T09:58:35.689Z",
+   "thumb": "thumbs/tol-cawang-tj-priok-ancol-timur-jembatan-tiga-pluit-interchange--31418e58.jpg.b64"
   },
   {
    "id": "tol-serpong-balaraja-seksi-1-jalan-akses-on-ramp-bsd-timur-1-on--bb38b745",
@@ -2509,7 +2513,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:00:42.506Z"
+   "last_checked": "2026-12-29T10:00:42.506Z",
+   "thumb": "thumbs/tol-jorr-s-jorrs-gt-dukuh-1-a6090670.jpg.b64"
   },
   {
    "id": "tol-jorr-s-jorrs-gt-fatmawati-2-ceb53343",
@@ -2568,7 +2573,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:00:50.749Z"
+   "last_checked": "2026-12-29T10:00:50.749Z",
+   "thumb": "thumbs/tol-jorr-s-jorrs-gt-lenteng-1-7251c7a3.jpg.b64"
   },
   {
    "id": "tol-jorr-s-jorrs-gt-lenteng-agung-2-c3d3bac0",
@@ -2582,7 +2588,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:00:54.816Z"
+   "last_checked": "2026-12-29T10:00:54.816Z",
+   "thumb": "thumbs/tol-jorr-s-jorrs-gt-lenteng-agung-2-c3d3bac0.jpg.b64"
   },
   {
    "id": "tol-jorr-s-jorrs-gt-pasar-rebo-95ecae5e",
@@ -2626,7 +2633,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:01:11.967Z"
+   "last_checked": "2026-12-29T10:01:11.967Z",
+   "thumb": "thumbs/tol-jorr-s-jorrs-km-20-300-c4f4f498.jpg.b64"
   },
   {
    "id": "tol-jorr-s-jorrs-km-20-800-bc2df598",
@@ -2728,7 +2736,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:01:34.212Z"
+   "last_checked": "2026-12-29T10:01:34.212Z",
+   "thumb": "thumbs/tol-jorr-s-jorrs-km-23-600-e115baa4.jpg.b64"
   },
   {
    "id": "tol-jorr-s-jorrs-km-24-000-15c651d1",
@@ -2742,7 +2751,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:01:36.010Z"
+   "last_checked": "2026-12-29T10:01:36.010Z",
+   "thumb": "thumbs/tol-jorr-s-jorrs-km-24-000-15c651d1.jpg.b64"
   },
   {
    "id": "tol-jorr-s-jorrs-km-24-450-1c7405b3",
@@ -2786,7 +2796,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:01:43.368Z"
+   "last_checked": "2026-12-29T10:01:43.368Z",
+   "thumb": "thumbs/tol-jorr-s-jorrs-km-25-200-ff075d81.jpg.b64"
   },
   {
    "id": "tol-jorr-s-jorrs-km-25-950-8c649520",
@@ -2935,7 +2946,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:01:58.965Z"
+   "last_checked": "2026-12-29T10:01:58.965Z",
+   "thumb": "thumbs/tol-jorr-s-jorrs-km-31-300-014dbc2d.jpg.b64"
   },
   {
    "id": "tol-jorr-s-jorrs-km-32-750-05d4f084",
@@ -2979,7 +2991,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:02:01.763Z"
+   "last_checked": "2026-12-29T10:02:01.763Z",
+   "thumb": "thumbs/tol-jorr-s-jorrs-tunnel-ampera-a-e3d00cca.jpg.b64"
   },
   {
    "id": "tol-jorr-s-jorrs-tunnel-ampera-b-1db9e84d",
@@ -3128,7 +3141,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:58:32.390Z"
+   "last_checked": "2026-12-29T09:58:32.390Z",
+   "thumb": "thumbs/tol-simpang-susun-waru-bandara-juanda-km-0-200-280fb307.jpg.b64"
   },
   {
    "id": "tol-jorr-w1-km-0-500-b-ffd7355f",
@@ -3142,7 +3156,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:59:01.560Z"
+   "last_checked": "2026-12-29T09:59:01.560Z",
+   "thumb": "thumbs/tol-jorr-w1-km-0-500-b-ffd7355f.jpg.b64"
   },
   {
    "id": "tol-bekasi-cawang-kampung-melayu-km-02-000-a-c24abeb5",
@@ -3156,7 +3171,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:59:01.562Z"
+   "last_checked": "2026-12-29T09:59:01.562Z",
+   "thumb": "thumbs/tol-bekasi-cawang-kampung-melayu-km-02-000-a-c24abeb5.jpg.b64"
   },
   {
    "id": "tol-simpang-susun-waru-bandara-juanda-km-02-200-bc90fc06",
@@ -3170,7 +3186,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:58:38.873Z"
+   "last_checked": "2026-12-29T09:58:38.873Z",
+   "thumb": "thumbs/tol-simpang-susun-waru-bandara-juanda-km-02-200-bc90fc06.jpg.b64"
   },
   {
    "id": "tol-bekasi-cawang-kampung-melayu-km-03-000-a-7386f0d0",
@@ -3334,7 +3351,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:59:37.470Z"
+   "last_checked": "2026-12-29T09:59:37.470Z",
+   "thumb": "thumbs/tol-pejagan-pemalang-km-250-jalur-b-69aef64d.jpg.b64"
   },
   {
    "id": "tol-pejagan-pemalang-km-254-jalur-a-976ef4d4",
@@ -3378,7 +3396,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:00:21.816Z"
+   "last_checked": "2026-12-29T10:00:21.816Z",
+   "thumb": "thumbs/tol-pejagan-pemalang-km-257-jalur-a-d9b173a5.jpg.b64"
   },
   {
    "id": "tol-pejagan-pemalang-km-257-jalur-b-e2e7ebd9",
@@ -3392,7 +3411,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:59:55.229Z"
+   "last_checked": "2026-12-29T09:59:55.229Z",
+   "thumb": "thumbs/tol-pejagan-pemalang-km-257-jalur-b-e2e7ebd9.jpg.b64"
   },
   {
    "id": "tol-pejagan-pemalang-km-260-jalur-a-722e61ce",
@@ -3406,7 +3426,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:00:05.201Z"
+   "last_checked": "2026-12-29T10:00:05.201Z",
+   "thumb": "thumbs/tol-pejagan-pemalang-km-260-jalur-a-722e61ce.jpg.b64"
   },
   {
    "id": "tol-pejagan-pemalang-km-260-jalur-b-3489a566",
@@ -3420,7 +3441,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:00:01.531Z"
+   "last_checked": "2026-12-29T10:00:01.531Z",
+   "thumb": "thumbs/tol-pejagan-pemalang-km-260-jalur-b-3489a566.jpg.b64"
   },
   {
    "id": "tol-pejagan-pemalang-km-261-jalur-a-f4dcb114",
@@ -3494,7 +3516,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:00:11.957Z"
+   "last_checked": "2026-12-29T10:00:11.957Z",
+   "thumb": "thumbs/tol-pejagan-pemalang-km-268-jalur-a-20ac80d0.jpg.b64"
   },
   {
    "id": "tol-pejagan-pemalang-km-268-jalur-b-e657c7b2",
@@ -3508,7 +3531,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:00:18.752Z"
+   "last_checked": "2026-12-29T10:00:18.752Z",
+   "thumb": "thumbs/tol-pejagan-pemalang-km-268-jalur-b-e657c7b2.jpg.b64"
   },
   {
    "id": "tol-pejagan-pemalang-km-274-jalur-a-ff3e16f9",
@@ -3912,7 +3936,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:58:33.990Z"
+   "last_checked": "2026-12-29T09:58:33.990Z",
+   "thumb": "thumbs/tol-tangerang-merak-km-96-500-b-b2282b7b.jpg.b64"
   },
   {
    "id": "tol-kuala-tanjung-tebing-tinggi-parapat-km-98-975-d66a2af6",
@@ -4046,7 +4071,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:06:31.001Z"
+   "last_checked": "2026-12-29T10:06:31.001Z",
+   "thumb": "thumbs/tol-padang-sicincin-pacin-km-02-800-b-f0b8f754.jpg.b64"
   },
   {
    "id": "tol-padang-sicincin-pacin-km-03-700-a-da1a6a79",
@@ -4060,7 +4086,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:06:20.790Z"
+   "last_checked": "2026-12-29T10:06:20.790Z",
+   "thumb": "thumbs/tol-padang-sicincin-pacin-km-03-700-a-da1a6a79.jpg.b64"
   },
   {
    "id": "tol-padang-sicincin-pacin-km-03-700-b-10054c5d",
@@ -4104,7 +4131,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:06:15.976Z"
+   "last_checked": "2026-12-29T10:06:15.976Z",
+   "thumb": "thumbs/tol-padang-sicincin-pacin-km-04-600-b-8c4fe059.jpg.b64"
   },
   {
    "id": "tol-padang-sicincin-pacin-km-05-500-a-f54c46ab",
@@ -4283,7 +4311,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:03:19.198Z"
+   "last_checked": "2026-12-29T10:03:19.198Z",
+   "thumb": "thumbs/tol-palembang-indralaya-palindra-km-01-600-a-986f1cac.jpg.b64"
   },
   {
    "id": "tol-palembang-indralaya-palindra-km-01-600-b-86af7433",
@@ -4432,7 +4461,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:07:33.349Z"
+   "last_checked": "2026-12-29T10:07:33.349Z",
+   "thumb": "thumbs/tol-pekanbaru-bangkinang-pekbang-gt-bangkinang-81275896.jpg.b64"
   },
   {
    "id": "tol-pekanbaru-bangkinang-pekbang-km-10-300-a-fd66c8b0",
@@ -4446,7 +4476,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:07:20.968Z"
+   "last_checked": "2026-12-29T10:07:20.968Z",
+   "thumb": "thumbs/tol-pekanbaru-bangkinang-pekbang-km-10-300-a-fd66c8b0.jpg.b64"
   },
   {
    "id": "tol-pekanbaru-bangkinang-pekbang-km-10-300-b-1f4b1b31",
@@ -4460,7 +4491,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:07:20.967Z"
+   "last_checked": "2026-12-29T10:07:20.967Z",
+   "thumb": "thumbs/tol-pekanbaru-bangkinang-pekbang-km-10-300-b-1f4b1b31.jpg.b64"
   },
   {
    "id": "tol-pekanbaru-bangkinang-pekbang-km-11-045-a-2420eef6",
@@ -4594,7 +4626,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:03:28.774Z"
+   "last_checked": "2026-12-29T10:03:28.774Z",
+   "thumb": "thumbs/tol-pekanbaru-dumai-permai-gt-dumai-275aa772.jpg.b64"
   },
   {
    "id": "tol-pekanbaru-dumai-permai-gt-kandis-selatan-dabfc412",
@@ -4623,7 +4656,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:03:33.109Z"
+   "last_checked": "2026-12-29T10:03:33.109Z",
+   "thumb": "thumbs/tol-pekanbaru-dumai-permai-gt-kandis-utara-02e2a571.jpg.b64"
   },
   {
    "id": "tol-pekanbaru-dumai-permai-gt-pinggir-a25a4cdd",
@@ -4652,7 +4686,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:03:36.973Z"
+   "last_checked": "2026-12-29T10:03:36.973Z",
+   "thumb": "thumbs/tol-pekanbaru-dumai-permai-km-03-700-a-b19dca9c.jpg.b64"
   },
   {
    "id": "tol-pekanbaru-dumai-permai-km-03-700-b-7fe927dc",
@@ -4666,7 +4701,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:03:36.850Z"
+   "last_checked": "2026-12-29T10:03:36.850Z",
+   "thumb": "thumbs/tol-pekanbaru-dumai-permai-km-03-700-b-7fe927dc.jpg.b64"
   },
   {
    "id": "tol-pekanbaru-dumai-permai-km-05-700-a-c4ef74f3",
@@ -4738,7 +4774,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:04:05.809Z"
+   "last_checked": "2026-12-29T10:04:05.809Z",
+   "thumb": "thumbs/tol-pekanbaru-dumai-permai-km-12-000-a-de1d5cdf.jpg.b64"
   },
   {
    "id": "tol-pekanbaru-dumai-permai-km-12-000-b-f920dc4c",
@@ -4767,7 +4804,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:04:02.656Z"
+   "last_checked": "2026-12-29T10:04:02.656Z",
+   "thumb": "thumbs/tol-pekanbaru-dumai-permai-km-13-000-a-0dc3c80b.jpg.b64"
   },
   {
    "id": "tol-pekanbaru-dumai-permai-km-13-000-b-0e7cb1cf",
@@ -4856,7 +4894,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:04:04.441Z"
+   "last_checked": "2026-12-29T10:04:04.441Z",
+   "thumb": "thumbs/tol-pekanbaru-dumai-permai-km-24-250-a-5c5d7a63.jpg.b64"
   },
   {
    "id": "tol-pekanbaru-dumai-permai-km-24-250-b-e23dcc37",
@@ -4900,7 +4939,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:04:04.436Z"
+   "last_checked": "2026-12-29T10:04:04.436Z",
+   "thumb": "thumbs/tol-pekanbaru-dumai-permai-km-29-250-a-7f6fbef3.jpg.b64"
   },
   {
    "id": "tol-pekanbaru-dumai-permai-km-34-250-a-faae690b",
@@ -4914,7 +4954,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:04:04.436Z"
+   "last_checked": "2026-12-29T10:04:04.436Z",
+   "thumb": "thumbs/tol-pekanbaru-dumai-permai-km-34-250-a-faae690b.jpg.b64"
   },
   {
    "id": "tol-pekanbaru-dumai-permai-km-34-250-b-b6b038b3",
@@ -4973,7 +5014,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:59:58.961Z"
+   "last_checked": "2026-12-29T09:59:58.961Z",
+   "thumb": "thumbs/tol-pekanbaru-dumai-permai-km-39-250-b-1bcd84d8.jpg.b64"
   },
   {
    "id": "tol-pekanbaru-dumai-permai-km-40-250-a-9fc3a56c",
@@ -5017,7 +5059,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:04:38.778Z"
+   "last_checked": "2026-12-29T10:04:38.778Z",
+   "thumb": "thumbs/tol-pekanbaru-dumai-permai-km-46-250-a-a9043ab9.jpg.b64"
   },
   {
    "id": "tol-pekanbaru-dumai-permai-km-46-250-b-c535999f",
@@ -5031,7 +5074,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:04:38.771Z"
+   "last_checked": "2026-12-29T10:04:38.771Z",
+   "thumb": "thumbs/tol-pekanbaru-dumai-permai-km-46-250-b-c535999f.jpg.b64"
   },
   {
    "id": "tol-pekanbaru-dumai-permai-km-51-250-b-8ffb369b",
@@ -5045,7 +5089,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:00:05.564Z"
+   "last_checked": "2026-12-29T10:00:05.564Z",
+   "thumb": "thumbs/tol-pekanbaru-dumai-permai-km-51-250-b-8ffb369b.jpg.b64"
   },
   {
    "id": "tol-pekanbaru-dumai-permai-km-52-250-a-21ee2974",
@@ -5059,7 +5104,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:00:07.379Z"
+   "last_checked": "2026-12-29T10:00:07.379Z",
+   "thumb": "thumbs/tol-pekanbaru-dumai-permai-km-52-250-a-21ee2974.jpg.b64"
   },
   {
    "id": "tol-pekanbaru-dumai-permai-km-56-250-a-9030ad99",
@@ -5133,7 +5179,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:04:18.025Z"
+   "last_checked": "2026-12-29T10:04:18.025Z",
+   "thumb": "thumbs/tol-pekanbaru-dumai-permai-km-67-250-b-8837970f.jpg.b64"
   },
   {
    "id": "tol-pekanbaru-dumai-permai-km-78-550-b-e54e72ed",
@@ -5222,7 +5269,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:04:25.417Z"
+   "last_checked": "2026-12-29T10:04:25.417Z",
+   "thumb": "thumbs/tol-pekanbaru-dumai-permai-km-84-550-b-e5230a22.jpg.b64"
   },
   {
    "id": "tol-pekanbaru-dumai-permai-km-91-550-b-db1cb6ca",
@@ -5308,7 +5356,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T09:59:31.046Z"
+   "last_checked": "2026-12-29T09:59:31.046Z",
+   "thumb": "thumbs/tol-tangerang-merak-sertim-exit-f7ed35f5.jpg.b64"
   },
   {
    "id": "tol-sigli-banda-aceh-sibanceh-gt-blang-bintang-20ab563e",
@@ -5382,7 +5431,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:04:46.762Z"
+   "last_checked": "2026-12-29T10:04:46.762Z",
+   "thumb": "thumbs/tol-sigli-banda-aceh-sibanceh-km-56-525-a-665bcf24.jpg.b64"
   },
   {
    "id": "tol-sigli-banda-aceh-sibanceh-km-56-525-b-f4d42c2c",
@@ -5501,7 +5551,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:04:49.890Z"
+   "last_checked": "2026-12-29T10:04:49.890Z",
+   "thumb": "thumbs/tol-sigli-banda-aceh-sibanceh-km-60-525-a-ac9617ec.jpg.b64"
   },
   {
    "id": "tol-sigli-banda-aceh-sibanceh-km-60-525-b-59ab349d",
@@ -5515,7 +5566,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:04:57.523Z"
+   "last_checked": "2026-12-29T10:04:57.523Z",
+   "thumb": "thumbs/tol-sigli-banda-aceh-sibanceh-km-60-525-b-59ab349d.jpg.b64"
   },
   {
    "id": "tol-terbanggi-besar-pematang-panggang-kayu-agung-terpeka-km-162--6f7eec11",
@@ -5559,7 +5611,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:02:29.055Z"
+   "last_checked": "2026-12-29T10:02:29.055Z",
+   "thumb": "thumbs/tol-terbanggi-besar-pematang-panggang-kayu-agung-terpeka-km-172--37626f35.jpg.b64"
   },
   {
    "id": "tol-terbanggi-besar-pematang-panggang-kayu-agung-terpeka-km-173--90e7060e",
@@ -5618,7 +5671,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:02:45.970Z"
+   "last_checked": "2026-12-29T10:02:45.970Z",
+   "thumb": "thumbs/tol-terbanggi-besar-pematang-panggang-kayu-agung-terpeka-km-208--94b1e80d.jpg.b64"
   },
   {
    "id": "tol-terbanggi-besar-pematang-panggang-kayu-agung-terpeka-km-208--10667a81",
@@ -5647,7 +5701,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:02:40.599Z"
+   "last_checked": "2026-12-29T10:02:40.599Z",
+   "thumb": "thumbs/tol-terbanggi-besar-pematang-panggang-kayu-agung-terpeka-km-209--b04a9069.jpg.b64"
   },
   {
    "id": "tol-terbanggi-besar-pematang-panggang-kayu-agung-terpeka-km-209--b1828ea9",
@@ -5691,7 +5746,8 @@
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
    "status": "online",
-   "last_checked": "2026-12-29T10:03:04.711Z"
+   "last_checked": "2026-12-29T10:03:04.711Z",
+   "thumb": "thumbs/tol-terbanggi-besar-pematang-panggang-kayu-agung-terpeka-km-235--e3593370.jpg.b64"
   },
   {
    "id": "tol-terbanggi-besar-pematang-panggang-kayu-agung-terpeka-km-235--e7f2cb4a",
@@ -5861,7 +5917,8 @@
    "portal": "https://dishub.bandungkab.go.id/cctv",
    "status": "online",
    "last_checked": "2026-12-29T21:29:08.974Z",
-   "cors": "open"
+   "cors": "open",
+   "thumb": "thumbs/bdg-kab-katapang-a10323ae.jpg.b64"
   },
   {
    "id": "bdg-kab-kopo-sayati-bdb7aaff",
@@ -5892,7 +5949,8 @@
    "portal": "https://dishub.bandungkab.go.id/cctv",
    "status": "online",
    "last_checked": "2026-12-29T21:29:09.528Z",
-   "cors": "open"
+   "cors": "open",
+   "thumb": "thumbs/bdg-kab-pom-mini-arah-utara-dceb13c2.jpg.b64"
   },
   {
    "id": "bdg-kab-rancamanyar-d75a2724",
@@ -6337,7 +6395,8 @@
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
    "last_checked": "2026-12-29T21:29:09.528Z",
-   "cors": "proxy"
+   "cors": "proxy",
+   "thumb": "thumbs/bdg-kota-cctv-cicadas-cikutra-02-22b0dd94.jpg.b64"
   },
   {
    "id": "bdg-kota-cctv-cicadas-gateway-01-f5bb793f",
@@ -6991,7 +7050,8 @@
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
    "last_checked": "2026-12-29T21:29:20.155Z",
-   "cors": "proxy"
+   "cors": "proxy",
+   "thumb": "thumbs/bdg-kota-dpmptsp-02-2158ee1a.jpg.b64"
   },
   {
    "id": "bdg-kota-cctv-fly-over-antapani-01-ef58eafb",
@@ -7027,7 +7087,7 @@
   },
   {
    "id": "bdg-kota-cctv-fly-over-cimindi-jl-budi-01-4974e373",
-   "nama": "Fly Over Cimindi-Jl.. Budi 01",
+   "nama": "Fly Over Cimindi-Jl. Budi 01",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.891884,
@@ -7043,7 +7103,7 @@
   },
   {
    "id": "bdg-kota-cctv-fly-over-cimindi-jl-budi-02-7bb3779b",
-   "nama": "Fly Over Cimindi-Jl.. Budi 02",
+   "nama": "Fly Over Cimindi-Jl. Budi 02",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.891884,
@@ -7875,7 +7935,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-anggrek-01-7a0d0375",
-   "nama": "Jl.. Anggrek 01",
+   "nama": "Jl. Anggrek 01",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.909711,
@@ -7891,7 +7951,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-anggrek-02-e33a838c",
-   "nama": "Jl.. Anggrek 02",
+   "nama": "Jl. Anggrek 02",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.909711,
@@ -7907,7 +7967,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-antapani-terminal-antapani-01-eaf0545a",
-   "nama": "Jl.. Antapani-Terminal Antapani 01",
+   "nama": "Jl. Antapani-Terminal Antapani 01",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.915651,
@@ -7923,7 +7983,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-antapani-terminal-antapani-02-34dac77c",
-   "nama": "Jl.. Antapani-Terminal Antapani 02",
+   "nama": "Jl. Antapani-Terminal Antapani 02",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.915651,
@@ -7939,7 +7999,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-arcamanik-01-b78fe126",
-   "nama": "Jl.. Arcamanik 01",
+   "nama": "Jl. Arcamanik 01",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.904945,
@@ -7955,7 +8015,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-arcamanik-02-41042486",
-   "nama": "Jl.. Arcamanik 02",
+   "nama": "Jl. Arcamanik 02",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.904945,
@@ -7971,7 +8031,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-cihapit-01-185beb48",
-   "nama": "Jl.. Cihapit 01",
+   "nama": "Jl. Cihapit 01",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.909156,
@@ -7987,7 +8047,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-cihapit-02-f6b9e8b8",
-   "nama": "Jl.. Cihapit 02",
+   "nama": "Jl. Cihapit 02",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.909156,
@@ -8003,7 +8063,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-palasari-01-1918b22c",
-   "nama": "Jl.. Palasari 01",
+   "nama": "Jl. Palasari 01",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.931843,
@@ -8019,7 +8079,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-palasari-02-68419052",
-   "nama": "Jl.. Palasari 02",
+   "nama": "Jl. Palasari 02",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.931843,
@@ -8035,7 +8095,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-pungkur-pasundan-01-e38ce3d3",
-   "nama": "Jl.. Pungkur-Pasundan 01",
+   "nama": "Jl. Pungkur-Pasundan 01",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.931413,
@@ -8051,7 +8111,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-pungkur-pasundan-02-60d1acdd",
-   "nama": "Jl.. Pungkur-Pasundan 02",
+   "nama": "Jl. Pungkur-Pasundan 02",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.931413,
@@ -8067,7 +8127,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-purwakarta-gasmin-01-1f7ea5cb",
-   "nama": "Jl.. Purwakarta-Gasmin 01",
+   "nama": "Jl. Purwakarta-Gasmin 01",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.916847,
@@ -8083,7 +8143,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-purwakarta-gasmin-02-99f98c19",
-   "nama": "Jl.. Purwakarta-Gasmin 02",
+   "nama": "Jl. Purwakarta-Gasmin 02",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.916847,
@@ -8094,11 +8154,12 @@
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
    "last_checked": "2026-12-29T21:29:15.815Z",
-   "cors": "proxy"
+   "cors": "proxy",
+   "thumb": "thumbs/bdg-kota-cctv-jl-purwakarta-gasmin-02-99f98c19.jpg.b64"
   },
   {
    "id": "bdg-kota-cctv-jl-re-martadinata-paviljoen-01-06607976",
-   "nama": "Jl.. Re. Martadinata-Paviljoen 01",
+   "nama": "Jl. Re. Martadinata-Paviljoen 01",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.905901,
@@ -8114,7 +8175,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-re-martadinata-paviljoen-02-a73c5e22",
-   "nama": "Jl.. Re. Martadinata-Paviljoen 02",
+   "nama": "Jl. Re. Martadinata-Paviljoen 02",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.905901,
@@ -8130,7 +8191,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-rumah-sakit-cinambo-01-b5221b7d",
-   "nama": "Jl.. Rumah Sakit-Cinambo 01",
+   "nama": "Jl. Rumah Sakit-Cinambo 01",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.925923,
@@ -8146,7 +8207,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-rumah-sakit-cinambo-02-7e1b2fa8",
-   "nama": "Jl.. Rumah Sakit-Cinambo 02",
+   "nama": "Jl. Rumah Sakit-Cinambo 02",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.925923,
@@ -8162,7 +8223,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-rumah-sakit-ujung-berung-01-2a89ddc6",
-   "nama": "Jl.. Rumah Sakit-Ujung Berung 01",
+   "nama": "Jl. Rumah Sakit-Ujung Berung 01",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.914582,
@@ -8178,7 +8239,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-rumah-sakit-ujung-berung-02-9b4b5b75",
-   "nama": "Jl.. Rumah Sakit-Ujung Berung 02",
+   "nama": "Jl. Rumah Sakit-Ujung Berung 02",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.914582,
@@ -8194,7 +8255,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-surapati-gasibu-01-3d51bef6",
-   "nama": "Jl.. Surapati - Gasibu 01",
+   "nama": "Jl. Surapati - Gasibu 01",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.898899,
@@ -8210,7 +8271,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-surapati-gasibu-02-c7442180",
-   "nama": "Jl.. Surapati - Gasibu 02",
+   "nama": "Jl. Surapati - Gasibu 02",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.898899,
@@ -8226,7 +8287,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-surya-sumantri-01-ab71f3c3",
-   "nama": "Jl.. Surya Sumantri 01",
+   "nama": "Jl. Surya Sumantri 01",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.882717,
@@ -8242,7 +8303,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-surya-sumantri-02-3280c1e8",
-   "nama": "Jl.. Surya Sumantri 02",
+   "nama": "Jl. Surya Sumantri 02",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.882717,
@@ -8258,7 +8319,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-sutami-01-59a67215",
-   "nama": "Jl.. Sutami 01",
+   "nama": "Jl. Sutami 01",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.880703,
@@ -8274,7 +8335,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-sutami-02-04fd20e0",
-   "nama": "Jl.. Sutami 02",
+   "nama": "Jl. Sutami 02",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.880703,
@@ -8290,7 +8351,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-turangga-01-45331ebc",
-   "nama": "Jl.. Turangga 01",
+   "nama": "Jl. Turangga 01",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.929088,
@@ -8306,7 +8367,7 @@
   },
   {
    "id": "bdg-kota-cctv-jl-turangga-02-1ff24747",
-   "nama": "Jl.. Turangga 02",
+   "nama": "Jl. Turangga 02",
    "kota": "Kota Bandung",
    "area": "Diskominfo",
    "lat": -6.929088,
@@ -10504,7 +10565,8 @@
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
    "last_checked": "2026-12-29T21:29:22.614Z",
-   "cors": "proxy"
+   "cors": "proxy",
+   "thumb": "thumbs/bdg-kota-tm-pers-malabar-03-40e450b9.jpg.b64"
   },
   {
    "id": "bdg-kota-tm-sukajadi-03-4b0fee43",
@@ -10535,7 +10597,8 @@
    "portal": "https://pelindung.bandung.go.id",
    "status": "online",
    "last_checked": "2026-12-29T21:29:23.095Z",
-   "cors": "proxy"
+   "cors": "proxy",
+   "thumb": "thumbs/bdg-kota-tm-sukajadi-04-84b6348d.jpg.b64"
   },
   {
    "id": "bdg-kota-cctv-tps-tegalega-03-9fab7687",
@@ -10730,74 +10793,275 @@
    "thumb": "thumbs/bdg-kota-cctv-yani-laswi-02-ab4c5b60.jpg.b64"
   },
   {
-   "id": "jkt-gerbang-pemuda-c04",
-   "nama": "Jl. Gerbang Pemuda C04",
-   "kota": "Jakarta",
-   "area": "Jakarta Pusat",
-   "lat": -6.212,
-   "lng": 106.802,
-   "tipe": "embed",
-   "stream": "https://dki-jkt.balitower.co.id:7028/502506_JKP_SATPOL-PP_JL.-GERBANG-PEMUDA-C04_CCTV-01/embed.html",
-   "sumber": "JakCCTV / BaliTower",
-   "portal": "https://jakcctv.jakarta.go.id/publik",
-   "status": "unknown",
-   "last_checked": null
+   "id": "cimahi-135-d7c9faa6",
+   "nama": "Armed 1",
+   "kota": "Kota Cimahi",
+   "area": "Cimahi Smart City",
+   "lat": null,
+   "lng": null,
+   "tipe": "hls",
+   "stream": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=135",
+   "sumber": "Cimahi Smart City / Dishub Kota Cimahi",
+   "portal": "https://smartcity.cimahikota.go.id/cctv",
+   "cors": "open",
+   "snapshot": "https://demo-cctv.cimahikota.go.id/rtc/api/frame.jpeg?src=135",
+   "status": "online",
+   "last_checked": "2026-12-30T00:26:58.531Z",
+   "thumb": "thumbs/cimahi-135-d7c9faa6.jpg.b64"
   },
   {
-   "id": "jkt-gatsu-c11",
-   "nama": "Jl. Jend. Gatot Subroto C11",
-   "kota": "Jakarta",
-   "area": "Jakarta Pusat",
-   "lat": -6.229,
-   "lng": 106.812,
-   "tipe": "embed",
-   "stream": "https://dki-jkt.balitower.co.id:7028/502507_JKP_SATPOL-PP_JL.-JEND.-GATOT-SUBROTO-C11_CCTV-01/embed.html",
-   "sumber": "JakCCTV / BaliTower",
-   "portal": "https://jakcctv.jakarta.go.id/publik",
-   "status": "unknown",
-   "last_checked": null
+   "id": "cimahi-195-18babc54",
+   "nama": "Armed 2",
+   "kota": "Kota Cimahi",
+   "area": "Cimahi Smart City",
+   "lat": null,
+   "lng": null,
+   "tipe": "hls",
+   "stream": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=195",
+   "sumber": "Cimahi Smart City / Dishub Kota Cimahi",
+   "portal": "https://smartcity.cimahikota.go.id/cctv",
+   "cors": "open",
+   "snapshot": "https://demo-cctv.cimahikota.go.id/rtc/api/frame.jpeg?src=195",
+   "status": "online",
+   "last_checked": "2026-12-30T00:27:01.761Z"
   },
   {
-   "id": "jkt-gatsu-c13",
-   "nama": "Jl. Jend. Gatot Subroto C13",
-   "kota": "Jakarta",
-   "area": "Jakarta Pusat",
-   "lat": -6.231,
-   "lng": 106.814,
-   "tipe": "embed",
-   "stream": "https://dki-jkt.balitower.co.id:7028/503300_JKP_POLDA_JL.-JEND.-GATOT-SUBROTO-C13_CCTV-01/embed.html",
-   "sumber": "JakCCTV / BaliTower",
-   "portal": "https://jakcctv.jakarta.go.id/publik",
-   "status": "unknown",
-   "last_checked": null
+   "id": "cimahi-47-6414f4ea",
+   "nama": "Cimahi Mall",
+   "kota": "Kota Cimahi",
+   "area": "Cimahi Smart City",
+   "lat": null,
+   "lng": null,
+   "tipe": "hls",
+   "stream": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=47",
+   "sumber": "Cimahi Smart City / Dishub Kota Cimahi",
+   "portal": "https://smartcity.cimahikota.go.id/cctv",
+   "cors": "open",
+   "snapshot": "https://demo-cctv.cimahikota.go.id/rtc/api/frame.jpeg?src=47",
+   "status": "online",
+   "last_checked": "2026-12-30T00:26:57.356Z",
+   "thumb": "thumbs/cimahi-47-6414f4ea.jpg.b64"
   },
   {
-   "id": "jkt-gatsu-c14",
-   "nama": "Jl. Jend. Gatot Subroto C14",
-   "kota": "Jakarta",
-   "area": "Jakarta Pusat",
-   "lat": -6.232,
-   "lng": 106.816,
-   "tipe": "embed",
-   "stream": "https://dki-jkt.balitower.co.id:7028/503303_JKP_POLDA_JL.-JEND.-GATOT-SUBROTO-C14_CCTV-01/embed.html",
-   "sumber": "JakCCTV / BaliTower",
-   "portal": "https://jakcctv.jakarta.go.id/publik",
-   "status": "unknown",
-   "last_checked": null
+   "id": "cimahi-123-902c2913",
+   "nama": "Jl. Raden Demang Hardja Kusuma (Bunderan Pemkot) 1",
+   "kota": "Kota Cimahi",
+   "area": "Cimahi Smart City",
+   "lat": null,
+   "lng": null,
+   "tipe": "hls",
+   "stream": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=123",
+   "sumber": "Cimahi Smart City / Dishub Kota Cimahi",
+   "portal": "https://smartcity.cimahikota.go.id/cctv",
+   "cors": "open",
+   "snapshot": "https://demo-cctv.cimahikota.go.id/rtc/api/frame.jpeg?src=123",
+   "status": "online",
+   "last_checked": "2026-12-30T00:27:00.713Z",
+   "thumb": "thumbs/cimahi-123-902c2913.jpg.b64"
   },
   {
-   "id": "jkt-thamrin-c09",
-   "nama": "Simpang Jl. MH Thamrin C09",
-   "kota": "Jakarta",
-   "area": "Jakarta Pusat",
-   "lat": -6.195,
-   "lng": 106.823,
-   "tipe": "embed",
-   "stream": "https://dki-jkt.balitower.co.id:7028/502493_JKP_SATPOL-PP_SIMPANG-JL.-MH.-THAMRIN-C09_CCTV-01/embed.html",
-   "sumber": "JakCCTV / BaliTower",
-   "portal": "https://jakcctv.jakarta.go.id/publik",
-   "status": "unknown",
-   "last_checked": null
+   "id": "cimahi-122-467d8180",
+   "nama": "Jl. Raden Demang Hardja Kusuma (Bunderan Pemkot) 2",
+   "kota": "Kota Cimahi",
+   "area": "Cimahi Smart City",
+   "lat": null,
+   "lng": null,
+   "tipe": "hls",
+   "stream": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=122",
+   "sumber": "Cimahi Smart City / Dishub Kota Cimahi",
+   "portal": "https://smartcity.cimahikota.go.id/cctv",
+   "cors": "open",
+   "snapshot": "https://demo-cctv.cimahikota.go.id/rtc/api/frame.jpeg?src=122",
+   "status": "online",
+   "last_checked": "2026-12-30T00:26:59.435Z",
+   "thumb": "thumbs/cimahi-122-467d8180.jpg.b64"
+  },
+  {
+   "id": "cimahi-120-846eaaf2",
+   "nama": "Jl. Dra Hj Djulaeha (Pasar Atas)",
+   "kota": "Kota Cimahi",
+   "area": "Cimahi Smart City",
+   "lat": null,
+   "lng": null,
+   "tipe": "hls",
+   "stream": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=120",
+   "sumber": "Cimahi Smart City / Dishub Kota Cimahi",
+   "portal": "https://smartcity.cimahikota.go.id/cctv",
+   "cors": "open",
+   "snapshot": "https://demo-cctv.cimahikota.go.id/rtc/api/frame.jpeg?src=120",
+   "status": "online",
+   "last_checked": "2026-12-30T00:26:57.340Z",
+   "thumb": "thumbs/cimahi-120-846eaaf2.jpg.b64"
+  },
+  {
+   "id": "cimahi-46-31b2d965",
+   "nama": "Jl. Jend. Amir Machmud (Simpang Cihanjuang Depan BJB)",
+   "kota": "Kota Cimahi",
+   "area": "Cimahi Smart City",
+   "lat": null,
+   "lng": null,
+   "tipe": "hls",
+   "stream": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=46",
+   "sumber": "Cimahi Smart City / Dishub Kota Cimahi",
+   "portal": "https://smartcity.cimahikota.go.id/cctv",
+   "cors": "open",
+   "snapshot": "https://demo-cctv.cimahikota.go.id/rtc/api/frame.jpeg?src=46",
+   "status": "online",
+   "last_checked": "2026-12-30T00:26:57.546Z",
+   "thumb": "thumbs/cimahi-46-31b2d965.jpg.b64"
+  },
+  {
+   "id": "cimahi-20-2a8c072f",
+   "nama": "Jl. Kebon Kopi (Simpang Kebon Kopi) 1",
+   "kota": "Kota Cimahi",
+   "area": "Cimahi Smart City",
+   "lat": null,
+   "lng": null,
+   "tipe": "hls",
+   "stream": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=20",
+   "sumber": "Cimahi Smart City / Dishub Kota Cimahi",
+   "portal": "https://smartcity.cimahikota.go.id/cctv",
+   "cors": "open",
+   "snapshot": "https://demo-cctv.cimahikota.go.id/rtc/api/frame.jpeg?src=20",
+   "status": "online",
+   "last_checked": "2026-12-30T00:26:55.777Z",
+   "thumb": "thumbs/cimahi-20-2a8c072f.jpg.b64"
+  },
+  {
+   "id": "cimahi-21-96a3dcbd",
+   "nama": "Jl. Kebon Kopi (Simpang Kebon Kopi) 2",
+   "kota": "Kota Cimahi",
+   "area": "Cimahi Smart City",
+   "lat": null,
+   "lng": null,
+   "tipe": "hls",
+   "stream": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=21",
+   "sumber": "Cimahi Smart City / Dishub Kota Cimahi",
+   "portal": "https://smartcity.cimahikota.go.id/cctv",
+   "cors": "open",
+   "snapshot": "https://demo-cctv.cimahikota.go.id/rtc/api/frame.jpeg?src=21",
+   "status": "online",
+   "last_checked": "2026-12-30T00:26:57.427Z",
+   "thumb": "thumbs/cimahi-21-96a3dcbd.jpg.b64"
+  },
+  {
+   "id": "cimahi-133-aa73276f",
+   "nama": "Jl. Kolonel Masturi (Simpang Citeureup)",
+   "kota": "Kota Cimahi",
+   "area": "Cimahi Smart City",
+   "lat": null,
+   "lng": null,
+   "tipe": "hls",
+   "stream": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=133",
+   "sumber": "Cimahi Smart City / Dishub Kota Cimahi",
+   "portal": "https://smartcity.cimahikota.go.id/cctv",
+   "cors": "open",
+   "snapshot": "https://demo-cctv.cimahikota.go.id/rtc/api/frame.jpeg?src=133",
+   "status": "online",
+   "last_checked": "2026-12-30T00:27:01.467Z",
+   "thumb": "thumbs/cimahi-133-aa73276f.jpg.b64"
+  },
+  {
+   "id": "cimahi-40-bc8317f0",
+   "nama": "Mahardika (Tugu Tangan Baros) 40",
+   "kota": "Kota Cimahi",
+   "area": "Cimahi Smart City",
+   "lat": null,
+   "lng": null,
+   "tipe": "hls",
+   "stream": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=40",
+   "sumber": "Cimahi Smart City / Dishub Kota Cimahi",
+   "portal": "https://smartcity.cimahikota.go.id/cctv",
+   "cors": "open",
+   "snapshot": "https://demo-cctv.cimahikota.go.id/rtc/api/frame.jpeg?src=40",
+   "status": "online",
+   "last_checked": "2026-12-30T00:26:57.110Z",
+   "thumb": "thumbs/cimahi-40-bc8317f0.jpg.b64"
+  },
+  {
+   "id": "cimahi-41-e92ffd6c",
+   "nama": "Mahardika (Tugu Tangan Baros) 41",
+   "kota": "Kota Cimahi",
+   "area": "Cimahi Smart City",
+   "lat": null,
+   "lng": null,
+   "tipe": "hls",
+   "stream": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=41",
+   "sumber": "Cimahi Smart City / Dishub Kota Cimahi",
+   "portal": "https://smartcity.cimahikota.go.id/cctv",
+   "cors": "open",
+   "snapshot": "https://demo-cctv.cimahikota.go.id/rtc/api/frame.jpeg?src=41",
+   "status": "online",
+   "last_checked": "2026-12-30T00:26:57.018Z",
+   "thumb": "thumbs/cimahi-41-e92ffd6c.jpg.b64"
+  },
+  {
+   "id": "cimahi-42-a4fe9c44",
+   "nama": "Mahardika (Tugu Tangan Baros) 42",
+   "kota": "Kota Cimahi",
+   "area": "Cimahi Smart City",
+   "lat": null,
+   "lng": null,
+   "tipe": "hls",
+   "stream": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=42",
+   "sumber": "Cimahi Smart City / Dishub Kota Cimahi",
+   "portal": "https://smartcity.cimahikota.go.id/cctv",
+   "cors": "open",
+   "snapshot": "https://demo-cctv.cimahikota.go.id/rtc/api/frame.jpeg?src=42",
+   "status": "online",
+   "last_checked": "2026-12-30T00:26:57.350Z",
+   "thumb": "thumbs/cimahi-42-a4fe9c44.jpg.b64"
+  },
+  {
+   "id": "cimahi-115-72293e2e",
+   "nama": "Simpang Alun-Alun Gandawijaya 1",
+   "kota": "Kota Cimahi",
+   "area": "Cimahi Smart City",
+   "lat": null,
+   "lng": null,
+   "tipe": "hls",
+   "stream": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=115",
+   "sumber": "Cimahi Smart City / Dishub Kota Cimahi",
+   "portal": "https://smartcity.cimahikota.go.id/cctv",
+   "cors": "open",
+   "snapshot": "https://demo-cctv.cimahikota.go.id/rtc/api/frame.jpeg?src=115",
+   "status": "online",
+   "last_checked": "2026-12-30T00:26:56.914Z",
+   "thumb": "thumbs/cimahi-115-72293e2e.jpg.b64"
+  },
+  {
+   "id": "cimahi-116-d788ccc5",
+   "nama": "Simpang Alun-Alun Gandawijaya 2",
+   "kota": "Kota Cimahi",
+   "area": "Cimahi Smart City",
+   "lat": null,
+   "lng": null,
+   "tipe": "hls",
+   "stream": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=116",
+   "sumber": "Cimahi Smart City / Dishub Kota Cimahi",
+   "portal": "https://smartcity.cimahikota.go.id/cctv",
+   "cors": "open",
+   "snapshot": "https://demo-cctv.cimahikota.go.id/rtc/api/frame.jpeg?src=116",
+   "status": "online",
+   "last_checked": "2026-12-30T00:26:57.309Z",
+   "thumb": "thumbs/cimahi-116-d788ccc5.jpg.b64"
+  },
+  {
+   "id": "cimahi-117-d7b16100",
+   "nama": "Simpang Alun-Alun Gandawijaya 3",
+   "kota": "Kota Cimahi",
+   "area": "Cimahi Smart City",
+   "lat": null,
+   "lng": null,
+   "tipe": "hls",
+   "stream": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=117",
+   "sumber": "Cimahi Smart City / Dishub Kota Cimahi",
+   "portal": "https://smartcity.cimahikota.go.id/cctv",
+   "cors": "open",
+   "snapshot": "https://demo-cctv.cimahikota.go.id/rtc/api/frame.jpeg?src=117",
+   "status": "online",
+   "last_checked": "2026-12-30T00:26:57.261Z",
+   "thumb": "thumbs/cimahi-117-d7b16100.jpg.b64"
   },
   {
    "id": "tol-surabaya-gresik-0-b1162602",
@@ -13442,62 +13706,6 @@
    "stream": "https://cctv.waskitabumiwira.com/LiveApp/play.html?name=632889324909601583972048",
    "sumber": "BPJT / operator tol",
    "portal": "https://bpjt.pu.go.id/cctv/",
-   "status": "unknown",
-   "last_checked": null
-  },
-  {
-   "id": "jog-malioboro-mall-utara",
-   "nama": "Malioboro Mall Utara",
-   "kota": "Yogyakarta",
-   "area": "Malioboro",
-   "lat": -7.793,
-   "lng": 110.366,
-   "tipe": "portal",
-   "stream": "",
-   "sumber": "Pemkot Yogyakarta",
-   "portal": "https://cctv.jogjakota.go.id/",
-   "status": "unknown",
-   "last_checked": null
-  },
-  {
-   "id": "jog-malioboro-pajeksan",
-   "nama": "Malioboro Simpang Pajeksan–Suryatmajan",
-   "kota": "Yogyakarta",
-   "area": "Malioboro",
-   "lat": -7.796,
-   "lng": 110.365,
-   "tipe": "portal",
-   "stream": "",
-   "sumber": "Pemkot Yogyakarta",
-   "portal": "https://cctv.jogjakota.go.id/",
-   "status": "unknown",
-   "last_checked": null
-  },
-  {
-   "id": "jog-simpang-gondomanan",
-   "nama": "Simpang Gondomanan (PTZ)",
-   "kota": "Yogyakarta",
-   "area": "Gondomanan",
-   "lat": -7.8,
-   "lng": 110.371,
-   "tipe": "portal",
-   "stream": "",
-   "sumber": "Pemkot Yogyakarta",
-   "portal": "https://cctv.jogjakota.go.id/",
-   "status": "unknown",
-   "last_checked": null
-  },
-  {
-   "id": "jog-simpang-km-nol",
-   "nama": "Simpang KM Nol (PTZ)",
-   "kota": "Yogyakarta",
-   "area": "KM Nol",
-   "lat": -7.799,
-   "lng": 110.364,
-   "tipe": "portal",
-   "stream": "",
-   "sumber": "Pemkot Yogyakarta",
-   "portal": "https://cctv.jogjakota.go.id/",
    "status": "unknown",
    "last_checked": null
   },
@@ -26112,7 +26320,7 @@
   },
   {
    "id": "bdg-kota-tb-jl-a-h-nasution-cikadut-3c10a944",
-   "nama": "Tb Jl.. A. H. Nasution Cikadut",
+   "nama": "Tb Jl. A. H. Nasution Cikadut",
    "kota": "Kota Bandung",
    "area": "Dsdabm",
    "lat": -6.904198,
@@ -26127,7 +26335,7 @@
   },
   {
    "id": "bdg-kota-tb-jl-cikutra-5ae97520",
-   "nama": "Tb Jl.. Cikutra",
+   "nama": "Tb Jl. Cikutra",
    "kota": "Kota Bandung",
    "area": "Dsdabm",
    "lat": -6.900364,
@@ -26142,7 +26350,7 @@
   },
   {
    "id": "bdg-kota-tb-jl-cikutra-barat-538278ae",
-   "nama": "Tb Jl.. Cikutra Barat",
+   "nama": "Tb Jl. Cikutra Barat",
    "kota": "Kota Bandung",
    "area": "Dsdabm",
    "lat": -6.892253,
@@ -26157,7 +26365,7 @@
   },
   {
    "id": "bdg-kota-tb-jl-cingised-dd5dc49c",
-   "nama": "Tb Jl.. Cingised",
+   "nama": "Tb Jl. Cingised",
    "kota": "Kota Bandung",
    "area": "Dsdabm",
    "lat": -6.92863,
@@ -26172,7 +26380,7 @@
   },
   {
    "id": "bdg-kota-tb-jl-gd-bage-selatan-jl-derwati-ad28d474",
-   "nama": "Tb Jl.. Gd Bage Selatan - Jl. Derwati",
+   "nama": "Tb Jl. Gd Bage Selatan - Jl. Derwati",
    "kota": "Kota Bandung",
    "area": "Dsdabm",
    "lat": -6.965546,
@@ -26187,7 +26395,7 @@
   },
   {
    "id": "bdg-kota-tb-jl-pagarsih-bc002c3b",
-   "nama": "Tb Jl.. Pagarsih",
+   "nama": "Tb Jl. Pagarsih",
    "kota": "Kota Bandung",
    "area": "Dsdabm",
    "lat": -6.922846,
@@ -26202,7 +26410,7 @@
   },
   {
    "id": "bdg-kota-tb-jl-raya-kopo-citarip-352322d8",
-   "nama": "Tb Jl.. Raya Kopo Citarip",
+   "nama": "Tb Jl. Raya Kopo Citarip",
    "kota": "Kota Bandung",
    "area": "Dsdabm",
    "lat": -6.941369,
@@ -26217,7 +26425,7 @@
   },
   {
    "id": "bdg-kota-tb-jl-rumah-sakit-8450f722",
-   "nama": "Tb Jl.. Rumah Sakit",
+   "nama": "Tb Jl. Rumah Sakit",
    "kota": "Kota Bandung",
    "area": "Dsdabm",
    "lat": -6.936589,
@@ -26232,7 +26440,7 @@
   },
   {
    "id": "bdg-kota-tb-jl-rumah-sakit-2-2e950a4b",
-   "nama": "Tb Jl.. Rumah Sakit 2",
+   "nama": "Tb Jl. Rumah Sakit 2",
    "kota": "Kota Bandung",
    "area": "Dsdabm",
    "lat": -6.925072,
@@ -26247,7 +26455,7 @@
   },
   {
    "id": "bdg-kota-tb-jl-sudirman-34da17d2",
-   "nama": "Tb Jl.. Sudirman",
+   "nama": "Tb Jl. Sudirman",
    "kota": "Kota Bandung",
    "area": "Dsdabm",
    "lat": -6.919084,
@@ -26262,7 +26470,7 @@
   },
   {
    "id": "bdg-kota-tb-jl-sukamulya-fa9f945a",
-   "nama": "Tb Jl.. Sukamulya",
+   "nama": "Tb Jl. Sukamulya",
    "kota": "Kota Bandung",
    "area": "Dsdabm",
    "lat": -6.886724,
@@ -26277,7 +26485,7 @@
   },
   {
    "id": "bdg-kota-tb-jl-trs-pasirkoja-e98d8a66",
-   "nama": "Tb Jl.. Trs. Pasirkoja",
+   "nama": "Tb Jl. Trs. Pasirkoja",
    "kota": "Kota Bandung",
    "area": "Dsdabm",
    "lat": -6.93023,
@@ -26574,6 +26782,22 @@
    "status": "offline",
    "last_checked": "2026-12-29T21:29:08.732Z",
    "cors": "proxy"
+  },
+  {
+   "id": "cimahi-50-69c3b5ad",
+   "nama": "Sangkuriang",
+   "kota": "Kota Cimahi",
+   "area": "Cimahi Smart City",
+   "lat": null,
+   "lng": null,
+   "tipe": "hls",
+   "stream": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=50",
+   "sumber": "Cimahi Smart City / Dishub Kota Cimahi",
+   "portal": "https://smartcity.cimahikota.go.id/cctv",
+   "cors": "open",
+   "snapshot": "https://demo-cctv.cimahikota.go.id/rtc/api/frame.jpeg?src=50",
+   "status": "offline",
+   "last_checked": "2026-12-30T00:27:00.560Z"
   }
  ]
 }
