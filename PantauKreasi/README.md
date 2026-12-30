@@ -232,3 +232,10 @@ kuning belum diketahui — tooltip/aria-label menyebut statusnya
 Pop-up player: padding dipangkas (desktop sisa frame 12px,
 HP 8px), lebar maks 1100px/97vw, video hampir memenuhi pop-up
 di tema terang/gelap tanpa overflow.
+
+## Hapus section portal (v1.1.7)
+
+Section "Portal resmi sumber" (8 kartu portal + tombol "Buka portal
+resmi") dihapus total atas permintaan Agus, termasuk markup, data
+`PORTALS`, fungsi render, dan CSS-nya. Atribusi sumber per kartu
+kamera tetap ada.

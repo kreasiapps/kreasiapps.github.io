@@ -111,10 +111,6 @@ main{max-width:1180px;margin:0 auto;padding:18px 16px 96px}
 .btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .empty{background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius);
   padding:28px 18px;text-align:center;color:var(--muted)}
-.portal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.portal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
-.portal h3{margin:0 0 4px;font-size:16px}
-.portal p{margin:0 0 10px;color:var(--muted);font-size:14px}
 footer{max-width:1180px;margin:0 auto;padding:0 16px 110px;color:var(--muted);font-size:13px}
 .bottom-nav{display:none}
 @media (max-width:640px){
@@ -256,13 +252,10 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 110px;color:var(--muted);fo
     <small id="moreInfo"></small>
   </div>
 
-  <h2 class="section-title">🏛️ Portal resmi sumber</h2>
-  <p style="color:var(--muted);margin-top:0">Daftar di atas baru sebagian kecil. Kamera lengkapnya ada di portal resmi masing-masing pengelola:</p>
-  <div class="portal-grid" id="portals"></div>
 </main>
 
 <footer>
-  <p>PantauKreasi v1.1.6 · Bagian dari <a href="https://kreasiapps.github.io/" target="_blank" rel="noopener">Kreasi Apps</a>.
+  <p>PantauKreasi v1.1.7 · Bagian dari <a href="https://kreasiapps.github.io/" target="_blank" rel="noopener">Kreasi Apps</a>.
   <span id="dataInfo"></span>
   Hanya menampilkan stream yang dipublikasikan pengelolanya untuk publik, lengkap dengan tautan sumbernya.
   Kalau kamu pengelola kamera dan ingin tayanganmu dihapus dari daftar ini, hubungi Kreasi Apps — akan langsung diturunkan.</p>
@@ -393,25 +386,6 @@ const FALLBACK_CAMERAS = [
 let CAMERAS = FALLBACK_CAMERAS.slice();
 let DATA_META = null; // {generated_at,total} dari data/cameras.json bila termuat
 
-const PORTALS = [
-  {nama:'JakCCTV — Jakarta', desc:'CCTV publik Pemprov DKI Jakarta (BaliTower), ratusan titik se-Jakarta.',
-   url:'https://jakcctv.jakarta.go.id/publik'},
-  {nama:'Pelindung — Kota Bandung', desc:'Pemantauan lingkungan & lalu lintas Kota Bandung, ratusan CCTV publik Diskominfo.',
-   url:'https://pelindung.bandung.go.id'},
-  {nama:'ATCS Dishub — Kota Bandung', desc:'Live streaming CCTV simpang Dishub Kota Bandung.',
-   url:'https://atcs-dishub.bandung.go.id/'},
-  {nama:'Dishub — Kab. Bandung', desc:'Pantauan CCTV langsung Kabupaten Bandung (Soreang dan sekitarnya).',
-   url:'https://dishub.bandungkab.go.id/cctv'},
-  {nama:'BPJT — CCTV Jalan Tol', desc:'Kamera ruas tol seluruh Indonesia dari Badan Pengatur Jalan Tol.',
-   url:'https://bpjt.pu.go.id/cctv/'},
-  {nama:'NusantaraHub — Kemenhub', desc:'CCTV lalu lintas Kementerian Perhubungan untuk jalur mudik & arteri.',
-   url:'https://nusantara.kemenhub.go.id/v2/layanan/cctv'},
-  {nama:'CCTV Kota Yogyakarta', desc:'Kamera lalu lintas resmi Pemerintah Kota Yogyakarta.',
-   url:'https://cctv.jogjakota.go.id/'},
-  {nama:'Dishub Jawa Barat', desc:'100 titik CCTV ruas jalan provinsi Jawa Barat.',
-   url:'https://cctv.dishubjabar.com'},
-];
-
 /* ===== State ===== */
 const FAV_KEY='pantaukreasi-fav';
 let favs=new Set(JSON.parse(localStorage.getItem(FAV_KEY)||'[]'));
@@ -537,11 +511,6 @@ function renderGrid(){
       else wall.add(id);
       $('wallCount').textContent=wall.size;renderGrid();
     }));
-}
-function renderPortals(){
-  $('portals').innerHTML=PORTALS.map(p=>`
-    <div class="portal"><h3>${p.nama}</h3><p>${p.desc}</p>
-    <a class="btn" href="${p.url}" target="_blank" rel="noopener">Buka portal resmi ↗</a></div>`).join('');
 }
 function byId(id){return CAMERAS.find(c=>c.id===id);}
 
@@ -848,7 +817,7 @@ function setMapOpen(open,save=true){
 $('mapToggle').addEventListener('click',()=>setMapOpen($('mapBody').hidden));
 setMapOpen(localStorage.getItem('pantaukreasi-map')==='open',false);
 
-function renderAll(){renderStats();renderChips();renderGrid();renderPortals();if(!$('mapBody').hidden)drawMap();}
+function renderAll(){renderStats();renderChips();renderGrid();if(!$('mapBody').hidden)drawMap();}
 
 /* Muat data pipeline bila tersedia; gagal (file lokal/offline) -> fallback tertanam. */
 async function loadPipelineData(){
