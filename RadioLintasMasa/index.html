@@ -256,17 +256,15 @@ body[data-era="y1990"] .overlay-bar .toggle[aria-pressed="true"]{color:#9fd08a}
 /* strip pemutar YouTube + lagu sekarang */
 .yt-strip{display:flex;gap:16px;align-items:center;margin-top:16px;background:var(--panel);
   border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;backdrop-filter:blur(10px)}
-.yt-screen{flex:none;width:min(300px,44vw);aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;
-  display:grid;place-items:center;color:rgba(255,244,226,.65);font-size:13px;text-align:center;padding:10px}
-.yt-screen iframe{width:100%;height:100%;border:0;display:block}
+.yt-screen{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.yt-screen iframe{width:1px;height:1px;border:0;display:block}
 .yt-now{min-width:0;flex:1}
 .yt-now .era-of{color:var(--accent);font-size:12px;letter-spacing:1.8px;font-weight:700}
 .yt-now .title{font-size:clamp(17px,2.6vw,23px);font-weight:800;line-height:1.25;margin:4px 0 3px;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .yt-now .by{color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yt-now .hint{color:var(--muted);font-size:12.5px;line-height:1.55;margin-top:9px}
-@media(max-width:640px){.yt-strip{flex-direction:column;align-items:stretch;gap:11px}
-  .yt-screen{width:100%}.yt-now .title{-webkit-line-clamp:3}}
+@media(max-width:640px){.yt-now .title{-webkit-line-clamp:3}}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);z-index:60;max-width:min(520px,92vw);
   background:rgba(16,11,8,.92);color:#fff3e0;border:1px solid rgba(255,210,150,.35);border-radius:14px;
   padding:11px 16px;font-size:13.5px;line-height:1.5;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;text-align:center}
@@ -309,12 +307,12 @@ body[data-era="y1990"] .overlay-bar .toggle[aria-pressed="true"]{color:#9fd08a}
   </section>
 
   <section class="yt-strip" aria-label="Lagu yang sedang diputar">
-    <div class="yt-screen" id="ytScreen">Tekan ▶ — lagu dekade ini dicari dan diacak otomatis dari YouTube.</div>
+    <div class="yt-screen" id="ytScreen" aria-hidden="true"></div>
     <div class="yt-now">
       <div class="era-of" id="nowEra"></div>
       <div class="title" id="nowTitle">Radio siap diputar</div>
       <div class="by" id="nowBy">Pilih dekade, lalu tekan putar.</div>
-      <p class="hint">Lagu diputar dari YouTube lewat pemutar resmi, daftar tiap dekade dicari dan diacak otomatis jadi isinya berubah-ubah kayak siaran radio beneran. Iklan dari YouTube kadang muncul dan tidak bisa dihilangkan dari halaman ini; tombol Lewati iklan bawaan YouTube tetap bisa diklik di layar kecil ini.</p>
+      <p class="hint">Lagu diputar dari YouTube lewat pemutar resmi, daftar tiap dekade dicari dan diacak otomatis jadi isinya berubah-ubah kayak siaran radio beneran. Iklan dari YouTube kadang muncul dan tidak bisa dihilangkan dari halaman ini — untuk kenyamanan tanpa iklan, gunakan adblocker seperti uBlock Origin atau AdGuard di browser kamu.</p>
     </div>
   </section>
 
