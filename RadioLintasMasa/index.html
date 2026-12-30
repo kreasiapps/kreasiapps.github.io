@@ -377,7 +377,7 @@ const ENDPOINTS = [
   { type:"piped", base:"https://pipedapi.kavin.rocks" },
   { type:"invidious", base:"https://inv.nadeko.net" },
 ];
-const BAD = /karaoke|\bcover\b|reaction|tutorial|sped up|nightcore|8d audio|megamix|\bmix\b|compilation|full album|full concert|playlist|hours|lyric video/i;
+const BAD = /karaoke|\bcover\b|reaction|tutorial|sped up|nightcore|8d audio|megamix|\bmix\b|compilation|full album|full concert|playlist|hours|lyric video|documentary|dokumenter|sejarah|history of|explained|lecture|biography|biografi|tribute to|story of|kisah/i;
 
 const state = { eraIdx:0, queue:[], idx:-1, player:null, playerReady:false,
   started:false, playing:false, volume:85, seen:new Set(),
