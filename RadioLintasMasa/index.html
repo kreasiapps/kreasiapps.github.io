@@ -263,7 +263,7 @@ body[data-era="y1990"] .overlay-bar .toggle[aria-pressed="true"]{color:#9fd08a}
 .yt-now .title{font-size:clamp(17px,2.6vw,23px);font-weight:800;line-height:1.25;margin:4px 0 3px;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .yt-now .by{color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.yt-now .hint{color:var(--muted);font-size:12.5px;line-height:1.55;margin-top:9px}
+.yt-now .hint{color:var(--muted);font-size:12.5px;line-height:1.55;margin:0}
 @media(max-width:640px){.yt-now .title{-webkit-line-clamp:3}}
 .songticker{overflow:hidden;white-space:nowrap;margin:0 2px 8px;padding:6px 0;
   border-bottom:1px dashed rgba(255,220,170,.25);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
@@ -311,9 +311,6 @@ body[data-era="y1990"] .overlay-bar .toggle[aria-pressed="true"]{color:#9fd08a}
   <section class="yt-strip" aria-label="Lagu yang sedang diputar">
     <div class="yt-screen" id="ytScreen" aria-hidden="true"></div>
     <div class="yt-now">
-      <div class="era-of" id="nowEra"></div>
-      <div class="title" id="nowTitle">Radio siap diputar</div>
-      <div class="by" id="nowBy">Pilih dekade, lalu tekan putar.</div>
       <p class="hint">Saran : Untuk kenyamanan tanpa iklan, gunakan adblocker seperti uBlock Origin atau AdGuard di browser atau HP kamu.</p>
     </div>
   </section>
@@ -407,7 +404,6 @@ function markEra(){
   $("#capFreq").textContent = era().freq;
   $("#capName").textContent = era().year+" · "+era().name;
   $("#capDesc").textContent = era().desc;
-  $("#nowEra").textContent = "DEKADE "+era().year+" · "+era().name.toUpperCase();
   const img = $("#photo");
   if(img.dataset.era !== era().id){ img.dataset.era = era().id; img.src = era().img; img.alt = era().freq; }
 }
@@ -582,8 +578,6 @@ function playCurrent(){
   const v = state.queue[state.idx];
   if(!v) return;
   state.seen.add(v.id);
-  $("#nowTitle").textContent = v.title;
-  $("#nowBy").textContent = v.by || "YouTube";
   setTicker(v);
   document.title = "♪ "+v.title+" — Radio Lintas Masa "+era().year;
   if(state.player && state.playerReady)
@@ -612,15 +606,12 @@ async function startRadio(){
   }
   state.started = true;
   const token = ++state.loadToken, eraAtStart = state.eraIdx;
-  $("#nowTitle").textContent = "Mencari lagu "+era().year+" di YouTube…";
-  $("#nowBy").textContent = era().name;
   setOnAir();
   const queue = (prefetch && prefetch.eraIdx===eraAtStart)
     ? await prefetch.promise : await fetchQueue(eraAtStart);
   if(token!==state.loadToken) return;
   if(!queue.length){
     state.started = false; setOnAir(); prefetchQueue();
-    $("#nowTitle").textContent = "Pencarian lagu sedang tidak bisa dihubungi";
     toast("Pencarian lagu sedang tidak bisa dihubungi. Coba lagi sebentar lagi atau ganti dekade.");
     return;
   }
@@ -636,8 +627,6 @@ async function selectEra(i){
   markEra(); tuningFlash();
   if(!state.started){ prefetchQueue(); return; }
   const token = ++state.loadToken, eraAtStart = i;
-  $("#nowTitle").textContent = "Mencari lagu "+era().year+" di YouTube…";
-  $("#nowBy").textContent = era().name;
   const queue = await fetchQueue(eraAtStart);
   if(token!==state.loadToken) return;
   if(!queue.length){ toast("Pencarian lagu "+era().year+" sedang tidak bisa dihubungi."); return; }
