@@ -568,6 +568,21 @@ async function ensurePlayer(firstVideoId){
     }});
   });
 }
+function cleanSongPart(s){
+  return s.replace(/\s*[\(\[][^)\]]*(official|video|audio|lyric|visualizer|remaster|hd|4k)[^)\]]*[\)\]]/gi,"")
+          .replace(/\s+/g," ").trim();
+}
+function setTicker(v){
+  let artist = (v.by||"").replace(/\s*-\s*Topic$/i,"").trim();
+  let song = cleanSongPart(v.title||"");
+  const m = song.split(/\s+[-\u2013\u2014]\s+/);
+  if(m.length>1){ artist = cleanSongPart(m[0]); song = cleanSongPart(m.slice(1).join(" - ")); }
+  const text = artist && song ? artist+" - "+song : (song||artist||"Radio Lintas Masa");
+  const track = $("#tickerTrack");
+  track.style.animation = "none"; void track.offsetWidth; track.style.animation = "";
+  $("#tickerText").textContent = text;
+  $("#tickerText2").textContent = text;
+}
 function playCurrent(){
   const v = state.queue[state.idx];
   if(!v) return;
