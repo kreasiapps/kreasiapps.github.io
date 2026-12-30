@@ -3,7 +3,7 @@
   HI, GA USAH NGINTIP
   GA ADA APA-APA DISINI
   MENDING CHAT AJA
-  ChatKreasi v2.5.1 — messenger mirip WhatsApp/BBM: PIN publik tanpa nomor telepon/email,
+  ChatKreasi v2.6.0 — messenger mirip WhatsApp/BBM: PIN publik tanpa nomor telepon/email,
   server Cloudflare hanya mengantar envelope terenkripsi ujung-ke-ujung.
   Admin Apah Udi (PIN hash, bisa diganti): clear history semua perangkat, buat/hapus grup.
 -->
@@ -286,6 +286,7 @@ html[data-theme="dark"] #msgArea{background-image:url("data:image/svg+xml,%3Csvg
 .mode-row .btn{flex:1}
 #localVideo.mirror{transform:scaleX(-1)}
 @media(max-width:820px){#app{grid-template-columns:1fr}}
+.avatar-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:4px 0 14px}.avatar-grid button{height:48px;border-radius:50%;border:2px solid var(--border);background:var(--panel-2,#f0f2f5);font-size:24px;cursor:pointer}.avatar-grid button.on{border-color:var(--green-dark);background:var(--chip-on,#d9fdd3)}
 </style>
 </head>
 <body>
@@ -364,6 +365,7 @@ html[data-theme="dark"] #msgArea{background-image:url("data:image/svg+xml,%3Csvg
     <p class="sub">Temanmu memasukkan kode ini (atau membuka tautan/QR) untuk mulai chat denganmu. Kalian harus sama-sama membuka ChatKreasi supaya pesan terkirim.</p>
     <label>Nama saya</label>
     <input type="text" id="myNameInput" maxlength="40" placeholder="Nama kamu">
+    <label>Avatar saya</label><div class="avatar-grid" id="avatarGrid"></div>
     <div id="identityBox"></div>
     <label>Kode lama (peer-to-peer)</label>
     <div class="code-big" id="myCodeBig">···-···</div>
@@ -541,7 +543,7 @@ html[data-theme="dark"] #msgArea{background-image:url("data:image/svg+xml,%3Csvg
     <h2>Buat grup baru</h2>
     <p class="sub">Pilih anggota dari kontak yang sudah pernah chat denganmu. Anggota otomatis masuk grup saat perangkatnya online.</p>
     <label>Nama grup</label>
-    <input type="text" id="groupNameInput" maxlength="48" placeholder="mis. Keluarga Kreasi">
+    <input type="text" id="groupNameInput" maxlength="48" placeholder="mis. Grup Keluarga">
     <label>Anggota</label>
     <div id="groupMemberPick"></div>
     <div class="actions">
@@ -635,20 +637,11 @@ function seed(){
     outbox:{},identity:null,pubCache:{},serverOutbox:[],statuses:{},myStatusAt:0,myStatusColor:"hijau",
     myStatus:"Ngopi heula ☕",
     theme:null,
+    myAvatar:null,
     contacts:[
-      {id:"demo-kangmus",name:"Kang Mus",type:"demo",about:"online",unread:1,lastAt:now-1000*60*4},
-      {id:"demo-grup",name:"Keluarga Kreasi",type:"group",about:"Apah Udi, Mamah Nita, Abang Fadhil",unread:0,lastAt:now-1000*60*60*3}
+      {id:"pin-FA0E297B",name:"KreasiApps Admin",type:"server",code:"FA0E297B",avatar:"👑",pinned:true,about:"Admin KreasiApps",unread:0,lastAt:now}
     ],
-    messages:{
-      "demo-kangmus":[
-        {id:uid(),from:"them",type:"text",text:"Halo! Ini ChatKreasi, messenger mirip WhatsApp tapi jalan langsung antarperangkat, tanpa server chat. 👋",time:now-1000*60*5},
-        {id:uid(),from:"them",type:"text",text:"Aku ini kontak demo, jadi kamu bisa langsung coba kirim teks, foto, emoji, sampai pesan suara. Buat chat beneran sama teman, ketuk ikon QR di atas, bagikan kodemu, lalu temanmu memasukkan kode itu lewat tombol +.",time:now-1000*60*4}
-      ],
-      "demo-grup":[
-        {id:uid(),from:"them",type:"text",sender:"Mamah Nita",text:"Nanti sore jadi kumpul di rumah ya 🏠",time:now-1000*60*60*3},
-        {id:uid(),from:"them",type:"text",sender:"Apah Udi",text:"Siap, aku bawa kopi ☕",time:now-1000*60*60*3+60000}
-      ]
-    }
+    messages:{}
   };
 }
 let state;
@@ -661,6 +654,22 @@ if(!state.serverOutbox)state.serverOutbox=[];
 if(!state.statuses)state.statuses={};
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}
   catch(e){toast("Penyimpanan browser penuh — foto/pesan suara lama mungkin perlu dihapus.");}}
+
+/* v2.6: demo dihapus, KreasiApps Admin kontak bawaan */
+(function(){
+  const before=state.contacts.length;
+  state.contacts=state.contacts.filter(c=>c.id!=="demo-kangmus"&&c.id!=="demo-grup");
+  delete state.messages["demo-kangmus"];delete state.messages["demo-grup"];
+  const selfAdmin=state.identity&&state.identity.pin==="FA0E297B";
+  let adm=state.contacts.find(c=>c.type==="server"&&c.code==="FA0E297B");
+  if(selfAdmin&&adm){state.contacts=state.contacts.filter(c=>c!==adm);adm=null;}
+  if(!selfAdmin&&!adm){
+    adm={id:"pin-FA0E297B",name:"KreasiApps Admin",type:"server",code:"FA0E297B",avatar:"👑",pinned:true,about:"Admin KreasiApps",unread:0,lastAt:Date.now()};
+    state.contacts.unshift(adm);
+  }
+  if(adm){adm.pinned=true;if(!adm.avatar)adm.avatar="👑";}
+  if(state.contacts.length!==before||adm)save();
+})();
 const contactById=id=>state.contacts.find(c=>c.id===id);
 const msgsOf=id=>state.messages[id]||(state.messages[id]=[]);
 let currentId=null, replyTo=null;
@@ -714,14 +723,14 @@ document.querySelectorAll("#filterChips .chip").forEach(ch=>ch.onclick=()=>{
   renderContacts();});
 function renderContacts(){
   const q=($("searchInput").value||"").toLowerCase();
-  const list=[...state.contacts].sort((a,b)=>(b.lastAt||0)-(a.lastAt||0))
+  const list=[...state.contacts].sort((a,b)=>((b.pinned?1:0)-(a.pinned?1:0))||((b.lastAt||0)-(a.lastAt||0)))
     .filter(c=>c.name.toLowerCase().includes(q))
     .filter(c=>chatFilter==="all"||(chatFilter==="unread"?(c.unread||0)>0:c.type==="group"));
   $("chatList").innerHTML=list.length?list.map(c=>{
     const ms=msgsOf(c.id),m=ms[ms.length-1];
     const online=c.type!=="peer"||onlinePeers.has(c.id);
     return `<div class="chat-item ${c.id===currentId?"active":""}" data-id="${c.id}">
-      <div class="avatar lg" style="background:${colorOf(c.id)}">${c.type==="group"?icon("users"):esc(initial(c.name))}${(online&&c.type==="peer")||(c.type==="server"&&onlinePins.has(c.code))?'<span class="dot"></span>':""}</div>
+      <div class="avatar lg" style="background:${colorOf(c.id)}">${c.type==="group"?(c.name==="Grup User"?"👥":icon("users")):(avatarOf(c)||esc(initial(c.name)))}${(online&&c.type==="peer")||(c.type==="server"&&onlinePins.has(c.code))?'<span class="dot"></span>':""}</div>
       <div class="grow">
         <div class="ci-top"><div class="ci-name">${esc(c.name)}</div>
         <div class="ci-time ${c.unread?"unread":""}">${m?fmtListTime(m.time):""}</div></div>
@@ -733,6 +742,9 @@ function renderContacts(){
   const total=state.contacts.reduce((s,c)=>s+(c.unread||0),0);
   document.title=total?`(${total}) ChatKreasi`:"ChatKreasi";
 }
+
+const AVATARS=["🦊","🐼","🐰","🐸","🦉","🐙","🦄","🐨","🦁","🐷","🐵","🐶","🐱","🐻","🐯","🐥","🦋","🐢","🌈","⭐","🚀","🎧","🎸","☕","🍉","🌻","👑","😎","🤖","👽"];
+const avatarOf=c=>c?(c.avatar||(c.code==="FA0E297B"?"👑":null)):null;
 const STATUS_COLORS={hijau:"linear-gradient(160deg,#008069,#075e54)",
   biru:"linear-gradient(160deg,#2563eb,#1e3a8a)",ungu:"linear-gradient(160deg,#7c3aed,#4c1d95)",
   oranye:"linear-gradient(160deg,#ea580c,#9a3412)",pink:"linear-gradient(160deg,#db2777,#831843)",
@@ -745,16 +757,14 @@ function statusAgo(at){
   return h<24?h+" jam lalu":"kemarin";
 }
 function renderStatus(){
-  const demos=[{name:"Kang Mus",text:"Ngopi heula, mikir kemudian ☕",color:"hijau"}];
   const mineFresh=state.myStatus&&statusFresh(state.myStatusAt);
   const friends=state.contacts.filter(c=>c.type==="server")
     .map(c=>({c,st:state.statuses[c.code]}))
     .filter(x=>x.st&&x.st.text&&statusFresh(x.st.at))
     .sort((a,b)=>(a.st.seen?1:0)-(b.st.seen?1:0)||b.st.at-a.st.at);
   $("statusStrip").innerHTML=
-    `<button class="status-item" id="myStatusItem"><span class="status-ring ${mineFresh?"":"mine"}"><span class="avatar" style="background:#00a884">${esc(initial(state.me.name))}</span></span><span>Status saya</span></button>`+
-    friends.map(({c,st})=>`<button class="status-item" data-status-pin="${c.code}"><span class="status-ring" style="${st.seen?"background:var(--border)":""}"><span class="avatar" style="background:${colorOf(c.name)}">${esc(initial(c.name))}</span></span><span>${esc(c.name.split(" ")[0])}</span></button>`).join("")+
-    demos.map((d,i)=>`<button class="status-item" data-status-demo="${i}"><span class="status-ring"><span class="avatar" style="background:${colorOf(d.name)}">${esc(initial(d.name))}</span></span><span>${esc(d.name)}</span></button>`).join("");
+    `<button class="status-item" id="myStatusItem"><span class="status-ring ${mineFresh?"":"mine"}"><span class="avatar" style="background:#00a884">${state.myAvatar||esc(initial(state.me.name))}</span></span><span>Status saya</span></button>`+
+    friends.map(({c,st})=>`<button class="status-item" data-status-pin="${c.code}"><span class="status-ring" style="${st.seen?"background:var(--border)":""}"><span class="avatar" style="background:${colorOf(c.name)}">${st.avatar||avatarOf(c)||esc(initial(c.name))}</span></span><span>${esc(c.name.split(" ")[0])}</span></button>`).join("");
   $("myStatusItem").onclick=()=>{
     if(mineFresh)showStatus(state.me.name,state.myStatus,state.myStatusColor,state.myStatusAt,openStatusEditor);
     else openStatusEditor();
@@ -765,8 +775,6 @@ function renderStatus(){
     if(st){st.seen=true;save();renderStatus();
       showStatus(c?c.name:pin,st.text,st.color,st.at);}
   });
-  document.querySelectorAll("[data-status-demo]").forEach(el=>el.onclick=()=>{
-    const d=demos[+el.dataset.statusDemo];showStatus(d.name,d.text,d.color,Date.now());});
 }
 let statusTimer,pickedStatusColor="hijau";
 function openStatusEditor(){
@@ -1513,7 +1521,7 @@ document.addEventListener("keydown",e=>{
 function refreshMe(){
   $("myNameLabel").textContent=state.me.name;
   $("myCodeLabel").textContent=state.identity?"PIN: "+state.identity.pin:"kode: "+fmtCode(state.me.code);
-  $("myAvatar").textContent=initial(state.me.name);
+  $("myAvatar").textContent=state.myAvatar||initial(state.me.name);
 }
 $("profileBtn").onclick=openProfile;
 $("myNameInput").addEventListener("change",()=>{
@@ -1779,6 +1787,7 @@ async function syncServerGroups(){
       state.myStatus=me.myStatus.text;state.myStatusColor=me.myStatus.color||"hijau";
       state.myStatusAt=me.myStatus.at;save();renderStatus();
     }
+    if(me.myAvatar&&!state.myAvatar){state.myAvatar=me.myAvatar;save();refreshMe();}
     fetchStatuses();
     renderContacts();if(currentId)renderHead();
     return me;
@@ -1948,8 +1957,20 @@ function renderIdentityBox(){
     };
   }
 }
+
+function renderAvatarGrid(){
+  const g=$("avatarGrid");if(!g)return;
+  g.innerHTML=AVATARS.map(a=>`<button data-avatar="${a}" class="${state.myAvatar===a?"on":""}" title="Pakai avatar ${a}">${a}</button>`).join("")
+    +`<button data-avatar="" class="${!state.myAvatar?"on":""}" title="Tanpa avatar (huruf awal)" style="font-size:15px;font-weight:700">${esc(initial(state.me.name))}</button>`;
+  g.querySelectorAll("[data-avatar]").forEach(b=>b.onclick=async()=>{
+    state.myAvatar=b.dataset.avatar||null;save();refreshMe();renderStatus();renderAvatarGrid();
+    if(state.identity){try{await api("/api/avatar",{method:"POST",body:{avatar:state.myAvatar||""}});}catch(e){}}
+    toast(state.myAvatar?"Avatar diganti "+state.myAvatar:"Avatar dikembalikan ke huruf awal.");
+  });
+}
 function openProfile(){
   $("myNameInput").value=state.me.name;
+  renderAvatarGrid();
   $("myCodeBig").textContent=fmtCode(state.me.code);
   renderIdentityBox();
   const box=$("qrBox");box.innerHTML="";
@@ -2248,7 +2269,7 @@ function renderInfoExtra(c){
   const candidates=state.contacts.filter(x=>(c.serverGroup?x.type==="server":x.type==="peer")&&!c.members.some(m=>m.code===x.code));
   box.innerHTML=
     '<label>Anggota grup ('+c.members.length+')</label><div class="member-list">'+
-    c.members.map(m=>`<div class="member-row"><span class="avatar" style="background:${colorOf("peer-"+m.code)}">${esc(initial(m.name))}</span>
+    c.members.map(m=>`<div class="member-row"><span class="avatar" style="background:${colorOf("peer-"+m.code)}">${m.avatar||esc(initial(m.name))}</span>
       <span>${esc(m.name)}${m.code===state.me.code?" (kamu)":""}${m.code===c.adminCode?'<span class="admin-badge">ADMIN</span>':""}</span></div>`).join("")+
     '</div>'+
     (isAdminHere&&candidates.length?
@@ -2370,7 +2391,7 @@ if(inviteCode&&inviteCode!==state.me.code){
   setTimeout(()=>startPeerChat(inviteCode,""),600);
 }else if(!localStorage.getItem(LS_KEY+"-welcomed")){
   localStorage.setItem(LS_KEY+"-welcomed","1");save();
-  setTimeout(()=>toast("Selamat datang di ChatKreasi! Coba chat demo dulu, atau ketuk ikon QR untuk membagikan kodemu."),500);
+  setTimeout(()=>toast("Selamat datang di ChatKreasi! KreasiApps Admin sudah jadi kontak bawaanmu."),500);
 }
 save();
 </script>
