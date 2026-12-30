@@ -585,6 +585,11 @@ function prevSong(){
   if(state.idx>0){ state.idx--; playCurrent(); }
   else toast("Ini lagu pertama di dekade ini.");
 }
+let prefetch = null;
+function prefetchQueue(){
+  const eraAtStart = state.eraIdx;
+  prefetch = { eraIdx: eraAtStart, promise: fetchQueue(eraAtStart).catch(()=>[]) };
+}
 async function startRadio(){
   if(state.started){
     if(state.player && state.playerReady) state.player.playVideo();
@@ -595,10 +600,11 @@ async function startRadio(){
   $("#nowTitle").textContent = "Mencari lagu "+era().year+" di YouTube…";
   $("#nowBy").textContent = era().name;
   setOnAir();
-  const queue = await fetchQueue(eraAtStart);
+  const queue = (prefetch && prefetch.eraIdx===eraAtStart)
+    ? await prefetch.promise : await fetchQueue(eraAtStart);
   if(token!==state.loadToken) return;
   if(!queue.length){
-    state.started = false; setOnAir();
+    state.started = false; setOnAir(); prefetchQueue();
     $("#nowTitle").textContent = "Pencarian lagu sedang tidak bisa dihubungi";
     toast("Pencarian lagu sedang tidak bisa dihubungi. Coba lagi sebentar lagi atau ganti dekade.");
     return;
@@ -613,7 +619,7 @@ async function selectEra(i){
   state.eraIdx = i;
   try{ localStorage.setItem("rlm_yt_era", String(i)); }catch(e){}
   markEra(); tuningFlash();
-  if(!state.started) return;
+  if(!state.started){ prefetchQueue(); return; }
   const token = ++state.loadToken, eraAtStart = i;
   $("#nowTitle").textContent = "Mencari lagu "+era().year+" di YouTube…";
   $("#nowBy").textContent = era().name;
@@ -627,7 +633,7 @@ async function selectEra(i){
 }
 
 /* ---------- kontrol ---------- */
-$("#playBtn").onclick = ()=>{ ensureAudio(); startRadio(); };
+$("#playBtn").onclick = ()=>{ startRadio(); };
 $("#pauseBtn").onclick = ()=>{ if(state.player && state.playerReady) state.player.pauseVideo(); };
 $("#nextBtn").onclick = nextSong;
 $("#prevBtn").onclick = prevSong;
@@ -647,7 +653,7 @@ document.addEventListener("keydown", e=>{
 });
 
 
-buildTimeline(); markEra(); setOnAir();
+buildTimeline(); markEra(); setOnAir(); loadYtApi(); prefetchQueue();
 </script>
 </body>
 </html>
