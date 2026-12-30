@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<!--
+  HI, GA USAH NGINTIP
+  GA ADA APA-APA DISINI
+  MENDING NONTON AJA
+  Join D' Coffee v1.0.0 — halaman pemesan: scan QR meja, pilih menu, pesan.
+  Di sini cuma ada Menu + Pesanan Saya.
+-->
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ea580c">
+<title>Join D' Coffee — Pesan dari Meja</title>
+<style>
+:root{--bg:#f6f6f4;--surface:#fff;--surface2:#f0ede9;--text:#1c1917;--muted:#78716c;--border:#e7e2dc;--accent:#ea580c;--accent-soft:#ffedd5;--ok:#16a34a;--danger:#dc2626;--shadow:0 8px 28px rgba(28,25,23,.12)}
+html[data-theme="dark"]{--bg:#121110;--surface:#1e1b19;--surface2:#2a2623;--text:#f5f0ea;--muted:#a8a29e;--border:#37302b;--accent:#f97316;--accent-soft:#431407;--shadow:0 8px 28px rgba(0,0,0,.5)}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:150px}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.hwrap{max-width:760px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:22px;flex:none}
+h1{font-size:19px;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:2px}
+.badge{margin-left:auto;background:var(--accent-soft);color:var(--accent);font-weight:700;border-radius:999px;padding:8px 14px;font-size:14px;white-space:nowrap}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:18px;cursor:pointer;flex:none}
+main{max-width:760px;margin:0 auto;padding:16px}
+.cat{font-size:15px;font-weight:800;margin:22px 2px 10px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.menu-row{display:flex;gap:12px;align-items:flex-start}
+.menu-ico{width:52px;height:52px;border-radius:16px;background:var(--accent-soft);display:grid;place-items:center;font-size:26px;flex:none}
+.menu-name{font-weight:700;font-size:16px}.menu-price{color:var(--accent);font-weight:800;margin-top:3px}
+.habis{color:var(--danger);font-weight:700;font-size:13px;margin-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-weight:600;cursor:pointer;font-size:14px}
+.chip.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.addrow{display:flex;align-items:center;gap:10px;margin-top:14px}
+.stepper{display:flex;align-items:center;gap:4px;border:1.5px solid var(--border);border-radius:999px;padding:3px}
+.stepper button{width:44px;height:44px;border-radius:50%;border:0;background:var(--surface2);color:var(--text);font-size:20px;cursor:pointer}
+.stepper b{min-width:30px;text-align:center;font-size:16px}
+.btn{min-height:48px;border:0;border-radius:14px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;padding:12px 20px;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:var(--surface2);color:var(--text)}
+.addbtn{margin-left:auto}
+.cartbar{position:fixed;left:0;right:0;bottom:64px;z-index:30;padding:10px 16px}
+.cartbar-in{max-width:760px;margin:0 auto;background:var(--text);color:var(--bg);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+.cartbar .btn{margin-left:auto}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:31;background:var(--surface);border-top:1px solid var(--border);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.bottom button{flex:1;min-height:64px;border:0;background:none;color:var(--muted);font-weight:700;font-size:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav.bottom button.sel{color:var(--accent)}
+nav.bottom .nico{font-size:21px}
+.sheet-wrap{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.sheet-wrap.open{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:760px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet-wrap{align-items:center}.sheet{border-radius:24px}}
+.sheet h2{margin:0 0 14px;font-size:18px}
+.line{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--border)}
+.line .grow{flex:1}.muted{color:var(--muted);font-size:13px}
+.totalrow{display:flex;justify-content:space-between;font-weight:800;font-size:17px;padding:14px 0}
+label.f{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+input[type=text],textarea{width:100%;min-height:48px;border:1.5px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);padding:12px 14px;font-size:16px;font-family:inherit}
+textarea{min-height:72px;resize:vertical}
+.empty{text-align:center;color:var(--muted);padding:48px 20px}
+.empty .big{font-size:44px;margin-bottom:10px}
+.order-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.code{font-weight:800;letter-spacing:.03em}
+.pill{border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800;background:var(--surface2);color:var(--muted)}
+.pill.baru{background:#fef3c7;color:#92400e}.pill.dibuat{background:#dbeafe;color:#1d4ed8}
+.pill.siap{background:#dcfce7;color:#166534}.pill.selesai{background:var(--surface2);color:var(--muted)}
+.pill.batal{background:#fee2e2;color:#991b1b}
+html[data-theme="dark"] .pill.baru{background:#451a03;color:#fcd34d}
+html[data-theme="dark"] .pill.dibuat{background:#172554;color:#93c5fd}
+html[data-theme="dark"] .pill.siap{background:#052e16;color:#86efac}
+html[data-theme="dark"] .pill.batal{background:#450a0a;color:#fca5a5}
+.steps{display:flex;gap:6px;margin:14px 0 4px}
+.step{flex:1;text-align:center;font-size:11.5px;color:var(--muted);font-weight:700}
+.step i{display:block;height:6px;border-radius:99px;background:var(--surface2);margin-bottom:6px}
+.step.on{color:var(--accent)}.step.on i{background:var(--accent)}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:150px;z-index:60;background:var(--text);color:var(--bg);padding:13px 20px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:26px 16px 8px}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <div class="logo">☕</div>
+  <div><h1>Join D' Coffee</h1><div class="sub">Pesan langsung dari mejamu</div></div>
+  <div class="badge" id="tableBadge">Meja …</div>
+  <button class="iconbtn" id="themeBtn" aria-label="Ganti tema">🌙</button>
+</div></header>
+
+<main>
+  <section id="viewMenu">
+    <div id="menuBox"><div class="empty"><div class="big">☕</div>Memuat menu…</div></div>
+  </section>
+  <section id="viewOrders" hidden>
+    <div id="ordersBox"></div>
+  </section>
+  <footer>Join D' Coffee v1.0.0 · Bayar di kasir ya, terima kasih 🙏</footer>
+</main>
+
+<div class="cartbar" id="cartBar" hidden><div class="cartbar-in">
+  <div><b id="cartCount">0 item</b><div id="cartTotal" style="opacity:.85;font-size:13px">Rp0</div></div>
+  <button class="btn" id="openCart">Lihat Keranjang</button>
+</div></div>
+
+<nav class="bottom">
+  <button id="navMenu" class="sel"><span class="nico">🍽️</span>Menu</button>
+  <button id="navOrders"><span class="nico">🧾</span>Pesanan Saya</button>
+</nav>
+
+<div class="sheet-wrap" id="cartSheet"><div class="sheet">
+  <h2>Keranjang · <span id="cartTable"></span></h2>
+  <div id="cartLines"></div>
+  <div class="totalrow"><span>Total</span><span id="sheetTotal">Rp0</span></div>
+  <label class="f" for="custName">Nama (boleh kosong)</label>
+  <input type="text" id="custName" maxlength="40" placeholder="Mis. Budi" autocomplete="name">
+  <label class="f" for="custNote">Catatan</label>
+  <textarea id="custNote" maxlength="200" placeholder="Mis. cappuccino jangan terlalu manis"></textarea>
+  <div style="display:flex;gap:10px;margin-top:18px">
+    <button class="btn ghost" id="closeCart" style="flex:1">Kembali</button>
+    <button class="btn" id="submitOrder" style="flex:2">Kirim Pesanan</button>
+  </div>
+  <p class="muted" style="text-align:center;margin:12px 0 0">Bayar di kasir sesudah pesanan dibuat ya.</p>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const API = "https://joindcoffee.kreasiapp.workers.dev";
+const VERSION = "1.0.0";
+const params = new URLSearchParams(location.search);
+const MEJA = params.get("meja") || "";
+const TOKEN = params.get("t") || "";
+const $ = (id) => document.getElementById(id);
+const rp = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// tema bersama Kreasi
+(function theme() {
+  const saved = localStorage.getItem("kreasiapps-theme");
+  const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  $("themeBtn").textContent = dark ? "☀️" : "🌙";
+  $("themeBtn").onclick = () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("kreasiapps-theme", next);
+    $("themeBtn").textContent = next === "dark" ? "☀️" : "🌙";
+  };
+})();
+
+let toastTimer;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+const ICONS = { Kopi: "☕", "Roti Bakar": "🍞", Mie: "🍜" };
+let menu = [], tableInfo = null;
+const cart = new Map(); // key id|variant -> {id,variant,qty}
+const pickedVariant = new Map(); // menuId -> variant
+const pickedQty = new Map(); // menuId -> qty
+
+async function api(path, opts) {
+  const r = await fetch(API + path, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || data.ok === false) throw new Error(data.error || "Gagal menghubungi server.");
+  return data;
+}
+
+async function loadMenu() {
+  if (!MEJA || !TOKEN) {
+    $("tableBadge").textContent = "Scan QR meja";
+    $("menuBox").innerHTML = `<div class="empty"><div class="big">📷</div>
+      <b>Scan QR di mejamu dulu ya</b><br>QR-nya ada di tiap meja Join D' Coffee.
+      Dari situ menu mejamu langsung terbuka.</div>`;
+    return;
+  }
+  try {
+    const data = await api(`/api/menu?meja=${encodeURIComponent(MEJA)}&t=${encodeURIComponent(TOKEN)}`);
+    menu = data.menu; tableInfo = data.table;
+    $("tableBadge").textContent = "Meja " + tableInfo.number;
+    renderMenu();
+  } catch (e) {
+    $("tableBadge").textContent = "Meja " + MEJA;
+    $("menuBox").innerHTML = `<div class="empty"><div class="big">😢</div><b>${esc(e.message)}</b>
+      <br><br><button class="btn" onclick="location.reload()">Coba Lagi</button></div>`;
+  }
+}
+
+function renderMenu() {
+  const cats = [...new Set(menu.map((m) => m.category))];
+  $("menuBox").innerHTML = cats.map((cat) => `
+    <div class="cat">${esc(cat)}</div>
+    ${menu.filter((m) => m.category === cat).map((m) => {
+      const qty = pickedQty.get(m.id) || 1;
+      const sel = pickedVariant.get(m.id) || "";
+      return `<div class="card">
+        <div class="menu-row">
+          <div class="menu-ico">${ICONS[m.category] || "🍽️"}</div>
+          <div style="flex:1">
+            <div class="menu-name">${esc(m.name)}</div>
+            <div class="menu-price">${rp(m.price)}</div>
+            ${m.available ? "" : '<div class="habis">Lagi habis</div>'}
+          </div>
+        </div>
+        ${m.variants.length ? `<div class="chips">${m.variants.map((v) =>
+          `<button class="chip ${sel === v ? "sel" : ""}" data-variant="${m.id}|${esc(v)}">${esc(v)}</button>`).join("")}</div>` : ""}
+        <div class="addrow">
+          <div class="stepper">
+            <button data-dec="${m.id}" aria-label="Kurangi">−</button><b>${qty}</b>
+            <button data-inc="${m.id}" aria-label="Tambah">+</button>
+          </div>
+          <button class="btn addbtn" data-add="${m.id}" ${m.available ? "" : "disabled"}>+ Keranjang</button>
+        </div>
+      </div>`;
+    }).join("")}`).join("");
+  $("menuBox").querySelectorAll("[data-variant]").forEach((b) => b.onclick = () => {
+    const [id, v] = b.dataset.variant.split("|");
+    pickedVariant.set(Number(id), v); renderMenu();
+  });
+  $("menuBox").querySelectorAll("[data-inc]").forEach((b) => b.onclick = () => {
+    const id = Number(b.dataset.inc);
+    pickedQty.set(id, Math.min(20, (pickedQty.get(id) || 1) + 1)); renderMenu();
+  });
+  $("menuBox").querySelectorAll("[data-dec]").forEach((b) => b.onclick = () => {
+    const id = Number(b.dataset.dec);
+    pickedQty.set(id, Math.max(1, (pickedQty.get(id) || 1) - 1)); renderMenu();
+  });
+  $("menuBox").querySelectorAll("[data-add]").forEach((b) => b.onclick = () => addToCart(Number(b.dataset.add)));
+}
+
+function addToCart(id) {
+  const m = menu.find((x) => x.id === id);
+  const variant = pickedVariant.get(id) || "";
+  if (m.variants.length && !variant) { toast(`Pilih dulu varian ${m.name} ya`); return; }
+  const key = id + "|" + variant;
+  const cur = cart.get(key) || { id, variant, qty: 0 };
+  cur.qty = Math.min(20, cur.qty + (pickedQty.get(id) || 1));
+  cart.set(key, cur);
+  pickedQty.set(id, 1);
+  renderMenu(); renderCartBar();
+  toast(`${m.name}${variant ? " " + variant : ""} masuk keranjang ✓`);
+}
+function cartItems() {
+  return [...cart.values()].map((c) => ({ ...c, menu: menu.find((m) => m.id === c.id) }))
+    .filter((c) => c.menu);
+}
+function cartTotal() { return cartItems().reduce((s, c) => s + c.menu.price * c.qty, 0); }
+function renderCartBar() {
+  const items = cartItems();
+  const count = items.reduce((s, c) => s + c.qty, 0);
+  $("cartBar").hidden = count === 0;
+  $("cartCount").textContent = count + " item";
+  $("cartTotal").textContent = rp(cartTotal());
+}
+function renderCartSheet() {
+  const items = cartItems();
+  $("cartTable").textContent = tableInfo ? "Meja " + tableInfo.number : "";
+  $("cartLines").innerHTML = items.length ? items.map((c) => `
+    <div class="line">
+      <div class="grow"><b>${esc(c.menu.name)}${c.variant ? " · " + esc(c.variant) : ""}</b>
+        <div class="muted">${rp(c.menu.price)} × ${c.qty}</div></div>
+      <div class="stepper">
+        <button data-cdec="${c.id}|${esc(c.variant)}">−</button><b>${c.qty}</b>
+        <button data-cinc="${c.id}|${esc(c.variant)}">+</button>
+      </div>
+      <b style="min-width:78px;text-align:right">${rp(c.menu.price * c.qty)}</b>
+    </div>`).join("")
+    : '<div class="empty">Keranjang masih kosong.</div>';
+  $("sheetTotal").textContent = rp(cartTotal());
+  $("submitOrder").disabled = !items.length;
+  $("cartLines").querySelectorAll("[data-cinc]").forEach((b) => b.onclick = () => bump(b.dataset.cinc, 1));
+  $("cartLines").querySelectorAll("[data-cdec]").forEach((b) => b.onclick = () => bump(b.dataset.cdec, -1));
+}
+function bump(key, d) {
+  const c = cart.get(key); if (!c) return;
+  c.qty += d;
+  if (c.qty <= 0) cart.delete(key); else c.qty = Math.min(20, c.qty);
+  renderCartSheet(); renderCartBar();
+  if (!cart.size) $("cartSheet").classList.remove("open");
+}
+$("openCart").onclick = () => { renderCartSheet(); $("cartSheet").classList.add("open"); };
+$("closeCart").onclick = () => $("cartSheet").classList.remove("open");
+$("cartSheet").addEventListener("click", (e) => {
+  if (e.target === $("cartSheet")) $("cartSheet").classList.remove("open");
+});
+
+$("submitOrder").onclick = async () => {
+  const btn = $("submitOrder");
+  btn.disabled = true; btn.textContent = "Mengirim…";
+  try {
+    const data = await api("/api/orders", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        meja: Number(MEJA), t: TOKEN,
+        name: $("custName").value, note: $("custNote").value,
+        items: [...cart.values()],
+      }),
+    });
+    const mine = JSON.parse(localStorage.getItem("jdc_my_orders") || "[]");
+    mine.unshift({ code: data.code, meja: data.tableNumber, total: data.total, at: Date.now() });
+    localStorage.setItem("jdc_my_orders", JSON.stringify(mine.slice(0, 30)));
+    cart.clear(); renderCartBar();
+    $("cartSheet").classList.remove("open");
+    toast("Pesanan terkirim ke kasir 🎉 Kode " + data.code);
+    showView("orders");
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = "Kirim Pesanan";
+  }
+};
+
+// ---------- Pesanan Saya ----------
+const STATUS_LABEL = { baru: "Baru masuk", dibuat: "Sedang dibuat", siap: "Siap! Ambil di kasir",
+  selesai: "Selesai", batal: "Dibatalkan" };
+const STEP_ORDER = ["baru", "dibuat", "siap", "selesai"];
+let orderTimer = null;
+async function renderMyOrders() {
+  const mine = JSON.parse(localStorage.getItem("jdc_my_orders") || "[]");
+  if (!mine.length) {
+    $("ordersBox").innerHTML = `<div class="empty"><div class="big">🧾</div>
+      <b>Belum ada pesanan</b><br>Pesan dari menu, nanti statusnya muncul di sini.</div>`;
+    return;
+  }
+  const cards = [];
+  for (const o of mine) {
+    let d = null;
+    try { d = await api("/api/orders/" + encodeURIComponent(o.code)); } catch {}
+    if (!d) {
+      cards.push(`<div class="card"><div class="order-head"><span class="code">${esc(o.code)}</span>
+        <span class="pill">tidak ditemukan</span></div>
+        <div class="muted" style="margin-top:6px">Meja ${esc(o.meja)} · ${rp(o.total)}</div></div>`);
+      continue;
+    }
+    const idx = STEP_ORDER.indexOf(d.status);
+    cards.push(`<div class="card">
+      <div class="order-head"><span class="code">${esc(d.code)}</span>
+        <span class="pill ${esc(d.status)}">${esc(STATUS_LABEL[d.status] || d.status)}</span>
+        <span class="muted">Meja ${esc(d.tableNumber)} · ${new Date(d.createdAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}</span>
+      </div>
+      ${d.status !== "batal" ? `<div class="steps">${STEP_ORDER.map((s, i) =>
+        `<div class="step ${i <= idx ? "on" : ""}"><i></i>${esc(STATUS_LABEL[s].split("!")[0])}</div>`).join("")}</div>` : ""}
+      <div style="margin-top:10px">${d.items.map((it) =>
+        `<div class="line"><div class="grow">${esc(it.name)}${it.variant ? " · " + esc(it.variant) : ""}
+          <span class="muted">× ${it.qty}</span></div><b>${rp(it.subtotal)}</b></div>`).join("")}</div>
+      <div class="totalrow"><span>Total ${d.paymentStatus === "lunas" ? "· LUNAS ✓" : "· bayar di kasir"}</span><span>${rp(d.total)}</span></div>
+    </div>`);
+  }
+  $("ordersBox").innerHTML = cards.join("");
+}
+function showView(which) {
+  $("viewMenu").hidden = which !== "menu";
+  $("viewOrders").hidden = which !== "orders";
+  $("navMenu").classList.toggle("sel", which === "menu");
+  $("navOrders").classList.toggle("sel", which === "orders");
+  clearInterval(orderTimer);
+  if (which === "orders") {
+    renderMyOrders();
+    orderTimer = setInterval(renderMyOrders, 6000);
+  }
+  window.scrollTo({ top: 0 });
+}
+$("navMenu").onclick = () => showView("menu");
+$("navOrders").onclick = () => showView("orders");
+
+loadMenu();
+</script>
+</body>
+</html>
