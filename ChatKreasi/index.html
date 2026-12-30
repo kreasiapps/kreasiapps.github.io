@@ -3,7 +3,7 @@
   HI, GA USAH NGINTIP
   GA ADA APA-APA DISINI
   MENDING CHAT AJA
-  ChatKreasi v2.4.0 — messenger mirip WhatsApp/BBM: PIN publik tanpa nomor telepon/email,
+  ChatKreasi v2.4.1 — messenger mirip WhatsApp/BBM: PIN publik tanpa nomor telepon/email,
   server Cloudflare hanya mengantar envelope terenkripsi ujung-ke-ujung.
   Admin Apah Udi (PIN hash, bisa diganti): clear history semua perangkat, buat/hapus grup.
 -->
@@ -321,8 +321,8 @@ html[data-theme="dark"] .modal label{color:var(--green)}
 <div class="overlay" id="newChatModal">
   <div class="modal">
     <h2>Chat baru</h2>
-    <p class="sub">Masukkan <b>PIN BBM</b> temanmu (contoh: <b>2C4A9F7B</b>) atau tempel tautan undangannya.</p>
-    <label>PIN BBM / tautan teman</label>
+    <p class="sub">Masukkan <b>PIN KreasiChat</b> temanmu (contoh: <b>2C4A9F7B</b>) atau tempel tautan undangannya.</p>
+    <label>PIN KreasiChat / tautan teman</label>
     <input type="text" id="friendCodeInput" placeholder="2C4A9F7B" autocomplete="off" autocapitalize="characters">
     <label>Nama teman (opsional)</label>
     <input type="text" id="friendNameInput" maxlength="40" placeholder="Nama teman">
@@ -358,7 +358,7 @@ html[data-theme="dark"] .modal label{color:var(--green)}
 <div class="overlay" id="myStatusModal">
   <div class="modal">
     <h2>Status saya</h2>
-    <p class="sub">Status tampil 24 jam di lingkaran status kontak PIN BBM-mu.</p>
+    <p class="sub">Status tampil 24 jam di lingkaran status kontak PIN KreasiChat-mu.</p>
     <label>Status</label>
     <input type="text" id="myStatusInput" maxlength="90" placeholder="mis. Ngopi heula ☕">
     <label>Warna latar</label>
@@ -682,7 +682,7 @@ $("saveStatusBtn").onclick=()=>{
   const text=$("myStatusInput").value.trim();
   hide("myStatusModal");
   if(!text){toast("Tulis statusnya dulu ya.");return;}
-  if(!state.identity)toast("Aktifkan PIN BBM di profil supaya statusmu terlihat kontak.");
+  if(!state.identity)toast("Aktifkan PIN KreasiChat di profil supaya statusmu terlihat kontak.");
   publishStatus(text,pickedStatusColor);
 };
 $("clearStatusBtn").onclick=()=>{hide("myStatusModal");publishStatus("",pickedStatusColor);};
@@ -1097,7 +1097,7 @@ setInterval(()=>{
 },45000);
 
 /* ================= Panggilan suara/video =================
-   Kontak PIN BBM: WebRTC native, sinyal (offer/answer/ICE) lewat server ChatKreasi.
+   Kontak PIN KreasiChat: WebRTC native, sinyal (offer/answer/ICE) lewat server ChatKreasi.
    Kontak lama: PeerJS. (Dulu panggilan ke kontak PIN tidak pernah sampai karena
    PeerJS terdaftar dengan kode lama, bukan PIN.) */
 let localStream=null,activeCall=null,incomingCall=null,callContact=null;
@@ -1313,7 +1313,7 @@ $("copyLinkBtn").onclick=async()=>{
   catch(e){toast(myInviteLink());}
 };
 $("shareLinkBtn").onclick=async()=>{
-  const data={title:"ChatKreasi",text:state.identity?"Chat sama aku di ChatKreasi, PIN BBM-ku "+state.identity.pin:"Chat sama aku di ChatKreasi, kodeku "+fmtCode(state.me.code),url:myInviteLink()};
+  const data={title:"ChatKreasi",text:state.identity?"Chat sama aku di ChatKreasi, PIN KreasiChat-ku "+state.identity.pin:"Chat sama aku di ChatKreasi, kodeku "+fmtCode(state.me.code),url:myInviteLink()};
   if(navigator.share){try{await navigator.share(data);}catch(e){}}
   else $("copyLinkBtn").click();
 };
@@ -1366,12 +1366,12 @@ $("headWho").onclick=()=>{
   $("infoName").textContent=c.name;
   $("infoNameInput").value=c.name;
   const av=$("infoAvatar");av.innerHTML=c.type==="group"?icon("users"):esc(initial(c.name));av.style.background=colorOf(c.id);
-  $("infoSub").textContent=c.type==="server"?("PIN BBM: "+c.code+" · "+headStatusText(c))
+  $("infoSub").textContent=c.type==="server"?("PIN KreasiChat: "+c.code+" · "+headStatusText(c))
     :c.type==="peer"?("Kode: "+fmtCode(c.code)+" · "+headStatusText(c)):headStatusText(c);
   $("deleteChatBtn").textContent=(c.type==="group"&&c.real)?"Hapus riwayat lokal":"Hapus chat";
   renderInfoExtra(c);
   $("infoNote").textContent=c.type==="server"
-    ?"Kontak PIN BBM: pesan terenkripsi ujung-ke-ujung, server hanya mengantar dan menyimpan envelope terenkripsi sampai penerima online. Tanpa nomor telepon, tanpa email."
+    ?"Kontak PIN KreasiChat: pesan terenkripsi ujung-ke-ujung, server hanya mengantar dan menyimpan envelope terenkripsi sampai penerima online. Tanpa nomor telepon, tanpa email."
     :(c.type==="group"&&c.real)
     ?"Grup peer-to-peer: pesan dikirim langsung ke perangkat tiap anggota tanpa server. Anggota yang offline menerima pesan saat berikutnya online dan terhubung ke pengirim. Hapus grup untuk semua hanya bisa oleh admin Apah Udi (buka mode admin dulu)."
     :c.type==="peer"
@@ -1396,7 +1396,7 @@ $("deleteChatBtn").onclick=()=>{
   renderContacts();toast("Chat dihapus dari perangkat ini.");
 };
 
-/* ================= Server PIN BBM (v2) ================= */
+/* ================= Server PIN KreasiChat (v2) ================= */
 const SERVER="https://chatkreasi.kreasiapp.workers.dev";
 let ws=null,wsPing=null,pendingInvitePin=null;
 const onlinePins=new Set();
@@ -1425,7 +1425,7 @@ async function registerIdentity(){
   const data=await api("/api/register",{method:"POST",body:{name,signPub,ecdhPub}});
   state.identity={pin:data.pin,name,token:data.token,signPriv,signPub,ecdhPriv,ecdhPub,clearEpoch:0};
   save();refreshMe();renderIdentityBox();
-  toast("PIN BBM kamu aktif: "+data.pin);
+  toast("PIN KreasiChat kamu aktif: "+data.pin);
   await initServer();
   if(pendingInvitePin){const pin=pendingInvitePin;pendingInvitePin=null;addServerContactByPin(pin);}
 }
@@ -1469,9 +1469,9 @@ function ensureServerContact(pin,name){
 }
 async function addServerContactByPin(pin){
   pin=String(pin||"").toUpperCase().replace(/[^0-9A-F]/g,"");
-  if(!/^[0-9A-F]{8}$/.test(pin)){toast("PIN BBM harus 8 karakter hex, contoh 2C4A9F7B.");return;}
+  if(!/^[0-9A-F]{8}$/.test(pin)){toast("PIN KreasiChat harus 8 karakter hex, contoh 2C4A9F7B.");return;}
   if(state.identity&&pin===state.identity.pin){toast("Itu PIN kamu sendiri 😄");return;}
-  if(!state.identity){pendingInvitePin=pin;openProfile();toast("Aktifkan PIN BBM kamu dulu, lalu kontak ini ditambahkan.");return;}
+  if(!state.identity){pendingInvitePin=pin;openProfile();toast("Aktifkan PIN KreasiChat kamu dulu, lalu kontak ini ditambahkan.");return;}
   try{
     const u=await api("/api/users/"+pin);
     state.pubCache[pin]=u.ecdhPub;save();
@@ -1695,7 +1695,7 @@ async function initPWA(){
 function renderIdentityBox(){
   const box=$("identityBox");if(!box)return;
   if(state.identity){
-    box.innerHTML=`<label>PIN BBM saya</label><div class="code-big">${state.identity.pin}</div>
+    box.innerHTML=`<label>PIN KreasiChat saya</label><div class="code-big">${state.identity.pin}</div>
       <p class="sub" style="margin:4px 0 10px">Bagikan PIN ini supaya teman bisa menambahmu. Tanpa nomor telepon, tanpa email.</p>
       <div id="pushBox"></div>
       <button class="btn ghost" id="installBtn" style="width:100%;margin-top:8px;display:none">📲 Install aplikasi ChatKreasi</button>
@@ -1706,9 +1706,9 @@ function renderIdentityBox(){
       ib.onclick=async()=>{deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;ib.style.display="none";};}
     if(isIOS()&&!isStandalone())$("iosInstallHint").style.display="block";
   }else{
-    box.innerHTML=`<label>PIN BBM</label>
-      <p class="sub" style="margin-bottom:10px">Aktifkan PIN BBM supaya bisa chat walau teman offline, seperti WhatsApp/BBM. Tanpa nomor telepon, tanpa email.</p>
-      <button class="btn primary" id="activatePinBtn" style="width:100%">Aktifkan PIN BBM saya</button>`;
+    box.innerHTML=`<label>PIN KreasiChat</label>
+      <p class="sub" style="margin-bottom:10px">Aktifkan PIN KreasiChat supaya bisa chat walau teman offline, seperti WhatsApp/BBM. Tanpa nomor telepon, tanpa email.</p>
+      <button class="btn primary" id="activatePinBtn" style="width:100%">Aktifkan PIN KreasiChat saya</button>`;
     $("activatePinBtn").onclick=()=>registerIdentity().catch(e=>toast(e.message));
   }
 }
