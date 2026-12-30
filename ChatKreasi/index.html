@@ -3,7 +3,7 @@
   HI, GA USAH NGINTIP
   GA ADA APA-APA DISINI
   MENDING CHAT AJA
-  ChatKreasi v2.3.0 — messenger mirip WhatsApp/BBM: PIN publik tanpa nomor telepon/email,
+  ChatKreasi v2.4.0 — messenger mirip WhatsApp/BBM: PIN publik tanpa nomor telepon/email,
   server Cloudflare hanya mengantar envelope terenkripsi ujung-ke-ujung.
   Admin Apah Udi (PIN hash, bisa diganti): clear history semua perangkat, buat/hapus grup.
 -->
@@ -213,6 +213,7 @@ html[data-theme="dark"] .modal label{color:var(--green)}
 #statusViewer .sv-body{flex:1;display:grid;place-items:center;text-align:center;font-size:27px;font-weight:600;line-height:1.45;padding:24px}
 #callOverlay{position:fixed;inset:0;background:#0b141a;z-index:80;display:none;flex-direction:column;color:#e9edef}
 #callOverlay.show{display:flex}
+#callName,#callState{text-shadow:0 1px 8px rgba(0,0,0,.55),0 0 2px rgba(0,0,0,.6);position:relative;z-index:2}
 #remoteVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0b141a}
 #localVideo{position:absolute;right:16px;top:16px;width:118px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:#202c33;z-index:2}
 .call-info{position:relative;z-index:2;text-align:center;padding:44px 20px 0;text-shadow:0 1px 8px rgba(0,0,0,.6)}
@@ -1103,8 +1104,20 @@ let localStream=null,activeCall=null,incomingCall=null,callContact=null;
 let rtc=null,rtcPin=null,pendingOffer=null,callTimeout=null,reofferInt=null,iceQueue=[];
 const ICE_SERVERS=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},
   {urls:"stun:stun.cloudflare.com:3478"}];
-function newRTC(pin){
-  const pc=new RTCPeerConnection({iceServers:ICE_SERVERS});
+let iceCache=null,iceCacheAt=0;
+async function getIceServers(){
+  if(iceCache&&Date.now()-iceCacheAt<30*60000)return iceCache;
+  try{
+    const {iceServers}=await api("/api/turn");
+    if(Array.isArray(iceServers)&&iceServers.length){
+      iceCache=[...iceServers,...ICE_SERVERS];iceCacheAt=Date.now();
+      return iceCache;
+    }
+  }catch(e){}
+  return ICE_SERVERS;
+}
+function newRTC(pin,iceServers){
+  const pc=new RTCPeerConnection({iceServers:iceServers||ICE_SERVERS});
   rtc=pc;rtcPin=pin;iceQueue=[];
   pc.onicecandidate=e=>{if(e.candidate)wsRelay(pin,{kind:"call-ice",candidate:e.candidate.toJSON()});};
   pc.ontrack=e=>{
@@ -1156,7 +1169,7 @@ async function startServerCall(c,video){
   localStream=await getMedia(video);
   $("localVideo").srcObject=localStream;
   showCallUI(c,video,onlinePins.has(c.code)?"Memanggil…":"Memanggil… (dia sedang offline, notifikasi dikirim)");
-  const pc=newRTC(c.code);
+  const pc=newRTC(c.code,await getIceServers());
   localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
   const offer=await pc.createOffer();
   await pc.setLocalDescription(offer);
@@ -1232,7 +1245,7 @@ $("acceptCallBtn").onclick=async()=>{
       localStream=await getMedia(video);
       $("localVideo").srcObject=localStream;
       showCallUI(c,video,"Menghubungkan…");
-      const pc=newRTC(from);
+      const pc=newRTC(from,await getIceServers());
       localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
       await pc.setRemoteDescription(sdp);
       for(const cand of iceQueue)await pc.addIceCandidate(cand).catch(()=>{});
