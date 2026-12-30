@@ -3,7 +3,7 @@
   HI, GA USAH NGINTIP
   GA ADA APA-APA DISINI
   MENDING CHAT AJA
-  ChatKreasi v2.0.0 — messenger mirip WhatsApp/BBM: PIN publik tanpa nomor telepon/email,
+  ChatKreasi v2.2.0 — messenger mirip WhatsApp/BBM: PIN publik tanpa nomor telepon/email,
   server Cloudflare hanya mengantar envelope terenkripsi ujung-ke-ujung.
   Admin Apah Udi (PIN hash, bisa diganti): clear history semua perangkat, buat/hapus grup.
 -->
@@ -11,6 +11,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#008069">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ChatKreasi">
 <meta name="theme-color" content="#008069">
 <title>ChatKreasi</title>
 <meta name="description" content="ChatKreasi — messenger mirip WhatsApp yang jalan peer-to-peer langsung antarperangkat, tanpa server chat.">
@@ -1008,8 +1016,83 @@ setInterval(()=>{
     .forEach(c=>tryConnect(c,false));
 },45000);
 
-/* ================= Panggilan suara/video ================= */
+/* ================= Panggilan suara/video =================
+   Kontak PIN BBM: WebRTC native, sinyal (offer/answer/ICE) lewat server ChatKreasi.
+   Kontak lama: PeerJS. (Dulu panggilan ke kontak PIN tidak pernah sampai karena
+   PeerJS terdaftar dengan kode lama, bukan PIN.) */
 let localStream=null,activeCall=null,incomingCall=null,callContact=null;
+let rtc=null,rtcPin=null,pendingOffer=null,callTimeout=null,reofferInt=null,iceQueue=[];
+const ICE_SERVERS=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},
+  {urls:"stun:stun.cloudflare.com:3478"}];
+function newRTC(pin){
+  const pc=new RTCPeerConnection({iceServers:ICE_SERVERS});
+  rtc=pc;rtcPin=pin;iceQueue=[];
+  pc.onicecandidate=e=>{if(e.candidate)wsRelay(pin,{kind:"call-ice",candidate:e.candidate.toJSON()});};
+  pc.ontrack=e=>{
+    $("remoteVideo").srcObject=e.streams[0];
+    $("callState").textContent="Terhubung";
+  };
+  pc.onconnectionstatechange=()=>{
+    if(pc.connectionState==="connected")$("callState").textContent="Terhubung";
+    else if(pc.connectionState==="failed"){
+      toast("Panggilan gagal tersambung (jaringan/NAT). Coba Wi-Fi yang sama atau data seluler.");
+      endCallUI();
+    }else if(pc.connectionState==="disconnected")$("callState").textContent="Koneksi terganggu…";
+  };
+  return pc;
+}
+async function handleCallSignal(from,d){
+  if(d.kind==="call-offer"){
+    if(rtc||activeCall){wsRelay(from,{kind:"call-reject",reason:"busy"});return;}
+    if(pendingOffer&&pendingOffer.from===from){pendingOffer.sdp=d.sdp;return;}
+    pendingOffer={from,video:!!d.video,sdp:d.sdp,name:d.name||from};
+    const c=ensureServerContact(from,d.name);
+    $("incName").textContent=c.name;
+    $("incKind").textContent=d.video?"Panggilan video masuk…":"Panggilan suara masuk…";
+    const av=$("incAvatar");av.textContent=initial(c.name);av.style.background=colorOf(from);
+    show("incomingModal");
+    try{navigator.vibrate&&navigator.vibrate([300,150,300]);}catch(e){}
+  }else if(d.kind==="call-answer"){
+    if(rtc&&rtcPin===from){
+      clearInterval(reofferInt);clearTimeout(callTimeout);
+      try{await rtc.setRemoteDescription(d.sdp);
+        for(const cand of iceQueue)await rtc.addIceCandidate(cand).catch(()=>{});
+        iceQueue=[];
+      }catch(e){}
+    }
+  }else if(d.kind==="call-ice"){
+    if(rtc&&rtcPin===from){
+      if(rtc.remoteDescription)await rtc.addIceCandidate(d.candidate).catch(()=>{});
+      else iceQueue.push(d.candidate);
+    }
+  }else if(d.kind==="call-reject"){
+    toast(d.reason==="busy"?"Sedang dalam panggilan lain.":"Panggilan ditolak.");
+    endCallUI(false);
+  }else if(d.kind==="call-end"){
+    if(pendingOffer&&pendingOffer.from===from){pendingOffer=null;hide("incomingModal");}
+    if(rtc&&rtcPin===from){toast("Panggilan berakhir.");endCallUI(false);}
+  }
+}
+async function startServerCall(c,video){
+  localStream=await getMedia(video);
+  $("localVideo").srcObject=localStream;
+  showCallUI(c,video,onlinePins.has(c.code)?"Memanggil…":"Memanggil… (dia sedang offline, notifikasi dikirim)");
+  const pc=newRTC(c.code);
+  localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+  const offer=await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  const sendOffer=()=>wsRelay(c.code,{kind:"call-offer",video,sdp:pc.localDescription.toJSON(),name:state.me.name});
+  sendOffer();
+  api("/api/call/invite",{method:"POST",body:{to:c.code,video}}).catch(()=>{});
+  clearInterval(reofferInt);
+  reofferInt=setInterval(sendOffer,5000);
+  clearTimeout(callTimeout);
+  callTimeout=setTimeout(()=>{
+    toast(c.name+" tidak menjawab.");
+    wsRelay(c.code,{kind:"call-end"});
+    endCallUI(false);
+  },45000);
+}
 async function getMedia(video){
   return navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:"user"}:false});
 }
@@ -1032,7 +1115,13 @@ function wireCall(call){
   call.on("close",endCallUI);
   call.on("error",()=>{toast("Panggilan terputus.");endCallUI();});
 }
-function endCallUI(){
+function endCallUI(notifyPeer=true){
+  clearInterval(reofferInt);clearTimeout(callTimeout);
+  if(rtc){
+    if(notifyPeer&&rtcPin)wsRelay(rtcPin,{kind:"call-end"});
+    try{rtc.close();}catch(e){}
+    rtc=null;rtcPin=null;iceQueue=[];
+  }
   if(activeCall)try{activeCall.close();}catch(e){}
   activeCall=null;
   if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
@@ -1045,17 +1134,37 @@ async function startCall(video){
   if(c.type!=="peer"&&c.type!=="server"){toast(c.real?"Panggilan grup belum tersedia, baru panggilan per orang.":"Panggilan hanya untuk kontak beneran, bukan demo. Bagikan kodemu dulu ya.");return;}
   if(c.type==="peer"&&!onlinePeers.has(c.id)){toast(c.name+" belum online. Minta dia membuka ChatKreasi dulu.");tryConnect(c,true);return;}
   try{
+    if(c.type==="server"){await startServerCall(c,video);return;}
     localStream=await getMedia(video);
     $("localVideo").srcObject=localStream;
     showCallUI(c,video,"Memanggil…");
     const call=peer.call(peerIdOf(c.code),localStream,{metadata:{name:state.me.name,video}});
     wireCall(call);
-  }catch(e){toast("Izin kamera/mikrofon ditolak atau tidak tersedia.");}
+  }catch(e){toast("Izin kamera/mikrofon ditolak atau tidak tersedia.");endCallUI(false);}
 }
 $("voiceCallBtn").onclick=()=>startCall(false);
 $("videoCallBtn").onclick=()=>startCall(true);
 $("acceptCallBtn").onclick=async()=>{
-  hide("incomingModal");if(!incomingCall)return;
+  hide("incomingModal");
+  if(pendingOffer){
+    const {from,video,sdp}=pendingOffer;pendingOffer=null;
+    const c=ensureServerContact(from);
+    try{
+      localStream=await getMedia(video);
+      $("localVideo").srcObject=localStream;
+      showCallUI(c,video,"Menghubungkan…");
+      const pc=newRTC(from);
+      localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+      await pc.setRemoteDescription(sdp);
+      for(const cand of iceQueue)await pc.addIceCandidate(cand).catch(()=>{});
+      iceQueue=[];
+      const answer=await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      wsRelay(from,{kind:"call-answer",sdp:pc.localDescription.toJSON()});
+    }catch(e){toast("Izin kamera/mikrofon ditolak.");wsRelay(from,{kind:"call-reject"});endCallUI(false);}
+    return;
+  }
+  if(!incomingCall)return;
   const call=incomingCall;incomingCall=null;
   const video=!!(call.metadata&&call.metadata.video);
   const code=call.peer.replace("chatkreasi-","").toUpperCase();
@@ -1068,8 +1177,10 @@ $("acceptCallBtn").onclick=async()=>{
     call.answer(localStream);wireCall(call);
   }catch(e){toast("Izin kamera/mikrofon ditolak.");try{call.close();}catch(_){}}
 };
-$("rejectCallBtn").onclick=()=>{hide("incomingModal");if(incomingCall)try{incomingCall.close();}catch(e){}incomingCall=null;};
-$("hangBtn").onclick=endCallUI;
+$("rejectCallBtn").onclick=()=>{hide("incomingModal");
+  if(pendingOffer){wsRelay(pendingOffer.from,{kind:"call-reject"});pendingOffer=null;}
+  if(incomingCall)try{incomingCall.close();}catch(e){}incomingCall=null;};
+$("hangBtn").onclick=()=>endCallUI(true);
 $("muteBtn").onclick=()=>{
   if(!localStream)return;
   const t=localStream.getAudioTracks()[0];if(!t)return;
@@ -1391,6 +1502,8 @@ function handleServerMsg(data){
         clearTimeout(target._typingT);
         target._typingT=setTimeout(()=>{typingPeers.delete(target.id);renderContacts();
           if(currentId===target.id){renderHead();renderMessages();}},2600);}
+    }else if(d.kind&&d.kind.startsWith("call-")){
+      handleCallSignal(data.from,d);
     }else if(d.kind==="receipt"){
       const rank={pending:0,sent:1,delivered:2,read:3};
       const target=d.groupId?state.contacts.find(x=>x.type==="group"&&x.gid===d.groupId)
@@ -1421,11 +1534,74 @@ async function initServer(){
   await fetchInbox();
   await flushServerOutbox();
 }
+/* ---- PWA + notifikasi push ---- */
+let deferredInstall=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;});
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+async function enablePush(){
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
+    toast(isIOS()&&!isStandalone()
+      ?"Di iPhone, tambahkan dulu ke Layar Utama lalu buka dari ikonnya."
+      :"Browser ini belum mendukung notifikasi push.");
+    return;
+  }
+  const perm=await Notification.requestPermission();
+  if(perm!=="granted"){toast("Izin notifikasi ditolak. Aktifkan dari pengaturan browser ya.");renderPushBox();return;}
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub){
+    const {publicKey}=await api("/api/push/key");
+    if(!publicKey){toast("Server belum siap untuk notifikasi.");return;}
+    sub=await reg.pushManager.subscribe({userVisibleOnly:true,
+      applicationServerKey:b64urlDec(publicKey)});
+  }
+  await api("/api/push/subscribe",{method:"POST",body:{subscription:sub.toJSON()}});
+  toast("Notifikasi aktif 🔔 Pesan baru akan muncul walau aplikasi ditutup.");
+  renderPushBox();
+}
+async function renderPushBox(){
+  const box=$("pushBox");if(!box)return;
+  let active=false;
+  try{
+    if("serviceWorker" in navigator&&"PushManager" in window&&Notification.permission==="granted"){
+      const reg=await navigator.serviceWorker.ready;
+      active=!!await reg.pushManager.getSubscription();
+    }
+  }catch(e){}
+  box.innerHTML=active
+    ?'<p class="sub" style="margin:0">🔔 Notifikasi push <b>aktif</b> di perangkat ini.</p>'
+    :'<button class="btn primary" id="enablePushBtn" style="width:100%">🔔 Aktifkan notifikasi pesan</button>';
+  const b=$("enablePushBtn");
+  if(b)b.onclick=()=>enablePush().catch(e=>toast(e.message));
+}
+async function initPWA(){
+  if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+    try{await navigator.serviceWorker.register("sw.js");}catch(e){}
+  }
+  /* langganan push yang sudah ada: daftarkan ulang ke server (mis. sesudah ganti PIN) */
+  try{
+    if(state.identity&&"serviceWorker" in navigator&&"PushManager" in window
+       &&"Notification" in window&&Notification.permission==="granted"){
+      const reg=await navigator.serviceWorker.ready;
+      const sub=await reg.pushManager.getSubscription();
+      if(sub)await api("/api/push/subscribe",{method:"POST",body:{subscription:sub.toJSON()}});
+    }
+  }catch(e){}
+}
 function renderIdentityBox(){
   const box=$("identityBox");if(!box)return;
   if(state.identity){
     box.innerHTML=`<label>PIN BBM saya</label><div class="code-big">${state.identity.pin}</div>
-      <p class="sub" style="margin:4px 0 0">Bagikan PIN ini supaya teman bisa menambahmu. Tanpa nomor telepon, tanpa email.</p>`;
+      <p class="sub" style="margin:4px 0 10px">Bagikan PIN ini supaya teman bisa menambahmu. Tanpa nomor telepon, tanpa email.</p>
+      <div id="pushBox"></div>
+      <button class="btn ghost" id="installBtn" style="width:100%;margin-top:8px;display:none">📲 Install aplikasi ChatKreasi</button>
+      <p class="sub" id="iosInstallHint" style="margin:8px 0 0;display:none">Di iPhone: ketuk tombol <b>Bagikan</b> di Safari → <b>Tambah ke Layar Utama</b>, lalu buka dari ikonnya supaya notifikasi bisa aktif.</p>`;
+    renderPushBox();
+    const ib=$("installBtn");
+    if(deferredInstall){ib.style.display="block";
+      ib.onclick=async()=>{deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;ib.style.display="none";};}
+    if(isIOS()&&!isStandalone())$("iosInstallHint").style.display="block";
   }else{
     box.innerHTML=`<label>PIN BBM</label>
       <p class="sub" style="margin-bottom:10px">Aktifkan PIN BBM supaya bisa chat walau teman offline, seperti WhatsApp/BBM. Tanpa nomor telepon, tanpa email.</p>
@@ -1796,6 +1972,7 @@ $("searchInput").addEventListener("input",renderContacts);
 applyTheme();refreshMe();renderStatus();renderContacts();syncComposer();
 initPeer();
 initServer();
+initPWA();
 /* tautan undangan ?pin=PINBBM */
 const invitePin=(location.search.match(/pin=([0-9A-Fa-f]{8})/)||[])[1];
 if(invitePin){
