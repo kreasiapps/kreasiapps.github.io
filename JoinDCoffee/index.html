@@ -3,7 +3,7 @@
   HI, GA USAH NGINTIP
   GA ADA APA-APA DISINI
   MENDING NONTON AJA
-  Join D' Coffee v1.0.0 — halaman pemesan: scan QR meja, pilih menu, pesan.
+  Join D' Coffee v1.1.0 — halaman pemesan: scan QR meja, pilih menu, pesan.
   Di sini cuma ada Menu + Pesanan Saya.
 -->
 <html lang="id">
@@ -76,6 +76,21 @@ html[data-theme="dark"] .pill.batal{background:#450a0a;color:#fca5a5}
 .step.on{color:var(--accent)}.step.on i{background:var(--accent)}
 .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:150px;z-index:60;background:var(--text);color:var(--bg);padding:13px 20px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
+.payopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.payopt{min-height:56px;border:1.5px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);font-weight:800;font-size:15px;cursor:pointer;padding:10px}
+.payopt small{display:block;font-weight:600;color:var(--muted);font-size:12px;margin-top:2px}
+.payopt.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.payopt.sel small{color:var(--accent)}
+.qris-wrap{text-align:center;margin-top:14px}
+.qris-card{background:#fff;color:#1c1917;border:1px solid var(--border);border-radius:20px;padding:18px 18px 14px;max-width:320px;margin:0 auto}
+.qris-card img{width:100%;max-width:260px;height:auto;display:block;margin:0 auto;border-radius:8px}
+.qris-card .merchant{font-weight:900;font-size:17px;margin-top:10px;letter-spacing:.02em}
+.qris-card .scan{color:#78716c;font-size:12.5px;margin-top:2px}
+.qris-total{font-size:30px;font-weight:900;color:var(--accent);margin:14px 0 2px}
+.qris-note{font-weight:700}
+.pill.menunggu{background:#ffedd5;color:#9a3412}
+html[data-theme="dark"] .pill.menunggu{background:#431407;color:#fdba74}
+.waitbox{background:var(--accent-soft);color:var(--accent);font-weight:800;border-radius:14px;padding:13px 16px;text-align:center;margin-top:12px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:26px 16px 8px}
 </style>
 </head>
@@ -94,7 +109,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:26px 16px 8px
   <section id="viewOrders" hidden>
     <div id="ordersBox"></div>
   </section>
-  <footer>Join D' Coffee v1.0.0 · Bayar di kasir ya, terima kasih 🙏</footer>
+  <footer>Join D' Coffee v1.1.0 · Bayar QRIS atau di kasir ya, terima kasih 🙏</footer>
 </main>
 
 <div class="cartbar" id="cartBar" hidden><div class="cartbar-in">
@@ -115,11 +130,26 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:26px 16px 8px
   <input type="text" id="custName" maxlength="40" placeholder="Mis. Budi" autocomplete="name">
   <label class="f" for="custNote">Catatan</label>
   <textarea id="custNote" maxlength="200" placeholder="Mis. cappuccino jangan terlalu manis"></textarea>
+  <label class="f">Cara bayar</label>
+  <div class="payopts">
+    <button type="button" class="payopt sel" id="payQris">📱 QRIS<small>scan QR sesudah pesan</small></button>
+    <button type="button" class="payopt" id="payKasir">💵 Bayar di kasir<small>tunai di kasir</small></button>
+  </div>
   <div style="display:flex;gap:10px;margin-top:18px">
     <button class="btn ghost" id="closeCart" style="flex:1">Kembali</button>
     <button class="btn" id="submitOrder" style="flex:2">Kirim Pesanan</button>
   </div>
-  <p class="muted" style="text-align:center;margin:12px 0 0">Bayar di kasir sesudah pesanan dibuat ya.</p>
+  <p class="muted" id="payHint" style="text-align:center;margin:12px 0 0">QRIS statis: sesudah pesan, scan QR lalu masukkan nominal persis totalnya.</p>
+</div></div>
+
+<div class="sheet-wrap" id="paySheet"><div class="sheet">
+  <h2 style="text-align:center">Bayar pakai QRIS 📱</h2>
+  <div id="paySheetBox"></div>
+  <div style="display:flex;gap:10px;margin-top:18px">
+    <button class="btn ghost" id="payLater" style="flex:1">Nanti Saja</button>
+    <button class="btn" id="payDone" style="flex:2">Saya Sudah Bayar</button>
+  </div>
+  <p class="muted" style="text-align:center;margin:12px 0 0">Sesudah kamu ketuk “Saya Sudah Bayar”, kasir akan mengecek dan mengonfirmasi lunasnya.</p>
 </div></div>
 
 <div class="toast" id="toast"></div>
@@ -127,7 +157,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:26px 16px 8px
 <script>
 "use strict";
 const API = "https://joindcoffee.kreasiapp.workers.dev";
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
+const QRIS_IMG = "https://kreasiapps.github.io/QRIS.png";
 const params = new URLSearchParams(location.search);
 const MEJA = params.get("meja") || "";
 const TOKEN = params.get("t") || "";
@@ -281,6 +312,52 @@ function bump(key, d) {
   renderCartSheet(); renderCartBar();
   if (!cart.size) $("cartSheet").classList.remove("open");
 }
+let payMethod = "QRIS";
+function setPayMethod(m) {
+  payMethod = m;
+  $("payQris").classList.toggle("sel", m === "QRIS");
+  $("payKasir").classList.toggle("sel", m === "Kasir");
+  $("payHint").textContent = m === "QRIS"
+    ? "QRIS statis: sesudah pesan, scan QR lalu masukkan nominal persis totalnya."
+    : "Bayar tunai di kasir sesudah pesanan dibuat ya.";
+}
+$("payQris").onclick = () => setPayMethod("QRIS");
+$("payKasir").onclick = () => setPayMethod("Kasir");
+
+function qrisPanelHtml(d) {
+  return `<div class="qris-wrap">
+    <div class="qris-card">
+      <img src="${QRIS_IMG}" alt="QRIS MOCHVPN" loading="lazy"
+        onerror="this.closest('.qris-card').style.display='none'">
+      <div class="merchant">MOCHVPN</div>
+      <div class="scan">Pindai QRIS — semua e-wallet &amp; m-banking</div>
+    </div>
+    <div class="qris-total">${rp(d.total)}</div>
+    <div class="qris-note">Masukkan nominal persis segitu ya</div>
+    <p class="muted" style="margin:8px 0 0">Catatan pembayaran (kalau diminta): <b>${esc(d.code)}</b><br>
+      Di HP yang sama: screenshot/simpan QR ini, lalu bayar dari galeri e-wallet-mu — atau scan dari HP lain.</p>
+  </div>`;
+}
+async function claimPaid(code, btn) {
+  if (btn) { btn.disabled = true; btn.textContent = "Mengirim…"; }
+  try {
+    await api("/api/orders/" + encodeURIComponent(code) + "/claim-paid", { method: "POST" });
+    toast("Makasih! Menunggu konfirmasi kasir ya 🙏");
+    return true;
+  } catch (e) {
+    toast(e.message);
+    if (btn) { btn.disabled = false; btn.textContent = "Saya Sudah Bayar"; }
+    return false;
+  }
+}
+let paySheetCode = "";
+$("payLater").onclick = () => { $("paySheet").classList.remove("open"); showView("orders"); };
+$("payDone").onclick = async () => {
+  if (await claimPaid(paySheetCode, $("payDone"))) {
+    $("paySheet").classList.remove("open");
+    showView("orders");
+  }
+};
 $("openCart").onclick = () => { renderCartSheet(); $("cartSheet").classList.add("open"); };
 $("closeCart").onclick = () => $("cartSheet").classList.remove("open");
 $("cartSheet").addEventListener("click", (e) => {
@@ -296,16 +373,26 @@ $("submitOrder").onclick = async () => {
       body: JSON.stringify({
         meja: Number(MEJA), t: TOKEN,
         name: $("custName").value, note: $("custNote").value,
+        paymentMethod: payMethod,
         items: [...cart.values()],
       }),
     });
     const mine = JSON.parse(localStorage.getItem("jdc_my_orders") || "[]");
-    mine.unshift({ code: data.code, meja: data.tableNumber, total: data.total, at: Date.now() });
+    mine.unshift({ code: data.code, meja: data.tableNumber, total: data.total,
+      paymentMethod: data.paymentMethod || payMethod, at: Date.now() });
     localStorage.setItem("jdc_my_orders", JSON.stringify(mine.slice(0, 30)));
     cart.clear(); renderCartBar();
     $("cartSheet").classList.remove("open");
-    toast("Pesanan terkirim ke kasir 🎉 Kode " + data.code);
-    showView("orders");
+    if ((data.paymentMethod || payMethod) === "QRIS") {
+      paySheetCode = data.code;
+      $("paySheetBox").innerHTML = qrisPanelHtml(data);
+      $("payDone").disabled = false; $("payDone").textContent = "Saya Sudah Bayar";
+      $("paySheet").classList.add("open");
+      toast("Pesanan terkirim 🎉 Tinggal bayar QRIS-nya");
+    } else {
+      toast("Pesanan terkirim ke kasir 🎉 Kode " + data.code);
+      showView("orders");
+    }
   } catch (e) {
     toast(e.message);
   } finally {
@@ -346,10 +433,21 @@ async function renderMyOrders() {
       <div style="margin-top:10px">${d.items.map((it) =>
         `<div class="line"><div class="grow">${esc(it.name)}${it.variant ? " · " + esc(it.variant) : ""}
           <span class="muted">× ${it.qty}</span></div><b>${rp(it.subtotal)}</b></div>`).join("")}</div>
-      <div class="totalrow"><span>Total ${d.paymentStatus === "lunas" ? "· LUNAS ✓" : "· bayar di kasir"}</span><span>${rp(d.total)}</span></div>
+      <div class="totalrow"><span>Total ${d.paymentStatus === "lunas"
+        ? "· LUNAS ✓" + (d.paymentMethod ? " · " + esc(d.paymentMethod) : "")
+        : d.paymentStatus === "menunggu" ? "· QRIS · menunggu konfirmasi"
+        : d.paymentMethod === "QRIS" ? "· QRIS · belum bayar" : "· bayar di kasir"}</span><span>${rp(d.total)}</span></div>
+      ${d.status !== "batal" && d.paymentStatus === "menunggu"
+        ? '<div class="waitbox">⏳ Menunggu konfirmasi kasir — pembayaranmu lagi dicek.</div>'
+        : d.status !== "batal" && d.paymentStatus !== "lunas" && d.paymentMethod === "QRIS"
+          ? qrisPanelHtml(d) + `<button class="btn" data-claim="${esc(d.code)}" style="width:100%;margin-top:14px">Saya Sudah Bayar</button>`
+          : ""}
     </div>`);
   }
   $("ordersBox").innerHTML = cards.join("");
+  $("ordersBox").querySelectorAll("[data-claim]").forEach((b) => b.onclick = async () => {
+    if (await claimPaid(b.dataset.claim, b)) renderMyOrders();
+  });
 }
 function showView(which) {
   $("viewMenu").hidden = which !== "menu";

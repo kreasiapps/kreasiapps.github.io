@@ -3,7 +3,7 @@
   HI, GA USAH NGINTIP
   GA ADA APA-APA DISINI
   MENDING NONTON AJA
-  Join D' Coffee v1.0.0 — halaman kasir (terpisah dari halaman pemesan).
+  Join D' Coffee v1.1.0 — halaman kasir (terpisah dari halaman pemesan).
   Masuk pakai PIN kasir, PIN dicek di server.
 -->
 <html lang="id">
@@ -48,10 +48,13 @@ input.pin{font-size:24px;letter-spacing:.35em;text-align:center}
 .pill.baru{background:#fef3c7;color:#92400e}.pill.dibuat{background:#dbeafe;color:#1d4ed8}
 .pill.siap{background:#dcfce7;color:#166534}.pill.batal{background:#fee2e2;color:#991b1b}
 .pill.lunas{background:#dcfce7;color:#166534}
+.pill.menunggu{background:#ffedd5;color:#9a3412}
+.card.waiting{border:2px solid var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 html[data-theme="dark"] .pill.baru{background:#451a03;color:#fcd34d}
 html[data-theme="dark"] .pill.dibuat{background:#172554;color:#93c5fd}
 html[data-theme="dark"] .pill.siap,html[data-theme="dark"] .pill.lunas{background:#052e16;color:#86efac}
 html[data-theme="dark"] .pill.batal{background:#450a0a;color:#fca5a5}
+html[data-theme="dark"] .pill.menunggu{background:#431407;color:#fdba74}
 .line{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--border)}
 .line .grow{flex:1}
 .totalrow{display:flex;justify-content:space-between;font-weight:900;font-size:17px;padding:12px 0 4px}
@@ -178,7 +181,7 @@ html[data-theme="dark"] .pill.batal{background:#450a0a;color:#fca5a5}
         <button class="btn" id="cpBtn" style="width:100%;margin-top:18px">Ganti PIN</button>
         <p class="muted">Sesi kasir di perangkat lain otomatis dikeluarkan.</p>
       </div>
-      <p class="muted">Join D' Coffee kasir v1.0.0</p>
+      <p class="muted">Join D' Coffee kasir v1.1.0</p>
     </div>
   </section>
 </main>
@@ -192,7 +195,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 "use strict";
 const API = "https://joindcoffee.kreasiapp.workers.dev";
 const CUSTOMER_BASE = "https://kreasiapps.github.io/JoinDCoffee/";
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const $ = (id) => document.getElementById(id);
 const rp = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
@@ -315,14 +318,22 @@ function beep() {
 // ---------- pesanan ----------
 const STATUS_LABEL = { baru: "Baru", dibuat: "Sedang dibuat", siap: "Siap", selesai: "Selesai", batal: "Batal" };
 const NEXT = { baru: ["dibuat", "▶ Mulai Buat"], dibuat: ["siap", "✅ Siap"], siap: ["selesai", "🏁 Selesai"] };
-let pollTimer = null, knownIds = null;
+let pollTimer = null, knownIds = null, knownPay = null;
 async function loadOrders(first) {
   let d;
   try { d = await api("/api/kasir/orders"); } catch (e) { if (first) toast(e.message); return; }
   const ids = new Set(d.orders.map((o) => o.id));
   const fresh = knownIds ? d.orders.filter((o) => !knownIds.has(o.id) && o.status === "baru") : [];
   if (fresh.length) { beep(); toast(`Pesanan baru dari Meja ${fresh[0].tableNumber} 🔔`); }
+  const freshClaims = knownPay
+    ? d.orders.filter((o) => o.paymentStatus === "menunggu" && knownPay.get(o.id) !== "menunggu")
+    : [];
+  if (freshClaims.length) {
+    beep();
+    toast(`Klaim bayar QRIS Meja ${freshClaims[0].tableNumber} ${rp(freshClaims[0].total)} — cek & konfirmasi ya 📱`);
+  }
   knownIds = ids;
+  knownPay = new Map(d.orders.map((o) => [o.id, o.paymentStatus]));
   const baruCount = d.orders.filter((o) => o.status === "baru").length;
   $("newDot").hidden = baruCount === 0;
   $("newDot").textContent = baruCount;
@@ -332,18 +343,23 @@ async function loadOrders(first) {
     ["Omzet (tanpa batal)", rp(r.gross)],
     ["Sudah lunas", rp(r.paid)],
     ["Belum bayar", rp(r.unpaid)],
+    ["QRIS menunggu konfirmasi", rp(r.waiting || 0)],
     ["Tunai / QRIS / Transfer", `${rp(r.byMethod.Tunai)} · ${rp(r.byMethod.QRIS)} · ${rp(r.byMethod.Transfer)}`],
   ].map(([l, n]) => `<div class="card"><div class="lbl">${esc(l)}</div><div class="num">${esc(n)}</div></div>`).join("");
 
   $("ordersBox").innerHTML = d.orders.length ? d.orders.map((o) => `
-    <div class="card ${fresh.some((f) => f.id === o.id) ? "newflash" : ""}">
+    <div class="card ${o.paymentStatus === "menunggu" ? "waiting" : ""} ${fresh.some((f) => f.id === o.id) || freshClaims.some((f) => f.id === o.id) ? "newflash" : ""}">
       <div class="order-head">
         <span class="meja-badge">Meja ${esc(o.tableNumber)}</span>
         <span class="code">${esc(o.code)}</span>
         <span class="pill ${esc(o.status)}">${esc(STATUS_LABEL[o.status] || o.status)}</span>
         ${o.paymentStatus === "lunas"
           ? `<span class="pill lunas">LUNAS · ${esc(o.paymentMethod)}</span>`
-          : '<span class="pill">Belum bayar</span>'}
+          : o.paymentStatus === "menunggu"
+            ? '<span class="pill menunggu">📱 QRIS · menunggu konfirmasi</span>'
+            : o.paymentMethod === "QRIS"
+              ? '<span class="pill">QRIS · belum bayar</span>'
+              : '<span class="pill">Bayar di kasir · belum bayar</span>'}
         <span class="muted">${new Date(o.createdAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}${o.customerName ? " · " + esc(o.customerName) : ""}</span>
       </div>
       <div style="margin-top:10px">${o.items.map((it) => `
@@ -355,8 +371,11 @@ async function loadOrders(first) {
         ${NEXT[o.status] ? `<button class="btn small" data-next="${o.id}|${NEXT[o.status][0]}">${NEXT[o.status][1]}</button>` : ""}
         ${o.status !== "batal" && o.status !== "selesai"
           ? `<button class="btn ghost small" data-cancel="${o.id}">Batalkan</button>` : ""}
-        ${o.paymentStatus !== "lunas" && o.status !== "batal" ? `
-          <select id="pay-${o.id}"><option>Tunai</option><option>QRIS</option><option>Transfer</option></select>
+        ${o.paymentStatus === "menunggu" && o.status !== "batal" ? `
+          <button class="btn ok small" data-confirm-qris="${o.id}">✅ Konfirmasi Lunas QRIS</button>
+          <button class="btn ghost small" data-unpay="${o.id}">Belum Masuk</button>`
+          : o.paymentStatus !== "lunas" && o.status !== "batal" ? `
+          <select id="pay-${o.id}"><option ${o.paymentMethod === "QRIS" ? "" : "selected"}>Tunai</option><option ${o.paymentMethod === "QRIS" ? "selected" : ""}>QRIS</option><option>Transfer</option></select>
           <button class="btn ok small" data-pay="${o.id}">💰 Tandai Lunas</button>`
           : o.paymentStatus === "lunas"
             ? `<button class="btn ghost small" data-unpay="${o.id}">Batalkan lunas</button>` : ""}
@@ -382,6 +401,13 @@ async function loadOrders(first) {
       await patch(`/api/kasir/orders/${id}`,
         { paymentStatus: "lunas", paymentMethod: $("pay-" + id).value });
       toast("Lunas ✓"); loadOrders(false);
+    } catch (e) { toast(e.message); }
+  });
+  on("[data-confirm-qris]", async (b) => {
+    try {
+      await patch(`/api/kasir/orders/${b.dataset.confirmQris}`,
+        { paymentStatus: "lunas", paymentMethod: "QRIS" });
+      toast("Lunas QRIS ✓"); loadOrders(false);
     } catch (e) { toast(e.message); }
   });
   on("[data-unpay]", async (b) => {
@@ -477,7 +503,7 @@ async function loadTables() {
         <div class="shop">☕ Join D' Coffee</div>
         <div class="meja">MEJA ${esc(t.number)}</div>
         <div class="qrbox" id="qr-${t.id}"></div>
-        <div class="hint">Scan untuk lihat menu & pesan<br>Bayar di kasir ya 🙏</div>
+        <div class="hint">Scan untuk lihat menu & pesan<br>Bayar QRIS atau di kasir ya 🙏</div>
       </div>`).join("");
     for (const t of d.tables.filter((x) => x.active)) {
       const link = `${CUSTOMER_BASE}?meja=${t.number}&t=${encodeURIComponent(t.token)}`;

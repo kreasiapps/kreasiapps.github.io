@@ -3,7 +3,7 @@
 // Kasir:   kreasiapps.github.io/JoinDCoffee/kasir.html (PIN dicek di sini)
 // Secret hanya lewat binding: SETUP_CODE_HASH (hash kode setup sekali pakai),
 // TABLE_SECRET (turunan token QR meja). Tidak ada secret di file ini.
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const ALLOWED_ORIGINS = ["https://kreasiapps.github.io"];
 const SESSION_MS = 12 * 3600 * 1000;
 const SEED_MENU = [
@@ -17,6 +17,7 @@ const SEED_MENU = [
 ];
 const STATUSES = ["baru", "dibuat", "siap", "selesai", "batal"];
 const PAY_METHODS = ["Tunai", "QRIS", "Transfer"];
+const PAY_PLANS = ["QRIS", "Kasir"]; // rencana bayar pilihan pemesan
 
 function corsHeaders(req) {
   const origin = req.headers.get("Origin") || "";
@@ -174,6 +175,8 @@ export default {
         const b = await body(req);
         const table = await validTableToken(env, b.meja, b.t);
         if (!table) return err(req, "QR meja tidak valid. Scan ulang QR di mejamu ya.", 403);
+        const payPlan = clean(b.paymentMethod, 20) || "Kasir";
+        if (!PAY_PLANS.includes(payPlan)) return err(req, "Cara bayar tidak dikenal.");
         const name = clean(b.name, 40);
         const note = clean(b.note, 200);
         const itemsIn = Array.isArray(b.items) ? b.items : [];
@@ -213,11 +216,12 @@ export default {
         }
         const code = "JDC-" + hex(crypto.getRandomValues(new Uint8Array(6))).toUpperCase();
         await env.DB.prepare(
-          `INSERT INTO orders(code,table_id,table_number,customer_name,note,items,total,status,payment_status,day,created_at,updated_at)
-           VALUES(?,?,?,?,?,?,?,'baru','belum',?,?,?)`)
+          `INSERT INTO orders(code,table_id,table_number,customer_name,note,items,total,status,payment_status,payment_method,day,created_at,updated_at)
+           VALUES(?,?,?,?,?,?,?,'baru','belum',?,?,?,?)`)
           .bind(code, table.id, table.number, name, note, JSON.stringify(items), total,
-            jakartaDay(now), now, now).run();
-        return json(req, { ok: true, code, total, status: "baru", tableNumber: table.number });
+            payPlan, jakartaDay(now), now, now).run();
+        return json(req, { ok: true, code, total, status: "baru", tableNumber: table.number,
+          paymentStatus: "belum", paymentMethod: payPlan });
       }
 
       const statusMatch = path.match(/^\/api\/orders\/([A-Za-z0-9-]+)$/);
@@ -227,7 +231,25 @@ export default {
         if (!row) return err(req, "Pesanan tidak ditemukan.", 404);
         const o = orderRow(row);
         return json(req, { ok: true, code: o.code, tableNumber: o.tableNumber, items: o.items,
-          total: o.total, status: o.status, paymentStatus: o.paymentStatus, createdAt: o.createdAt });
+          total: o.total, status: o.status, paymentStatus: o.paymentStatus,
+          paymentMethod: o.paymentMethod, createdAt: o.createdAt });
+      }
+
+      // pemesan klaim sudah bayar QRIS -> menunggu konfirmasi kasir (idempoten)
+      const claimMatch = path.match(/^\/api\/orders\/([A-Za-z0-9-]+)\/claim-paid$/);
+      if (claimMatch && req.method === "POST") {
+        const row = await env.DB.prepare("SELECT * FROM orders WHERE code=?")
+          .bind(claimMatch[1].toUpperCase()).first();
+        if (!row) return err(req, "Pesanan tidak ditemukan.", 404);
+        if (row.status === "batal") return err(req, "Pesanan ini dibatalkan.", 409);
+        if (row.payment_status === "lunas") return err(req, "Pesanan ini sudah lunas.", 409);
+        if (row.payment_method !== "QRIS")
+          return err(req, "Pesanan ini bayar di kasir, bukan QRIS.", 409);
+        if (row.payment_status !== "menunggu")
+          await env.DB.prepare("UPDATE orders SET payment_status='menunggu',updated_at=? WHERE id=?")
+            .bind(Date.now(), row.id).run();
+        return json(req, { ok: true, code: row.code, paymentStatus: "menunggu",
+          paymentMethod: "QRIS", total: row.total });
       }
 
       // ---------- kasir: setup + login ----------
@@ -289,6 +311,7 @@ export default {
             gross: active.reduce((s, o) => s + o.total, 0),
             paid: active.filter((o) => o.paymentStatus === "lunas").reduce((s, o) => s + o.total, 0),
             unpaid: active.filter((o) => o.paymentStatus !== "lunas").reduce((s, o) => s + o.total, 0),
+            waiting: active.filter((o) => o.paymentStatus === "menunggu").reduce((s, o) => s + o.total, 0),
             byMethod: Object.fromEntries(PAY_METHODS.map((m) => [m,
               active.filter((o) => o.paymentStatus === "lunas" && o.paymentMethod === m)
                 .reduce((s, o) => s + o.total, 0)])),
@@ -306,7 +329,10 @@ export default {
           if (b.paymentStatus !== undefined) {
             payStatus = clean(b.paymentStatus, 20);
             if (!["belum", "lunas"].includes(payStatus)) return err(req, "Status bayar tidak dikenal.");
-            payMethod = payStatus === "lunas" ? clean(b.paymentMethod, 20) : "";
+            // 'menunggu' hanya dari klaim QRIS pemesan; kasir mengonfirmasi
+            // jadi 'lunas' atau mengembalikan ke 'belum' (rencana QRIS tetap).
+            payMethod = payStatus === "lunas" ? clean(b.paymentMethod, 20)
+              : (row.payment_method === "QRIS" ? "QRIS" : "Kasir");
             if (payStatus === "lunas" && !PAY_METHODS.includes(payMethod))
               return err(req, "Pilih cara bayar: Tunai, QRIS, atau Transfer.");
           }

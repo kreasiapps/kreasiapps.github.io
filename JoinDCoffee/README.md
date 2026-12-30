@@ -1,4 +1,4 @@
-# Join D' Coffee — Order dari Meja ☕
+# Join D' Coffee — Order dari Meja ☕ (v1.1.0)
 
 Web order kedai kopi: pengunjung scan QR di meja, pilih menu, pesan;
 pesanan masuk ke halaman kasir terpisah.
@@ -20,11 +20,22 @@ pesanan masuk ke halaman kasir terpisah.
    sesudah dipakai.
 2. Tab **Meja & QR** → **Cetak Semua QR**, tempel kartu QR di tiap meja
    (contoh awal Meja 1–4).
-3. Pengunjung scan QR → menu meja itu terbuka → pesan → status bisa
-   dipantau di **Pesanan Saya**. Bayar di kasir.
-4. Kasir menerima pesanan (nyalakan bunyi notifikasi), mengubah status
-   Baru → Dibuat → Siap → Selesai, menandai lunas Tunai/QRIS/Transfer,
-   melihat rekap hari ini, mengelola menu dan meja.
+3. Pengunjung scan QR → menu meja itu terbuka → pesan, memilih cara
+   bayar **QRIS** atau **Bayar di kasir** → status bisa dipantau di
+   **Pesanan Saya**.
+4. Bayar QRIS memakai QRIS statis merchant **MOCHVPN** (gambar yang sama
+   dengan aplikasi Kreasi lain, `kreasiapps.github.io/QRIS.png`): sesudah
+   pesan, pemesan scan QR itu dan memasukkan nominal persis totalnya
+   (nominal tidak tertanam di QR), dengan kode pesanan sebagai catatan
+   pembayaran. Lalu ketuk **Saya Sudah Bayar** — statusnya jadi
+   *menunggu konfirmasi kasir*.
+5. Kasir menerima pesanan (nyalakan bunyi notifikasi), mengubah status
+   Baru → Dibuat → Siap → Selesai, melihat rekap hari ini, mengelola
+   menu dan meja. Klaim QRIS tampil mencolok **QRIS · menunggu
+   konfirmasi**; kasir mengecek uang masuk lalu **Konfirmasi Lunas
+   QRIS**, atau **Belum Masuk** bila belum terlihat. Pembayaran QRIS
+   tidak terverifikasi otomatis — konfirmasi kasir yang menentukan
+   lunas, dan rekap hanya menghitung yang sudah dikonfirmasi.
 
 ## Keamanan
 
@@ -44,8 +55,11 @@ pesanan masuk ke halaman kasir terpisah.
 - `kasir.html` — halaman kasir (pesanan, menu, meja & QR, pengaturan)
 - `server/worker.js` — API Cloudflare Worker + D1
 - `server/deploy.py` — deploy Worker + D1 lewat konektor Cloudflare.
-  **Hati-hati:** deploy ulang mengganti kode setup dan secret token meja,
-  jadi QR lama hangus dan harus cetak ulang. Data D1 tidak hilang.
+  Update kode biasa: `python3 server/deploy.py --update-only`
+  (binding D1 + secret dipertahankan, PIN dan QR meja tidak berubah).
+  **Hati-hati:** deploy tanpa `--update-only` adalah setup/reset —
+  mengganti kode setup dan secret token meja, jadi QR lama hangus dan
+  harus cetak ulang. Data D1 tidak hilang.
 
 Menu contoh: Espresso 18rb, Espresso Double Shot 20rb, Cappuccino
 Hot/Ice 16rb, Roti Bakar Plain 5rb, Roti Bakar Rasa 8rb
