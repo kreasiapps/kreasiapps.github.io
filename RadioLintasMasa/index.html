@@ -569,7 +569,8 @@ async function ensurePlayer(firstVideoId){
   });
 }
 function cleanSongPart(s){
-  return s.replace(/\s*[\(\[][^)\]]*(official|video|audio|lyric|visualizer|remaster|hd|4k)[^)\]]*[\)\]]/gi,"")
+  return s.split(/\s*\|\s*/)[0]
+          .replace(/\s*[\(\[][^)\]]*(official|video|audio|lyric|visualizer|remaster|hd|4k|colorized|19\d\d|20\d\d)[^)\]]*[\)\]]/gi,"")
           .replace(/\s+/g," ").trim();
 }
 function setTicker(v){
