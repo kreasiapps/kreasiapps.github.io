@@ -3,7 +3,7 @@
   HI, GA USAH NGINTIP
   GA ADA APA-APA DISINI
   MENDING NONTON AJA
-  Join D' Coffee v1.1.0 — halaman kasir (terpisah dari halaman pemesan).
+  Join D' Coffee v1.2.0 — halaman kasir (terpisah dari halaman pemesan).
   Masuk pakai PIN kasir, PIN dicek di server.
 -->
 <html lang="id">
@@ -155,8 +155,11 @@ html[data-theme="dark"] .pill.menunggu{background:#431407;color:#fdba74}
     <div id="tab-tables" hidden>
       <div class="card noprint">
         <h3 style="margin:0 0 4px">Meja & QR</h3>
-        <p class="muted">QR tiap meja berisi token rahasia meja itu. Cetak lalu tempel di meja.
-          Kalau QR bocor/disalahgunakan, ketuk <b>Rotasi token</b> — QR lama langsung tidak berlaku, cetak yang baru.</p>
+        <p class="muted">QR tiap meja berisi token rahasia meja itu. Cetak lalu tempel di meja —
+          QR-nya awet, yang berotasi <b>sesi meja</b>: pesanan pertama membuka sesi dan
+          menunggu kamu terima, teman semeja gabung pakai kode 4 angka, sesi tertutup
+          otomatis sesudah semua pesanan selesai + lunas. Kalau QR bocor/disalahgunakan,
+          ketuk <b>Rotasi token</b> — QR lama langsung tidak berlaku, cetak yang baru.</p>
         <div class="rowform">
           <div><label class="f">Nomor meja baru</label><input type="number" id="tfNumber" min="1" max="999" placeholder="5"></div>
           <div><label class="f">Label (boleh kosong)</label><input type="text" id="tfLabel" maxlength="40" placeholder="Mis. dekat jendela"></div>
@@ -181,7 +184,7 @@ html[data-theme="dark"] .pill.menunggu{background:#431407;color:#fdba74}
         <button class="btn" id="cpBtn" style="width:100%;margin-top:18px">Ganti PIN</button>
         <p class="muted">Sesi kasir di perangkat lain otomatis dikeluarkan.</p>
       </div>
-      <p class="muted">Join D' Coffee kasir v1.1.0</p>
+      <p class="muted">Join D' Coffee kasir v1.2.0</p>
     </div>
   </section>
 </main>
@@ -195,7 +198,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 "use strict";
 const API = "https://joindcoffee.kreasiapp.workers.dev";
 const CUSTOMER_BASE = "https://kreasiapps.github.io/JoinDCoffee/";
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const $ = (id) => document.getElementById(id);
 const rp = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
@@ -286,7 +289,10 @@ function enterKasir() {
     new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" });
   loadOrders(true); loadMenu(); loadTables();
   clearInterval(pollTimer);
-  pollTimer = setInterval(() => loadOrders(false), 5000);
+  pollTimer = setInterval(() => {
+    loadOrders(false);
+    if (!$("tab-tables").hidden) loadTables();
+  }, 5000);
 }
 document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => {
   document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("sel", x === b));
@@ -316,15 +322,21 @@ function beep() {
 }
 
 // ---------- pesanan ----------
-const STATUS_LABEL = { baru: "Baru", dibuat: "Sedang dibuat", siap: "Siap", selesai: "Selesai", batal: "Batal" };
+const STATUS_LABEL = { menunggu: "⏳ Menunggu diterima", baru: "Baru", dibuat: "Sedang dibuat", siap: "Siap", selesai: "Selesai", batal: "Batal" };
 const NEXT = { baru: ["dibuat", "▶ Mulai Buat"], dibuat: ["siap", "✅ Siap"], siap: ["selesai", "🏁 Selesai"] };
 let pollTimer = null, knownIds = null, knownPay = null;
 async function loadOrders(first) {
   let d;
   try { d = await api("/api/kasir/orders"); } catch (e) { if (first) toast(e.message); return; }
   const ids = new Set(d.orders.map((o) => o.id));
-  const fresh = knownIds ? d.orders.filter((o) => !knownIds.has(o.id) && o.status === "baru") : [];
-  if (fresh.length) { beep(); toast(`Pesanan baru dari Meja ${fresh[0].tableNumber} 🔔`); }
+  const fresh = knownIds ? d.orders.filter((o) => !knownIds.has(o.id)
+    && (o.status === "baru" || o.status === "menunggu")) : [];
+  if (fresh.length) {
+    beep();
+    toast(fresh[0].status === "menunggu"
+      ? `Sesi baru Meja ${fresh[0].tableNumber} menunggu diterima ⏳`
+      : `Pesanan baru dari Meja ${fresh[0].tableNumber} 🔔`);
+  }
   const freshClaims = knownPay
     ? d.orders.filter((o) => o.paymentStatus === "menunggu" && knownPay.get(o.id) !== "menunggu")
     : [];
@@ -334,7 +346,7 @@ async function loadOrders(first) {
   }
   knownIds = ids;
   knownPay = new Map(d.orders.map((o) => [o.id, o.paymentStatus]));
-  const baruCount = d.orders.filter((o) => o.status === "baru").length;
+  const baruCount = d.orders.filter((o) => o.status === "baru" || o.status === "menunggu").length;
   $("newDot").hidden = baruCount === 0;
   $("newDot").textContent = baruCount;
   const r = d.recap;
@@ -344,11 +356,12 @@ async function loadOrders(first) {
     ["Sudah lunas", rp(r.paid)],
     ["Belum bayar", rp(r.unpaid)],
     ["QRIS menunggu konfirmasi", rp(r.waiting || 0)],
+    ["⏳ Menunggu diterima", `${r.pendingCount || 0} pesanan · ${rp(r.pendingTotal || 0)}`],
     ["Tunai / QRIS / Transfer", `${rp(r.byMethod.Tunai)} · ${rp(r.byMethod.QRIS)} · ${rp(r.byMethod.Transfer)}`],
   ].map(([l, n]) => `<div class="card"><div class="lbl">${esc(l)}</div><div class="num">${esc(n)}</div></div>`).join("");
 
   $("ordersBox").innerHTML = d.orders.length ? d.orders.map((o) => `
-    <div class="card ${o.paymentStatus === "menunggu" ? "waiting" : ""} ${fresh.some((f) => f.id === o.id) || freshClaims.some((f) => f.id === o.id) ? "newflash" : ""}">
+    <div class="card ${o.paymentStatus === "menunggu" || o.status === "menunggu" ? "waiting" : ""} ${fresh.some((f) => f.id === o.id) || freshClaims.some((f) => f.id === o.id) ? "newflash" : ""}">
       <div class="order-head">
         <span class="meja-badge">Meja ${esc(o.tableNumber)}</span>
         <span class="code">${esc(o.code)}</span>
@@ -367,9 +380,14 @@ async function loadOrders(first) {
         <span>${rp(it.subtotal)}</span></div>`).join("")}</div>
       ${o.note ? `<p style="margin:10px 0 0">📝 ${esc(o.note)}</p>` : ""}
       <div class="totalrow"><span>Total</span><span>${rp(o.total)}</span></div>
+      ${o.status === "menunggu"
+        ? '<p style="margin:10px 0 0;font-weight:700">⏳ Sesi meja baru — cek mejanya beneran ada tamunya, lalu terima. Tolak kalau pesanan palsu (sesi langsung tertutup).</p>' : ""}
       <div class="actions">
+        ${o.status === "menunggu" && o.sessionId ? `
+          <button class="btn ok small" data-accept="${o.sessionId}">✅ Terima Sesi Meja ${esc(o.tableNumber)}</button>
+          <button class="btn danger small" data-reject="${o.sessionId}|${esc(o.tableNumber)}|${o.paymentStatus}">🚫 Tolak Sesi</button>` : ""}
         ${NEXT[o.status] ? `<button class="btn small" data-next="${o.id}|${NEXT[o.status][0]}">${NEXT[o.status][1]}</button>` : ""}
-        ${o.status !== "batal" && o.status !== "selesai"
+        ${o.status !== "batal" && o.status !== "selesai" && o.status !== "menunggu"
           ? `<button class="btn ghost small" data-cancel="${o.id}">Batalkan</button>` : ""}
         ${o.paymentStatus === "menunggu" && o.status !== "batal" ? `
           <button class="btn ok small" data-confirm-qris="${o.id}">✅ Konfirmasi Lunas QRIS</button>
@@ -385,6 +403,27 @@ async function loadOrders(first) {
     : `<div class="empty"><div class="big">☕</div><b>Belum ada pesanan hari ini</b><br>Pesanan dari QR meja muncul di sini otomatis.</div>`;
 
   const on = (sel, fn) => $("ordersBox").querySelectorAll(sel).forEach((b) => b.onclick = () => fn(b));
+  on("[data-accept]", async (b) => {
+    try {
+      await post(`/api/kasir/sessions/${b.dataset.accept}/accept`);
+      toast("Sesi diterima ✓ Pesanan masuk antrean buat");
+      loadOrders(false); loadTables();
+    } catch (e) { toast(e.message); }
+  });
+  on("[data-reject]", async (b) => {
+    const [sid, meja, pay] = b.dataset.reject.split("|");
+    const warn = pay === "menunggu" || pay === "lunas"
+      ? "\n\n⚠️ Pesanan ini sudah klaim/lunas QRIS — kalau uangnya beneran masuk, refund manual ya."
+      : "";
+    if (!confirm(`Tolak sesi Meja ${meja}? Pesanannya dibatalkan dan sesi ditutup.${warn}`)) return;
+    try {
+      const d = await post(`/api/kasir/sessions/${sid}/reject`);
+      toast(d.refundWarning
+        ? `Sesi ditolak. ⚠️ Ada ${d.refundWarning.count} pembayaran QRIS ${rp(d.refundWarning.total)} — refund manual bila uang masuk.`
+        : "Sesi ditolak, meja bebas lagi.");
+      loadOrders(false); loadTables();
+    } catch (e) { toast(e.message); }
+  });
   on("[data-next]", async (b) => {
     const [id, status] = b.dataset.next.split("|");
     try { await patch(`/api/kasir/orders/${id}`, { status }); loadOrders(false); }
@@ -487,12 +526,17 @@ async function loadTables() {
   try {
     const d = await api("/api/kasir/tables");
     $("tablesBox").innerHTML = d.tables.map((t) => `
-      <div class="card"><div class="order-head">
+      <div class="card ${t.session && t.session.state === "menunggu" ? "waiting" : ""}"><div class="order-head">
         <span class="meja-badge">Meja ${esc(t.number)}</span>
         ${t.label ? `<span>${esc(t.label)}</span>` : ""}
         <span class="pill ${t.active ? "siap" : "batal"}">${t.active ? "Aktif" : "Nonaktif"}</span>
+        ${t.session
+          ? `<span class="pill ${t.session.state === "menunggu" ? "menunggu" : "siap"}">${t.session.state === "menunggu" ? "⏳ Sesi menunggu diterima" : "🟢 Sesi aktif"} sejak ${new Date(t.session.createdAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}</span>
+             <span class="pill">Kode gabung: <b style="letter-spacing:.2em">${esc(t.session.joinCode)}</b></span>`
+          : '<span class="pill">⚪ Meja bebas</span>'}
       </div>
       <div class="actions noprint">
+        ${t.session ? `<button class="btn ghost small" data-tclose="${t.id}|${esc(t.number)}">🔒 Tutup Sesi</button>` : ""}
         <button class="btn ghost small" data-tactive="${t.id}|${t.active ? 0 : 1}">
           ${t.active ? "Nonaktifkan" : "Aktifkan"}</button>
         <button class="btn ghost small" data-trotate="${t.id}">🔄 Rotasi token QR</button>
@@ -513,6 +557,22 @@ async function loadTables() {
       } catch { $("qr-" + t.id).textContent = link; }
     }
     const on = (sel, fn) => $("tablesBox").querySelectorAll(sel).forEach((b) => b.onclick = () => fn(b));
+    on("[data-tclose]", async (b) => {
+      const [id, number] = b.dataset.tclose.split("|");
+      if (!confirm(`Tutup sesi Meja ${number}? HP tamu tidak bisa pesan lagi sampai scan QR dan membuka sesi baru.`)) return;
+      try {
+        await post(`/api/kasir/tables/${id}/close-session`, {});
+        toast(`Sesi Meja ${number} ditutup ✓`);
+      } catch (e) {
+        // masih ada pesanan aktif/belum lunas -> konfirmasi sekali lagi
+        if (!confirm(e.message + "\n\nTetap tutup sesi Meja " + number + "?")) return;
+        try {
+          await post(`/api/kasir/tables/${id}/close-session`, { force: true });
+          toast(`Sesi Meja ${number} ditutup ✓`);
+        } catch (e2) { toast(e2.message); return; }
+      }
+      loadTables(); loadOrders(false);
+    });
     on("[data-tactive]", async (b) => {
       const [id, active] = b.dataset.tactive.split("|");
       try { await patch(`/api/kasir/tables/${id}`, { active: active === "1" }); loadTables(); }

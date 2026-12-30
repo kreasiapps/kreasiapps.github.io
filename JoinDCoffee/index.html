@@ -3,7 +3,7 @@
   HI, GA USAH NGINTIP
   GA ADA APA-APA DISINI
   MENDING NONTON AJA
-  Join D' Coffee v1.1.0 — halaman pemesan: scan QR meja, pilih menu, pesan.
+  Join D' Coffee v1.2.0 — halaman pemesan: scan QR meja, pilih menu, pesan.
   Di sini cuma ada Menu + Pesanan Saya.
 -->
 <html lang="id">
@@ -91,6 +91,17 @@ html[data-theme="dark"] .pill.batal{background:#450a0a;color:#fca5a5}
 .pill.menunggu{background:#ffedd5;color:#9a3412}
 html[data-theme="dark"] .pill.menunggu{background:#431407;color:#fdba74}
 .waitbox{background:var(--accent-soft);color:var(--accent);font-weight:800;border-radius:14px;padding:13px 16px;text-align:center;margin-top:12px}
+.banner{border-radius:18px;padding:16px;margin-bottom:6px;border:1.5px solid var(--border);background:var(--surface);font-size:15px;line-height:1.5}
+.banner b.t{display:block;font-size:16px;margin-bottom:2px}
+.banner.ok{border-color:#86efac;background:#f0fdf4;color:#14532d}
+.banner.wait{border-color:#fdba74;background:#fff7ed;color:#7c2d12}
+.banner.occ{border-color:#fca5a5;background:#fef2f2;color:#7f1d1d}
+html[data-theme="dark"] .banner.ok{background:#052e16;color:#bbf7d0;border-color:#166534}
+html[data-theme="dark"] .banner.wait{background:#431407;color:#fed7aa;border-color:#9a3412}
+html[data-theme="dark"] .banner.occ{background:#450a0a;color:#fecaca;border-color:#991b1b}
+.joincode{font-size:26px;font-weight:900;letter-spacing:.35em}
+.joinrow{display:flex;gap:10px;margin-top:12px}
+.joinrow input{flex:1;min-height:52px;border:1.5px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);padding:10px 14px;font-size:22px;font-weight:800;letter-spacing:.3em;text-align:center;font-family:inherit;min-width:0}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:26px 16px 8px}
 </style>
 </head>
@@ -104,12 +115,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:26px 16px 8px
 
 <main>
   <section id="viewMenu">
+    <div id="sessionBanner"></div>
     <div id="menuBox"><div class="empty"><div class="big">☕</div>Memuat menu…</div></div>
   </section>
   <section id="viewOrders" hidden>
     <div id="ordersBox"></div>
   </section>
-  <footer>Join D' Coffee v1.1.0 · Bayar QRIS atau di kasir ya, terima kasih 🙏</footer>
+  <footer>Join D' Coffee v1.2.0 · Bayar QRIS atau di kasir ya, terima kasih 🙏</footer>
 </main>
 
 <div class="cartbar" id="cartBar" hidden><div class="cartbar-in">
@@ -157,7 +169,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:26px 16px 8px
 <script>
 "use strict";
 const API = "https://joindcoffee.kreasiapp.workers.dev";
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const QRIS_IMG = "https://kreasiapps.github.io/QRIS.png";
 const params = new URLSearchParams(location.search);
 const MEJA = params.get("meja") || "";
@@ -196,8 +208,95 @@ const pickedQty = new Map(); // menuId -> qty
 async function api(path, opts) {
   const r = await fetch(API + path, opts);
   const data = await r.json().catch(() => ({}));
-  if (!r.ok || data.ok === false) throw new Error(data.error || "Gagal menghubungi server.");
+  if (!r.ok || data.ok === false) {
+    const e = new Error(data.error || "Gagal menghubungi server.");
+    e.data = data; e.status = r.status;
+    throw e;
+  }
   return data;
+}
+
+// ---------- sesi meja ----------
+const deviceKey = "jdc_device_" + MEJA;
+let device = null;
+try { device = JSON.parse(localStorage.getItem(deviceKey) || "null"); } catch {}
+let sessionState = null; // {state: bebas|menunggu|aktif, member, joinCode?}
+function saveDevice(d) {
+  device = d;
+  if (d) localStorage.setItem(deviceKey, JSON.stringify(d));
+  else localStorage.removeItem(deviceKey);
+}
+function renderBanner() {
+  const box = $("sessionBanner");
+  if (!sessionState || !MEJA || !TOKEN) { box.innerHTML = ""; return; }
+  const s = sessionState;
+  if (s.state === "bebas") {
+    box.innerHTML = `<div class="banner ok"><b class="t">🟢 Meja ${esc(MEJA)} bebas</b>
+      Pesanan pertamamu membuka sesi meja ini — kasir menerima dulu, sesudah itu
+      kamu dan teman semejamu bisa pesan berkali-kali.</div>`;
+  } else if (s.member && s.state === "menunggu") {
+    box.innerHTML = `<div class="banner wait"><b class="t">⏳ Menunggu diterima kasir</b>
+      Pesananmu sudah masuk, kasir lagi mengecek meja ini. Teman semeja mau ikut
+      pesan dari HP-nya? Kasih kode gabung ini:
+      <div class="joincode">${esc(s.joinCode || device?.joinCode || "····")}</div></div>`;
+  } else if (s.member) {
+    box.innerHTML = `<div class="banner ok"><b class="t">🟢 Sesi meja aktif</b>
+      Silakan pesan lagi kapan saja. Kode gabung untuk teman semeja:
+      <div class="joincode">${esc(s.joinCode || device?.joinCode || "····")}</div></div>`;
+  } else {
+    box.innerHTML = `<div class="banner occ"><b class="t">🔴 Meja ${esc(MEJA)} lagi terisi</b>
+      Kalau kamu duduk di meja ini bareng temanmu, minta <b>kode gabung 4 angka</b>
+      dari HP temanmu yang pesan duluan, lalu masukkan di sini:
+      <div class="joinrow">
+        <input type="text" id="joinCodeInput" inputmode="numeric" maxlength="4"
+          placeholder="••••" autocomplete="one-time-code" aria-label="Kode gabung 4 angka">
+        <button class="btn" id="joinBtn">Gabung</button>
+      </div></div>`;
+    $("joinBtn").onclick = joinSession;
+    $("joinCodeInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") joinSession();
+    });
+  }
+}
+async function joinSession() {
+  const code = ($("joinCodeInput")?.value || "").trim();
+  if (!/^\d{4}$/.test(code)) { toast("Kode gabung itu 4 angka ya"); return; }
+  const btn = $("joinBtn"); btn.disabled = true; btn.textContent = "Mengecek…";
+  try {
+    const data = await api("/api/session/join", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ meja: Number(MEJA), t: TOKEN, code,
+        deviceToken: device?.token || "" }),
+    });
+    if (data.deviceToken)
+      saveDevice({ token: data.deviceToken, joinCode: data.session.joinCode });
+    sessionState = data.session;
+    renderBanner();
+    toast("Berhasil gabung sesi meja 🎉 Silakan pesan");
+  } catch (e) {
+    toast(e.message);
+    btn.disabled = false; btn.textContent = "Gabung";
+  }
+}
+async function pollSession() {
+  if (!MEJA || !TOKEN) return;
+  try {
+    const data = await api("/api/session/state", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ meja: Number(MEJA), t: TOKEN,
+        deviceToken: device?.token || "" }),
+    });
+    const before = sessionState;
+    sessionState = data.session;
+    if (before?.member && sessionState.state === "bebas") {
+      saveDevice(null);
+      toast("Sesi meja sudah ditutup. Terima kasih 🙏");
+    } else if (before?.member && before.state === "menunggu"
+        && sessionState.state === "aktif") {
+      toast("Pesanan diterima kasir 🎉 Lagi dibuat ya");
+    }
+    renderBanner();
+  } catch {}
 }
 
 async function loadMenu() {
@@ -209,10 +308,15 @@ async function loadMenu() {
     return;
   }
   try {
-    const data = await api(`/api/menu?meja=${encodeURIComponent(MEJA)}&t=${encodeURIComponent(TOKEN)}`);
+    const data = await api(`/api/menu?meja=${encodeURIComponent(MEJA)}&t=${encodeURIComponent(TOKEN)}`,
+      device?.token ? { headers: { "X-Device-Token": device.token } } : undefined);
     menu = data.menu; tableInfo = data.table;
+    sessionState = data.session || { state: "bebas", member: false };
+    if (device && !sessionState.member && sessionState.state === "bebas") saveDevice(null);
     $("tableBadge").textContent = "Meja " + tableInfo.number;
+    renderBanner();
     renderMenu();
+    setInterval(pollSession, 6000);
   } catch (e) {
     $("tableBadge").textContent = "Meja " + MEJA;
     $("menuBox").innerHTML = `<div class="empty"><div class="big">😢</div><b>${esc(e.message)}</b>
@@ -374,34 +478,56 @@ $("submitOrder").onclick = async () => {
         meja: Number(MEJA), t: TOKEN,
         name: $("custName").value, note: $("custNote").value,
         paymentMethod: payMethod,
+        deviceToken: device?.token || "",
         items: [...cart.values()],
       }),
     });
+    if (data.deviceToken)
+      saveDevice({ token: data.deviceToken, joinCode: data.joinCode });
+    else if (data.joinCode && device)
+      saveDevice({ token: device.token, joinCode: data.joinCode });
+    sessionState = { state: data.sessionState || "aktif", member: true,
+      joinCode: data.joinCode };
+    renderBanner();
     const mine = JSON.parse(localStorage.getItem("jdc_my_orders") || "[]");
     mine.unshift({ code: data.code, meja: data.tableNumber, total: data.total,
       paymentMethod: data.paymentMethod || payMethod, at: Date.now() });
     localStorage.setItem("jdc_my_orders", JSON.stringify(mine.slice(0, 30)));
     cart.clear(); renderCartBar();
     $("cartSheet").classList.remove("open");
+    const waitingAccept = data.status === "menunggu";
     if ((data.paymentMethod || payMethod) === "QRIS") {
       paySheetCode = data.code;
-      $("paySheetBox").innerHTML = qrisPanelHtml(data);
+      $("paySheetBox").innerHTML =
+        (waitingAccept
+          ? '<div class="waitbox" style="margin:0 0 6px">⏳ Pesananmu menunggu diterima kasir dulu ya. Boleh bayar QRIS sekarang, atau tunggu diterima.</div>'
+          : "") + qrisPanelHtml(data);
       $("payDone").disabled = false; $("payDone").textContent = "Saya Sudah Bayar";
       $("paySheet").classList.add("open");
-      toast("Pesanan terkirim 🎉 Tinggal bayar QRIS-nya");
+      toast(waitingAccept
+        ? "Pesanan terkirim ⏳ Menunggu diterima kasir"
+        : "Pesanan terkirim 🎉 Tinggal bayar QRIS-nya");
     } else {
-      toast("Pesanan terkirim ke kasir 🎉 Kode " + data.code);
+      toast(waitingAccept
+        ? "Pesanan terkirim ⏳ Menunggu diterima kasir ya"
+        : "Pesanan terkirim ke kasir 🎉 Kode " + data.code);
       showView("orders");
     }
   } catch (e) {
     toast(e.message);
+    if (e.data?.needJoinCode) {
+      $("cartSheet").classList.remove("open");
+      showView("menu");
+      pollSession().then(() => $("joinCodeInput")?.focus());
+    }
   } finally {
     btn.disabled = false; btn.textContent = "Kirim Pesanan";
   }
 };
 
 // ---------- Pesanan Saya ----------
-const STATUS_LABEL = { baru: "Baru masuk", dibuat: "Sedang dibuat", siap: "Siap! Ambil di kasir",
+const STATUS_LABEL = { menunggu: "⏳ Menunggu diterima kasir", baru: "Baru masuk",
+  dibuat: "Sedang dibuat", siap: "Siap! Ambil di kasir",
   selesai: "Selesai", batal: "Dibatalkan" };
 const STEP_ORDER = ["baru", "dibuat", "siap", "selesai"];
 let orderTimer = null;
@@ -428,7 +554,9 @@ async function renderMyOrders() {
         <span class="pill ${esc(d.status)}">${esc(STATUS_LABEL[d.status] || d.status)}</span>
         <span class="muted">Meja ${esc(d.tableNumber)} · ${new Date(d.createdAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}</span>
       </div>
-      ${d.status !== "batal" ? `<div class="steps">${STEP_ORDER.map((s, i) =>
+      ${d.status === "menunggu"
+        ? '<div class="waitbox">⏳ Menunggu diterima kasir — kasir lagi mengecek meja ini. Statusnya berubah sendiri di sini.</div>'
+        : d.status !== "batal" ? `<div class="steps">${STEP_ORDER.map((s, i) =>
         `<div class="step ${i <= idx ? "on" : ""}"><i></i>${esc(STATUS_LABEL[s].split("!")[0])}</div>`).join("")}</div>` : ""}
       <div style="margin-top:10px">${d.items.map((it) =>
         `<div class="line"><div class="grow">${esc(it.name)}${it.variant ? " · " + esc(it.variant) : ""}
