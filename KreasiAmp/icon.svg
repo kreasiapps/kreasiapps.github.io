@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5b7ca8"/>
+      <stop offset="0.45" stop-color="#2c4a78"/>
+      <stop offset="0.55" stop-color="#1d355c"/>
+      <stop offset="1" stop-color="#0b1e3a"/>
+    </linearGradient>
+    <linearGradient id="lcd" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#123a7d"/>
+      <stop offset="1" stop-color="#071c42"/>
+    </linearGradient>
+    <radialGradient id="knob" cx="0.38" cy="0.32" r="0.85">
+      <stop offset="0" stop-color="#f4f7fb"/>
+      <stop offset="0.55" stop-color="#b9c6d8"/>
+      <stop offset="1" stop-color="#5f7189"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#metal)"/>
+  <rect x="10" y="10" width="492" height="492" rx="88" fill="none" stroke="#8fb0d9" stroke-opacity="0.55" stroke-width="4"/>
+  <!-- garis title bar -->
+  <g stroke="#0a1730" stroke-opacity="0.5" stroke-width="5">
+    <line x1="44" y1="66" x2="468" y2="66"/>
+    <line x1="44" y1="84" x2="468" y2="84"/>
+    <line x1="44" y1="102" x2="468" y2="102"/>
+  </g>
+  <!-- petir -->
+  <path d="M286 34 L224 128 L262 128 L232 196 L322 92 L280 92 L318 34 Z" fill="#ffd21f" stroke="#8a6d00" stroke-width="5" stroke-linejoin="round"/>
+  <!-- LCD -->
+  <rect x="56" y="150" width="400" height="150" rx="18" fill="url(#lcd)" stroke="#06122a" stroke-width="6"/>
+  <text x="84" y="252" font-family="monospace" font-size="84" font-weight="bold" fill="#ffffff">00:32</text>
+  <g fill="#57b6ff">
+    <rect x="352" y="238" width="16" height="34"/>
+    <rect x="376" y="218" width="16" height="54"/>
+    <rect x="400" y="196" width="16" height="76"/>
+  </g>
+  <rect x="424" y="182" width="16" height="90" fill="#ff8a1e"/>
+  <!-- tombol play bulat metalik -->
+  <circle cx="256" cy="396" r="72" fill="url(#knob)" stroke="#33465f" stroke-width="6"/>
+  <path d="M232 356 L302 396 L232 436 Z" fill="#14418f"/>
+  <!-- tombol kecil kiri kanan -->
+  <circle cx="104" cy="396" r="40" fill="url(#knob)" stroke="#33465f" stroke-width="5"/>
+  <path d="M116 374 L92 396 L116 418 Z M96 374 h-8 v44 h8 Z" fill="#14418f"/>
+  <circle cx="408" cy="396" r="40" fill="url(#knob)" stroke="#33465f" stroke-width="5"/>
+  <path d="M396 374 L420 396 L396 418 Z M416 374 h8 v44 h8 Z" fill="#14418f"/>
+</svg>
