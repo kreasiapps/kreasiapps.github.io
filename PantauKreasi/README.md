@@ -246,3 +246,13 @@ perlu proxy, thumbnail dari snapshot resmi `frame.jpeg`.
 Chip kota: Semua / Kota Bandung / Kab. Bandung / Kota Cimahi /
 Jalan Tol, default tetap Kota Bandung. Thumbnail lama yang masih
 ada kini dipakai ulang pipeline (tidak ambil ulang ratusan frame).
+
+## Pangkas UI (v1.2.1)
+
+Atas permintaan Agus, lima pemangkasan: section hero + chip
+statistik dihapus total; pemilih kota chip diganti dropdown
+`<select>` (default tetap Kota Bandung, pilihan manual tersimpan);
+peta titik dihapus total (markup, toggle, CSS, JS — data lat/lng
+pipeline tetap); info sumber di kartu dan baris atribusi sumber di
+pop-up player dihapus (field sumber di data tetap); bottom navbar
+mobile dihapus total — Dinding/Donasi/tema tetap di header.
