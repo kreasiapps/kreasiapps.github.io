@@ -10,7 +10,7 @@ MENDING NONTON AJA
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>KreasiAmp v1.0.1 — Terbaik 2026 & Radio Online</title>
+<title>KreasiAmp v1.0.2 — Terbaik 2026 & Radio Online</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
@@ -269,11 +269,11 @@ MENDING NONTON AJA
 </style>
 </head>
 <body>
-<main class="kreasiamp" aria-label="KreasiAmp v1.0.1">
+<main class="kreasiamp" aria-label="KreasiAmp v1.0.2">
   <!-- Title bar -->
   <div class="titlebar metal">
     <span class="bolt" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#ffd23f" d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span>
-    <h1>KREASIAMP <small>v1.0.1</small></h1>
+    <h1>KREASIAMP <small>v1.0.2</small></h1>
     <div class="winbtns">
       <button type="button" id="btnMin" aria-label="Sembunyikan playlist">−</button>
       <button type="button" id="btnMax" aria-label="Tampilkan playlist">□</button>
@@ -386,7 +386,7 @@ MENDING NONTON AJA
     </div>
     <div class="pl-tabs" role="tablist" aria-label="Playlist">
       <button type="button" id="tabBest" class="on" role="tab">TERBAIK 2026 (20)</button>
-      <button type="button" id="tabYt" role="tab">YOUTUBE (0)</button>
+      <button type="button" id="tabYt" role="tab">YOUTUBE (12)</button>
       <button type="button" id="tabRadio" role="tab">RADIO</button>
     </div>
     <div class="pl-body">
@@ -399,14 +399,14 @@ MENDING NONTON AJA
         <button type="button" id="radioResume" class="radio-resume hidden"><span id="radioResumeText"></span></button>
         <div class="radio-status" id="radioStatus"></div>
       </div>
-      <ul class="pl-list" id="plList"></ul>
       <div id="addWrap" class="hidden">
         <div class="addbox">
           <input type="url" id="ytInput" inputmode="url" placeholder="Tempel link YouTube di sini…" aria-label="Link YouTube">
           <button type="button" id="btnAdd">+ Tambah</button>
         </div>
-        <p class="pl-foot">Tempel link video YouTube (youtube.com/watch?v=… atau youtu.be/…), judulnya diambil otomatis. Lagu tambahanmu tersimpan di perangkat ini dan tidak menimpa playlist Terbaik 2026.</p>
+        <p class="pl-foot">Tempel link video YouTube (youtube.com/watch?v=… atau youtu.be/…), judulnya diambil otomatis. Daftar ini diawali lagu-lagu evergreen bawaan — bisa dihapus satu-satu lewat tombol ×. Lagu tambahanmu tersimpan di perangkat ini dan tidak menimpa playlist Terbaik 2026.</p>
       </div>
+      <ul class="pl-list" id="plList"></ul>
       <p class="pl-foot" id="plFoot">Playlist default: lagu-lagu terbaik 2026 — hits Indonesia teratas sepanjang 2026 plus hits internasional teratas 2026, semuanya versi resmi di YouTube. Klik lagu untuk memutar.</p>
       <p class="pl-foot hidden" id="radioFoot">Klik stasiun untuk mendengarkan siaran langsungnya. Hanya stasiun berstream HTTPS yang ditampilkan supaya tidak diblokir browser. Ketuk ☆ untuk menyimpan favorit. Data stasiun: <a href="https://www.radio-browser.info" target="_blank" rel="noopener">radio-browser.info</a>.</p>
     </div>
@@ -442,6 +442,22 @@ var BEST=[
  {id:"ko70cExuzZM",artist:"Taylor Swift",title:"The Fate of Ophelia",dur:238},
  {id:"yebNIHKAC4A",artist:"HUNTR/X",title:"Golden",dur:199}
 ];
+/* Lagu bawaan tab YOUTUBE: evergreen Indonesia lintas masa, beda dari
+   Terbaik 2026. ID terverifikasi oEmbed (judul + channel resmi/Topic cocok). */
+var YT_SEED=[
+ {id:"5NVmsddmiG4",artist:"Dudy Oris",title:"Aku Yang Jatuh Cinta",dur:197},
+ {id:"IWvo2fld3s4",artist:"Sheila On 7",title:"Dan",dur:290},
+ {id:"sjjhLDPT5_g",artist:"Dewa 19",title:"Kangen",dur:301},
+ {id:"SpDrhvnSToY",artist:"Peterpan",title:"Ada Apa Denganmu",dur:281},
+ {id:"rb_ACUNwyrk",artist:"Kahitna",title:"Mantan Terindah",dur:225},
+ {id:"-ytG7bzbj_o",artist:"Glenn Fredly",title:"Januari",dur:223},
+ {id:"Lr1Ls5Xs4wQ",artist:"Raisa",title:"Kali Kedua",dur:258},
+ {id:"Saxujm0_ImA",artist:"Payung Teduh",title:"Akad",dur:260},
+ {id:"FocFked1TbQ",artist:"Virgoun",title:"Surat Cinta Untuk Starla",dur:274},
+ {id:"iDuo89pA1Rs",artist:"Armada",title:"Asal Kau Bahagia",dur:248},
+ {id:"uEwQtDZjFKs",artist:"Nadin Amizah",title:"Bertaut",dur:316},
+ {id:"saXhrw-7rQI",artist:"Hindia",title:"Evaluasi",dur:197}
+];
 var RADIO_CATS=[
  {key:"indonesia",label:"Indonesia",params:{country:"Indonesia"}},
  {key:"pop",label:"Pop",params:{tag:"pop"}},
@@ -455,13 +471,26 @@ var RADIO_CATS=[
 var RADIO_HOSTS=["https://de1.api.radio-browser.info","https://de2.api.radio-browser.info"];
 var LS={vol:"winamp-vol",user:"winamp-user-playlist",mode:"winamp-mode",
         fav:"kreasiamp-radio-fav",last:"kreasiamp-radio-last",
-        lyricHidden:"kreasiamp-lyric-hidden",lyricOffset:"kreasiamp-lyric-offset"};
+        lyricHidden:"kreasiamp-lyric-hidden",lyricOffset:"kreasiamp-lyric-offset",
+        ytSeed:"kreasiamp-yt-seed-v1"};
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-if(localStorage.getItem(LS.user)==null) lsSet(LS.user,[]); /* seed sekali */
 
 var userTracks=lsGet(LS.user,[]);
 if(!Array.isArray(userTracks)) userTracks=[];
+/* Isi lagu bawaan tab YOUTUBE SEKALI saja, di belakang flag: pengguna lama
+   yang daftarnya masih kosong ikut terisi; tambahan user yang sudah ada
+   tetap dipertahankan sesudah daftar bawaan (tanpa duplikat); lagu bawaan
+   yang dihapus user tidak muncul lagi karena flag sudah terpasang. */
+if(!lsGet(LS.ytSeed,false)){
+  var have={};
+  userTracks.forEach(function(t){if(t&&t.id)have[t.id]=1;});
+  var seed=YT_SEED.filter(function(t){return !have[t.id];})
+    .map(function(t){return {id:t.id,artist:t.artist,title:t.title,dur:t.dur};});
+  userTracks=seed.concat(userTracks);
+  lsSet(LS.user,userTracks);
+  lsSet(LS.ytSeed,true);
+}
 var radioFavs=lsGet(LS.fav,[]);
 if(!Array.isArray(radioFavs)) radioFavs=[];
 var lyricOffsets=lsGet(LS.lyricOffset,{});
@@ -523,7 +552,7 @@ function renderTrackList(ul){
   var list=tracksOf(state.list);
   if(!list.length){
     var li=document.createElement("li");li.className="pl-empty";li.style.cursor="default";
-    li.innerHTML="Belum ada lagu tambahan.<br>Tempel link YouTube di bawah, lalu ketuk <b>+ Tambah</b>.";
+    li.innerHTML="Daftar YouTube kosong.<br>Tempel link YouTube di atas, lalu ketuk <b>+ Tambah</b>.";
     ul.appendChild(li);return;
   }
   list.forEach(function(tr,i){
@@ -742,7 +771,7 @@ function updateLabels(){
     $("seek").disabled=true;
     $("stageChip").textContent="RADIO";
     $("stageTitle").textContent=st.name;
-    document.title=st.name+" • Radio • KreasiAmp v1.0.1";
+    document.title=st.name+" • Radio • KreasiAmp v1.0.2";
   }else{
     var tr=current();
     setMarquee(tr?((state.index+1)+". "+tr.artist+" - "+tr.title):
@@ -756,8 +785,8 @@ function updateLabels(){
     $("seek").disabled=false;
     $("stageChip").textContent=(state.video?"VIDEO":state.stage.toUpperCase().replace("LYRIC","LIRIK"))+" • "+(state.index+1);
     $("stageTitle").textContent=tr?("LRCLIB • "+tr.title):"LRCLIB • —";
-    document.title=tr?(tr.artist+" - "+tr.title+" • KreasiAmp v1.0.1"):
-      "KreasiAmp v1.0.1 — Terbaik 2026 & Radio Online";
+    document.title=tr?(tr.artist+" - "+tr.title+" • KreasiAmp v1.0.2"):
+      "KreasiAmp v1.0.2 — Terbaik 2026 & Radio Online";
   }
   renderStage();
 }
@@ -1308,13 +1337,13 @@ function fetchLyrics(tr){
   var url="https://lrclib.net/api/get?artist_name="+encodeURIComponent(artist)+
           "&track_name="+encodeURIComponent(title)+
           (tr.dur?"&duration="+tr.dur:"");
-  fetch(url,{headers:{"Lrclib-Client":"KreasiAmp/1.0.1"}})
+  fetch(url,{headers:{"Lrclib-Client":"KreasiAmp/1.0.2"}})
     .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
     .then(function(d){if(state.lyricFor===key)showLyrics(tr,d);})
     .catch(function(){
       fetch("https://lrclib.net/api/search?artist_name="+encodeURIComponent(artist)+
             "&track_name="+encodeURIComponent(title),
-            {headers:{"Lrclib-Client":"KreasiAmp/1.0.1"}})
+            {headers:{"Lrclib-Client":"KreasiAmp/1.0.2"}})
         .then(function(r){return r.ok?r.json():[];})
         .then(function(arr){
           if(state.lyricFor!==key)return;
@@ -1466,8 +1495,8 @@ var MENUS={
     setVideo(false);setStage("lrc");}}
  ],
  help:[
-  {label:"Tentang KreasiAmp v1.0.1",fn:function(){
-    toast("KreasiAmp v1.0.1: musik dari YouTube dengan lirik tersinkron LRCLIB, playlist default lagu-lagu terbaik 2026, plus radio online dari radio-browser.info (hanya stream HTTPS). Iklan lagu mengikuti YouTube — ketuk YT untuk melewatinya bila bisa.");}},
+  {label:"Tentang KreasiAmp v1.0.2",fn:function(){
+    toast("KreasiAmp v1.0.2: musik dari YouTube dengan lirik tersinkron LRCLIB, playlist default lagu-lagu terbaik 2026, plus radio online dari radio-browser.info (hanya stream HTTPS). Iklan lagu mengikuti YouTube — ketuk YT untuk melewatinya bila bisa.");}},
   {label:"Pintasan keyboard",fn:function(){
     toast("Spasi: putar/jeda • ←/→: mundur/maju 10 detik (lagu) • N: berikutnya • P: sebelumnya • Y: video/lirik • L: tampil/sembunyi lirik • R: tab radio");}}
  ]
