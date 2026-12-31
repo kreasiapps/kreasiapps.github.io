@@ -1,0 +1,1514 @@
+<!--
+HI, GA USAH NGINTIP
+GA ADA APA-APA DISINI
+MENDING NONTON AJA
+-->
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>KreasiAmp v1.0 — Terbaik 2026 & Radio Online</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:Tahoma,Verdana,system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:
+      radial-gradient(900px 500px at 50% -10%,#1d3a63 0%,transparent 60%),
+      repeating-linear-gradient(0deg,#0a1120 0 3px,#0c1426 3px 6px);
+    color:#e8eef7;min-height:100vh;
+    padding:10px 8px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  button{font-family:inherit;cursor:pointer}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffd23f;outline-offset:1px}
+  .kreasiamp{max-width:600px;margin:0 auto;border-radius:10px;overflow:hidden;
+    border:1px solid #060b16;box-shadow:0 18px 50px rgba(0,0,0,.65),0 0 0 1px rgba(160,190,230,.15) inset;
+    background:linear-gradient(180deg,#d7e1ee,#aebfd4 40%,#93a8c2)}
+  /* ---------- metal helpers ---------- */
+  .metal{background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.10) 0 1px,rgba(0,0,0,.06) 1px 2px,transparent 2px 4px),
+    linear-gradient(180deg,#5b7ba6 0%,#33507c 45%,#223c63 55%,#3c5c8c 100%)}
+  .metal-light{background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.25) 0 1px,transparent 1px 3px),
+    linear-gradient(180deg,#eef3fa,#c3d2e5 55%,#a9bcd4)}
+  .bevel{border:1px solid #5d748f;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(0,0,0,.25)}
+  /* ---------- title bar ---------- */
+  .titlebar{display:flex;align-items:center;gap:8px;padding:6px 8px;color:#fff}
+  .bolt{width:26px;height:26px;flex:0 0 auto;display:grid;place-items:center;border-radius:4px;
+    background:linear-gradient(180deg,#42597a,#243650);border:1px solid rgba(0,0,0,.5);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+  .bolt svg{width:15px;height:15px}
+  .titlebar h1{flex:1;text-align:center;margin:0;font-size:17px;font-weight:800;letter-spacing:.42em;
+    text-indent:.42em;text-shadow:0 1px 2px rgba(0,0,0,.7),0 0 12px rgba(140,190,255,.5);white-space:nowrap}
+  .titlebar h1 small{font-size:11px;letter-spacing:.12em;color:#ffd23f;vertical-align:2px}
+  .winbtns{display:flex;gap:5px}
+  .winbtns button{width:34px;height:28px;border-radius:4px;border:1px solid rgba(0,0,0,.55);color:#eaf2fd;
+    background:linear-gradient(180deg,#6d89ad,#3a567e);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
+    font-size:13px;line-height:1;padding:0}
+  .winbtns button:active{transform:translateY(1px)}
+  /* ---------- menu bar ---------- */
+  .menubar{position:relative;display:flex;align-items:center;gap:2px;padding:2px 8px;color:#12233c}
+  .menubar>button{background:none;border:0;font-size:15px;font-weight:600;color:#12233c;
+    padding:8px 9px;min-height:40px;border-radius:4px}
+  .menubar>button u{text-decoration:underline}
+  .menubar>button:hover,.menubar>button.open{background:rgba(38,80,140,.18)}
+  .menubar .spacer{flex:1}
+  .videovis{text-align:center}
+  .videovis .lbl{display:block;font-size:10px;font-weight:800;letter-spacing:.08em;color:#24405f}
+  .videovis button{min-height:26px;min-width:64px;border-radius:12px;padding:2px 10px;font-size:11px;font-weight:700;color:#24405f}
+  .dropdown{position:absolute;top:100%;left:8px;z-index:60;min-width:240px;padding:5px;border-radius:8px;
+    background:linear-gradient(180deg,#f4f8fd,#d5e1ef);border:1px solid #6d84a0;color:#12233c;
+    box-shadow:0 14px 34px rgba(0,0,0,.45);display:none}
+  .dropdown.show{display:block}
+  .dropdown button{display:flex;width:100%;align-items:center;gap:8px;background:none;border:0;text-align:left;
+    font-size:14px;padding:10px 10px;min-height:44px;border-radius:5px;color:#12233c}
+  .dropdown button:hover{background:#2f5d9e;color:#fff}
+  .dropdown .check{width:16px;text-align:center;font-weight:800}
+  .dropdown hr{border:0;border-top:1px solid #a9bcd4;margin:4px 6px}
+  /* ---------- main deck ---------- */
+  .deck{padding:10px 10px 12px}
+  .lcdrow{display:flex;gap:10px;align-items:stretch}
+  .lcd{flex:1;min-width:0;border-radius:14px;padding:10px 14px 9px;color:#eaf4ff;position:relative;overflow:hidden;
+    background:
+      radial-gradient(rgba(140,190,255,.16) 1px,transparent 1.4px) 0 0/5px 5px,
+      linear-gradient(180deg,#123a75,#0a2450 55%,#071a3c);
+    border:2px solid #2c4a75;box-shadow:inset 0 2px 14px rgba(0,0,0,.75),inset 0 0 0 1px rgba(120,180,255,.25),0 1px 0 rgba(255,255,255,.7)}
+  .lcd-top{display:flex;align-items:flex-start;gap:10px}
+  .play-ind{font-size:14px;color:#9fd0ff;margin-top:10px;text-shadow:0 0 8px #4da3ff}
+  .time{font-family:ui-monospace,"Courier New",monospace;font-size:42px;font-weight:700;letter-spacing:.04em;
+    line-height:1;text-shadow:0 0 10px rgba(120,200,255,.85);white-space:nowrap}
+  .time small{font-size:15px;color:#a9cdf5}
+  .lcd-meta{font-family:ui-monospace,"Courier New",monospace;font-size:10px;color:#bcd9fb;line-height:1.9;white-space:nowrap}
+  .lcd-meta b{display:inline-block;background:#dbeafe;color:#0a2450;border-radius:3px;padding:0 5px;margin-left:3px;font-size:11px}
+  .lcd-meta .stereo{display:inline-block;background:#dbeafe;color:#0a2450;border-radius:3px;padding:0 6px;font-weight:700}
+  .lcd-meta .stereo.live{background:#f26a5b;color:#fff}
+  #spectrum{margin-left:auto;width:118px;height:44px;flex:0 0 auto}
+  .marquee{margin-top:7px;overflow:hidden;white-space:nowrap;
+    font-family:ui-monospace,"Courier New",monospace;font-size:16px;font-weight:700;letter-spacing:.14em;
+    color:#f2f8ff;text-shadow:0 0 8px rgba(120,200,255,.7);text-transform:uppercase}
+  .marquee span{display:inline-block;padding-right:60px}
+  .marquee.scroll span{animation:mq 16s linear infinite}
+  @keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .lcd-sub{display:flex;justify-content:space-between;gap:10px;font-family:ui-monospace,monospace;font-size:11px;color:#8fb8e8;margin-top:4px}
+  .lcd-sub span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sidebtns{display:flex;flex-direction:column;gap:10px;justify-content:center}
+  .round{width:52px;height:52px;border-radius:50%;border:1px solid #5d748f;color:#1d3352;position:relative;
+    background:radial-gradient(circle at 35% 30%,#ffffff,#cfdcee 45%,#8fa6c0 80%,#7289a5);
+    box-shadow:0 3px 7px rgba(0,0,0,.35),inset 0 1px 0 #fff;display:grid;place-items:center;padding:0}
+  .round svg{width:24px;height:24px;fill:#24405f}
+  .round .led{position:absolute;right:-3px;top:50%;transform:translateY(-50%);width:9px;height:9px;border-radius:50%;
+    background:#5b6b7d;border:1px solid rgba(0,0,0,.4)}
+  .round.on .led{background:#37e08b;box-shadow:0 0 8px #37e08b}
+  .round:active{transform:translateY(1px)}
+  .round .badge{position:absolute;bottom:-4px;right:-6px;background:#1d4e89;color:#fff;font-size:10px;font-weight:800;
+    border-radius:8px;padding:1px 6px;border:1px solid rgba(255,255,255,.6)}
+  /* ---------- seek + pills ---------- */
+  .seekrow{display:flex;align-items:center;gap:10px;margin-top:12px}
+  input[type=range].hslider{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:30px;background:transparent;cursor:pointer}
+  input[type=range].hslider::-webkit-slider-runnable-track{height:8px;border-radius:5px;
+    background:linear-gradient(180deg,#5d748f,#31465f);border:1px solid #43597a;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+  input[type=range].hslider::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:22px;margin-top:-8px;border-radius:11px;
+    background:linear-gradient(180deg,#ffffff,#c9d8ea 55%,#93a9c2);border:1px solid #5d748f;
+    box-shadow:0 2px 5px rgba(0,0,0,.4),inset 0 1px 0 #fff}
+  input[type=range].hslider::-moz-range-track{height:8px;border-radius:5px;background:linear-gradient(180deg,#5d748f,#31465f)}
+  input[type=range].hslider::-moz-range-thumb{width:42px;height:20px;border-radius:11px;
+    background:linear-gradient(180deg,#ffffff,#c9d8ea 55%,#93a9c2);border:1px solid #5d748f}
+  input[type=range].hslider:disabled{opacity:.38;cursor:default}
+  .pills{display:flex;gap:7px;flex:0 0 auto}
+  .pill{min-width:52px;min-height:44px;padding:6px 12px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.05em;
+    color:#fff;border:1px solid rgba(0,0,0,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 5px rgba(0,0,0,.3)}
+  .pill.blue{background:linear-gradient(180deg,#4d8fe0,#1c56b8)}
+  .pill.red{background:linear-gradient(180deg,#f26a5b,#c81e1e)}
+  .pill.off{filter:grayscale(.75) brightness(1.15);color:#33475f}
+  .pill:active{transform:translateY(1px)}
+  /* ---------- transport + volume ---------- */
+  .transport{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .tbtn{width:56px;height:56px;border-radius:50%;flex:0 0 auto}
+  .tbtn svg{width:24px;height:24px}
+  .tbtn.play svg{fill:#1c56b8}
+  .volbox{flex:1;min-width:180px;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:28px}
+  .volbox .spk{width:40px;height:40px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;padding:0;
+    border:1px solid #5d748f;background:radial-gradient(circle at 35% 30%,#fff,#cfdcee 50%,#8fa6c0)}
+  .volbox .spk svg{width:20px;height:20px;fill:#24405f}
+  .config{text-align:center;flex:0 0 auto}
+  .config .lbl{display:block;font-size:10px;font-weight:800;letter-spacing:.1em;color:#24405f}
+  .config button{min-height:26px;min-width:58px;border-radius:12px;font-size:11px;font-weight:700;color:#24405f;padding:2px 8px}
+  .hint{margin:8px 2px 0;font-size:12px;color:#2c4562}
+  .hint b{color:#b91c1c}
+  /* ---------- lyric / radio / video panel ---------- */
+  .stage{background:linear-gradient(180deg,#0a1730,#060f22 60%,#040a18);border-top:2px solid #223c63;border-bottom:2px solid #223c63}
+  .stage-head{display:flex;align-items:center;gap:8px;padding:9px 10px;flex-wrap:wrap}
+  .chip{background:#12325e;border:1px solid #2c5a96;color:#cfe6ff;border-radius:7px;padding:5px 9px;
+    font-size:11px;font-weight:800;letter-spacing:.08em;white-space:nowrap}
+  .stage-title{color:#a9c6e8;font-size:13px;font-weight:600;flex:1;min-width:110px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .stage-tabs{display:flex;gap:6px;margin-left:auto}
+  .stage-tabs button{min-height:40px;padding:6px 13px;border-radius:8px;font-size:12px;font-weight:800;letter-spacing:.06em;
+    background:#0d1d38;color:#cfe6ff;border:1px solid #33507c}
+  .stage-tabs button.on{background:linear-gradient(180deg,#4d8fe0,#1c56b8);color:#fff;border-color:#7db3f2}
+  .stage-tabs button:disabled{opacity:.35;cursor:default}
+  .lyric-box{height:308px;overflow-y:auto;padding:26px 22px;scrollbar-width:thin;scrollbar-color:#33507c transparent;
+    -webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);
+            mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent)}
+  .lyric-box p{margin:0;text-align:center;color:#7d93b5;font-size:17px;line-height:1.45;padding:7px 4px;
+    transition:color .25s,font-size .25s;cursor:pointer;border-radius:8px}
+  .lyric-box p:hover{color:#cfe6ff}
+  .lyric-box p.near{color:#a9c0dc}
+  .lyric-box p.active{color:#fff;font-size:23px;font-weight:800;text-shadow:0 0 18px rgba(96,180,255,.95),0 0 4px rgba(96,180,255,.8)}
+  .lyric-msg{text-align:center;color:#8fb0d8;font-size:15px;line-height:1.7;padding:56px 18px}
+  .lyric-msg .big{font-size:19px;color:#e8f2ff;font-weight:700}
+  pre.lrc{margin:0;height:308px;overflow:auto;padding:18px 20px;color:#b9d4f2;
+    font-family:ui-monospace,"Courier New",monospace;font-size:13px;line-height:1.7;white-space:pre-wrap}
+  .visual-box{height:308px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px}
+  #bigspec{width:100%;max-width:480px;height:190px}
+  .visual-box .vt{color:#e8f2ff;font-weight:700;text-align:center;font-size:16px}
+  .radio-box{min-height:308px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:10px;padding:28px 24px;text-align:center}
+  .radio-live{display:inline-flex;align-items:center;gap:7px;background:rgba(200,30,30,.18);
+    border:1px solid #f26a5b;color:#ffb4a8;border-radius:20px;padding:4px 14px;
+    font-size:11px;font-weight:800;letter-spacing:.22em}
+  .radio-live i{width:8px;height:8px;border-radius:50%;background:#f26a5b;box-shadow:0 0 9px #f26a5b}
+  .radio-live.playing i{animation:pulse 1.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .radio-name{color:#fff;font-size:27px;font-weight:800;line-height:1.25;max-width:480px;
+    text-shadow:0 0 18px rgba(96,180,255,.75)}
+  .radio-meta{color:#a9c6e8;font-size:14px;line-height:1.7;max-width:480px}
+  .radio-meta b{color:#e8f2ff}
+  .radio-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:480px}
+  .radio-tags span{background:#12325e;border:1px solid #2c5a96;color:#cfe6ff;border-radius:14px;
+    padding:3px 11px;font-size:12px}
+  .radio-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+  .radio-actions a,.radio-actions button{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;
+    border-radius:9px;font-size:13px;font-weight:800;text-decoration:none;
+    background:#0d1d38;color:#cfe6ff;border:1px solid #33507c}
+  .radio-actions .fav-on{color:#ffd23f;border-color:#8a6d1f}
+  .radio-error{color:#ffb4a8;font-size:13px;line-height:1.6;max-width:440px}
+  .video-box{display:none;background:#000}
+  .video-box.show{display:block}
+  .video-box .frame{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+  .video-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .video-note{padding:8px 12px;font-size:12px;color:#a9c6e8;background:#0a1730;text-align:center}
+  /* ---------- playlist / radio list ---------- */
+  .pl-title{text-align:center;color:#fff;font-weight:800;letter-spacing:.5em;text-indent:.5em;font-size:15px;
+    padding:9px 44px;position:relative;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+  .pl-title .x{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:6px;
+    border:1px solid rgba(0,0,0,.5);background:linear-gradient(180deg,#6d89ad,#3a567e);color:#eaf2fd;font-weight:800}
+  .pl-tabs{display:flex}
+  .pl-tabs button{flex:1;min-height:50px;border:0;font-size:13px;font-weight:800;letter-spacing:.06em;padding:10px 4px}
+  .pl-tabs button.on{background:linear-gradient(180deg,#f4f8fd,#c9d8ea);color:#12233c;box-shadow:inset 0 2px 0 #fff}
+  .pl-tabs button:not(.on){background:linear-gradient(180deg,#33507c,#223c63);color:#cfe6ff}
+  .pl-body{background:linear-gradient(180deg,#1d4e89,#163c6e 60%,#12325e);padding:8px}
+  .pl-list{list-style:none;margin:0;padding:0;max-height:540px;overflow-y:auto;scrollbar-width:thin}
+  .pl-list li{display:flex;align-items:center;gap:10px;min-height:50px;padding:7px 10px;border-radius:7px;cursor:pointer;color:#eaf3ff}
+  .pl-list li:nth-child(odd){background:rgba(255,255,255,.05)}
+  .pl-list li:hover{background:rgba(120,180,255,.18)}
+  .pl-list li.active{background:linear-gradient(90deg,#2f7fe0,#1c56b8);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+  .pl-num{font-family:ui-monospace,monospace;font-size:13px;color:#a9cdf5;width:30px;text-align:right;flex:0 0 auto}
+  .pl-list li.active .pl-num{color:#fff}
+  .pl-bars{display:none;gap:2px;align-items:flex-end;height:16px;width:30px;justify-content:center;flex:0 0 auto}
+  .pl-list li.active.playing .pl-bars{display:flex}
+  .pl-list li.active.playing .pl-num{display:none}
+  .pl-bars i{width:4px;background:#ffd23f;border-radius:2px;animation:barb .7s ease-in-out infinite alternate}
+  .pl-bars i:nth-child(2){animation-delay:.18s}.pl-bars i:nth-child(3){animation-delay:.36s}
+  @keyframes barb{from{height:4px}to{height:16px}}
+  .pl-main{flex:1;min-width:0}
+  .pl-title-t{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pl-artist{display:block;font-size:12px;color:#a9cdf5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pl-list li.active .pl-artist{color:#d6e9ff}
+  .pl-dur{font-family:ui-monospace,monospace;font-size:12px;color:#cfe6ff;flex:0 0 auto;text-align:right}
+  .pl-del{width:40px;height:40px;flex:0 0 auto;border-radius:8px;border:1px solid rgba(255,255,255,.35);
+    background:rgba(0,0,0,.25);color:#fff;font-size:15px}
+  .pl-star{width:44px;height:44px;flex:0 0 auto;border-radius:8px;border:0;background:transparent;
+    color:rgba(255,255,255,.45);font-size:21px;line-height:1;padding:0}
+  .pl-star.fav{color:#ffd23f;text-shadow:0 0 8px rgba(255,210,63,.7)}
+  .pl-empty{text-align:center;color:#cfe6ff;padding:34px 16px;font-size:14px;line-height:1.7}
+  .pl-empty button{margin-top:10px;min-height:44px;padding:8px 20px;border-radius:9px;border:1px solid #7db3f2;
+    background:linear-gradient(180deg,#4d8fe0,#1c56b8);color:#fff;font-weight:800;font-size:14px}
+  .addbox{display:flex;gap:8px;padding:10px 2px 4px}
+  .addbox input{flex:1;min-width:0;min-height:48px;border-radius:9px;border:1px solid #7db3f2;padding:10px 13px;
+    font-size:15px;background:#0a2450;color:#fff}
+  .addbox input::placeholder{color:#8fb8e8}
+  .addbox button{min-height:48px;padding:10px 18px;border-radius:9px;border:1px solid rgba(0,0,0,.4);
+    background:linear-gradient(180deg,#f26a5b,#c81e1e);color:#fff;font-weight:800;font-size:14px;flex:0 0 auto}
+  .pl-foot{padding:9px 4px 2px;font-size:12px;color:#a9cdf5;line-height:1.6}
+  .pl-foot a{color:#ffd23f}
+  /* radio tools */
+  .radio-tools{padding:4px 2px 10px}
+  .radio-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .radio-chips button{min-height:40px;padding:7px 14px;border-radius:20px;font-size:13px;font-weight:700;
+    background:rgba(0,0,0,.28);color:#cfe6ff;border:1px solid rgba(255,255,255,.35)}
+  .radio-chips button.on{background:linear-gradient(180deg,#f26a5b,#c81e1e);color:#fff;border-color:#ffb4a8}
+  .radio-search{display:flex;gap:8px;margin-top:9px}
+  .radio-search input{flex:1;min-width:0;min-height:48px;border-radius:9px;border:1px solid #7db3f2;
+    padding:10px 13px;font-size:15px;background:#0a2450;color:#fff}
+  .radio-search input::placeholder{color:#8fb8e8}
+  .radio-search button{min-height:48px;padding:10px 16px;border-radius:9px;border:1px solid rgba(0,0,0,.4);
+    background:linear-gradient(180deg,#4d8fe0,#1c56b8);color:#fff;font-weight:800;font-size:14px;flex:0 0 auto}
+  .radio-status{padding:9px 4px 0;font-size:12px;color:#a9cdf5;line-height:1.6}
+  .radio-resume{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-top:9px;
+    min-height:50px;padding:9px 13px;border-radius:9px;border:1px solid #ffd23f;
+    background:rgba(255,210,63,.13);color:#ffe9a8;font-size:14px;font-weight:700}
+  .radio-resume span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,20px);z-index:90;max-width:min(92vw,520px);padding:13px 18px;border-radius:11px;
+    background:rgba(8,20,40,.95);color:#eaf4ff;border:1px solid #33507c;font-size:14px;line-height:1.5;text-align:center;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .hidden{display:none!important}
+  @media (max-width:480px){
+    body{padding:0 0 calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .kreasiamp{border-radius:0;border-left:0;border-right:0}
+    .titlebar h1{font-size:15px;letter-spacing:.3em;text-indent:.3em}
+    .time{font-size:30px}
+    .time small{font-size:12px}
+    #spectrum{width:66px;height:38px}
+    .lcd-meta{display:none}
+    .tbtn{width:52px;height:52px}
+    .pill{min-width:48px;padding:6px 9px;font-size:13px}
+    .lyric-box{height:288px;padding:22px 14px}
+    .radio-name{font-size:23px}
+    .pl-tabs button{font-size:12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .marquee.scroll span{animation:none}
+    .pl-bars i{animation:none;height:10px}
+    .radio-live.playing i{animation:none}
+  }
+</style>
+</head>
+<body>
+<main class="kreasiamp" aria-label="KreasiAmp v1.0">
+  <!-- Title bar -->
+  <div class="titlebar metal">
+    <span class="bolt" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#ffd23f" d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span>
+    <h1>KREASIAMP <small>v1.0</small></h1>
+    <div class="winbtns">
+      <button type="button" id="btnMin" aria-label="Sembunyikan playlist">−</button>
+      <button type="button" id="btnMax" aria-label="Tampilkan playlist">□</button>
+      <button type="button" id="btnClose" aria-label="Stop dan reset">×</button>
+    </div>
+  </div>
+  <!-- Menu bar -->
+  <nav class="menubar metal-light" aria-label="Menu">
+    <button type="button" data-menu="file"><u>F</u>ile</button>
+    <button type="button" data-menu="play"><u>P</u>lay</button>
+    <button type="button" data-menu="options"><u>O</u>ptions</button>
+    <button type="button" data-menu="view"><u>V</u>iew</button>
+    <button type="button" data-menu="help"><u>H</u>elp</button>
+    <span class="spacer"></span>
+    <span class="videovis">
+      <span class="lbl">VIDEO/VIS</span>
+      <button type="button" id="btnVideoVis" class="bevel metal-light" aria-label="Tampilkan video YouTube">▾</button>
+    </span>
+    <div class="dropdown" id="dropdown" role="menu"></div>
+  </nav>
+
+  <!-- Deck -->
+  <section class="deck metal-light">
+    <div class="lcdrow">
+      <div class="lcd">
+        <div class="lcd-top">
+          <span class="play-ind" id="playInd" aria-hidden="true">▶</span>
+          <div class="time"><span id="timeNow">00:00</span><small id="timeTotal"> / 00:00</small></div>
+          <div class="lcd-meta" aria-hidden="true">
+            KBPS<b id="lcdKbps">161</b> <span id="lcdKhzLbl">KHZ</span><b id="lcdKhz">44</b><br>
+            <span class="stereo" id="lcdStereo">STEREO</span> <span id="lcdMode">YT</span>
+          </div>
+          <canvas id="spectrum" width="236" height="88" aria-hidden="true"></canvas>
+        </div>
+        <div class="marquee" id="marquee"><span id="marqueeText">KREASIAMP — PILIH LAGU ATAU STASIUN RADIO, LALU TEKAN PLAY</span></div>
+        <div class="lcd-sub"><span id="lcdTrack">Playlist: Terbaik 2026</span><span id="lcdState">Siap</span></div>
+      </div>
+      <div class="sidebtns">
+        <button type="button" class="round" id="btnShuffle" aria-label="Acak (shuffle)" aria-pressed="false" title="Acak">
+          <svg viewBox="0 0 24 24"><path d="M10.6 9.2 5.4 4H2v3h2.6l4.2 4.2 1.8-2zm5.4 5.6-1.8 2 4.2 4.2H22v-3h-2.6L16 14.8zm-6.2-1.6L5.4 17.6H2V21h3.4l6.2-6.2-1.8-1.6zm9-9.2h-2.6l-4.2 4.2 1.8 2 5-5V2h-3v2.4l3.2 3.2V4h.2z" transform="scale(.92) translate(1 1)"/></svg>
+          <span class="led"></span>
+        </button>
+        <button type="button" class="round" id="btnRepeat" aria-label="Ulang (repeat)" title="Ulang: mati / semua / satu">
+          <svg viewBox="0 0 24 24"><path d="M17 2.5 21 6.5l-4 4V7H8a3 3 0 0 0-3 3v1H3v-1a5 5 0 0 1 5-5h9V2.5zM7 21.5 3 17.5l4-4V17h9a3 3 0 0 0 3-3v-1h2v1a5 5 0 0 1-5 5H7v2.5z"/></svg>
+          <span class="led"></span><span class="badge hidden" id="repeatBadge">1</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="seekrow">
+      <input type="range" class="hslider" id="seek" min="0" max="1000" value="0" aria-label="Posisi lagu">
+      <div class="pills">
+        <button type="button" class="pill blue off" id="pillRadio" aria-pressed="false">RADIO</button>
+        <button type="button" class="pill blue" id="pillPl" aria-pressed="true">PL</button>
+        <button type="button" class="pill red off" id="pillYt" aria-pressed="false">YT</button>
+      </div>
+    </div>
+
+    <div class="transport">
+      <button type="button" class="round tbtn" id="btnPrev" aria-label="Sebelumnya"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14L10 12z"/></svg></button>
+      <button type="button" class="round tbtn play" id="btnPlay" aria-label="Putar"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></button>
+      <button type="button" class="round tbtn" id="btnPause" aria-label="Jeda"><svg viewBox="0 0 24 24"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg></button>
+      <button type="button" class="round tbtn" id="btnStop" aria-label="Stop"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg></button>
+      <button type="button" class="round tbtn" id="btnNext" aria-label="Berikutnya"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5v14l10-7z"/></svg></button>
+      <div class="volbox bevel metal-light">
+        <button type="button" class="spk" id="btnMute" aria-label="Bisukan / bunyikan">
+          <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a3.5 3.5 0 0 0-2-3.15v6.3a3.5 3.5 0 0 0 2-3.15zm-2-7.6v2.1a5.5 5.5 0 0 1 0 11v2.1a7.5 7.5 0 0 0 0-15.2z"/></svg>
+        </button>
+        <input type="range" class="hslider" id="volume" min="0" max="100" value="80" aria-label="Volume">
+        <span class="config">
+          <span class="lbl">CONFIG</span>
+          <button type="button" id="btnConfig" class="bevel metal-light" aria-label="Konfigurasi (menu Options)">▾</button>
+        </span>
+      </div>
+    </div>
+    <p class="hint">Musik dari YouTube, radio online dari radio-browser.info. Kalau lagu ada iklan, ketuk tombol <b>YT</b> untuk menampilkan video dan menekan “Lewati iklan”.</p>
+  </section>
+
+  <!-- Stage: lyric / radio info / video / visual -->
+  <section class="stage" id="stage">
+    <div class="stage-head">
+      <span class="chip" id="stageChip">LIRIK • 1</span>
+      <span class="stage-title" id="stageTitle">LRCLIB • —</span>
+      <div class="stage-tabs" role="tablist" aria-label="Tampilan panggung">
+        <button type="button" data-stage="lrc" role="tab" id="tabLrc">.LRC</button>
+        <button type="button" data-stage="lyric" role="tab" id="tabLyric" class="on">LIRIK</button>
+        <button type="button" data-stage="visual" role="tab">VISUAL</button>
+      </div>
+    </div>
+    <div class="video-box" id="videoBox">
+      <div class="frame"><div id="ytPlayer"></div></div>
+      <div class="video-note">Video YouTube — di sinilah tombol “Lewati iklan” bisa ditekan bila iklan muncul. Ketuk YT lagi untuk kembali ke lirik.</div>
+    </div>
+    <div id="stageBody">
+      <div class="lyric-box" id="lyricBox"><div class="lyric-msg"><span class="big">Tekan ▶ Play</span><br>Lirik tersinkron dari LRCLIB akan muncul di sini dan berjalan mengikuti lagu.</div></div>
+      <pre class="lrc hidden" id="lrcBox"></pre>
+      <div class="radio-box hidden" id="radioBox">
+        <span class="radio-live" id="radioLive"><i></i>LIVE</span>
+        <div class="radio-name" id="radioName">—</div>
+        <div class="radio-meta" id="radioMeta"></div>
+        <div class="radio-tags" id="radioTags"></div>
+        <div class="radio-actions">
+          <button type="button" id="radioFavBtn">☆ Favorit</button>
+          <a id="radioHome" href="#" target="_blank" rel="noopener" class="hidden">Situs stasiun ↗</a>
+        </div>
+        <div class="radio-error hidden" id="radioError"></div>
+      </div>
+      <div class="visual-box hidden" id="visualBox">
+        <canvas id="bigspec" width="960" height="380" aria-hidden="true"></canvas>
+        <div class="vt" id="visualTitle">—</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Playlist / Radio -->
+  <section id="plPanel">
+    <div class="pl-title metal">PLAYLIST
+      <button type="button" class="x" id="plClose" aria-label="Sembunyikan playlist">×</button>
+    </div>
+    <div class="pl-tabs" role="tablist" aria-label="Playlist">
+      <button type="button" id="tabBest" class="on" role="tab">TERBAIK 2026 (20)</button>
+      <button type="button" id="tabYt" role="tab">YOUTUBE (0)</button>
+      <button type="button" id="tabRadio" role="tab">RADIO</button>
+    </div>
+    <div class="pl-body">
+      <div id="radioTools" class="radio-tools hidden">
+        <div class="radio-chips" id="radioChips" role="tablist" aria-label="Kategori radio"></div>
+        <div class="radio-search">
+          <input type="search" id="radioInput" placeholder="Cari nama stasiun… mis. RRI, Prambors" aria-label="Cari nama stasiun radio">
+          <button type="button" id="btnRadioSearch">Cari</button>
+        </div>
+        <button type="button" id="radioResume" class="radio-resume hidden"><span id="radioResumeText"></span></button>
+        <div class="radio-status" id="radioStatus"></div>
+      </div>
+      <ul class="pl-list" id="plList"></ul>
+      <div id="addWrap" class="hidden">
+        <div class="addbox">
+          <input type="url" id="ytInput" inputmode="url" placeholder="Tempel link YouTube di sini…" aria-label="Link YouTube">
+          <button type="button" id="btnAdd">+ Tambah</button>
+        </div>
+        <p class="pl-foot">Tempel link video YouTube (youtube.com/watch?v=… atau youtu.be/…), judulnya diambil otomatis. Lagu tambahanmu tersimpan di perangkat ini dan tidak menimpa playlist Terbaik 2026.</p>
+      </div>
+      <p class="pl-foot" id="plFoot">Playlist default: lagu-lagu terbaik 2026 — hits Indonesia teratas sepanjang 2026 plus hits internasional teratas 2026, semuanya versi resmi di YouTube. Klik lagu untuk memutar.</p>
+      <p class="pl-foot hidden" id="radioFoot">Klik stasiun untuk mendengarkan siaran langsungnya. Hanya stasiun berstream HTTPS yang ditampilkan supaya tidak diblokir browser. Ketuk ☆ untuk menyimpan favorit. Data stasiun: <a href="https://www.radio-browser.info" target="_blank" rel="noopener">radio-browser.info</a>.</p>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<audio id="radioAudio" preload="none"></audio>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+(function(){
+"use strict";
+/* ================= data ================= */
+var BEST=[
+ {id:"CSKr9seKdgI",artist:"eńau & Ari Lesmana",title:"Sesi Potret",dur:242},
+ {id:"RO75uUZiAw0",artist:"Tulus",title:"Teh Hijau",dur:211},
+ {id:"M7oZR-MTEZs",artist:"Raim Laode",title:"Iqro'",dur:233},
+ {id:"yIPX-FNJ9qk",artist:"Idgitaf",title:"Sedia Aku Sebelum Hujan",dur:233},
+ {id:"9ogdEYPggzE",artist:"Bernadya",title:"Rabun Jauh",dur:175},
+ {id:"WZYUSaHlGlk",artist:"Denny Caknan",title:"Negoro Angin",dur:415},
+ {id:"awWKxGftWh4",artist:"Raim Laode",title:"Dunia Yang Nanti",dur:201},
+ {id:"6iolyINA45I",artist:"Al Ghazali",title:"Amnesia",dur:221},
+ {id:"B9TUzbZWwoU",artist:"Gloria Jessica & Ade Govinda",title:"Terbelah Jadi Dua",dur:256},
+ {id:"sQ-2DhObSEw",artist:"Denny Caknan",title:"Dahlia",dur:290},
+ {id:"YV0Fhjp1ugQ",artist:"Piche Kota",title:"Bahagia Lagi",dur:225},
+ {id:"k0ubS6BhHu4",artist:"Tenxi, Naykilla & Jemsii",title:"Garam & Madu (Sakit Dadaku)",dur:184},
+ {id:"OErndIcI8gE",artist:"Rizky Febian & Adrian Khalif",title:"Alamak",dur:222},
+ {id:"6Ani_PO5lE8",artist:"Nadhif Basalamah",title:"Kota Ini Tak Sama Tanpamu",dur:280},
+ {id:"kE25Y8e0RUo",artist:"Sal Priadi",title:"Ada Titik-Titik di Ujung Doa",dur:325},
+ {id:"hLOheGDwD_0",artist:"Ella Langley",title:"Choosin' Texas",dur:231},
+ {id:"oIv_Y2RPQ_A",artist:"Olivia Dean",title:"Man I Need",dur:202},
+ {id:"mrV8kK5t0V8",artist:"Bruno Mars",title:"I Just Might",dur:213},
+ {id:"ko70cExuzZM",artist:"Taylor Swift",title:"The Fate of Ophelia",dur:238},
+ {id:"yebNIHKAC4A",artist:"HUNTR/X",title:"Golden",dur:199}
+];
+var RADIO_CATS=[
+ {key:"indonesia",label:"Indonesia",params:{country:"Indonesia"}},
+ {key:"pop",label:"Pop",params:{tag:"pop"}},
+ {key:"dangdut",label:"Dangdut",params:{tag:"dangdut",country:"Indonesia"}},
+ {key:"jazz",label:"Jazz",params:{tag:"jazz"}},
+ {key:"rock",label:"Rock",params:{tag:"rock"}},
+ {key:"news",label:"Berita/News",params:{tag:"news"}},
+ {key:"oldies",label:"Oldies",params:{tag:"oldies"}},
+ {key:"fav",label:"★ Favorit",params:null}
+];
+var RADIO_HOSTS=["https://de1.api.radio-browser.info","https://de2.api.radio-browser.info"];
+var LS={vol:"winamp-vol",user:"winamp-user-playlist",mode:"winamp-mode",
+        fav:"kreasiamp-radio-fav",last:"kreasiamp-radio-last"};
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+if(localStorage.getItem(LS.user)==null) lsSet(LS.user,[]); /* seed sekali */
+
+var userTracks=lsGet(LS.user,[]);
+if(!Array.isArray(userTracks)) userTracks=[];
+var radioFavs=lsGet(LS.fav,[]);
+if(!Array.isArray(radioFavs)) radioFavs=[];
+var state={
+ list:"best",            /* tab yang sedang ditampilkan: best|yt|radio */
+ queue:"best",           /* daftar asal lagu yang sedang diputar */
+ mode:"yt",              /* yt | radio */
+ index:0, playing:false, ready:false,
+ shuffle:false, repeat:0, /* 0 mati,1 semua,2 satu */
+ stage:"lyric", video:false,
+ volume:lsGet(LS.vol,80), muted:false, lastVol:80,
+ seeking:false, lyrics:[], lyricIdx:-1, plainLyrics:"", rawLrc:"", lyricFor:null,
+ /* radio */
+ radioCat:"indonesia", radioSearch:"", radioStations:[], radioLoaded:false, radioLoading:false,
+ radioQueue:[], radioIndex:-1, station:null,
+ radioPlaying:false, radioBuffering:false, radioAttempts:0, radioToken:0, radioFailedToken:-1,
+ radioElapsedBase:0, radioStartedAt:0, radioStopped:true, radioError:""
+};
+var mode=lsGet(LS.mode,{});
+state.shuffle=!!mode.shuffle; state.repeat=mode.repeat||0;
+var radioCache={};
+
+function $(id){return document.getElementById(id);}
+function tracksOf(which){return which==="best"?BEST:userTracks;}
+function current(){return tracksOf(state.queue)[state.index]||null;}
+function isPlaying(){return state.mode==="radio"?state.radioPlaying:state.playing;}
+function fmt(s){if(!isFinite(s)||s<0)s=0;s=Math.floor(s);var m=Math.floor(s/60),r=s%60;
+  return (m<10?"0":"")+m+":"+(r<10?"0":"")+r;}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){
+  return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var toastTimer=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show");},3400);}
+
+/* ================= playlist render ================= */
+function renderPlaylist(){
+  $("tabBest").textContent="TERBAIK 2026 ("+BEST.length+")";
+  $("tabYt").textContent="YOUTUBE ("+userTracks.length+")";
+  $("tabRadio").textContent="RADIO"+(state.mode==="radio"?" ●":"");
+  $("tabBest").classList.toggle("on",state.list==="best");
+  $("tabYt").classList.toggle("on",state.list==="yt");
+  $("tabRadio").classList.toggle("on",state.list==="radio");
+  $("addWrap").classList.toggle("hidden",state.list!=="yt");
+  $("plFoot").classList.toggle("hidden",state.list!=="best");
+  $("radioTools").classList.toggle("hidden",state.list!=="radio");
+  $("radioFoot").classList.toggle("hidden",state.list!=="radio");
+  var radioOn=state.list==="radio"||state.mode==="radio";
+  $("pillRadio").classList.toggle("off",!radioOn);
+  $("pillRadio").setAttribute("aria-pressed",radioOn);
+  var ul=$("plList"),scroll=ul.scrollTop;
+  ul.innerHTML="";
+  if(state.list==="radio")renderRadioList(ul);
+  else renderTrackList(ul);
+  ul.scrollTop=scroll;
+}
+function renderTrackList(ul){
+  var list=tracksOf(state.list);
+  if(!list.length){
+    var li=document.createElement("li");li.className="pl-empty";li.style.cursor="default";
+    li.innerHTML="Belum ada lagu tambahan.<br>Tempel link YouTube di bawah, lalu ketuk <b>+ Tambah</b>.";
+    ul.appendChild(li);return;
+  }
+  list.forEach(function(tr,i){
+    var li=document.createElement("li");
+    var isActive=(state.mode==="yt"&&state.queue===state.list&&state.index===i);
+    if(isActive)li.className="active"+(state.playing?" playing":"");
+    li.setAttribute("role","button");li.tabIndex=0;
+    li.setAttribute("aria-label","Putar "+tr.artist+" - "+tr.title);
+    var num=document.createElement("span");num.className="pl-num";num.textContent=(i+1)+".";
+    var bars=document.createElement("span");bars.className="pl-bars";bars.innerHTML="<i></i><i></i><i></i>";
+    var main=document.createElement("span");main.className="pl-main";
+    var t=document.createElement("span");t.className="pl-title-t";t.textContent=tr.title;
+    var a=document.createElement("span");a.className="pl-artist";a.textContent=tr.artist;
+    main.appendChild(t);main.appendChild(a);
+    var dur=document.createElement("span");dur.className="pl-dur";dur.textContent=tr.dur?fmt(tr.dur):"--:--";
+    li.appendChild(num);li.appendChild(bars);li.appendChild(main);li.appendChild(dur);
+    if(state.list==="yt"){
+      var del=document.createElement("button");del.type="button";del.className="pl-del";
+      del.textContent="×";del.setAttribute("aria-label","Hapus "+tr.title);
+      del.addEventListener("click",function(ev){ev.stopPropagation();removeUserTrack(i);});
+      li.appendChild(del);
+    }
+    li.addEventListener("click",function(){playAt(state.list,i);});
+    li.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();playAt(state.list,i);}});
+    ul.appendChild(li);
+  });
+}
+function removeUserTrack(i){
+  var removed=userTracks.splice(i,1)[0];
+  lsSet(LS.user,userTracks);
+  if(state.mode==="yt"&&state.queue==="yt"){
+    if(i===state.index){stopPlayback();}
+    else if(i<state.index)state.index--;
+  }
+  renderPlaylist();
+  toast("Dihapus: "+(removed?removed.title:"lagu"));
+}
+
+/* ================= radio: data ================= */
+function slimStation(s){
+  return {stationuuid:s.stationuuid,name:(s.name||"Tanpa nama").trim(),
+    url_resolved:s.url_resolved||s.url||"",homepage:s.homepage||"",
+    tags:s.tags||"",country:s.country||"",state:s.state||"",language:s.language||"",
+    codec:s.codec||"",bitrate:s.bitrate||0,votes:s.votes||0};
+}
+function isFav(st){return radioFavs.some(function(f){return f.stationuuid===st.stationuuid;});}
+function toggleFav(st){
+  if(isFav(st)){
+    radioFavs=radioFavs.filter(function(f){return f.stationuuid!==st.stationuuid;});
+    toast("Dihapus dari favorit: "+st.name);
+  }else{
+    radioFavs.push(slimStation(st));
+    toast("★ Favorit: "+st.name);
+  }
+  lsSet(LS.fav,radioFavs);
+  renderRadioChips();renderPlaylist();renderRadioInfo();
+}
+function radioFetch(params){
+  var qs=new URLSearchParams(params).toString();
+  var attempt=function(i){
+    if(i>=RADIO_HOSTS.length)return Promise.reject(new Error("semua server radio gagal"));
+    return fetch(RADIO_HOSTS[i]+"/json/stations/search?"+qs)
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .catch(function(){return attempt(i+1);});
+  };
+  return attempt(0);
+}
+function loadRadio(force){
+  if(state.radioCat==="fav"&&!state.radioSearch){
+    state.radioStations=radioFavs.slice();state.radioLoaded=true;state.radioLoading=false;
+    $("radioStatus").textContent=radioFavs.length?
+      radioFavs.length+" stasiun favorit tersimpan di perangkat ini.":
+      "Belum ada favorit. Ketuk ☆ di stasiun mana pun untuk menyimpannya di sini.";
+    renderPlaylist();return;
+  }
+  var cacheKey=state.radioSearch?("q:"+state.radioSearch.toLowerCase()):state.radioCat;
+  if(!force&&radioCache[cacheKey]){
+    state.radioStations=radioCache[cacheKey];state.radioLoaded=true;state.radioLoading=false;
+    updateRadioStatus();renderPlaylist();return;
+  }
+  var params={hidebroken:"true",order:"votes",reverse:"true",limit:"100"};
+  if(state.radioSearch){
+    params.name=state.radioSearch;
+  }else{
+    var cat=RADIO_CATS.filter(function(c){return c.key===state.radioCat;})[0];
+    if(cat&&cat.params)Object.keys(cat.params).forEach(function(k){params[k]=cat.params[k];});
+  }
+  state.radioLoading=true;state.radioLoaded=false;
+  $("radioStatus").textContent="Memuat stasiun dari radio-browser.info…";
+  renderPlaylist();
+  radioFetch(params).then(function(data){
+    var seen={},out=[];
+    (data||[]).forEach(function(s){
+      var url=s.url_resolved||"";
+      if(url.indexOf("https://")!==0)return;   /* http diblokir di halaman https */
+      if(s.hls)return;                          /* HLS tidak diputar native oleh Chrome */
+      if(seen[s.stationuuid])return;
+      seen[s.stationuuid]=1;out.push(slimStation(s));
+    });
+    radioCache[cacheKey]=out;
+    state.radioStations=out;state.radioLoaded=true;state.radioLoading=false;
+    updateRadioStatus();renderPlaylist();
+  }).catch(function(){
+    state.radioStations=[];state.radioLoaded=true;state.radioLoading=false;
+    $("radioStatus").textContent="Gagal memuat daftar stasiun (server de1 & de2 tidak menjawab). Periksa koneksi lalu coba lagi.";
+    renderPlaylist();
+  });
+}
+function updateRadioStatus(){
+  var n=state.radioStations.length;
+  if(state.radioSearch){
+    $("radioStatus").textContent=n?
+      n+" stasiun cocok dengan “"+state.radioSearch+"” (hanya stream HTTPS). Ketuk chip kategori untuk kembali.":
+      "Tidak ada stasiun berstream HTTPS yang cocok dengan “"+state.radioSearch+"”. Coba nama lain.";
+  }else{
+    var cat=RADIO_CATS.filter(function(c){return c.key===state.radioCat;})[0];
+    $("radioStatus").textContent=n+" stasiun "+(cat?cat.label:"")+" terpopuler (hanya stream HTTPS, urut suara terbanyak).";
+  }
+}
+function renderRadioChips(){
+  var wrap=$("radioChips");wrap.innerHTML="";
+  RADIO_CATS.forEach(function(cat){
+    var b=document.createElement("button");b.type="button";
+    b.textContent=cat.key==="fav"?"★ Favorit ("+radioFavs.length+")":cat.label;
+    b.classList.toggle("on",!state.radioSearch&&state.radioCat===cat.key);
+    b.setAttribute("role","tab");
+    b.setAttribute("aria-pressed",!state.radioSearch&&state.radioCat===cat.key);
+    b.addEventListener("click",function(){
+      state.radioCat=cat.key;state.radioSearch="";$("radioInput").value="";
+      renderRadioChips();loadRadio(false);
+    });
+    wrap.appendChild(b);
+  });
+  var last=lsGet(LS.last,null);
+  var showResume=last&&last.url_resolved&&
+    !(state.mode==="radio"&&state.station&&state.station.stationuuid===last.stationuuid);
+  $("radioResume").classList.toggle("hidden",!showResume);
+  if(showResume)$("radioResumeText").textContent="▶ Terakhir diputar: "+last.name;
+}
+function stationSub(st){
+  var place=[st.state,st.country].filter(Boolean).join(", ");
+  var tags=(st.tags||"").split(",").map(function(t){return t.trim();}).filter(Boolean).slice(0,3).join(" • ");
+  return [place,tags].filter(Boolean).join(" — ")||"Radio online";
+}
+function stationCodec(st){
+  var c=(st.codec||"").toUpperCase();
+  return (c||"STREAM")+(st.bitrate?" "+st.bitrate+"k":"");
+}
+function renderRadioList(ul){
+  if(state.radioLoading){
+    var li=document.createElement("li");li.className="pl-empty";li.style.cursor="default";
+    li.textContent="Memuat stasiun dari radio-browser.info…";
+    ul.appendChild(li);return;
+  }
+  if(!state.radioStations.length){
+    var li2=document.createElement("li");li2.className="pl-empty";li2.style.cursor="default";
+    if(state.radioCat==="fav"&&!state.radioSearch){
+      li2.innerHTML="Belum ada stasiun favorit.<br>Buka kategori Indonesia lalu ketuk ☆ pada stasiun kesukaanmu.";
+    }else{
+      li2.innerHTML="Tidak ada stasiun yang bisa ditampilkan di sini.<br>";
+      var retry=document.createElement("button");retry.type="button";retry.textContent="↻ Coba muat lagi";
+      retry.addEventListener("click",function(){loadRadio(true);});
+      li2.appendChild(retry);
+    }
+    ul.appendChild(li2);return;
+  }
+  state.radioStations.forEach(function(st,i){
+    var li=document.createElement("li");
+    var isActive=(state.mode==="radio"&&state.station&&state.station.stationuuid===st.stationuuid);
+    if(isActive)li.className="active"+(state.radioPlaying?" playing":"");
+    li.setAttribute("role","button");li.tabIndex=0;
+    li.setAttribute("aria-label","Putar radio "+st.name);
+    var num=document.createElement("span");num.className="pl-num";num.textContent=(i+1)+".";
+    var bars=document.createElement("span");bars.className="pl-bars";bars.innerHTML="<i></i><i></i><i></i>";
+    var main=document.createElement("span");main.className="pl-main";
+    var t=document.createElement("span");t.className="pl-title-t";t.textContent=st.name;
+    var a=document.createElement("span");a.className="pl-artist";a.textContent=stationSub(st);
+    main.appendChild(t);main.appendChild(a);
+    var dur=document.createElement("span");dur.className="pl-dur";dur.textContent=stationCodec(st);
+    var star=document.createElement("button");star.type="button";
+    star.className="pl-star"+(isFav(st)?" fav":"");
+    star.textContent=isFav(st)?"★":"☆";
+    star.setAttribute("aria-label",(isFav(st)?"Hapus dari favorit: ":"Tambah ke favorit: ")+st.name);
+    star.addEventListener("click",function(ev){ev.stopPropagation();toggleFav(st);});
+    li.appendChild(num);li.appendChild(bars);li.appendChild(main);li.appendChild(dur);li.appendChild(star);
+    li.addEventListener("click",function(){playStation(st,state.radioStations,i,0);});
+    li.addEventListener("keydown",function(ev){
+      if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();playStation(st,state.radioStations,i,0);}
+    });
+    ul.appendChild(li);
+  });
+}
+
+/* ================= LCD / stage labels ================= */
+function setMarquee(label){
+  var mq=$("marquee"),mt=$("marqueeText");
+  mt.textContent=label;
+  requestAnimationFrame(function(){
+    if(mt.scrollWidth>mq.clientWidth){
+      mt.textContent=label+"   •••   "+label+"   •••   ";
+      mq.classList.add("scroll");
+    }else mq.classList.remove("scroll");
+  });
+}
+function updateLabels(){
+  if(state.mode==="radio"&&state.station){
+    var st=state.station;
+    setMarquee("RADIO • "+st.name);
+    $("lcdTrack").textContent="Radio • "+stationSub(st);
+    $("lcdKbps").textContent=st.bitrate||"—";
+    $("lcdKhzLbl").textContent="CODEC";
+    $("lcdKhz").textContent=(st.codec||"—").toUpperCase();
+    $("lcdStereo").textContent="LIVE";$("lcdStereo").classList.add("live");
+    $("lcdMode").textContent="RADIO";
+    $("timeTotal").textContent=" • LIVE";
+    $("seek").disabled=true;
+    $("stageChip").textContent=state.stage==="visual"?"VISUAL":"RADIO";
+    $("stageTitle").textContent=st.name;
+    $("visualTitle").textContent="📻 "+st.name;
+    document.title=st.name+" • Radio • KreasiAmp v1.0";
+  }else{
+    var tr=current();
+    setMarquee(tr?((state.index+1)+". "+tr.artist+" - "+tr.title):
+      "KREASIAMP — PILIH LAGU ATAU STASIUN RADIO, LALU TEKAN PLAY");
+    $("lcdTrack").textContent="Playlist: "+(state.queue==="best"?"Terbaik 2026":"YouTube saya");
+    $("lcdKbps").textContent="161";
+    $("lcdKhzLbl").textContent="KHZ";
+    $("lcdKhz").textContent="44";
+    $("lcdStereo").textContent="STEREO";$("lcdStereo").classList.remove("live");
+    $("lcdMode").textContent="YT";
+    $("seek").disabled=false;
+    $("stageChip").textContent=(state.video?"VIDEO":state.stage.toUpperCase().replace("LYRIC","LIRIK"))+" • "+(state.index+1);
+    $("stageTitle").textContent=tr?("LRCLIB • "+tr.title):"LRCLIB • —";
+    $("visualTitle").textContent=tr?(tr.artist+" — "+tr.title):"—";
+    document.title=tr?(tr.artist+" - "+tr.title+" • KreasiAmp v1.0"):
+      "KreasiAmp v1.0 — Terbaik 2026 & Radio Online";
+  }
+  renderStage();
+}
+function setStateLabel(s){$("lcdState").textContent=s;}
+function renderStage(){
+  var radio=state.mode==="radio";
+  $("tabLyric").textContent=radio?"INFO":"LIRIK";
+  $("tabLrc").disabled=radio;
+  document.querySelectorAll(".stage-tabs button").forEach(function(b){
+    b.classList.toggle("on",b.dataset.stage===state.stage);
+  });
+  var showVideo=state.video&&!radio;
+  $("videoBox").classList.toggle("show",showVideo);
+  $("stageBody").classList.toggle("hidden",showVideo);
+  $("pillYt").classList.toggle("off",!showVideo);
+  $("pillYt").setAttribute("aria-pressed",showVideo);
+  $("radioBox").classList.toggle("hidden",!(radio&&state.stage!=="visual"));
+  $("lyricBox").classList.toggle("hidden",radio||state.stage!=="lyric");
+  $("lrcBox").classList.toggle("hidden",radio||state.stage!=="lrc");
+  $("visualBox").classList.toggle("hidden",state.stage!=="visual");
+}
+function renderRadioInfo(){
+  var st=state.station;if(!st)return;
+  $("radioName").textContent=st.name;
+  var place=[st.state,st.country].filter(Boolean).join(", ");
+  var bits=[];
+  if(place)bits.push("<b>"+escapeHtml(place)+"</b>");
+  if(st.language)bits.push(escapeHtml(st.language));
+  bits.push("<b>"+escapeHtml(stationCodec(st))+"</b>");
+  $("radioMeta").innerHTML=bits.join(" • ");
+  var tags=(st.tags||"").split(",").map(function(t){return t.trim();}).filter(Boolean).slice(0,6);
+  $("radioTags").innerHTML=tags.map(function(t){return "<span>"+escapeHtml(t)+"</span>";}).join("");
+  var home=$("radioHome");
+  if(st.homepage&&/^https?:\/\//.test(st.homepage)){
+    home.href=st.homepage;home.classList.remove("hidden");
+  }else home.classList.add("hidden");
+  var favBtn=$("radioFavBtn");
+  favBtn.textContent=isFav(st)?"★ Favorit":"☆ Favorit";
+  favBtn.classList.toggle("fav-on",isFav(st));
+  $("radioLive").classList.toggle("playing",state.radioPlaying);
+  var err=$("radioError");
+  err.textContent=state.radioError||"";
+  err.classList.toggle("hidden",!state.radioError);
+}
+
+/* ================= YouTube player ================= */
+var player=null,pendingPlay=false;
+window.onYouTubeIframeAPIReady=function(){
+  player=new YT.Player("ytPlayer",{
+    width:"100%",height:"100%",
+    videoId:BEST[0].id,
+    playerVars:{playsinline:1,rel:0,modestbranding:1},
+    events:{onReady:onReady,onStateChange:onState,onError:onError}
+  });
+};
+function onReady(){
+  state.ready=true;
+  player.setVolume(state.muted?0:state.volume);
+  if(pendingPlay&&state.mode==="yt"){pendingPlay=false;player.playVideo();}
+}
+function onState(e){
+  if(state.mode!=="yt")return;
+  var S=YT.PlayerState;
+  if(e.data===S.PLAYING){
+    state.playing=true;setStateLabel("Memutar");$("playInd").textContent="▶";
+    var d=player.getDuration(),tr=current();
+    if(tr&&d>0&&Math.abs((tr.dur||0)-d)>2){tr.dur=Math.round(d);
+      if(state.queue==="yt")lsSet(LS.user,userTracks);}
+    $("timeTotal").textContent=" / "+fmt(d);
+  }else if(e.data===S.PAUSED){state.playing=false;setStateLabel("Jeda");$("playInd").textContent="❚❚";}
+  else if(e.data===S.BUFFERING){setStateLabel("Memuat…");}
+  else if(e.data===S.ENDED){state.playing=false;handleEnded();}
+  else if(e.data===S.CUED){setStateLabel("Siap");}
+  renderPlaylist();
+}
+function onError(e){
+  if(state.mode!=="yt")return;
+  var tr=current();
+  toast("Video “"+(tr?tr.title:"")+"” tidak bisa diputar di sini (kode "+e.data+"). Loncat ke lagu berikutnya…");
+  setTimeout(function(){if(state.mode==="yt")nextTrack(true);},900);
+}
+function loadCurrent(autoplay){
+  var tr=current();if(!tr)return;
+  updateLabels();renderPlaylist();fetchLyrics(tr);
+  $("timeNow").textContent="00:00";
+  $("timeTotal").textContent=" / "+fmt(tr.dur||0);
+  $("seek").value=0;
+  if(!state.ready||!player){pendingPlay=autoplay;return;}
+  if(autoplay)player.loadVideoById(tr.id);
+  else player.cueVideoById(tr.id);
+}
+function playAt(list,i){
+  stopRadio(true);
+  state.mode="yt";state.queue=list;state.index=i;state.list=list;state.video=false;
+  loadCurrent(true);
+}
+function togglePlay(){
+  if(state.mode==="radio"){
+    if(state.radioPlaying)pauseRadio();else resumeRadio();
+    return;
+  }
+  if(!state.ready||!player){pendingPlay=true;toast("Player YouTube sedang disiapkan…");return;}
+  if(state.playing)player.pauseVideo();else player.playVideo();
+}
+function stopPlayback(){
+  if(state.mode==="radio"){
+    stopRadio(false);
+    setStateLabel("Stop");$("playInd").textContent="■";
+    $("timeNow").textContent="00:00";
+    renderPlaylist();renderRadioInfo();
+    return;
+  }
+  if(player&&state.ready){player.stopVideo();}
+  state.playing=false;setStateLabel("Stop");$("playInd").textContent="■";
+  $("timeNow").textContent="00:00";$("seek").value=0;renderPlaylist();
+}
+function nextIndex(auto){
+  var list=tracksOf(state.queue);if(!list.length)return -1;
+  if(auto&&state.repeat===2)return state.index;
+  if(state.shuffle&&list.length>1){
+    var n;do{n=Math.floor(Math.random()*list.length);}while(n===state.index);return n;
+  }
+  var nx=state.index+1;
+  if(nx>=list.length){
+    if(auto&&state.repeat===0)return -1;
+    return 0;
+  }
+  return nx;
+}
+function nextTrack(auto){
+  if(state.mode==="radio"){stepStation(1);return;}
+  var n=nextIndex(auto);
+  if(n<0){stopPlayback();setStateLabel("Selesai");toast("Playlist selesai. Aktifkan Ulang untuk memutar terus.");return;}
+  state.index=n;loadCurrent(true);
+}
+function prevTrack(){
+  if(state.mode==="radio"){stepStation(-1);return;}
+  if(player&&state.ready&&player.getCurrentTime()>4){player.seekTo(0,true);return;}
+  var list=tracksOf(state.queue);if(!list.length)return;
+  state.index=(state.index-1+list.length)%list.length;loadCurrent(true);
+}
+function handleEnded(){
+  if(state.repeat===2&&player){player.seekTo(0,true);player.playVideo();return;}
+  nextTrack(true);
+}
+
+/* ================= radio: putar ================= */
+var audio=$("radioAudio"),radioWatchdog=null;
+function radioElapsed(){
+  var base=state.radioElapsedBase;
+  if(state.radioStartedAt)base+=(Date.now()-state.radioStartedAt)/1000;
+  return base;
+}
+function freezeRadioElapsed(){
+  state.radioElapsedBase=radioElapsed();state.radioStartedAt=0;
+}
+function playStation(st,list,idx,attempts){
+  if(player&&state.ready){try{player.pauseVideo();}catch(e){}}
+  state.playing=false;pendingPlay=false;
+  state.mode="radio";state.video=false;
+  if(state.stage==="lrc")state.stage="lyric";
+  state.station=slimStation(st);
+  state.radioQueue=(list&&list.length?list:[st]).slice();
+  state.radioIndex=(typeof idx==="number"&&idx>=0)?idx:
+    state.radioQueue.findIndex(function(s){return s.stationuuid===st.stationuuid;});
+  state.radioAttempts=attempts||0;
+  state.radioError="";
+  state.radioStopped=false;state.radioPlaying=false;state.radioBuffering=true;
+  state.radioElapsedBase=0;state.radioStartedAt=Date.now();
+  var token=++state.radioToken;
+  lsSet(LS.last,state.station);
+  setStateLabel("Menyambung…");$("playInd").textContent="▶";
+  $("timeNow").textContent="00:00";$("seek").value=0;
+  updateLabels();renderRadioInfo();renderRadioChips();renderPlaylist();
+  audio.volume=state.muted?0:state.volume/100;
+  audio.src=state.station.url_resolved;
+  var p=audio.play();
+  if(p&&p.catch)p.catch(function(err){
+    if(err&&err.name==="AbortError")return;
+    handleRadioFail(token);
+  });
+  clearTimeout(radioWatchdog);
+  radioWatchdog=setTimeout(function(){
+    if(state.radioToken===token&&state.mode==="radio"&&!state.radioPlaying&&!state.radioStopped){
+      handleRadioFail(token);
+    }
+  },15000);
+  /* hitung klik di radio-browser (sopan, abaikan gagal) */
+  if(state.station.stationuuid){
+    fetch(RADIO_HOSTS[0]+"/json/url/"+encodeURIComponent(state.station.stationuuid))
+      .catch(function(){});
+  }
+}
+function handleRadioFail(token){
+  if(state.mode!=="radio"||state.radioStopped)return;
+  if(token!==state.radioToken||state.radioFailedToken===token)return;
+  state.radioFailedToken=token;
+  clearTimeout(radioWatchdog);
+  var failed=state.station;
+  state.radioPlaying=false;state.radioBuffering=false;freezeRadioElapsed();
+  var attempts=state.radioAttempts+1;
+  if(attempts<=3&&state.radioQueue.length>1){
+    var nextIdx;
+    if(state.shuffle){
+      do{nextIdx=Math.floor(Math.random()*state.radioQueue.length);}
+      while(nextIdx===state.radioIndex);
+    }else nextIdx=(state.radioIndex+1)%state.radioQueue.length;
+    var next=state.radioQueue[nextIdx];
+    toast("Stream “"+(failed?failed.name:"")+"” gagal/mati. Mencoba stasiun berikutnya: "+
+      next.name+" ("+attempts+"/3)…");
+    setStateLabel("Stream gagal, pindah…");
+    playStation(next,state.radioQueue,nextIdx,attempts);
+  }else{
+    state.radioStopped=true;
+    state.radioError="Stream “"+(failed?failed.name:"")+"” tidak bisa diputar (mungkin sedang mati atau menolak koneksi). "+
+      (attempts>3?"Sudah mencoba 3 stasiun berikutnya, semuanya gagal. ":"")+
+      "Pilih stasiun lain dari daftar di bawah.";
+    setStateLabel("Stream gagal");$("playInd").textContent="■";
+    toast(state.radioError);
+    try{audio.pause();audio.removeAttribute("src");audio.load();}catch(e){}
+    renderRadioInfo();renderPlaylist();
+  }
+}
+function pauseRadio(){
+  freezeRadioElapsed();
+  state.radioPlaying=false;state.radioBuffering=false;
+  clearTimeout(radioWatchdog);
+  audio.pause();
+  setStateLabel("Jeda");$("playInd").textContent="❚❚";
+  renderRadioInfo();renderPlaylist();
+}
+function resumeRadio(){
+  if(!state.station){
+    state.list="radio";renderPlaylist();
+    if(!state.radioLoaded)loadRadio(false);
+    toast("Pilih stasiun radio dulu dari daftar di bawah.");
+    $("plPanel").scrollIntoView({behavior:"smooth"});
+    return;
+  }
+  if(state.radioStopped||!audio.src){
+    playStation(state.station,state.radioQueue,state.radioIndex,0);
+    return;
+  }
+  /* siaran langsung: sambung ulang supaya kembali ke ujung live */
+  state.radioBuffering=true;state.radioStartedAt=Date.now();
+  setStateLabel("Menyambung…");$("playInd").textContent="▶";
+  var token=++state.radioToken;
+  audio.src=state.station.url_resolved;
+  var p=audio.play();
+  if(p&&p.catch)p.catch(function(err){
+    if(err&&err.name==="AbortError")return;
+    handleRadioFail(token);
+  });
+  clearTimeout(radioWatchdog);
+  radioWatchdog=setTimeout(function(){
+    if(state.radioToken===token&&state.mode==="radio"&&!state.radioPlaying&&!state.radioStopped){
+      handleRadioFail(token);
+    }
+  },15000);
+  renderPlaylist();
+}
+function stopRadio(silent){
+  clearTimeout(radioWatchdog);
+  state.radioToken++;
+  freezeRadioElapsed();
+  if(!silent)state.radioElapsedBase=0;
+  state.radioPlaying=false;state.radioBuffering=false;state.radioStopped=true;
+  try{audio.pause();audio.removeAttribute("src");audio.load();}catch(e){}
+}
+function stepStation(dir){
+  var list=state.radioQueue.length?state.radioQueue:state.radioStations;
+  if(!list.length){toast("Belum ada daftar stasiun. Buka tab RADIO dulu.");return;}
+  var idx=state.radioIndex;
+  if(idx<0)idx=list.findIndex(function(s){
+    return state.station&&s.stationuuid===state.station.stationuuid;});
+  var next;
+  if(dir>0&&state.shuffle&&list.length>1){
+    do{next=Math.floor(Math.random()*list.length);}while(next===idx);
+  }else{
+    next=((idx<0?0:idx)+dir+list.length)%list.length;
+  }
+  playStation(list[next],list,next,0);
+}
+audio.addEventListener("playing",function(){
+  if(state.mode!=="radio")return;
+  state.radioPlaying=true;state.radioBuffering=false;state.radioAttempts=0;
+  state.radioError="";
+  if(!state.radioStartedAt)state.radioStartedAt=Date.now();
+  clearTimeout(radioWatchdog);
+  setStateLabel("Radio live");$("playInd").textContent="▶";
+  renderRadioInfo();renderPlaylist();
+});
+audio.addEventListener("waiting",function(){
+  if(state.mode!=="radio"||state.radioStopped)return;
+  state.radioBuffering=true;setStateLabel("Menyambung…");
+});
+audio.addEventListener("error",function(){
+  if(state.mode!=="radio"||state.radioStopped||!audio.src)return;
+  handleRadioFail(state.radioToken);
+});
+$("radioFavBtn").addEventListener("click",function(){
+  if(state.station)toggleFav(state.station);
+});
+$("radioResume").addEventListener("click",function(){
+  var last=lsGet(LS.last,null);
+  if(last&&last.url_resolved)playStation(last,[last],0,0);
+});
+
+/* transport wiring */
+$("btnPlay").addEventListener("click",function(){
+  if(state.mode==="radio"){resumeRadio();return;}
+  if(!state.ready||!player){pendingPlay=true;toast("Player YouTube sedang disiapkan…");return;}
+  player.playVideo();
+});
+$("btnPause").addEventListener("click",function(){
+  if(state.mode==="radio"){pauseRadio();return;}
+  if(player&&state.ready)player.pauseVideo();
+});
+$("btnStop").addEventListener("click",stopPlayback);
+$("btnNext").addEventListener("click",function(){nextTrack(false);});
+$("btnPrev").addEventListener("click",prevTrack);
+
+/* seek + waktu */
+var seekEl=$("seek");
+seekEl.addEventListener("input",function(){
+  if(state.mode==="radio")return;
+  state.seeking=true;
+  if(player&&state.ready){
+    var d=player.getDuration()||0;
+    $("timeNow").textContent=fmt(d*seekEl.value/1000);
+  }
+});
+seekEl.addEventListener("change",function(){
+  if(state.mode==="radio")return;
+  if(player&&state.ready){
+    var d=player.getDuration()||0;
+    if(d>0)player.seekTo(d*seekEl.value/1000,true);
+  }
+  state.seeking=false;
+});
+setInterval(function(){
+  if(state.mode==="radio"){
+    if(state.radioPlaying||state.radioBuffering){
+      $("timeNow").textContent=fmt(radioElapsed());
+    }
+    return;
+  }
+  if(!player||!state.ready)return;
+  var t=player.getCurrentTime()||0,d=player.getDuration()||0;
+  if(!state.seeking){
+    $("timeNow").textContent=fmt(t);
+    if(d>0){seekEl.value=Math.round(t/d*1000);$("timeTotal").textContent=" / "+fmt(d);}
+  }
+  syncLyric(t);
+},250);
+
+/* volume (mengatur YouTube dan radio) */
+var volEl=$("volume");volEl.value=state.volume;
+volEl.addEventListener("input",function(){
+  state.volume=+volEl.value;state.muted=false;
+  lsSet(LS.vol,state.volume);
+  if(player&&state.ready){player.unMute();player.setVolume(state.volume);}
+  audio.muted=false;audio.volume=state.volume/100;
+});
+$("btnMute").addEventListener("click",function(){
+  if(state.muted){
+    state.muted=false;state.volume=state.lastVol;volEl.value=state.lastVol;
+    if(player&&state.ready){player.unMute();player.setVolume(state.volume);}
+    audio.muted=false;audio.volume=state.volume/100;
+  }else{
+    state.lastVol=state.volume||80;state.muted=true;volEl.value=0;
+    if(player&&state.ready)player.mute();
+    audio.muted=true;
+  }
+  lsSet(LS.vol,state.muted?0:state.volume);
+});
+
+/* shuffle / repeat */
+function renderMode(){
+  $("btnShuffle").classList.toggle("on",state.shuffle);
+  $("btnShuffle").setAttribute("aria-pressed",state.shuffle);
+  $("btnRepeat").classList.toggle("on",state.repeat>0);
+  $("repeatBadge").classList.toggle("hidden",state.repeat!==2);
+  lsSet(LS.mode,{shuffle:state.shuffle,repeat:state.repeat});
+}
+$("btnShuffle").addEventListener("click",function(){
+  state.shuffle=!state.shuffle;renderMode();
+  toast(state.shuffle?
+    "Acak: NYALA — berikutnya (lagu/stasiun) dipilih acak.":
+    "Acak: mati.");
+});
+$("btnRepeat").addEventListener("click",function(){
+  state.repeat=(state.repeat+1)%3;renderMode();
+  toast(state.mode==="radio"&&state.repeat>0?
+    "Ulang berlaku untuk lagu YouTube; radio siaran langsung tidak diulang.":
+    ["Ulang: mati.","Ulang: semua lagu.","Ulang: satu lagu ini terus."][state.repeat]);
+});
+renderMode();
+
+/* ================= stage tabs / video / pills ================= */
+function setStage(stage){
+  if(state.mode==="radio"&&stage==="lrc")stage="lyric";
+  state.stage=stage;
+  updateLabels();
+}
+document.querySelectorAll(".stage-tabs button").forEach(function(b){
+  b.addEventListener("click",function(){setVideo(false);setStage(b.dataset.stage);});
+});
+function setVideo(on){
+  if(on&&state.mode==="radio"){
+    toast("Mode radio tidak ada videonya. Putar lagu dari tab TERBAIK 2026 / YOUTUBE untuk menampilkan video.");
+    return;
+  }
+  state.video=on;
+  updateLabels();
+}
+$("pillYt").addEventListener("click",function(){setVideo(!state.video);});
+$("btnVideoVis").addEventListener("click",function(){setVideo(!state.video);});
+
+function setPanel(on){
+  $("plPanel").classList.toggle("hidden",!on);
+  $("pillPl").classList.toggle("off",!on);
+  $("pillPl").setAttribute("aria-pressed",on);
+}
+$("pillPl").addEventListener("click",function(){
+  setPanel($("plPanel").classList.contains("hidden"));
+});
+$("plClose").addEventListener("click",function(){setPanel(false);});
+$("btnMin").addEventListener("click",function(){setPanel(false);});
+$("btnMax").addEventListener("click",function(){setPanel(true);});
+$("btnClose").addEventListener("click",function(){
+  stopPlayback();
+  toast("Stop. Playlist, favorit radio, dan stasiun terakhir tetap tersimpan.");
+});
+$("btnConfig").addEventListener("click",function(){openMenu("options",$("btnConfig"));});
+
+function showTab(tab,scroll){
+  state.list=tab;
+  setPanel(true);
+  renderPlaylist();
+  if(tab==="radio"){
+    renderRadioChips();
+    if(!state.radioLoaded&&!state.radioLoading)loadRadio(false);
+  }
+  if(scroll)$("plPanel").scrollIntoView({behavior:"smooth"});
+}
+$("pillRadio").addEventListener("click",function(){showTab("radio",true);});
+$("tabBest").addEventListener("click",function(){showTab("best",false);});
+$("tabYt").addEventListener("click",function(){showTab("yt",false);});
+$("tabRadio").addEventListener("click",function(){showTab("radio",false);});
+
+/* cari stasiun */
+function searchRadio(){
+  var q=$("radioInput").value.trim();
+  if(!q){
+    state.radioSearch="";renderRadioChips();loadRadio(false);
+    return;
+  }
+  state.radioSearch=q;
+  renderRadioChips();loadRadio(false);
+}
+$("btnRadioSearch").addEventListener("click",searchRadio);
+$("radioInput").addEventListener("keydown",function(e){if(e.key==="Enter")searchRadio();});
+$("radioInput").addEventListener("search",function(){
+  if(!this.value.trim()&&state.radioSearch){
+    state.radioSearch="";renderRadioChips();loadRadio(false);
+  }
+});
+
+/* ================= tambah lagu YouTube ================= */
+function parseYtId(url){
+  if(!url)return null;url=url.trim();
+  if(/^[A-Za-z0-9_-]{11}$/.test(url))return url;
+  var m=url.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/)|youtu\.be\/|music\.youtube\.com\/watch\?[^#]*v=)([A-Za-z0-9_-]{11})/);
+  return m?m[1]:null;
+}
+function splitArtistTitle(t){
+  var clean=t.replace(/\s*[\(\[][^)\]]*(official|lyric|audio|video|music|mv|hd|4k)[^)\]]*[\)\]]/gi,"").trim();
+  var parts=clean.split(/\s+[-–—]\s+/);
+  if(parts.length>=2)return{artist:parts[0].trim(),title:parts.slice(1).join(" - ").trim()};
+  return{artist:"YouTube",title:clean};
+}
+function addTrack(){
+  var input=$("ytInput"),id=parseYtId(input.value);
+  if(!id){toast("Link tidak dikenali. Tempel link YouTube seperti https://youtu.be/… atau youtube.com/watch?v=…");input.focus();return;}
+  if(userTracks.some(function(t){return t.id===id;})){toast("Lagu itu sudah ada di playlist YouTube kamu.");return;}
+  var btn=$("btnAdd");btn.disabled=true;btn.textContent="Mengambil…";
+  fetch("https://www.youtube.com/oembed?url="+encodeURIComponent("https://www.youtube.com/watch?v="+id)+"&format=json")
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+    .then(function(d){
+      var at=splitArtistTitle(d.title||"Tanpa judul");
+      userTracks.push({id:id,artist:at.artist,title:at.title,dur:0});
+      lsSet(LS.user,userTracks);
+      input.value="";state.list="yt";renderPlaylist();
+      toast("Ditambahkan: "+at.artist+" — "+at.title+". Klik untuk memutar.");
+    })
+    .catch(function(){toast("Judul video tidak bisa diambil (video mungkin privat atau embed dimatikan). Coba link lain.");})
+    .then(function(){btn.disabled=false;btn.textContent="+ Tambah";});
+}
+$("btnAdd").addEventListener("click",addTrack);
+$("ytInput").addEventListener("keydown",function(e){if(e.key==="Enter")addTrack();});
+
+/* ================= lirik LRCLIB ================= */
+function cleanForLyric(s){
+  return s.replace(/\s*[\(\[][^)\]]*[\)\]]/g,"").replace(/\s+/g," ").trim();
+}
+function parseLrc(text){
+  var out=[];
+  text.split("\n").forEach(function(line){
+    var tags=line.match(/\[(\d+):(\d+(?:\.\d+)?)\]/g);
+    if(!tags)return;
+    var txt=line.replace(/\[[^\]]*\]/g,"").trim();
+    tags.forEach(function(tag){
+      var m=tag.match(/\[(\d+):(\d+(?:\.\d+)?)\]/);
+      out.push({t:(+m[1])*60+(+m[2]),text:txt});
+    });
+  });
+  return out.filter(function(l){return l.text;}).sort(function(a,b){return a.t-b.t;});
+}
+function lyricMsg(html){$("lyricBox").innerHTML='<div class="lyric-msg">'+html+"</div>";}
+function showLyrics(tr,data){
+  state.rawLrc=(data&&data.syncedLyrics)||"";
+  state.plainLyrics=(data&&data.plainLyrics)||"";
+  state.lyrics=state.rawLrc?parseLrc(state.rawLrc):[];
+  state.lyricIdx=-1;
+  $("lrcBox").textContent=state.rawLrc||state.plainLyrics||
+    "Tidak ada lirik untuk lagu ini di LRCLIB.";
+  var box=$("lyricBox");box.innerHTML="";
+  if(state.lyrics.length){
+    state.lyrics.forEach(function(line,i){
+      var p=document.createElement("p");p.textContent=line.text;p.dataset.i=i;
+      p.title="Ketuk untuk loncat ke "+fmt(line.t);
+      p.addEventListener("click",function(){
+        if(player&&state.ready){player.seekTo(line.t,true);player.playVideo();}
+      });
+      box.appendChild(p);
+    });
+    box.scrollTop=0;
+  }else if(state.plainLyrics){
+    state.plainLyrics.split("\n").forEach(function(line){
+      var p=document.createElement("p");p.textContent=line||" ";p.style.cursor="default";
+      box.appendChild(p);
+    });
+    var note=document.createElement("div");note.className="lyric-msg";note.style.padding="18px";
+    note.textContent="(Lirik polos dari LRCLIB — versi tersinkron tidak tersedia untuk lagu ini.)";
+    box.appendChild(note);box.scrollTop=0;
+  }else{
+    lyricMsg('<span class="big">'+escapeHtml(tr.artist+" — "+tr.title)+'</span><br>Lirik tidak ditemukan di LRCLIB untuk lagu ini.<br>Musiknya tetap jalan — selamat menikmati 🎧');
+  }
+}
+function fetchLyrics(tr){
+  var key=tr.id;
+  if(state.lyricFor===key)return;
+  state.lyricFor=key;state.lyrics=[];state.lyricIdx=-1;
+  lyricMsg("Mencari lirik di LRCLIB…");
+  $("lrcBox").textContent="Mencari lirik di LRCLIB…";
+  var artist=cleanForLyric(tr.artist.split(/\s*(?:&|,|feat\.?|ft\.?|x)\s*/i)[0]);
+  var title=cleanForLyric(tr.title);
+  var url="https://lrclib.net/api/get?artist_name="+encodeURIComponent(artist)+
+          "&track_name="+encodeURIComponent(title)+
+          (tr.dur?"&duration="+tr.dur:"");
+  fetch(url,{headers:{"Lrclib-Client":"KreasiAmp/1.0"}})
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+    .then(function(d){if(state.lyricFor===key)showLyrics(tr,d);})
+    .catch(function(){
+      fetch("https://lrclib.net/api/search?artist_name="+encodeURIComponent(artist)+
+            "&track_name="+encodeURIComponent(title),
+            {headers:{"Lrclib-Client":"KreasiAmp/1.0"}})
+        .then(function(r){return r.ok?r.json():[];})
+        .then(function(arr){
+          if(state.lyricFor!==key)return;
+          var best=null;
+          (arr||[]).forEach(function(d){
+            if(d.syncedLyrics&&(!best||Math.abs((d.duration||0)-(tr.dur||0))<Math.abs((best.duration||0)-(tr.dur||0))))best=d;
+          });
+          showLyrics(tr,best||(arr&&arr[0])||null);
+        })
+        .catch(function(){if(state.lyricFor===key)showLyrics(tr,null);});
+    });
+}
+function syncLyric(t){
+  if(state.mode!=="yt"||!state.lyrics.length)return;
+  var idx=-1;
+  for(var i=0;i<state.lyrics.length;i++){if(state.lyrics[i].t<=t)idx=i;else break;}
+  if(idx===state.lyricIdx)return;
+  state.lyricIdx=idx;
+  var box=$("lyricBox"),ps=box.children;
+  for(var j=0;j<ps.length;j++){
+    ps[j].classList.toggle("active",j===idx);
+    ps[j].classList.toggle("near",Math.abs(j-idx)===1);
+  }
+  if(idx>=0&&ps[idx]&&state.stage==="lyric"&&!state.video){
+    var target=ps[idx].offsetTop-box.clientHeight/2+ps[idx].clientHeight/2;
+    box.scrollTo({top:target,behavior:"smooth"});
+  }
+}
+
+/* ================= spectrum (dekoratif) ================= */
+var bars=new Array(28).fill(0),targets=new Array(28).fill(0),tick=0;
+function drawSpectrum(canvas,big){
+  var ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  var n=big?36:22,bw=W/n;
+  for(var i=0;i<n;i++){
+    var v=bars[i%bars.length];
+    var h=Math.max(3,v*H);
+    var grad=ctx.createLinearGradient(0,H,0,H-h);
+    grad.addColorStop(0,"#2f7fe0");grad.addColorStop(.65,"#7db3f2");grad.addColorStop(.88,"#ffd23f");grad.addColorStop(1,"#f26a5b");
+    ctx.fillStyle=grad;
+    var seg=big?7:5,gap=big?3:2;
+    for(var y=H-seg;y>H-h;y-=seg+gap)ctx.fillRect(i*bw+2,y,bw-4,seg);
+  }
+}
+function animateSpectrum(){
+  tick++;
+  if(tick%4===0){
+    for(var i=0;i<bars.length;i++){
+      targets[i]=isPlaying()?
+        Math.max(.10,Math.min(1,(1-i/bars.length*.55)*(0.35+Math.random()*0.75)))
+        :0.10+0.07*Math.abs(Math.sin(tick/9+i*0.7));
+    }
+  }
+  for(var j=0;j<bars.length;j++)bars[j]+=(targets[j]-bars[j])*.35;
+  drawSpectrum($("spectrum"),false);
+  if(state.stage==="visual"&&!state.video)drawSpectrum($("bigspec"),true);
+  requestAnimationFrame(animateSpectrum);
+}
+requestAnimationFrame(animateSpectrum);
+
+/* ================= menu ================= */
+var MENUS={
+ file:[
+  {label:"Radio online…",fn:function(){showTab("radio",true);}},
+  {label:"Tambah lagu dari YouTube…",fn:function(){showTab("yt",true);
+    setTimeout(function(){$("ytInput").focus();},350);}},
+  {label:"Buka yang sedang diputar di situs asalnya",fn:function(){
+    if(state.mode==="radio"&&state.station&&state.station.homepage){
+      window.open(state.station.homepage,"_blank","noopener");
+    }else if(state.mode==="yt"){var tr=current();
+      if(tr)window.open("https://www.youtube.com/watch?v="+tr.id,"_blank","noopener");
+    }else toast("Stasiun ini tidak mencantumkan situs resminya.");}},
+  {sep:true},
+  {label:"Ke playlist Terbaik 2026",fn:function(){showTab("best",true);}}
+ ],
+ play:[
+  {label:"Putar / Jeda",fn:togglePlay},
+  {label:"Berikutnya",fn:function(){nextTrack(false);}},
+  {label:"Sebelumnya",fn:prevTrack},
+  {sep:true},
+  {label:"Acak (shuffle)",check:function(){return state.shuffle;},fn:function(){$("btnShuffle").click();}},
+  {label:"Ulang lagu: mati → semua → satu",check:function(){return state.repeat>0;},fn:function(){$("btnRepeat").click();}}
+ ],
+ options:[
+  {label:"Playlist tampil",check:function(){return !$("plPanel").classList.contains("hidden");},
+   fn:function(){setPanel($("plPanel").classList.contains("hidden"));}},
+  {label:"Tab Radio",check:function(){return state.list==="radio";},
+   fn:function(){showTab("radio",true);}},
+  {sep:true},
+  {label:"Volume 100%",fn:function(){volEl.value=100;volEl.dispatchEvent(new Event("input"));}},
+  {label:"Volume 50%",fn:function(){volEl.value=50;volEl.dispatchEvent(new Event("input"));}}
+ ],
+ view:[
+  {label:"Lirik / Info stasiun",check:function(){return state.stage==="lyric"&&!state.video;},fn:function(){setVideo(false);setStage("lyric");}},
+  {label:"Video YouTube",check:function(){return state.video;},fn:function(){setVideo(true);}},
+  {label:"Visual spectrum",check:function(){return state.stage==="visual"&&!state.video;},fn:function(){setVideo(false);setStage("visual");}},
+  {label:"Teks .LRC mentah",check:function(){return state.stage==="lrc"&&!state.video;},fn:function(){
+    if(state.mode==="radio"){toast("Mode radio tidak punya lirik. Putar lagu untuk melihat .LRC.");return;}
+    setVideo(false);setStage("lrc");}}
+ ],
+ help:[
+  {label:"Tentang KreasiAmp v1.0",fn:function(){
+    toast("KreasiAmp v1.0: musik dari YouTube dengan lirik tersinkron LRCLIB, playlist default lagu-lagu terbaik 2026, plus radio online dari radio-browser.info (hanya stream HTTPS). Iklan lagu mengikuti YouTube — ketuk YT untuk melewatinya bila bisa.");}},
+  {label:"Pintasan keyboard",fn:function(){
+    toast("Spasi: putar/jeda • ←/→: mundur/maju 10 detik (lagu) • N: berikutnya • P: sebelumnya • Y: video/lirik • R: tab radio");}}
+ ]
+};
+var openMenuName=null;
+function closeMenu(){
+  $("dropdown").classList.remove("show");openMenuName=null;
+  document.querySelectorAll(".menubar>button[data-menu]").forEach(function(b){b.classList.remove("open");});
+}
+function openMenu(name,anchor){
+  if(openMenuName===name){closeMenu();return;}
+  openMenuName=name;
+  var dd=$("dropdown");dd.innerHTML="";
+  MENUS[name].forEach(function(item){
+    if(item.sep){dd.appendChild(document.createElement("hr"));return;}
+    var b=document.createElement("button");b.type="button";b.setAttribute("role","menuitem");
+    var chk=document.createElement("span");chk.className="check";
+    chk.textContent=(item.check&&item.check())?"✓":"";
+    b.appendChild(chk);b.appendChild(document.createTextNode(item.label));
+    b.addEventListener("click",function(){closeMenu();item.fn();});
+    dd.appendChild(b);
+  });
+  if(anchor){
+    var nav=document.querySelector(".menubar").getBoundingClientRect();
+    var r=anchor.getBoundingClientRect();
+    dd.style.left=Math.max(8,Math.min(r.left-nav.left,nav.width-250))+"px";
+  }
+  dd.classList.add("show");
+  document.querySelectorAll(".menubar>button[data-menu]").forEach(function(b){
+    b.classList.toggle("open",b.dataset.menu===name);
+  });
+}
+document.querySelectorAll(".menubar>button[data-menu]").forEach(function(b){
+  b.addEventListener("click",function(ev){ev.stopPropagation();openMenu(b.dataset.menu,b);});
+});
+document.addEventListener("click",function(ev){
+  if(!$("dropdown").contains(ev.target))closeMenu();
+});
+
+/* keyboard */
+document.addEventListener("keydown",function(e){
+  var tag=(e.target.tagName||"").toLowerCase();
+  if(tag==="input"||tag==="textarea"||tag==="select")return;
+  if(e.code==="Space"){e.preventDefault();togglePlay();}
+  else if(e.key==="ArrowRight"&&state.mode==="yt"&&player&&state.ready)player.seekTo((player.getCurrentTime()||0)+10,true);
+  else if(e.key==="ArrowLeft"&&state.mode==="yt"&&player&&state.ready)player.seekTo(Math.max(0,(player.getCurrentTime()||0)-10),true);
+  else if(e.key==="n"||e.key==="N")nextTrack(false);
+  else if(e.key==="p"||e.key==="P")prevTrack();
+  else if(e.key==="y"||e.key==="Y")setVideo(!state.video);
+  else if(e.key==="r"||e.key==="R")showTab("radio",true);
+  else if(e.key==="Escape"){closeMenu();if(state.video)setVideo(false);}
+});
+
+/* ================= init ================= */
+renderRadioChips();
+renderPlaylist();
+updateLabels();
+setStage("lyric");
+fetchLyrics(BEST[0]);
+$("timeTotal").textContent=" / "+fmt(BEST[0].dur);
+})();
+</script>
+</body>
+</html>
