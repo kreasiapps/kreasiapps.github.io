@@ -1,6 +1,6 @@
 /* KreasiAmp service worker: cache cangkang saja, network-first.
    API, stream radio, dan YouTube tidak pernah di-cache. */
-const CACHE = 'kreasiamp-v1.0.4';
+const CACHE = 'kreasiamp-v1.0.5';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', (e) => {
