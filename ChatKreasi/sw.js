@@ -1,5 +1,5 @@
-/* ChatKreasi service worker v2.7.0 — notifikasi push + shell offline */
-const CACHE = "chatkreasi-shell-v2.7.0";
+/* ChatKreasi service worker v2.7.1 — notifikasi push + shell offline */
+const CACHE = "chatkreasi-shell-v2.7.1";
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "./index.html", "./manifest.webmanifest", "./icon.svg"])).then(() => self.skipWaiting()));
 });
