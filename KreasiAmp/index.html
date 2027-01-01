@@ -17,7 +17,7 @@ MENDING NONTON AJA
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="KreasiAmp">
-<title>KreasiAmp v1.1.1 — Terbaik 2026 & Radio Online</title>
+<title>KreasiAmp v1.2.0 — Terbaik 2026 & Radio Online</title>
 <script>
 /* Tema diterapkan sebelum CSS digambar supaya tidak berkedip:
    pilihan tersimpan di localStorage (kreasiamp-theme / kreasiamp-cassette-color). */
@@ -178,10 +178,7 @@ try{
     background:#0d1d38;color:#cfe6ff;border:1px solid #33507c}
   .lyric-tools .offset-val{color:#ffd23f;font-family:ui-monospace,monospace;font-size:13px;font-weight:700;
     min-width:62px;text-align:center}
-  .stage.folded .stage-tabs,.stage.folded .lyric-tools,.stage.folded #stageBody,
-  .stage.folded .video-box{display:none!important}
-  .stage.video-on .lyric-tools{display:none}
-  .kreasiamp.lyric-folded .pl-list,.kreasiamp.radio-mode .pl-list{max-height:min(80vh,860px)}
+    .kreasiamp.radio-mode .pl-list{max-height:min(80vh,860px)}
   .lyric-box{position:relative;height:var(--stage-h);overflow-y:auto;overscroll-behavior:contain;
     padding:calc(var(--stage-h)/2 - 20px) 22px;scrollbar-width:thin;scrollbar-color:#33507c transparent;
     -webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);
@@ -197,11 +194,6 @@ try{
   .lyric-msg .big{font-size:19px;color:#e8f2ff;font-weight:700}
   pre.lrc{margin:0;height:var(--stage-h);overflow:auto;padding:18px 20px;color:#b9d4f2;
     font-family:ui-monospace,"Courier New",monospace;font-size:13px;line-height:1.7;white-space:pre-wrap}
-  .video-box{display:none;background:#000}
-  .video-box.show{display:block}
-  .video-box .frame{position:relative;width:100%;aspect-ratio:16/9;background:#000}
-  .video-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-  .video-note{padding:8px 12px;font-size:12px;color:#a9c6e8;background:#0a1730;text-align:center}
   /* ---------- playlist / radio list ---------- */
   .pl-title{text-align:center;color:#fff;font-weight:800;letter-spacing:.5em;text-indent:.5em;font-size:15px;
     padding:9px 44px;position:relative;text-shadow:0 1px 2px rgba(0,0,0,.7)}
@@ -485,7 +477,6 @@ try{
   html[data-theme="kaset"] .lyric-msg{color:#c9b48c}
   html[data-theme="kaset"] .lyric-msg .big{color:#f3e9d2}
   html[data-theme="kaset"] pre.lrc{color:#e8dcc0}
-  html[data-theme="kaset"] .video-note{background:#241a10;color:#d8c6a4}
   /* playlist / radio */
   html[data-theme="kaset"] .pl-title{background:transparent;color:#f7c948}
   html[data-theme="kaset"] .pl-title .x{background:linear-gradient(180deg,#faf3e0,#e2d3b4);color:#3a2c1c;
@@ -527,7 +518,7 @@ try{
   html[data-theme="kaset"] .radio-status{color:#c9b48c}
   html[data-theme="kaset"] .toast{background:rgba(36,26,16,.96);color:#f3e9d2;border-color:#8a7a5c}
 
-  /* ===== v1.1.1: tombol piano tape deck (gambar acuan 1) ===== */
+  /* ===== v1.2.0: tombol piano tape deck (gambar acuan 1) ===== */
   html[data-theme="kaset"] .transport{gap:3px;background:linear-gradient(180deg,#c9ccd1,#9fa3ab 60%,#84898f);
     border:1px solid #5c6066;border-radius:10px;padding:24px 8px 10px;
     box-shadow:inset 0 1px 0 #fff,inset 0 -3px 8px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.45)}
@@ -545,7 +536,7 @@ try{
   html[data-theme="kaset"] .tbtn:active,html[data-theme="kaset"] .tbtn.pressed{transform:translateY(5px);
     background:linear-gradient(180deg,#c9ced8,#aeb4c0 60%,#9aa1ad);
     box-shadow:0 0 0 #6e737c,inset 0 3px 8px rgba(0,0,0,.45)}
-  /* ===== v1.1.1: volume fader mixer HORIZONTAL (gambar acuan 2, arah Agus) ===== */
+  /* ===== v1.2.0: volume fader mixer HORIZONTAL (gambar acuan 2, arah Agus) ===== */
   html[data-theme="kaset"] .volbox{justify-content:flex-start;gap:12px;padding:14px 14px 10px;border-radius:8px;
     background:linear-gradient(180deg,#3a3a3e,#26262a 60%,#1b1b1f);border:1px solid #101013;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 2px 12px rgba(0,0,0,.7)}
@@ -580,7 +571,7 @@ try{
       repeating-linear-gradient(90deg,#9aa0a8 0 3px,#6e737c 3px 5px,#878d96 5px 8px);
     box-shadow:0 3px 7px rgba(0,0,0,.65)}
   html[data-theme="kaset"] #volume:focus-visible{outline:2px solid #ffe93d;outline-offset:2px;border-radius:6px}
-  /* ===== v1.1.1: playlist rak kaset pita (gambar acuan 3) ===== */
+  /* ===== v1.2.0: playlist rak kaset pita (gambar acuan 3) ===== */
   html[data-theme="kaset"] .pl-body{background:
       repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 2px,transparent 2px 90px),
       linear-gradient(180deg,#4a3826,#37281a 55%,#2b1f13);
@@ -625,14 +616,101 @@ try{
   @media (prefers-reduced-motion:reduce){
     html[data-theme="kaset"] .reel svg{animation:none}
   }
+
+  /* ===== v1.2.0: info adblocker (pengganti tampilan video YouTube) ===== */
+  .yt-hidden{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+  .adblock-info{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:10px;
+    background:linear-gradient(180deg,#12325e,#0d2447);border:1px solid #2c5a96;color:#d6e9ff;font-size:13px;line-height:1.55}
+  .adblock-info .txt{flex:1;min-width:0}
+  .adblock-info b{color:#ffd23f}
+  .adblock-info button{flex:0 0 auto;width:44px;height:44px;border-radius:9px;border:1px solid #33507c;
+    background:#0d1d38;color:#cfe6ff;font-size:17px;font-weight:800}
+  html[data-theme="kaset"] .adblock-info{background:linear-gradient(180deg,#faf3e0,#eadfc4);
+    border-color:#8a7a5c;color:#3a2c1c;box-shadow:0 3px 0 #6b5b3e}
+  html[data-theme="kaset"] .adblock-info b{color:#b91c1c}
+  html[data-theme="kaset"] .adblock-info button{background:#fff8e6;border-color:#8a7a5c;color:#3a2c1c}
+  /* ===== v1.2.0: lirik pop-up ===== */
+  .lyric-modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+    padding:14px;background:rgba(3,8,18,.72);backdrop-filter:blur(3px)}
+  .lyric-modal.hidden{display:none!important}
+  .lyric-dialog{width:min(560px,100%);max-height:92vh;overflow:hidden;border-radius:16px;
+    box-shadow:0 24px 60px rgba(0,0,0,.7);border:1px solid #33507c}
+  html[data-theme="kaset"] .lyric-dialog{border-color:#8a7a5c}
+  .lyric-close{order:6;margin-left:2px;width:44px;height:44px;flex:0 0 auto;border-radius:9px;
+    font-size:19px;font-weight:800;background:#0d1d38;color:#fff;border:1px solid #33507c}
+  html[data-theme="kaset"] .lyric-close{background:linear-gradient(180deg,#f26a5b,#c81e1e);
+    border-color:#7c130d;box-shadow:0 3px 0 #6b5b3e}
+  .pill:disabled{opacity:.4;cursor:default}
+  /* ===== v1.2.0: tape counter analog + shuffle/repeat di sebelahnya ===== */
+  html[data-theme="kaset"] .kaset-counter{display:flex;align-items:stretch;gap:10px;margin:0 0 10px;
+    padding:0;background:none;border:0;box-shadow:none;color:#26292e;
+    font-family:Tahoma,Verdana,system-ui,sans-serif;letter-spacing:0}
+  .tape-panel{flex:1 1 auto;min-width:0;border-radius:10px;overflow:hidden;
+    background:repeating-linear-gradient(0deg,rgba(255,255,255,.35) 0 1px,transparent 1px 3px),
+      linear-gradient(180deg,#e8e9eb,#c9ccd1 55%,#a8adb5);
+    border:2px solid #26292e;box-shadow:inset 0 1px 0 #fff,inset 0 -3px 8px rgba(0,0,0,.3),0 6px 14px rgba(0,0,0,.45)}
+  .tape-head{background:#111;color:#fff;font-weight:800;letter-spacing:.34em;text-indent:.34em;
+    text-align:center;font-size:15px;padding:6px 4px 5px}
+  .tape-body{display:flex;align-items:center;gap:12px;padding:10px 12px 8px}
+  .tape-reset{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;
+    background:none;border:0;padding:0;color:#26292e}
+  .tape-reset .knob{width:48px;height:48px;border-radius:50%;display:block;
+    background:radial-gradient(circle at 35% 30%,#ffffff,#cfd3da 45%,#878d96 80%,#5c6066);
+    border:2px solid #3c4046;box-shadow:0 3px 6px rgba(0,0,0,.45),inset 0 1px 0 #fff}
+  .tape-reset:active .knob{transform:translateY(2px);box-shadow:0 1px 3px rgba(0,0,0,.5),inset 0 2px 6px rgba(0,0,0,.4)}
+  .tape-reset .lbl{font-size:9.5px;font-weight:800;letter-spacing:.12em;line-height:1.25;text-align:center}
+  .tape-window{flex:1 1 auto;min-width:0;background:linear-gradient(180deg,#2a2a2e,#0c0c0e 30%,#0c0c0e 70%,#232327);
+    border-radius:6px;border:2px solid #3c4046;box-shadow:inset 0 4px 12px #000,inset 0 -2px 6px rgba(255,255,255,.18);
+    display:flex;align-items:center;justify-content:center;gap:.12em;padding:7px 8px;position:relative;overflow:hidden}
+  .tape-window::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(0,0,0,.75),transparent 32%,transparent 68%,rgba(0,0,0,.75))}
+  .tape-digit{height:1em;overflow:hidden;font-family:"Courier New",ui-monospace,monospace;
+    font-size:clamp(34px,9vw,46px);font-weight:700;line-height:1;color:#f4f6f8}
+  .tape-digit .strip{display:flex;flex-direction:column;transition:transform .45s cubic-bezier(.3,.7,.3,1)}
+  .tape-digit .strip span{height:1em;line-height:1;text-align:center}
+  .tape-colon{font-family:"Courier New",monospace;font-size:clamp(26px,7vw,36px);font-weight:700;color:#c9ccd1}
+  .tape-foot{display:flex;justify-content:space-between;gap:10px;padding:0 12px 8px;
+    font-size:11.5px;font-weight:700;color:#3c4046;letter-spacing:.06em}
+  .tape-foot .total{font-family:ui-monospace,monospace;white-space:nowrap}
+  html[data-theme="kaset"] .kaset-counter .sidebtns{flex:0 0 auto;flex-direction:column;gap:8px;justify-content:center}
+  html[data-theme="kaset"] .kaset-counter .sidebtns .round{width:56px;min-height:52px;flex:1 1 0}
+  /* ===== v1.2.0: rak kaset bervariasi (cover + font beda-beda) ===== */
+  .pl-cat{display:none}
+  html[data-theme="kaset"] .pl-cat{display:block;flex:0 0 auto;font-family:ui-monospace,monospace;
+    font-size:9.5px;font-weight:700;letter-spacing:.08em;opacity:.75;text-align:right;line-height:1.5}
+  html[data-theme="kaset"] .pl-list li::before{content:attr(data-stamp);position:absolute;right:64px;top:5px;
+    font-family:ui-monospace,monospace;font-size:8.5px;font-weight:800;letter-spacing:.14em;opacity:.55;
+    transform:rotate(-3deg);pointer-events:none}
+  html[data-theme="kaset"] .pl-list li[data-variant="0"]{background:repeating-linear-gradient(90deg,rgba(255,255,255,.25) 0 14px,transparent 14px 28px),linear-gradient(180deg,#f7e14d,#e3c51f)}
+  html[data-theme="kaset"] .pl-list li[data-variant="0"] .pl-title-t{font-family:Georgia,"Times New Roman",serif;font-size:17px}
+  html[data-theme="kaset"] .pl-list li[data-variant="1"]{background:linear-gradient(90deg,#b91c1c 0 10px,transparent 10px),linear-gradient(180deg,#fdfbf4,#e9e2d2)}
+  html[data-theme="kaset"] .pl-list li[data-variant="1"] .pl-title-t{font-family:"Courier New",monospace;letter-spacing:-.02em}
+  html[data-theme="kaset"] .pl-list li[data-variant="2"]{background:repeating-linear-gradient(0deg,rgba(255,255,255,.18) 0 3px,transparent 3px 7px),linear-gradient(180deg,#35c4a0,#1d9e7e)}
+  html[data-theme="kaset"] .pl-list li[data-variant="2"] .pl-title-t{font-family:"Trebuchet MS",Verdana,sans-serif;text-transform:uppercase;font-size:14px;letter-spacing:.04em}
+  html[data-theme="kaset"] .pl-list li[data-variant="3"]{background:radial-gradient(circle at 88% 20%,rgba(255,255,255,.65) 0 16px,transparent 17px),linear-gradient(180deg,#f6c9d8,#eaa9c0)}
+  html[data-theme="kaset"] .pl-list li[data-variant="3"] .pl-title-t{font-family:"Palatino Linotype",Palatino,Georgia,serif;font-style:italic;font-size:17px}
+  html[data-theme="kaset"] .pl-list li[data-variant="4"]{background:repeating-linear-gradient(45deg,rgba(255,255,255,.12) 0 8px,transparent 8px 16px),linear-gradient(180deg,#7b6fd0,#5d4fb4)}
+  html[data-theme="kaset"] .pl-list li[data-variant="4"] .pl-title-t{font-family:Impact,"Arial Black",sans-serif;font-weight:400;letter-spacing:.05em;text-transform:uppercase}
+  html[data-theme="kaset"] .pl-list li[data-variant="5"]{background:linear-gradient(180deg,#fff8e6 0 58%,transparent 58%),linear-gradient(180deg,#f2a03d,#dd7f1a)}
+  html[data-theme="kaset"] .pl-list li[data-variant="5"] .pl-title-t{font-family:Verdana,Geneva,sans-serif;font-size:14px}
+  html[data-theme="kaset"] .pl-list li[data-variant="6"]{background:repeating-radial-gradient(circle at 12% 50%,rgba(0,0,0,.14) 0 2px,transparent 2px 9px),linear-gradient(180deg,#fdfbf4,#ddd3ba)}
+  html[data-theme="kaset"] .pl-list li[data-variant="6"] .pl-title-t{font-family:"Comic Sans MS","Chalkboard SE",cursive;font-size:16px}
+  html[data-theme="kaset"] .pl-list li[data-variant="7"]{background:linear-gradient(90deg,transparent 0 62%,rgba(0,0,0,.22) 62% 64%,transparent 64%),linear-gradient(180deg,#e03a2f,#b01e16);color:#fff}
+  html[data-theme="kaset"] .pl-list li[data-variant="7"] .pl-title-t{font-family:Tahoma,Verdana,sans-serif;text-transform:uppercase;font-size:14px;letter-spacing:.07em}
+  html[data-theme="kaset"] .pl-list li[data-variant="7"] .pl-artist,
+  html[data-theme="kaset"] .pl-list li[data-variant="7"] .pl-num,
+  html[data-theme="kaset"] .pl-list li[data-variant="7"] .pl-dur{color:rgba(255,255,255,.85)}
+  html[data-theme="kaset"] .pl-list li[data-variant="3"] .pl-main,
+  html[data-theme="kaset"] .pl-list li[data-variant="6"] .pl-main{text-align:center}
+  html[data-theme="kaset"] .pl-list li.active{background:linear-gradient(180deg,#ffe066,#f0b429)}
 </style>
 </head>
 <body>
-<main class="kreasiamp" aria-label="KreasiAmp v1.1.1">
+<main class="kreasiamp" aria-label="KreasiAmp v1.2.0">
   <!-- Title bar -->
   <div class="titlebar metal">
     <span class="bolt" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#ffd23f" d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span>
-    <h1><span class="h1-klasik">KREASIAMP <small>v1.1.1</small></span><span class="h1-kaset">KREASIAMP<small>pemutar kaset nostalgia &bull; sejak 1979</small></span></h1>
+    <h1><span class="h1-klasik">KREASIAMP <small>v1.2.0</small></span><span class="h1-kaset">KREASIAMP<small>pemutar kaset nostalgia &bull; sejak 1979</small></span></h1>
   </div>
   <!-- Menu bar -->
   <nav class="menubar metal-light" aria-label="Menu">
@@ -642,10 +720,6 @@ try{
     <button type="button" data-menu="view"><u>V</u>iew</button>
     <button type="button" data-menu="help"><u>H</u>elp</button>
     <span class="spacer"></span>
-    <span class="videovis">
-      <span class="lbl">VIDEO</span>
-      <button type="button" id="btnVideoVis" class="bevel metal-light" aria-label="Tampilkan video YouTube">▾</button>
-    </span>
     <div class="dropdown" id="dropdown" role="menu"></div>
   </nav>
   <!-- Pemilih tema: Klasik (biru metalik) / Kaset Jadul, tersimpan -->
@@ -685,7 +759,18 @@ try{
       <button type="button" data-cassette-color="merah" aria-pressed="false">MERAH</button>
       <button type="button" data-cassette-color="biru" aria-pressed="true">BIRU</button>
     </div>
-    <div class="kaset-counter" aria-hidden="true"><span id="kasetState">Siap</span><span class="kaset-time" id="kasetTime">00:00 / 00:00</span></div>
+    <div class="kaset-counter" id="kasetCounter">
+      <div class="tape-panel">
+        <div class="tape-head">TAPE COUNTER</div>
+        <div class="tape-body">
+          <button type="button" class="tape-reset" id="btnCounterReset" aria-label="Reset counter ke 0000" title="Reset counter ke 0000">
+            <span class="knob"></span><span class="lbl">PUSH<br>RESET</span>
+          </button>
+          <div class="tape-window" aria-label="Counter posisi lagu"><span class="tape-digit" data-digit="0"><span class="strip"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span><span class="tape-digit" data-digit="1"><span class="strip"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span><span class="tape-colon">:</span><span class="tape-digit" data-digit="2"><span class="strip"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span><span class="tape-digit" data-digit="3"><span class="strip"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span></div>
+        </div>
+        <div class="tape-foot"><span id="kasetState">Siap</span><span class="total" id="kasetTotal">total 00:00</span></div>
+      </div>
+    </div>
     <div class="lcdrow">
       <div class="lcd">
         <div class="lcd-top">
@@ -716,7 +801,7 @@ try{
       <div class="pills">
         <button type="button" class="pill blue off" id="pillRadio" aria-pressed="false">RADIO</button>
         <button type="button" class="pill blue" id="pillPl" aria-pressed="true">PL</button>
-        <button type="button" class="pill red off" id="pillYt" aria-pressed="false">YT</button>
+        <button type="button" class="pill red" id="pillLyric" aria-haspopup="dialog">LIRIK</button>
       </div>
     </div>
 
@@ -736,15 +821,20 @@ try{
         </div>
       </div>
     </div>
-    <p class="hint">Musik dari YouTube, radio online dari radio-browser.info. Kalau lagu ada iklan, ketuk tombol <b>YT</b> untuk menampilkan video dan menekan “Lewati iklan”.</p>
+    <p class="hint">Musik dari YouTube, radio online dari radio-browser.info. Lirik tersinkron ketuk tombol <b>LIRIK</b>.</p>
+    <div class="adblock-info hidden" id="adblockInfo">
+      <span class="txt">💡 <b>Saran:</b> untuk kenyamanan tanpa iklan, gunakan adblocker seperti <b>uBlock Origin</b> di browser kamu — di HP pakai Firefox + uBlock Origin.</span>
+      <button type="button" id="adblockClose" aria-label="Tutup info adblocker">×</button>
+    </div>
   </section>
 
-  <!-- Stage: lirik / video (sembunyi total di mode radio) -->
+  <!-- Lirik pop-up (global, kedua tema) -->
+  <div class="lyric-modal hidden" id="lyricModal">
+  <div class="lyric-dialog" role="dialog" aria-modal="true" aria-label="Lirik lagu">
   <section class="stage" id="stage">
     <div class="stage-head">
       <span class="chip" id="stageChip">LIRIK • 1</span>
       <span class="stage-title" id="stageTitle">LRCLIB • —</span>
-      <button type="button" class="lyric-toggle" id="btnLyricToggle" aria-expanded="true" aria-controls="stageBody">Sembunyikan</button>
       <div class="stage-tabs" role="tablist" aria-label="Tampilan panggung">
         <button type="button" data-stage="lrc" role="tab" id="tabLrc">.LRC</button>
         <button type="button" data-stage="lyric" role="tab" id="tabLyric" class="on">LIRIK</button>
@@ -756,16 +846,16 @@ try{
         <button type="button" id="offsetPlus" aria-label="Majukan lirik 0,5 detik">+0,5</button>
         <button type="button" id="offsetReset" class="hidden">Reset</button>
       </div>
-    </div>
-    <div class="video-box" id="videoBox">
-      <div class="frame"><div id="ytPlayer"></div></div>
-      <div class="video-note">Video YouTube — di sinilah tombol “Lewati iklan” bisa ditekan bila iklan muncul. Ketuk YT lagi untuk kembali ke lirik.</div>
+      <button type="button" class="lyric-close" id="lyricClose" aria-label="Tutup lirik">×</button>
     </div>
     <div id="stageBody">
       <div class="lyric-box" id="lyricBox"><div class="lyric-msg"><span class="big">Tekan ▶ Play</span><br>Lirik tersinkron dari LRCLIB akan muncul di sini dan berjalan mengikuti lagu.</div></div>
       <pre class="lrc hidden" id="lrcBox"></pre>
     </div>
   </section>
+  </div>
+  </div>
+  <div class="yt-hidden" aria-hidden="true"><div id="ytPlayer"></div></div>
 
   <!-- Playlist / Radio -->
   <section id="plPanel">
@@ -798,7 +888,7 @@ try{
         <p class="pl-foot">Tempel link video YouTube (youtube.com/watch?v=… atau youtu.be/…), judulnya diambil otomatis. Daftar ini diawali lagu-lagu evergreen bawaan — bisa dihapus satu-satu lewat tombol ×. Lagu tambahanmu tersimpan di perangkat ini dan tidak menimpa playlist Terbaik 2026.</p>
       </div>
       <ul class="pl-list" id="plList"></ul>
-      <p class="pl-foot" id="plFoot">Playlist default: lagu-lagu terbaik 2026 — hits Indonesia teratas sepanjang 2026 plus hits internasional teratas 2026, semuanya versi resmi di YouTube. Klik lagu untuk memutar.</p>
+      <p class="pl-foot" id="plFoot">Playlist Terbaik 2026 diperbarui otomatis setiap hari (maks 30 lagu): lagu Indonesia resmi terbaru dari pencarian YouTube, dilengkapi daftar bawaan. Klik lagu untuk memutar. <span id="bestUpdated"></span></p>
       <p class="pl-foot hidden" id="radioFoot">Klik stasiun untuk mendengarkan siaran langsungnya. Hanya stasiun berstream HTTPS yang ditampilkan supaya tidak diblokir browser. Ketuk ☆ untuk menyimpan favorit. Data stasiun: <a href="https://www.radio-browser.info" target="_blank" rel="noopener">radio-browser.info</a>.</p>
     </div>
   </section>
@@ -811,7 +901,7 @@ try{
 (function(){
 "use strict";
 /* ================= data ================= */
-var BEST=[
+var BEST_FALLBACK=[
  {id:"CSKr9seKdgI",artist:"eńau & Ari Lesmana",title:"Sesi Potret",dur:242},
  {id:"RO75uUZiAw0",artist:"Tulus",title:"Teh Hijau",dur:211},
  {id:"M7oZR-MTEZs",artist:"Raim Laode",title:"Iqro'",dur:233},
@@ -862,12 +952,17 @@ var RADIO_CATS=[
 var RADIO_HOSTS=["https://de1.api.radio-browser.info","https://de2.api.radio-browser.info"];
 var LS={vol:"winamp-vol",user:"winamp-user-playlist",mode:"winamp-mode",
         fav:"kreasiamp-radio-fav",last:"kreasiamp-radio-last",
-        lyricHidden:"kreasiamp-lyric-hidden",lyricOffset:"kreasiamp-lyric-offset",
-        ytSeed:"kreasiamp-yt-seed-v1",
+        lyricOffset:"kreasiamp-lyric-offset",
+        ytSeed:"kreasiamp-yt-seed-v1",bestDaily:"kreasiamp-best-daily-v1",
+        adblock:"kreasiamp-adblock-info-tutup",
         theme:"kreasiamp-theme",cassette:"kreasiamp-cassette-color"};
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 
+function todayKey(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+var bestCache=lsGet(LS.bestDaily,null);
+var BEST=(bestCache&&Array.isArray(bestCache.tracks)&&bestCache.tracks.length)?
+  bestCache.tracks.slice(0,30):BEST_FALLBACK.slice();
 var userTracks=lsGet(LS.user,[]);
 if(!Array.isArray(userTracks)) userTracks=[];
 /* Isi lagu bawaan tab YOUTUBE SEKALI saja, di belakang flag: pengguna lama
@@ -893,8 +988,9 @@ var state={
  mode:"yt",              /* yt | radio */
  index:0, playing:false, ready:false,
  shuffle:false, repeat:0, /* 0 mati,1 semua,2 satu */
- stage:"lyric", video:false,
- lyricHidden:!!lsGet(LS.lyricHidden,false), lyricOffset:0,
+ stage:"lyric", video:false, lyricOpen:false,
+ counterOffset:0, counterKey:"",
+ lyricOffset:0,
  volume:lsGet(LS.vol,80), muted:false, lastVol:80,
  seeking:false, lyrics:[], lyricIdx:-1, plainLyrics:"", rawLrc:"", lyricFor:null,
  /* radio */
@@ -960,7 +1056,11 @@ function renderTrackList(ul){
     var a=document.createElement("span");a.className="pl-artist";a.textContent=tr.artist;
     main.appendChild(t);main.appendChild(a);
     var dur=document.createElement("span");dur.className="pl-dur";dur.textContent=tr.dur?fmt(tr.dur):"--:--";
-    li.appendChild(num);li.appendChild(bars);li.appendChild(main);li.appendChild(dur);
+    li.dataset.variant=i%8;
+    li.dataset.stamp=["SIDE A","CrO\u2082 90","STEREO","DOLBY B","SIDE B","CHROME","NORMAL 60","HI-FI"][i%8];
+    var cat=document.createElement("span");cat.className="pl-cat";
+    cat.textContent=["KREASI\nC-90","MIXTAPE\n2026","HITS\nNo. "+(i+1),"AUDIO\nCASSETTE","KREASI\nC-60","CHROME\n90","NOSTALGIA\nSERIES","HI-FI\nSTEREO"][i%8];
+    li.appendChild(num);li.appendChild(bars);li.appendChild(main);li.appendChild(cat);li.appendChild(dur);
     if(state.list==="yt"){
       var del=document.createElement("button");del.type="button";del.className="pl-del";
       del.textContent="×";del.setAttribute("aria-label","Hapus "+tr.title);
@@ -1124,7 +1224,11 @@ function renderRadioList(ul){
     star.textContent=isFav(st)?"★":"☆";
     star.setAttribute("aria-label",(isFav(st)?"Hapus dari favorit: ":"Tambah ke favorit: ")+st.name);
     star.addEventListener("click",function(ev){ev.stopPropagation();toggleFav(st);});
-    li.appendChild(num);li.appendChild(bars);li.appendChild(main);li.appendChild(dur);li.appendChild(star);
+    li.dataset.variant=i%8;
+    li.dataset.stamp=["FM STEREO","ON AIR","SIDE A","LIVE","CrO\u2082 90","RADIO","HI-FI","STEREO"][i%8];
+    var cat=document.createElement("span");cat.className="pl-cat";
+    cat.textContent=["RADIO\nKASET","FM\nSTEREO","ON AIR\nLIVE","KREASI\nRADIO","C-90\nCHROME","SIARAN\nLANGSUNG","NOSTALGIA\nFM","HI-FI\nRADIO"][i%8];
+    li.appendChild(num);li.appendChild(bars);li.appendChild(main);li.appendChild(cat);li.appendChild(dur);li.appendChild(star);
     li.addEventListener("click",function(){playStation(st,state.radioStations,i,0);});
     li.addEventListener("keydown",function(ev){
       if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();playStation(st,state.radioStations,i,0);}
@@ -1159,7 +1263,7 @@ function updateLabels(){
     $("seek").disabled=true;
     $("stageChip").textContent="RADIO";
     $("stageTitle").textContent=st.name;
-    document.title=st.name+" • Radio • KreasiAmp v1.1.1";
+    document.title=st.name+" • Radio • KreasiAmp v1.2.0";
   }else{
     var tr=current();
     setMarquee(tr?((state.index+1)+". "+tr.artist+" - "+tr.title):
@@ -1172,41 +1276,39 @@ function updateLabels(){
     $("lcdStereo").textContent="STEREO";$("lcdStereo").classList.remove("live");
     $("lcdMode").textContent="YT";
     $("seek").disabled=false;
-    $("stageChip").textContent=(state.video?"VIDEO":state.stage.toUpperCase().replace("LYRIC","LIRIK"))+" • "+(state.index+1);
+    $("stageChip").textContent=state.stage.toUpperCase().replace("LYRIC","LIRIK")+" • "+(state.index+1);
     $("stageTitle").textContent=tr?("LRCLIB • "+tr.title):"LRCLIB • —";
-    document.title=tr?(tr.artist+" - "+tr.title+" • KreasiAmp v1.1.1"):
-      "KreasiAmp v1.1.1 — Terbaik 2026 & Radio Online";
+    document.title=tr?(tr.artist+" - "+tr.title+" • KreasiAmp v1.2.0"):
+      "KreasiAmp v1.2.0 — Terbaik 2026 & Radio Online";
   }
   renderStage();
 }
 function setStateLabel(s){$("lcdState").textContent=s;}
 function renderStage(){
   var radio=state.mode==="radio";
-  var stageEl=$("stage"),main=document.querySelector(".kreasiamp");
-  /* mode radio: panel lirik hilang total (termasuk header), pilihan
-     hide/tampil user tidak ditimpa — kembali ke lagu, panel sesuai pilihan itu */
-  stageEl.classList.toggle("hidden",radio);
+  var main=document.querySelector(".kreasiamp");
   main.classList.toggle("radio-mode",radio);
-  var folded=!radio&&state.lyricHidden;
-  stageEl.classList.toggle("folded",folded);
-  main.classList.toggle("lyric-folded",folded);
-  var toggle=$("btnLyricToggle");
-  toggle.textContent=state.lyricHidden?"Tampilkan lirik":"Sembunyikan";
-  toggle.setAttribute("aria-expanded",!state.lyricHidden);
-  $("tabLyric").textContent="LIRIK";
-  $("tabLrc").disabled=radio;
+  if(radio&&state.lyricOpen)closeLyric();
+  $("pillLyric").disabled=radio;
+  $("pillLyric").title=radio?"Radio tidak ada liriknya":"Buka lirik pop-up";
   document.querySelectorAll(".stage-tabs button").forEach(function(b){
     b.classList.toggle("on",b.dataset.stage===state.stage);
   });
-  var showVideo=state.video&&!radio;
-  stageEl.classList.toggle("video-on",showVideo);
-  $("videoBox").classList.toggle("show",showVideo);
-  $("stageBody").classList.toggle("hidden",showVideo);
-  $("pillYt").classList.toggle("off",!showVideo);
-  $("pillYt").setAttribute("aria-pressed",showVideo);
+  $("tabLrc").disabled=radio;
   $("lyricBox").classList.toggle("hidden",radio||state.stage!=="lyric");
   $("lrcBox").classList.toggle("hidden",radio||state.stage!=="lrc");
   renderOffset();
+}
+function openLyric(){
+  if(state.mode==="radio"){toast("Mode radio tidak ada liriknya. Putar lagu untuk melihat lirik.");return;}
+  state.lyricOpen=true;
+  $("lyricModal").classList.remove("hidden");
+  renderStage();recenterLyric(true);
+  $("lyricClose").focus();
+}
+function closeLyric(){
+  state.lyricOpen=false;
+  $("lyricModal").classList.add("hidden");
 }
 /* ================= YouTube player ================= */
 var player=null,pendingPlay=false;
@@ -1562,7 +1664,7 @@ $("btnRepeat").addEventListener("click",function(){
 });
 renderMode();
 
-/* ================= stage tabs / video / pills ================= */
+/* ================= lirik pop-up / pills ================= */
 function setStage(stage){
   if(state.mode==="radio"&&stage==="lrc")stage="lyric";
   state.stage=stage;
@@ -1570,18 +1672,18 @@ function setStage(stage){
   if(stage==="lyric")recenterLyric(true);
 }
 document.querySelectorAll(".stage-tabs button").forEach(function(b){
-  b.addEventListener("click",function(){setVideo(false);setStage(b.dataset.stage);});
+  b.addEventListener("click",function(){setStage(b.dataset.stage);});
 });
-function setVideo(on){
-  if(on&&state.mode==="radio"){
-    toast("Mode radio tidak ada videonya. Putar lagu dari tab TERBAIK 2026 / YOUTUBE untuk menampilkan video.");
-    return;
-  }
-  state.video=on;
-  updateLabels();
-}
-$("pillYt").addEventListener("click",function(){setVideo(!state.video);});
-$("btnVideoVis").addEventListener("click",function(){setVideo(!state.video);});
+$("pillLyric").addEventListener("click",openLyric);
+$("lyricClose").addEventListener("click",closeLyric);
+$("lyricModal").addEventListener("click",function(ev){
+  if(ev.target===this)closeLyric();
+});
+/* info adblocker: tampil sekali, bisa ditutup dan tersimpan */
+if(!lsGet(LS.adblock,false))$("adblockInfo").classList.remove("hidden");
+$("adblockClose").addEventListener("click",function(){
+  $("adblockInfo").classList.add("hidden");lsSet(LS.adblock,true);
+});
 
 function setPanel(on){
   $("plPanel").classList.toggle("hidden",!on);
@@ -1747,7 +1849,7 @@ function fetchLyrics(tr){
 var lyricManualUntil=0,lyricAutoUntil=0,lyricAutoTarget=null,
     lyricRecenterPending=false,lyricSnapNext=true,lastLyricT=0;
 function lyricVisible(){
-  return state.mode==="yt"&&state.stage==="lyric"&&!state.video&&!state.lyricHidden;
+  return state.mode==="yt"&&state.stage==="lyric"&&state.lyricOpen;
 }
 function scrollLyricTo(idx,snap){
   var box=$("lyricBox"),line=box.children[idx];
@@ -1831,15 +1933,6 @@ function changeOffset(delta){
 $("offsetMinus").addEventListener("click",function(){changeOffset(-0.5);});
 $("offsetPlus").addEventListener("click",function(){changeOffset(0.5);});
 $("offsetReset").addEventListener("click",function(){changeOffset(-state.lyricOffset);});
-/* sembunyi/tampil panel lirik (tersimpan, dihormati saat pindah lagu) */
-$("btnLyricToggle").addEventListener("click",function(){
-  if(state.mode==="radio")return;
-  state.lyricHidden=!state.lyricHidden;
-  lsSet(LS.lyricHidden,state.lyricHidden);
-  renderStage();
-  if(!state.lyricHidden)recenterLyric(true);
-});
-
 /* ================= menu ================= */
 var MENUS={
  file:[
@@ -1873,20 +1966,16 @@ var MENUS={
   {label:"Volume 50%",fn:function(){volEl.value=50;volEl.dispatchEvent(new Event("input"));}}
  ],
  view:[
-  {label:"Lirik / Info stasiun",check:function(){return state.stage==="lyric"&&!state.video;},fn:function(){setVideo(false);setStage("lyric");}},
-  {label:"Video YouTube",check:function(){return state.video;},fn:function(){setVideo(true);}},
-  {label:"Panel lirik tampil",check:function(){return !state.lyricHidden;},fn:function(){
-    if(state.mode==="radio"){toast("Di mode radio panel lirik otomatis sembunyi. Putar lagu untuk menampilkannya lagi.");return;}
-    $("btnLyricToggle").click();}},
-  {label:"Teks .LRC mentah",check:function(){return state.stage==="lrc"&&!state.video;},fn:function(){
+  {label:"Lirik (pop-up)",check:function(){return state.lyricOpen;},fn:function(){setStage("lyric");openLyric();}},
+  {label:"Teks .LRC mentah",check:function(){return state.stage==="lrc";},fn:function(){
     if(state.mode==="radio"){toast("Mode radio tidak punya lirik. Putar lagu untuk melihat .LRC.");return;}
-    setVideo(false);setStage("lrc");}}
+    setStage("lrc");openLyric();}}
  ],
  help:[
-  {label:"Tentang KreasiAmp v1.1.1",fn:function(){
-    toast("KreasiAmp v1.1.1: musik dari YouTube dengan lirik tersinkron LRCLIB, playlist default lagu-lagu terbaik 2026, plus radio online dari radio-browser.info (hanya stream HTTPS). Ada dua tema: Klasik dan Kaset Jadul (reel kasetnya berputar saat lagu/radio bunyi, warna kaset bisa diganti). Iklan lagu mengikuti YouTube — ketuk YT untuk melewatinya bila bisa.");}},
+  {label:"Tentang KreasiAmp v1.2.0",fn:function(){
+    toast("KreasiAmp v1.2.0: musik dari YouTube dengan lirik tersinkron LRCLIB, playlist default lagu-lagu terbaik 2026, plus radio online dari radio-browser.info (hanya stream HTTPS). Ada dua tema: Klasik dan Kaset Jadul (reel kasetnya berputar saat lagu/radio bunyi, warna kaset bisa diganti). Tampilan video YouTube sudah dihapus; untuk kenyamanan tanpa iklan gunakan adblocker seperti uBlock Origin (di HP: Firefox + uBlock Origin). Lirik tampil di pop-up lewat tombol LIRIK, playlist Terbaik 2026 diperbarui otomatis setiap hari maks 30 lagu.");}},
   {label:"Pintasan keyboard",fn:function(){
-    toast("Spasi: putar/jeda • ←/→: mundur/maju 10 detik (lagu) • N: berikutnya • P: sebelumnya • Y: video/lirik • L: tampil/sembunyi lirik • R: tab radio");}}
+    toast("Spasi: putar/jeda • ←/→: mundur/maju 10 detik (lagu) • N: berikutnya • P: sebelumnya • L: lirik pop-up • R: tab radio • Esc: tutup pop-up");}}
  ]
 };
 var openMenuName=null;
@@ -1933,10 +2022,9 @@ document.addEventListener("keydown",function(e){
   else if(e.key==="ArrowLeft"&&state.mode==="yt"&&player&&state.ready)player.seekTo(Math.max(0,(player.getCurrentTime()||0)-10),true);
   else if(e.key==="n"||e.key==="N")nextTrack(false);
   else if(e.key==="p"||e.key==="P")prevTrack();
-  else if(e.key==="y"||e.key==="Y")setVideo(!state.video);
   else if(e.key==="r"||e.key==="R")showTab("radio",true);
-  else if(e.key==="l"||e.key==="L")$("btnLyricToggle").click();
-  else if(e.key==="Escape"){closeMenu();if(state.video)setVideo(false);}
+  else if(e.key==="l"||e.key==="L"){if(state.lyricOpen)closeLyric();else openLyric();}
+  else if(e.key==="Escape"){closeMenu();if(state.lyricOpen)closeLyric();}
 });
 
 /* ================= PWA: install + service worker =================
@@ -1986,6 +2074,7 @@ function applyTheme(t,save){
   var meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.setAttribute("content",t==="kaset"?"#2e2114":"#0b1e3a");
   if(save)lsSet(LS.theme,t);
+  if(typeof placeSidebtns==="function")placeSidebtns(t);
 }
 function applyCassetteColor(c,save){
   if(["kuning","merah","biru"].indexOf(c)<0)c="biru";
@@ -2008,15 +2097,151 @@ $("themeKaset").addEventListener("click",function(){applyTheme("kaset",true);});
 })();
 applyTheme(lsGet(LS.theme,"klasik"),false);
 applyCassetteColor(lsGet(LS.cassette,"biru"),false);
+/* tape counter analog: roda 4 digit MMSS mengikuti posisi; PUSH RESET
+   menjadikan posisi sekarang titik 0000 (seperti tape counter asli) */
+function counterElapsed(){
+  if(state.mode==="radio")return radioElapsed();
+  return (player&&state.ready)?(player.getCurrentTime()||0):0;
+}
+function renderCounter(){
+  var key=state.mode==="radio"?("radio:"+(state.station?state.station.stationuuid:"")):
+    ("yt:"+state.queue+":"+state.index);
+  if(key!==state.counterKey){state.counterKey=key;state.counterOffset=0;}
+  var sec=Math.max(0,Math.floor(counterElapsed()-state.counterOffset));
+  var mm=Math.min(99,Math.floor(sec/60)),ss=sec%60;
+  var digits=[Math.floor(mm/10),mm%10,Math.floor(ss/10),ss%10];
+  document.querySelectorAll(".tape-digit").forEach(function(el,i){
+    el.querySelector(".strip").style.transform="translateY(-"+digits[i]+"em)";
+  });
+  var total=$("kasetTotal");
+  if(total)total.textContent=state.mode==="radio"?"LIVE":
+    "total "+(($("timeTotal").textContent||"").replace(/^\s*\/\s*/,"")||"00:00");
+  var ks=$("kasetState");
+  if(ks)ks.textContent=$("lcdState").textContent;
+}
+$("btnCounterReset").addEventListener("click",function(){
+  state.counterOffset=counterElapsed();
+  renderCounter();
+  toast("Counter direset ke 0000 — hitungan jalan dari titik ini.");
+});
+/* shuffle/repeat: di tema Kaset pindah ke sebelah counter analog,
+   di tema Klasik kembali ke sebelah LCD */
+var sidebtnsEl=document.querySelector(".sidebtns"),lcdrowEl=document.querySelector(".lcdrow");
+function placeSidebtns(theme){
+  if(!sidebtnsEl)return;
+  if(theme==="kaset")$("kasetCounter").appendChild(sidebtnsEl);
+  else lcdrowEl.appendChild(sidebtnsEl);
+}
+placeSidebtns(document.documentElement.dataset.theme||"klasik");
 setInterval(function(){
   document.querySelector(".kreasiamp").classList.toggle("is-playing",isPlaying());
-  /* tema Kaset: counter pengganti LCD + tombol piano PLAY/PAUSE tertekan fisik */
-  var kt=$("kasetTime"),ks=$("kasetState");
-  if(kt)kt.textContent=$("timeNow").textContent+($("timeTotal").textContent||"");
-  if(ks)ks.textContent=$("lcdState").textContent;
+  renderCounter();
   $("btnPlay").classList.toggle("pressed",isPlaying());
   $("btnPause").classList.toggle("pressed",!isPlaying()&&$("lcdState").textContent==="Jeda");
 },350);
+
+
+/* ================= playlist Terbaik 2026: update harian =================
+   Sekali sehari (cache localStorage bertanggal) ambil lagu Indonesia
+   resmi terbaru dari API pencarian Kreasi (TV Lintas Masa), fallback
+   Piped; saring durasi 100-480 dtk, buang kompilasi/karaoke/cover/lirik;
+   gabung dengan daftar bawaan, maks 30. Gagal/offline: pakai cache
+   kemarin atau daftar bawaan — playlist tidak pernah kosong. */
+var DAILY_QUERIES=[
+ "pop indonesia 2026 official music video",
+ "lagu indonesia 2026 official audio",
+ "lagu galau indonesia 2026 official audio",
+ "dangdut terbaru 2026 official"
+];
+function fetchJsonT(url,ms){
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},ms):null;
+  return fetch(url,ctrl?{signal:ctrl.signal}:{}).then(function(r){
+    if(timer)clearTimeout(timer);
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json();
+  }).catch(function(e){if(timer)clearTimeout(timer);throw e;});
+}
+function dailySearch(q){
+  return fetchJsonT("https://tvlintasmasa.kreasiapp.workers.dev/api/search?q="+
+      encodeURIComponent(q),12000)
+    .then(function(d){
+      return (d.videos||[]).map(function(v){
+        return {id:v.videoId,title:v.title||"",channel:v.channelName||"",dur:v.duration||0};
+      });
+    })
+    .catch(function(){
+      var bases=["https://pipedapi.ducks.party","https://api.piped.private.coffee","https://pipedapi.kavin.rocks"];
+      var i=0;
+      function attempt(){
+        if(i>=bases.length)return Promise.reject(new Error("pencarian gagal"));
+        return fetchJsonT(bases[i++]+"/search?q="+encodeURIComponent(q)+"&filter=videos",12000)
+          .then(function(d){
+            return (d.items||[]).map(function(it){
+              var m=/[?&]v=([\w-]{6,})/.exec(it.url||"");
+              return {id:m?m[1]:"",title:it.title||"",channel:it.uploaderName||"",dur:it.duration||0};
+            });
+          }).catch(attempt);
+      }
+      return attempt();
+    });
+}
+function dailyFilter(items,seen,out){
+  items.forEach(function(v){
+    if(!v.id||seen[v.id])return;
+    if(!(v.dur>=100&&v.dur<=480))return;
+    if(/kompilasi|playlist|full album|1 jam|karaoke|\bcover\b|top hits|lagu santai|tanpa iklan|lirik lagu|reaction|tutorial/i.test(v.title))return;
+    seen[v.id]=1;
+    var at=splitArtistTitle(v.title);
+    out.push({id:v.id,artist:at.artist==="YouTube"?(v.channel||at.artist):at.artist,
+      title:at.title,dur:Math.round(v.dur),
+      score:(/official/i.test(v.title)?2:0)+(/topic/i.test(v.channel)?1:0)});
+  });
+}
+function renderBestUpdated(){
+  var el=$("bestUpdated");if(!el)return;
+  el.textContent=bestCache&&bestCache.date?
+    "Terakhir diperbarui: "+bestCache.date+" ("+BEST.length+" lagu).":
+    "Menampilkan daftar bawaan ("+BEST.length+" lagu).";
+}
+function refreshDailyBest(force){
+  var today=todayKey();
+  if(!force&&bestCache&&bestCache.date===today){renderBestUpdated();return Promise.resolve(false);}
+  var seen={},fresh=[];
+  var chain=Promise.resolve();
+  DAILY_QUERIES.forEach(function(q){
+    chain=chain.then(function(){
+      return dailySearch(q).then(function(items){dailyFilter(items,seen,fresh);})
+        .catch(function(){});
+    });
+  });
+  return chain.then(function(){
+    if(fresh.length<5)throw new Error("hasil segar terlalu sedikit");
+    fresh.sort(function(a,b){return b.score-a.score;});
+    var merged=fresh.map(function(t){
+      return {id:t.id,artist:t.artist,title:t.title,dur:t.dur};});
+    BEST_FALLBACK.forEach(function(t){
+      if(!seen[t.id]&&merged.length<30){seen[t.id]=1;merged.push(t);}
+    });
+    merged=merged.slice(0,30);
+    var curId=(state.mode==="yt"&&state.queue==="best"&&current())?current().id:null;
+    BEST=merged;
+    bestCache={date:today,tracks:merged};
+    lsSet(LS.bestDaily,bestCache);
+    if(curId){
+      var idx=BEST.findIndex(function(t){return t.id===curId;});
+      if(idx>=0)state.index=idx;
+      else if(state.index>=BEST.length)state.index=0;
+    }
+    renderPlaylist();renderBestUpdated();
+    return true;
+  }).catch(function(){
+    renderBestUpdated();
+    return false;
+  });
+}
+window.__kreasiampDaily={refresh:refreshDailyBest,today:todayKey,
+  getBest:function(){return BEST;},getCache:function(){return bestCache;}};
 
 /* ================= init ================= */
 renderRadioCats();
@@ -2026,6 +2251,8 @@ setLyricOffsetFor(BEST[0]);
 setStage("lyric");
 fetchLyrics(BEST[0]);
 $("timeTotal").textContent=" / "+fmt(BEST[0].dur);
+renderBestUpdated();
+refreshDailyBest(false);
 })();
 </script>
 </body>
