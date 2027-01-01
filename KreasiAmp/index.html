@@ -17,7 +17,7 @@ MENDING NONTON AJA
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="KreasiAmp">
-<title>KreasiAmp v1.1.0 — Terbaik 2026 & Radio Online</title>
+<title>KreasiAmp v1.1.1 — Terbaik 2026 & Radio Online</title>
 <script>
 /* Tema diterapkan sebelum CSS digambar supaya tidak berkedip:
    pilihan tersimpan di localStorage (kreasiamp-theme / kreasiamp-cassette-color). */
@@ -301,6 +301,7 @@ try{
     box-shadow:inset 0 2px 6px rgba(0,0,0,.45)}
   .themebar button:active{transform:translateY(1px)}
   .cassette,.cassette-colors,.kaset-counter,.vol-meter{display:none}
+  .vol-fader{display:contents}
 
   /* ================= TEMA KASET JADUL ================= */
   html[data-theme="kaset"] body{
@@ -526,7 +527,7 @@ try{
   html[data-theme="kaset"] .radio-status{color:#c9b48c}
   html[data-theme="kaset"] .toast{background:rgba(36,26,16,.96);color:#f3e9d2;border-color:#8a7a5c}
 
-  /* ===== v1.1.0: tombol piano tape deck (gambar acuan 1) ===== */
+  /* ===== v1.1.1: tombol piano tape deck (gambar acuan 1) ===== */
   html[data-theme="kaset"] .transport{gap:3px;background:linear-gradient(180deg,#c9ccd1,#9fa3ab 60%,#84898f);
     border:1px solid #5c6066;border-radius:10px;padding:24px 8px 10px;
     box-shadow:inset 0 1px 0 #fff,inset 0 -3px 8px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.45)}
@@ -544,38 +545,42 @@ try{
   html[data-theme="kaset"] .tbtn:active,html[data-theme="kaset"] .tbtn.pressed{transform:translateY(5px);
     background:linear-gradient(180deg,#c9ced8,#aeb4c0 60%,#9aa1ad);
     box-shadow:0 0 0 #6e737c,inset 0 3px 8px rgba(0,0,0,.45)}
-  /* ===== v1.1.0: volume fader mixer (gambar acuan 2) ===== */
-  html[data-theme="kaset"] .volbox{justify-content:center;gap:18px;padding:16px 12px 12px;border-radius:8px;
+  /* ===== v1.1.1: volume fader mixer HORIZONTAL (gambar acuan 2, arah Agus) ===== */
+  html[data-theme="kaset"] .volbox{justify-content:flex-start;gap:12px;padding:14px 14px 10px;border-radius:8px;
     background:linear-gradient(180deg,#3a3a3e,#26262a 60%,#1b1b1f);border:1px solid #101013;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 2px 12px rgba(0,0,0,.7)}
-  html[data-theme="kaset"] .volbox .spk{align-self:flex-end;border-radius:8px}
-  html[data-theme="kaset"] .vol-meter{display:flex;align-items:stretch;gap:7px;height:178px;position:relative;padding-top:16px}
-  html[data-theme="kaset"] .vol-led{position:absolute;top:0;left:50%;transform:translateX(-50%);width:9px;height:9px;
+  html[data-theme="kaset"] .volbox .spk{align-self:center;width:44px;height:44px;border-radius:8px}
+  html[data-theme="kaset"] .vol-fader{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+  html[data-theme="kaset"] .vol-meter{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;height:auto;position:relative;padding:0}
+  html[data-theme="kaset"] .vol-led{position:static;transform:none;flex:0 0 auto;width:9px;height:9px;
     border-radius:50%;background:#ffe93d;box-shadow:0 0 9px #ffe93d,0 0 3px #ffe93d}
-  html[data-theme="kaset"] .vol-meter-track{position:relative;width:13px;border-radius:3px;background:#101013;
+  html[data-theme="kaset"] .vol-meter-track{position:relative;flex:1 1 auto;min-width:0;width:auto;height:13px;border-radius:3px;background:#101013;
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);overflow:hidden}
-  html[data-theme="kaset"] .vol-meter-track i{position:absolute;left:2px;right:2px;bottom:2px;height:80%;
-    background:repeating-linear-gradient(0deg,#ffd23f 0 7px,transparent 7px 10px),
-      linear-gradient(0deg,#ffd23f 78%,#ff8a1e 90%,#f02626 100%);
-    -webkit-mask-image:repeating-linear-gradient(0deg,#000 0 7px,transparent 7px 10px);
-            mask-image:repeating-linear-gradient(0deg,#000 0 7px,transparent 7px 10px)}
-  html[data-theme="kaset"] .vol-scale{display:flex;flex-direction:column;justify-content:space-between;
-    color:#e8e8ea;font-family:ui-monospace,monospace;font-size:10.5px;line-height:1;padding:1px 0}
-  html[data-theme="kaset"] #volume{flex:0 0 auto;width:52px;height:178px;writing-mode:vertical-lr;direction:rtl;
+  html[data-theme="kaset"] .vol-meter-track i{position:absolute;left:2px;top:2px;bottom:2px;width:80%;
+    background:repeating-linear-gradient(90deg,#ffd23f 0 7px,transparent 7px 10px),
+      linear-gradient(90deg,#ffd23f 78%,#ff8a1e 90%,#f02626 100%);
+    -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 10px);
+            mask-image:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 10px)}
+  html[data-theme="kaset"] .vol-scale{flex:1 1 100%;display:flex;flex-direction:row-reverse;justify-content:space-between;
+    color:#e8e8ea;font-family:ui-monospace,monospace;font-size:10.5px;line-height:1;padding:1px 0 0 17px}
+  html[data-theme="kaset"] #volume{flex:none;width:100%;height:48px;writing-mode:horizontal-tb;direction:ltr;
     background:
-      repeating-linear-gradient(0deg,rgba(255,255,255,.75) 0 2px,transparent 2px 15px) right 2px top 6px/12px calc(100% - 12px) no-repeat,
-      repeating-linear-gradient(0deg,rgba(255,255,255,.75) 0 2px,transparent 2px 15px) left 2px top 6px/12px calc(100% - 12px) no-repeat}
-  html[data-theme="kaset"] #volume::-webkit-slider-runnable-track{width:7px;height:auto;border-radius:4px;
+      repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 2px,transparent 2px 18px) left 17px top 3px/calc(100% - 34px) 10px no-repeat,
+      repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 2px,transparent 2px 18px) left 17px bottom 3px/calc(100% - 34px) 10px no-repeat}
+  html[data-theme="kaset"] #volume::-webkit-slider-runnable-track{height:7px;border-radius:4px;
     background:#0c0c0e;border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 4px #000}
-  html[data-theme="kaset"] #volume::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:30px;margin:0;
+  html[data-theme="kaset"] #volume::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:42px;margin-top:-18px;
     border-radius:5px;border:1px solid #17181b;
-    background:repeating-linear-gradient(0deg,#9aa0a8 0 3px,#6e737c 3px 5px,#878d96 5px 8px);
+    background:linear-gradient(90deg,transparent 46%,#f4f6f8 46%,#f4f6f8 54%,transparent 54%),
+      repeating-linear-gradient(90deg,#9aa0a8 0 3px,#6e737c 3px 5px,#878d96 5px 8px);
     box-shadow:0 3px 7px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 2px rgba(0,0,0,.18)}
-  html[data-theme="kaset"] #volume::-moz-range-track{width:7px;border-radius:4px;background:#0c0c0e}
-  html[data-theme="kaset"] #volume::-moz-range-thumb{width:42px;height:28px;border-radius:5px;border:1px solid #17181b;
-    background:repeating-linear-gradient(0deg,#9aa0a8 0 3px,#6e737c 3px 5px,#878d96 5px 8px);
+  html[data-theme="kaset"] #volume::-moz-range-track{height:7px;border-radius:4px;background:#0c0c0e}
+  html[data-theme="kaset"] #volume::-moz-range-thumb{width:32px;height:40px;border-radius:5px;border:1px solid #17181b;
+    background:linear-gradient(90deg,transparent 46%,#f4f6f8 46%,#f4f6f8 54%,transparent 54%),
+      repeating-linear-gradient(90deg,#9aa0a8 0 3px,#6e737c 3px 5px,#878d96 5px 8px);
     box-shadow:0 3px 7px rgba(0,0,0,.65)}
-  /* ===== v1.1.0: playlist rak kaset pita (gambar acuan 3) ===== */
+  html[data-theme="kaset"] #volume:focus-visible{outline:2px solid #ffe93d;outline-offset:2px;border-radius:6px}
+  /* ===== v1.1.1: playlist rak kaset pita (gambar acuan 3) ===== */
   html[data-theme="kaset"] .pl-body{background:
       repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 2px,transparent 2px 90px),
       linear-gradient(180deg,#4a3826,#37281a 55%,#2b1f13);
@@ -623,11 +628,11 @@ try{
 </style>
 </head>
 <body>
-<main class="kreasiamp" aria-label="KreasiAmp v1.1.0">
+<main class="kreasiamp" aria-label="KreasiAmp v1.1.1">
   <!-- Title bar -->
   <div class="titlebar metal">
     <span class="bolt" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#ffd23f" d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span>
-    <h1><span class="h1-klasik">KREASIAMP <small>v1.1.0</small></span><span class="h1-kaset">KREASIAMP<small>pemutar kaset nostalgia &bull; sejak 1979</small></span></h1>
+    <h1><span class="h1-klasik">KREASIAMP <small>v1.1.1</small></span><span class="h1-kaset">KREASIAMP<small>pemutar kaset nostalgia &bull; sejak 1979</small></span></h1>
   </div>
   <!-- Menu bar -->
   <nav class="menubar metal-light" aria-label="Menu">
@@ -725,8 +730,10 @@ try{
         <button type="button" class="spk" id="btnMute" aria-label="Bisukan / bunyikan">
           <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a3.5 3.5 0 0 0-2-3.15v6.3a3.5 3.5 0 0 0 2-3.15zm-2-7.6v2.1a5.5 5.5 0 0 1 0 11v2.1a7.5 7.5 0 0 0 0-15.2z"/></svg>
         </button>
-        <div class="vol-meter" aria-hidden="true"><span class="vol-led"></span><div class="vol-meter-track"><i id="volMeterFill"></i></div><div class="vol-scale"><span>+4</span><span>0</span><span>-3</span><span>-10</span><span>-20</span><span>dB</span></div></div>
-        <input type="range" class="hslider" id="volume" min="0" max="100" value="80" aria-label="Volume">
+        <div class="vol-fader">
+          <div class="vol-meter" aria-hidden="true"><span class="vol-led"></span><div class="vol-meter-track"><i id="volMeterFill"></i></div><div class="vol-scale"><span>+4</span><span>0</span><span>-3</span><span>-10</span><span>-20</span><span>dB</span></div></div>
+          <input type="range" class="hslider" id="volume" min="0" max="100" value="80" aria-label="Volume">
+        </div>
       </div>
     </div>
     <p class="hint">Musik dari YouTube, radio online dari radio-browser.info. Kalau lagu ada iklan, ketuk tombol <b>YT</b> untuk menampilkan video dan menekan “Lewati iklan”.</p>
@@ -1152,7 +1159,7 @@ function updateLabels(){
     $("seek").disabled=true;
     $("stageChip").textContent="RADIO";
     $("stageTitle").textContent=st.name;
-    document.title=st.name+" • Radio • KreasiAmp v1.1.0";
+    document.title=st.name+" • Radio • KreasiAmp v1.1.1";
   }else{
     var tr=current();
     setMarquee(tr?((state.index+1)+". "+tr.artist+" - "+tr.title):
@@ -1167,8 +1174,8 @@ function updateLabels(){
     $("seek").disabled=false;
     $("stageChip").textContent=(state.video?"VIDEO":state.stage.toUpperCase().replace("LYRIC","LIRIK"))+" • "+(state.index+1);
     $("stageTitle").textContent=tr?("LRCLIB • "+tr.title):"LRCLIB • —";
-    document.title=tr?(tr.artist+" - "+tr.title+" • KreasiAmp v1.1.0"):
-      "KreasiAmp v1.1.0 — Terbaik 2026 & Radio Online";
+    document.title=tr?(tr.artist+" - "+tr.title+" • KreasiAmp v1.1.1"):
+      "KreasiAmp v1.1.1 — Terbaik 2026 & Radio Online";
   }
   renderStage();
 }
@@ -1512,7 +1519,7 @@ setInterval(function(){
 
 /* volume (mengatur YouTube dan radio) */
 var volEl=$("volume");volEl.value=state.volume;
-function renderVolMeter(){var f=$("volMeterFill");if(f)f.style.height=(state.muted?0:state.volume)+"%";}
+function renderVolMeter(){var f=$("volMeterFill");if(f)f.style.width=(state.muted?0:state.volume)+"%";}
 renderVolMeter();
 volEl.addEventListener("input",function(){
   state.volume=+volEl.value;state.muted=false;renderVolMeter();
@@ -1876,8 +1883,8 @@ var MENUS={
     setVideo(false);setStage("lrc");}}
  ],
  help:[
-  {label:"Tentang KreasiAmp v1.1.0",fn:function(){
-    toast("KreasiAmp v1.1.0: musik dari YouTube dengan lirik tersinkron LRCLIB, playlist default lagu-lagu terbaik 2026, plus radio online dari radio-browser.info (hanya stream HTTPS). Ada dua tema: Klasik dan Kaset Jadul (reel kasetnya berputar saat lagu/radio bunyi, warna kaset bisa diganti). Iklan lagu mengikuti YouTube — ketuk YT untuk melewatinya bila bisa.");}},
+  {label:"Tentang KreasiAmp v1.1.1",fn:function(){
+    toast("KreasiAmp v1.1.1: musik dari YouTube dengan lirik tersinkron LRCLIB, playlist default lagu-lagu terbaik 2026, plus radio online dari radio-browser.info (hanya stream HTTPS). Ada dua tema: Klasik dan Kaset Jadul (reel kasetnya berputar saat lagu/radio bunyi, warna kaset bisa diganti). Iklan lagu mengikuti YouTube — ketuk YT untuk melewatinya bila bisa.");}},
   {label:"Pintasan keyboard",fn:function(){
     toast("Spasi: putar/jeda • ←/→: mundur/maju 10 detik (lagu) • N: berikutnya • P: sebelumnya • Y: video/lirik • L: tampil/sembunyi lirik • R: tab radio");}}
  ]
