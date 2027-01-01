@@ -17,7 +17,7 @@ MENDING NONTON AJA
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="KreasiAmp">
-<title>KreasiAmp v1.2.1 — Terbaik 2026 & Radio Online</title>
+<title>KreasiAmp v1.2.2 — Terbaik 2026 & Radio Online</title>
 <script>
 /* Tema diterapkan sebelum CSS digambar supaya tidak berkedip:
    pilihan tersimpan di localStorage (kreasiamp-theme / kreasiamp-cassette-color). */
@@ -277,11 +277,9 @@ try{
     box-shadow:inset 0 2px 6px rgba(0,0,0,.45)}
   .themebar button:active{transform:translateY(1px)}
   .themebar .spacer{flex:1}
-  .themebar button.mini{padding:8px 0;width:44px;font-size:16px;flex:0 0 auto}
   @media (max-width:480px){
     .themebar{gap:5px;padding:7px 8px}
     .themebar button{padding:8px 10px}
-    .themebar button.mini{padding:8px 0}
   }
   .cassette,.cassette-colors,.kaset-counter,.vol-meter{display:none}
   .vol-fader{display:contents}
@@ -398,9 +396,6 @@ try{
   html[data-theme="kaset"] .cassette-colors button:active{transform:translateY(2px)}
   /* LCD Display dihapus di tema Kaset; info waktu pindah ke counter kaset */
   html[data-theme="kaset"] .lcd{display:none}
-  html[data-theme="kaset"] .lcdrow{justify-content:flex-end}
-  html[data-theme="kaset"] .sidebtns{flex-direction:row;gap:10px}
-  html[data-theme="kaset"] .sidebtns .round{width:56px;min-height:52px}
   html[data-theme="kaset"] .kaset-counter{display:flex;align-items:center;justify-content:space-between;gap:12px;
     margin:0 0 10px;padding:8px 14px;border-radius:8px;background:linear-gradient(180deg,#17100a,#241a10);
     border:1px solid rgba(255,220,150,.22);box-shadow:inset 0 2px 10px rgba(0,0,0,.8);
@@ -503,7 +498,7 @@ try{
   html[data-theme="kaset"] .radio-status{color:#c9b48c}
   html[data-theme="kaset"] .toast{background:rgba(36,26,16,.96);color:#f3e9d2;border-color:#8a7a5c}
 
-  /* ===== v1.2.1: tombol piano tape deck (gambar acuan 1) ===== */
+  /* ===== v1.2.2: tombol piano tape deck (gambar acuan 1) ===== */
   html[data-theme="kaset"] .transport{gap:3px;background:linear-gradient(180deg,#c9ccd1,#9fa3ab 60%,#84898f);
     border:1px solid #5c6066;border-radius:10px;padding:24px 8px 10px;
     box-shadow:inset 0 1px 0 #fff,inset 0 -3px 8px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.45)}
@@ -521,7 +516,7 @@ try{
   html[data-theme="kaset"] .tbtn:active,html[data-theme="kaset"] .tbtn.pressed{transform:translateY(5px);
     background:linear-gradient(180deg,#c9ced8,#aeb4c0 60%,#9aa1ad);
     box-shadow:0 0 0 #6e737c,inset 0 3px 8px rgba(0,0,0,.45)}
-  /* ===== v1.2.1: volume fader mixer HORIZONTAL (gambar acuan 2, arah Agus) ===== */
+  /* ===== v1.2.2: volume fader mixer HORIZONTAL (gambar acuan 2, arah Agus) ===== */
   html[data-theme="kaset"] .volbox{justify-content:flex-start;gap:12px;padding:14px 14px 10px;border-radius:8px;
     background:linear-gradient(180deg,#3a3a3e,#26262a 60%,#1b1b1f);border:1px solid #101013;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 2px 12px rgba(0,0,0,.7)}
@@ -556,7 +551,7 @@ try{
       repeating-linear-gradient(90deg,#9aa0a8 0 3px,#6e737c 3px 5px,#878d96 5px 8px);
     box-shadow:0 3px 7px rgba(0,0,0,.65)}
   html[data-theme="kaset"] #volume:focus-visible{outline:2px solid #ffe93d;outline-offset:2px;border-radius:6px}
-  /* ===== v1.2.1: playlist rak kaset pita (gambar acuan 3) ===== */
+  /* ===== v1.2.2: playlist rak kaset pita (gambar acuan 3) ===== */
   html[data-theme="kaset"] .pl-body{background:
       repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 2px,transparent 2px 90px),
       linear-gradient(180deg,#4a3826,#37281a 55%,#2b1f13);
@@ -602,7 +597,7 @@ try{
     html[data-theme="kaset"] .reel svg{animation:none}
   }
 
-  /* ===== v1.2.1: info adblocker (pengganti tampilan video YouTube) ===== */
+  /* ===== v1.2.2: info adblocker (pengganti tampilan video YouTube) ===== */
   .yt-hidden{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
   .adblock-info{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:10px;
     background:linear-gradient(180deg,#12325e,#0d2447);border:1px solid #2c5a96;color:#d6e9ff;font-size:13px;line-height:1.55}
@@ -614,7 +609,7 @@ try{
     border-color:#8a7a5c;color:#3a2c1c;box-shadow:0 3px 0 #6b5b3e}
   html[data-theme="kaset"] .adblock-info b{color:#b91c1c}
   html[data-theme="kaset"] .adblock-info button{background:#fff8e6;border-color:#8a7a5c;color:#3a2c1c}
-  /* ===== v1.2.1: lirik pop-up ===== */
+  /* ===== v1.2.2: lirik pop-up ===== */
   .lyric-modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
     padding:14px;background:rgba(3,8,18,.72);backdrop-filter:blur(3px)}
   .lyric-modal.hidden{display:none!important}
@@ -626,7 +621,7 @@ try{
   html[data-theme="kaset"] .lyric-close{background:linear-gradient(180deg,#f26a5b,#c81e1e);
     border-color:#7c130d;box-shadow:0 3px 0 #6b5b3e}
   .pill:disabled{opacity:.4;cursor:default}
-  /* ===== v1.2.1: tape counter analog + shuffle/repeat di sebelahnya ===== */
+  /* ===== v1.2.2: tape counter analog + shuffle/repeat di sebelahnya ===== */
   html[data-theme="kaset"] .kaset-counter{display:flex;align-items:stretch;gap:10px;margin:0 0 10px;
     padding:0;background:none;border:0;box-shadow:none;color:#26292e;
     font-family:Tahoma,Verdana,system-ui,sans-serif;letter-spacing:0}
@@ -657,9 +652,7 @@ try{
   .tape-foot{display:flex;justify-content:space-between;gap:10px;padding:0 12px 8px;
     font-size:11.5px;font-weight:700;color:#3c4046;letter-spacing:.06em}
   .tape-foot .total{font-family:ui-monospace,monospace;white-space:nowrap}
-  html[data-theme="kaset"] .kaset-counter .sidebtns{flex:0 0 auto;flex-direction:column;gap:8px;justify-content:center}
-  html[data-theme="kaset"] .kaset-counter .sidebtns .round{width:56px;min-height:52px;flex:1 1 0}
-  /* ===== v1.2.1: rak kaset bervariasi (cover + font beda-beda) ===== */
+  /* ===== v1.2.2: rak kaset bervariasi (cover + font beda-beda) ===== */
   .pl-cat{display:none}
   html[data-theme="kaset"] .pl-cat{display:block;flex:0 0 auto;font-family:ui-monospace,monospace;
     font-size:9.5px;font-weight:700;letter-spacing:.08em;opacity:.75;text-align:right;line-height:1.5}
@@ -688,23 +681,70 @@ try{
   html[data-theme="kaset"] .pl-list li[data-variant="3"] .pl-main,
   html[data-theme="kaset"] .pl-list li[data-variant="6"] .pl-main{text-align:center}
   html[data-theme="kaset"] .pl-list li.active{background:linear-gradient(180deg,#ffe066,#f0b429)}
+
+  /* ===== v1.2.2: RADIO/PL/LIRIK + shuffle/repeat di baris TEMA =====
+     Desktop satu baris; HP sempit kontrol turun jadi baris kedua yang
+     melebar penuh (pill flex), target sentuh tetap 44px. */
+  .themebar{gap:6px}
+  .themebar>button{padding:8px 11px}
+  .themebar .pills{flex:0 0 auto}
+  .themebar .pill{min-width:48px;min-height:44px;padding:6px 9px;border-radius:10px;
+    font-size:14px;color:#fff}
+  .themebar .sidebtns{flex:0 0 auto;flex-direction:row;gap:7px;justify-content:center}
+  .themebar .sidebtns .round{width:44px;height:44px;min-height:44px;flex:0 0 auto;
+    border-radius:50%;padding:0}
+  .themebar .sidebtns .round svg{width:21px;height:21px}
+  .themebar .sidebtns .round .led{right:-1px;top:-1px;transform:none}
+  .themebar .sidebtns .round.on{color:#1d3352;
+    background:radial-gradient(circle at 35% 30%,#ffffff,#cfdcee 45%,#8fa6c0 80%,#7289a5);
+    box-shadow:0 0 0 3px rgba(55,224,139,.55),0 3px 7px rgba(0,0,0,.35),inset 0 1px 0 #fff}
+  /* tema Kaset: shuffle/repeat lingkaran penuh gaya fisik krem/logam,
+     aktif = cincin kuning menyala + LED hijau */
+  html[data-theme="kaset"] .themebar .sidebtns .round{border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff8e6,#eadfc4 55%,#cbb98f);
+    border:1px solid #8a7a5c;color:#3a2c1c;
+    box-shadow:0 3px 0 #6b5b3e,0 5px 9px rgba(0,0,0,.4),inset 0 1px 0 #fff}
+  html[data-theme="kaset"] .themebar .sidebtns .round.on{color:#3a2c1c;
+    background:radial-gradient(circle at 35% 30%,#fff3c4,#ffd95e 55%,#f0b429);
+    border-color:#a97b12;
+    box-shadow:0 0 0 3px rgba(247,201,72,.7),0 2px 0 #6b5b3e,inset 0 1px 0 #fff}
+  html[data-theme="kaset"] .themebar .sidebtns .round:active{transform:translateY(2px);
+    box-shadow:0 1px 0 #6b5b3e,0 3px 6px rgba(0,0,0,.4),inset 0 1px 0 #fff}
+  @media (max-width:480px){
+    .themebar{gap:6px}
+    .themebar .pills{flex:1 1 auto}
+    .themebar .pill{flex:1 1 0;min-width:0;padding:6px 4px}
+  }
 </style>
 </head>
 <body>
-<main class="kreasiamp" aria-label="KreasiAmp v1.2.1">
+<main class="kreasiamp" aria-label="KreasiAmp v1.2.2">
   <!-- Title bar -->
   <div class="titlebar metal">
     <span class="bolt" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#ffd23f" d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span>
-    <h1><span class="h1-klasik">KREASIAMP <small>v1.2.1</small></span><span class="h1-kaset">KREASIAMP<small>pemutar kaset nostalgia &bull; sejak 1979</small></span></h1>
+    <h1><span class="h1-klasik">KREASIAMP <small>v1.2.2</small></span><span class="h1-kaset">KREASIAMP<small>pemutar kaset nostalgia &bull; sejak 1979</small></span></h1>
   </div>
   <!-- Pemilih tema: Klasik (biru metalik) / Kaset Jadul, tersimpan -->
-  <div class="themebar" role="group" aria-label="Pilih tema tampilan">
+  <div class="themebar" role="group" aria-label="Tema dan kontrol">
     <span class="themebar-lbl">TEMA</span>
     <button type="button" id="themeKlasik" aria-pressed="true">KLASIK</button>
     <button type="button" id="themeKaset" aria-pressed="false">📼 KASET JADUL</button>
     <span class="spacer"></span>
-    <button type="button" class="mini" id="btnSource" title="Buka yang sedang diputar di situs asalnya" aria-label="Buka yang sedang diputar di situs asalnya">↗</button>
-    <button type="button" class="mini" id="btnInfo" title="Tentang KreasiAmp &amp; pintasan keyboard" aria-label="Info KreasiAmp dan pintasan keyboard">ℹ️</button>
+    <div class="pills">
+      <button type="button" class="pill blue off" id="pillRadio" aria-pressed="false">RADIO</button>
+      <button type="button" class="pill blue" id="pillPl" aria-pressed="true">PL</button>
+      <button type="button" class="pill red" id="pillLyric" aria-haspopup="dialog">LIRIK</button>
+    </div>
+    <div class="sidebtns">
+      <button type="button" class="round" id="btnShuffle" aria-label="Acak (shuffle)" aria-pressed="false" title="Acak">
+        <svg viewBox="0 0 24 24"><path d="M10.6 9.2 5.4 4H2v3h2.6l4.2 4.2 1.8-2zm5.4 5.6-1.8 2 4.2 4.2H22v-3h-2.6L16 14.8zm-6.2-1.6L5.4 17.6H2V21h3.4l6.2-6.2-1.8-1.6zm9-9.2h-2.6l-4.2 4.2 1.8 2 5-5V2h-3v2.4l3.2 3.2V4h.2z" transform="scale(.92) translate(1 1)"/></svg>
+        <span class="led"></span>
+      </button>
+      <button type="button" class="round" id="btnRepeat" aria-label="Ulang (repeat)" title="Ulang: mati / semua / satu">
+        <svg viewBox="0 0 24 24"><path d="M17 2.5 21 6.5l-4 4V7H8a3 3 0 0 0-3 3v1H3v-1a5 5 0 0 1 5-5h9V2.5zM7 21.5 3 17.5l4-4V17h9a3 3 0 0 0 3-3v-1h2v1a5 5 0 0 1-5 5H7v2.5z"/></svg>
+        <span class="led"></span><span class="badge hidden" id="repeatBadge">1</span>
+      </button>
+    </div>
   </div>
   <!-- Strip install PWA: sembunyi sampai browser menawarkan install -->
   <div class="install-strip metal hidden" id="installStrip">
@@ -762,25 +802,10 @@ try{
         <div class="marquee" id="marquee"><span id="marqueeText">KREASIAMP — PILIH LAGU ATAU STASIUN RADIO, LALU TEKAN PLAY</span></div>
         <div class="lcd-sub"><span id="lcdTrack">Playlist: Terbaik 2026</span><span id="lcdState">Siap</span></div>
       </div>
-      <div class="sidebtns">
-        <button type="button" class="round" id="btnShuffle" aria-label="Acak (shuffle)" aria-pressed="false" title="Acak">
-          <svg viewBox="0 0 24 24"><path d="M10.6 9.2 5.4 4H2v3h2.6l4.2 4.2 1.8-2zm5.4 5.6-1.8 2 4.2 4.2H22v-3h-2.6L16 14.8zm-6.2-1.6L5.4 17.6H2V21h3.4l6.2-6.2-1.8-1.6zm9-9.2h-2.6l-4.2 4.2 1.8 2 5-5V2h-3v2.4l3.2 3.2V4h.2z" transform="scale(.92) translate(1 1)"/></svg>
-          <span class="led"></span>
-        </button>
-        <button type="button" class="round" id="btnRepeat" aria-label="Ulang (repeat)" title="Ulang: mati / semua / satu">
-          <svg viewBox="0 0 24 24"><path d="M17 2.5 21 6.5l-4 4V7H8a3 3 0 0 0-3 3v1H3v-1a5 5 0 0 1 5-5h9V2.5zM7 21.5 3 17.5l4-4V17h9a3 3 0 0 0 3-3v-1h2v1a5 5 0 0 1-5 5H7v2.5z"/></svg>
-          <span class="led"></span><span class="badge hidden" id="repeatBadge">1</span>
-        </button>
-      </div>
     </div>
 
     <div class="seekrow">
       <input type="range" class="hslider" id="seek" min="0" max="1000" value="0" aria-label="Posisi lagu">
-      <div class="pills">
-        <button type="button" class="pill blue off" id="pillRadio" aria-pressed="false">RADIO</button>
-        <button type="button" class="pill blue" id="pillPl" aria-pressed="true">PL</button>
-        <button type="button" class="pill red" id="pillLyric" aria-haspopup="dialog">LIRIK</button>
-      </div>
     </div>
 
     <div class="transport">
@@ -1241,7 +1266,7 @@ function updateLabels(){
     $("seek").disabled=true;
     $("stageChip").textContent="RADIO";
     $("stageTitle").textContent=st.name;
-    document.title=st.name+" • Radio • KreasiAmp v1.2.1";
+    document.title=st.name+" • Radio • KreasiAmp v1.2.2";
   }else{
     var tr=current();
     setMarquee(tr?((state.index+1)+". "+tr.artist+" - "+tr.title):
@@ -1256,8 +1281,8 @@ function updateLabels(){
     $("seek").disabled=false;
     $("stageChip").textContent=state.stage.toUpperCase().replace("LYRIC","LIRIK")+" • "+(state.index+1);
     $("stageTitle").textContent=tr?("LRCLIB • "+tr.title):"LRCLIB • —";
-    document.title=tr?(tr.artist+" - "+tr.title+" • KreasiAmp v1.2.1"):
-      "KreasiAmp v1.2.1 — Terbaik 2026 & Radio Online";
+    document.title=tr?(tr.artist+" - "+tr.title+" • KreasiAmp v1.2.2"):
+      "KreasiAmp v1.2.2 — Terbaik 2026 & Radio Online";
   }
   renderStage();
 }
@@ -1911,19 +1936,6 @@ function changeOffset(delta){
 $("offsetMinus").addEventListener("click",function(){changeOffset(-0.5);});
 $("offsetPlus").addEventListener("click",function(){changeOffset(0.5);});
 $("offsetReset").addEventListener("click",function(){changeOffset(-state.lyricOffset);});
-/* ================= info & situs asal (pengganti menu bar, v1.2.1) ================= */
-$("btnSource").addEventListener("click",function(){
-  if(state.mode==="radio"&&state.station&&state.station.homepage){
-    window.open(state.station.homepage,"_blank","noopener");
-  }else if(state.mode==="yt"){var tr=current();
-    if(tr)window.open("https://www.youtube.com/watch?v="+tr.id,"_blank","noopener");
-    else toast("Belum ada lagu yang dipilih.");
-  }else toast("Stasiun ini tidak mencantumkan situs resminya.");
-});
-$("btnInfo").addEventListener("click",function(){
-  toast("KreasiAmp v1.2.1: musik dari YouTube dengan lirik tersinkron LRCLIB, playlist Terbaik 2026 diperbarui otomatis setiap hari maks 30 lagu, plus radio online dari radio-browser.info (hanya stream HTTPS). Dua tema: Klasik dan Kaset Jadul. Lirik tampil di pop-up lewat tombol LIRIK. Untuk kenyamanan tanpa iklan gunakan adblocker seperti uBlock Origin (di HP: Firefox + uBlock Origin). Pintasan keyboard — Spasi: putar/jeda • ←/→: mundur/maju 10 detik (lagu) • N: berikutnya • P: sebelumnya • L: lirik pop-up • R: tab radio • Esc: tutup pop-up.");
-});
-
 /* keyboard */
 document.addEventListener("keydown",function(e){
   var tag=(e.target.tagName||"").toLowerCase();
@@ -1985,7 +1997,6 @@ function applyTheme(t,save){
   var meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.setAttribute("content",t==="kaset"?"#2e2114":"#0b1e3a");
   if(save)lsSet(LS.theme,t);
-  if(typeof placeSidebtns==="function")placeSidebtns(t);
 }
 function applyCassetteColor(c,save){
   if(["kuning","merah","biru"].indexOf(c)<0)c="biru";
@@ -2035,15 +2046,6 @@ $("btnCounterReset").addEventListener("click",function(){
   renderCounter();
   toast("Counter direset ke 0000 — hitungan jalan dari titik ini.");
 });
-/* shuffle/repeat: di tema Kaset pindah ke sebelah counter analog,
-   di tema Klasik kembali ke sebelah LCD */
-var sidebtnsEl=document.querySelector(".sidebtns"),lcdrowEl=document.querySelector(".lcdrow");
-function placeSidebtns(theme){
-  if(!sidebtnsEl)return;
-  if(theme==="kaset")$("kasetCounter").appendChild(sidebtnsEl);
-  else lcdrowEl.appendChild(sidebtnsEl);
-}
-placeSidebtns(document.documentElement.dataset.theme||"klasik");
 setInterval(function(){
   document.querySelector(".kreasiamp").classList.toggle("is-playing",isPlaying());
   renderCounter();
