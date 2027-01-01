@@ -3,7 +3,7 @@
   HI, GA USAH NGINTIP
   GA ADA APA-APA DISINI
   MENDING CHAT AJA
-  ChatKreasi v2.6.0 — messenger mirip WhatsApp/BBM: PIN publik tanpa nomor telepon/email,
+  ChatKreasi v2.7.0 — messenger mirip WhatsApp/BBM: PIN publik tanpa nomor telepon/email,
   server Cloudflare hanya mengantar envelope terenkripsi ujung-ke-ujung.
   Admin Apah Udi (PIN hash, bisa diganti): clear history semua perangkat, buat/hapus grup.
 -->
@@ -211,6 +211,15 @@ html[data-theme="dark"] .modal label{color:var(--green)}
 @keyframes fill{to{width:100%}}
 #statusViewer .sv-head{display:flex;align-items:center;gap:11px;padding:14px 16px}
 #statusViewer .sv-body{flex:1;display:grid;place-items:center;text-align:center;font-size:27px;font-weight:600;line-height:1.45;padding:24px}
+#statusViewer .sv-img{flex:1;min-height:0;display:none;place-items:center;background:#000}
+#statusViewer .sv-img img{max-width:100%;max-height:100%;object-fit:contain}
+#statusViewer .sv-caption{display:none;text-align:center;font-size:16px;line-height:1.4;padding:12px 20px 20px;background:rgba(0,0,0,.55)}
+#statusViewer .sv-close{margin-left:auto;background:rgba(0,0,0,.35);color:#fff;border:0;width:38px;height:38px;border-radius:50%;font-size:20px;line-height:1;flex:none}
+.status-ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2.5px solid var(--panel);display:block}
+.status-tabs{display:flex;gap:8px;margin:2px 0 12px}
+.status-tabs button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--border);background:transparent;color:inherit;font-weight:600}
+.status-tabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
+#statusPhotoPreview{width:100%;max-height:320px;object-fit:contain;border-radius:12px;background:#000;display:none;margin:4px 0 10px}
 #callOverlay{position:fixed;inset:0;background:#0b141a;z-index:80;display:none;flex-direction:column;color:#e9edef}
 #callOverlay.show{display:flex}
 #callName,#callState{text-shadow:0 1px 8px rgba(0,0,0,.55),0 0 2px rgba(0,0,0,.6);position:relative;z-index:2}
@@ -443,10 +452,24 @@ html[data-theme="dark"] #msgArea{background-image:url("data:image/svg+xml,%3Csvg
   <div class="modal">
     <h2>Status saya</h2>
     <p class="sub">Status tampil 24 jam di lingkaran status kontak PIN KreasiChat-mu.</p>
-    <label>Status</label>
-    <input type="text" id="myStatusInput" maxlength="90" placeholder="mis. Ngopi heula ☕">
-    <label>Warna latar</label>
-    <div id="statusColors" style="display:flex;gap:10px;margin:4px 0 6px"></div>
+    <div class="status-tabs">
+      <button type="button" id="statusTabText" class="on">Teks</button>
+      <button type="button" id="statusTabPhoto">Foto</button>
+    </div>
+    <div id="statusTextPane">
+      <label>Status</label>
+      <input type="text" id="myStatusInput" maxlength="90" placeholder="mis. Ngopi heula ☕">
+      <label>Warna latar</label>
+      <div id="statusColors" style="display:flex;gap:10px;margin:4px 0 6px"></div>
+    </div>
+    <div id="statusPhotoPane" style="display:none">
+      <img id="statusPhotoPreview" alt="Pratinjau foto status">
+      <button type="button" class="btn ghost" id="pickStatusPhotoBtn" style="width:100%">📷 Pilih foto</button>
+      <input type="file" id="statusPhotoInput" accept="image/*" hidden>
+      <label>Caption (boleh kosong)</label>
+      <input type="text" id="statusCaptionInput" maxlength="90" placeholder="mis. Selamat Tahun Baru 2027 🎉">
+      <p class="sub" style="margin-top:6px">Foto dikompres otomatis (sisi terpanjang maks 1080px) supaya ringan, lalu tampil 24 jam.</p>
+    </div>
     <div class="actions">
       <button class="btn ghost" id="clearStatusBtn">Hapus status</button>
       <button class="btn ghost" data-close>Batal</button>
@@ -459,8 +482,10 @@ html[data-theme="dark"] #msgArea{background-image:url("data:image/svg+xml,%3Csvg
 <div class="overlay" id="statusViewer">
   <div class="modal">
     <div class="bar"><i id="svBar"></i></div>
-    <div class="sv-head"><div class="avatar" id="svAvatar">?</div><div><div id="svName" style="font-weight:600">—</div><div id="svTime" style="font-size:12.5px;opacity:.85">baru saja</div></div></div>
+    <div class="sv-head"><div class="avatar" id="svAvatar">?</div><div><div id="svName" style="font-weight:600">—</div><div id="svTime" style="font-size:12.5px;opacity:.85">baru saja</div></div><button class="sv-close" id="svClose" aria-label="Tutup">×</button></div>
     <div class="sv-body" id="svText">—</div>
+    <div class="sv-img" id="svImgWrap"><img id="svImg" alt="Foto status"></div>
+    <div class="sv-caption" id="svCaption"></div>
   </div>
 </div>
 
@@ -635,7 +660,7 @@ function seed(){
     me:{name:"Saya",code:newCode()},
     admin:{pinHash:null,prevHash:null,applied:[]},
     outbox:{},identity:null,pubCache:{},serverOutbox:[],statuses:{},myStatusAt:0,myStatusColor:"hijau",
-    myStatus:"Ngopi heula ☕",
+    myStatus:"Ngopi heula ☕",myStatusImageId:null,myStatusCaption:"",
     theme:null,
     myAvatar:null,
     contacts:[
@@ -756,29 +781,69 @@ function statusAgo(at){
   const h=Math.round(m/60);
   return h<24?h+" jam lalu":"kemarin";
 }
+const statusImgCache={};
+async function statusImageUrl(imageId){
+  if(!imageId)return null;
+  if(statusImgCache[imageId])return statusImgCache[imageId];
+  if(!state.identity)return null;
+  const r=await fetch(SERVER+"/api/files/"+imageId,{headers:{Authorization:"Bearer "+state.identity.token}});
+  if(!r.ok)throw new Error("gambar status tidak terjangkau");
+  const url=URL.createObjectURL(await r.blob());
+  statusImgCache[imageId]=url;return url;
+}
+function statusRingInner(imageId,fallbackHtml){
+  if(imageId){
+    if(statusImgCache[imageId])return `<img src="${statusImgCache[imageId]}" alt="">`;
+    statusImageUrl(imageId).then(()=>renderStatus()).catch(()=>{});
+  }
+  return fallbackHtml;
+}
 function renderStatus(){
-  const mineFresh=state.myStatus&&statusFresh(state.myStatusAt);
+  const mineFresh=(state.myStatus||state.myStatusImageId)&&statusFresh(state.myStatusAt);
   const friends=state.contacts.filter(c=>c.type==="server")
     .map(c=>({c,st:state.statuses[c.code]}))
-    .filter(x=>x.st&&x.st.text&&statusFresh(x.st.at))
+    .filter(x=>x.st&&(x.st.text||x.st.imageId)&&statusFresh(x.st.at))
     .sort((a,b)=>(a.st.seen?1:0)-(b.st.seen?1:0)||b.st.at-a.st.at);
   $("statusStrip").innerHTML=
-    `<button class="status-item" id="myStatusItem"><span class="status-ring ${mineFresh?"":"mine"}"><span class="avatar" style="background:#00a884">${state.myAvatar||esc(initial(state.me.name))}</span></span><span>Status saya</span></button>`+
-    friends.map(({c,st})=>`<button class="status-item" data-status-pin="${c.code}"><span class="status-ring" style="${st.seen?"background:var(--border)":""}"><span class="avatar" style="background:${colorOf(c.name)}">${st.avatar||avatarOf(c)||esc(initial(c.name))}</span></span><span>${esc(c.name.split(" ")[0])}</span></button>`).join("");
+    `<button class="status-item" id="myStatusItem"><span class="status-ring ${mineFresh?"":"mine"}">${mineFresh?statusRingInner(state.myStatusImageId,`<span class="avatar" style="background:#00a884">${state.myAvatar||esc(initial(state.me.name))}</span>`):`<span class="avatar" style="background:#00a884">${state.myAvatar||esc(initial(state.me.name))}</span>`}</span><span>Status saya</span></button>`+
+    friends.map(({c,st})=>`<button class="status-item" data-status-pin="${c.code}"><span class="status-ring" style="${st.seen?"background:var(--border)":""}">${statusRingInner(st.imageId,`<span class="avatar" style="background:${colorOf(c.name)}">${st.avatar||avatarOf(c)||esc(initial(c.name))}</span>`)}</span><span>${esc(c.name.split(" ")[0])}</span></button>`).join("");
   $("myStatusItem").onclick=()=>{
-    if(mineFresh)showStatus(state.me.name,state.myStatus,state.myStatusColor,state.myStatusAt,openStatusEditor);
+    if(mineFresh)showStatus(state.me.name,state.myStatus,state.myStatusColor,state.myStatusAt,openStatusEditor,state.myStatusImageId,state.myStatusCaption);
     else openStatusEditor();
   };
   document.querySelectorAll("[data-status-pin]").forEach(el=>el.onclick=()=>{
     const pin=el.dataset.statusPin,st=state.statuses[pin];
     const c=state.contacts.find(x=>x.type==="server"&&x.code===pin);
     if(st){st.seen=true;save();renderStatus();
-      showStatus(c?c.name:pin,st.text,st.color,st.at);}
+      showStatus(c?c.name:pin,st.text,st.color,st.at,null,st.imageId,st.caption);}
   });
 }
-let statusTimer,pickedStatusColor="hijau";
+let statusTimer,pickedStatusColor="hijau",statusMode="text",pickedStatusPhoto=null;
+function setStatusMode(mode){
+  statusMode=mode;
+  $("statusTabText").classList.toggle("on",mode==="text");
+  $("statusTabPhoto").classList.toggle("on",mode==="photo");
+  $("statusTextPane").style.display=mode==="text"?"":"none";
+  $("statusPhotoPane").style.display=mode==="photo"?"":"none";
+  $("saveStatusBtn").textContent=mode==="photo"?"Terbitkan":"Simpan";
+}
+$("statusTabText").onclick=()=>setStatusMode("text");
+$("statusTabPhoto").onclick=()=>setStatusMode("photo");
+$("pickStatusPhotoBtn").onclick=()=>$("statusPhotoInput").click();
+$("statusPhotoInput").onchange=e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  pickedStatusPhoto=f;
+  const pv=$("statusPhotoPreview");
+  pv.src=URL.createObjectURL(f);pv.style.display="block";
+  $("pickStatusPhotoBtn").textContent="📷 Ganti foto";
+};
 function openStatusEditor(){
-  $("myStatusInput").value=state.myStatus||"";
+  pickedStatusPhoto=null;
+  $("statusPhotoPreview").style.display="none";$("statusPhotoPreview").removeAttribute("src");
+  $("pickStatusPhotoBtn").textContent="📷 Pilih foto";
+  $("statusCaptionInput").value=state.myStatusImageId?(state.myStatusCaption||""):"";
+  setStatusMode(state.myStatusImageId?"photo":"text");
+  $("myStatusInput").value=state.myStatusImageId?"":(state.myStatus||"");
   pickedStatusColor=state.myStatusColor||"hijau";
   $("statusColors").innerHTML=Object.entries(STATUS_COLORS).map(([k,v])=>
     `<button data-color="${k}" aria-label="${k}" style="width:38px;height:38px;border-radius:50%;background:${v};border:3px solid ${k===pickedStatusColor?"var(--green)":"transparent"}"></button>`).join("");
@@ -791,19 +856,34 @@ function openStatusEditorKeep(){
   document.querySelectorAll("#statusColors [data-color]").forEach(el=>{
     el.style.borderColor=el.dataset.color===pickedStatusColor?"var(--green)":"transparent";});
 }
-function showStatus(name,text,color,at,onDone){
-  $("svName").textContent=name;$("svText").textContent=text;
+function showStatus(name,text,color,at,onDone,imageId,caption){
+  $("svName").textContent=name;
   $("svTime").textContent=at?statusAgo(at):"baru saja";
-  document.querySelector("#statusViewer .modal").style.background=STATUS_COLORS[color]||STATUS_COLORS.hijau;
+  document.querySelector("#statusViewer .modal").style.background=imageId?"#000":(STATUS_COLORS[color]||STATUS_COLORS.hijau);
   const av=$("svAvatar");av.textContent=initial(name);av.style.background=colorOf(name);
+  const cap=(caption!=null?caption:(imageId?"":text))||"";
+  $("svCaption").textContent=cap;
+  $("svCaption").style.display=imageId&&cap?"block":"none";
+  $("svText").style.display=imageId?"none":"";
+  $("svText").textContent=text||"";
+  $("svImgWrap").style.display=imageId?"grid":"none";
+  if(imageId){
+    $("svImg").removeAttribute("src");
+    statusImageUrl(imageId).then(url=>{if(url)$("svImg").src=url;})
+      .catch(()=>{$("svCaption").textContent="Foto status tidak bisa dimuat.";$("svCaption").style.display="block";});
+  }
   show("statusViewer");
-  const bar=$("svBar");bar.classList.remove("run");void bar.offsetWidth;bar.classList.add("run");
+  const bar=$("svBar");bar.classList.remove("run");void bar.offsetWidth;
+  bar.style.animationDuration=imageId?"6s":"4s";bar.classList.add("run");
   clearTimeout(statusTimer);
-  statusTimer=setTimeout(()=>{hide("statusViewer");if(onDone)onDone();},4100);
-  $("statusViewer").onclick=()=>{clearTimeout(statusTimer);hide("statusViewer");if(onDone)onDone();};
+  const close=()=>{clearTimeout(statusTimer);hide("statusViewer");if(onDone)onDone();};
+  statusTimer=setTimeout(close,imageId?6100:4100);
+  $("statusViewer").onclick=close;
+  $("svClose").onclick=e=>{e.stopPropagation();clearTimeout(statusTimer);hide("statusViewer");};
 }
 async function publishStatus(text,color){
   state.myStatus=text;state.myStatusColor=color;
+  state.myStatusImageId=null;state.myStatusCaption="";
   state.myStatusAt=text?Date.now():0;
   save();renderStatus();
   if(state.identity){
@@ -812,7 +892,44 @@ async function publishStatus(text,color){
   }
   toast(text?"Status diterbitkan, tampil 24 jam.":"Status dihapus.");
 }
+async function compressStatusPhoto(file){
+  const img=new Image(),url=URL.createObjectURL(file);
+  try{
+    await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("foto tidak bisa dibaca"));img.src=url;});
+    let scale=Math.min(1,1080/Math.max(img.width,img.height));
+    for(let attempt=0;attempt<4;attempt++){
+      const cv=document.createElement("canvas");
+      cv.width=Math.max(1,Math.round(img.width*scale));cv.height=Math.max(1,Math.round(img.height*scale));
+      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+      const blob=await new Promise(res=>cv.toBlob(res,"image/jpeg",attempt===0?.85:.72));
+      if(blob&&blob.size<=1536*1024)return blob;
+      scale*=.75;
+    }
+    throw new Error("foto masih terlalu besar sesudah dikompres (maks 1,5 MB)");
+  }finally{URL.revokeObjectURL(url);}
+}
+async function publishStatusPhoto(){
+  if(!pickedStatusPhoto){toast("Pilih fotonya dulu ya.");return;}
+  if(!state.identity){toast("Aktifkan PIN KreasiChat di profil dulu supaya status fotomu terlihat kontak.");return;}
+  const caption=$("statusCaptionInput").value.trim().slice(0,90);
+  hide("myStatusModal");toast("Mengompres dan menerbitkan foto status…");
+  try{
+    const blob=await compressStatusPhoto(pickedStatusPhoto);
+    const r=await fetch(SERVER+"/api/status/image",{method:"POST",
+      headers:{Authorization:"Bearer "+state.identity.token,"Content-Type":"image/jpeg",
+        "X-Caption":encodeURIComponent(caption)},body:blob});
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(data.error||("server "+r.status));
+    state.myStatus=caption||"📷 Status foto";state.myStatusCaption=caption;
+    state.myStatusImageId=data.imageId;state.myStatusColor="gelap";
+    state.myStatusAt=data.at||Date.now();
+    statusImgCache[data.imageId]=URL.createObjectURL(blob);
+    save();renderStatus();
+    toast("Status foto diterbitkan, tampil 24 jam.");
+  }catch(e){toast("Gagal menerbitkan status foto: "+e.message);}
+}
 $("saveStatusBtn").onclick=()=>{
+  if(statusMode==="photo"){publishStatusPhoto();return;}
   const text=$("myStatusInput").value.trim();
   hide("myStatusModal");
   if(!text){toast("Tulis statusnya dulu ya.");return;}
@@ -1785,6 +1902,7 @@ async function syncServerGroups(){
     if(me.clearEpoch)applyClearEpoch(me.clearEpoch,me.clearId,true);
     if(me.myStatus&&statusFresh(me.myStatus.at)){
       state.myStatus=me.myStatus.text;state.myStatusColor=me.myStatus.color||"hijau";
+      state.myStatusImageId=me.myStatus.imageId||null;state.myStatusCaption=me.myStatus.caption||"";
       state.myStatusAt=me.myStatus.at;save();renderStatus();
     }
     if(me.myAvatar&&!state.myAvatar){state.myAvatar=me.myAvatar;save();refreshMe();}
@@ -1816,8 +1934,13 @@ function handleServerMsg(data){
     toast("Grup \u201C"+data.name+"\u201D dihapus oleh admin.");
   }else if(data.kind==="status"){
     if(state.identity&&data.pin!==state.identity.pin){
-      if(data.text)state.statuses[data.pin]={name:data.name,text:data.text,color:data.color,at:data.at,seen:false};
-      else delete state.statuses[data.pin];
+      if(data.text||data.image){
+        const old=state.statuses[data.pin];
+        state.statuses[data.pin]={name:data.name,text:data.text,color:data.color,at:data.at,seen:false,
+          imageId:data.image?(old&&old.at===data.at?old.imageId:null):null,
+          caption:data.image?(data.text==="📷 Status foto"?"":data.text):null,avatar:old?old.avatar:null};
+        if(data.image)fetchStatuses();
+      }else delete state.statuses[data.pin];
       save();renderStatus();
     }
   }else if(data.kind==="admin-clear"){
