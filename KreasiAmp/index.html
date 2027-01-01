@@ -1340,10 +1340,6 @@ function stationSub(st){
   var tags=(st.tags||"").split(",").map(function(t){return t.trim();}).filter(Boolean).slice(0,3).join(" • ");
   return [place,tags].filter(Boolean).join(" — ")||"Radio online";
 }
-function stationCodec(st){
-  var c=(st.codec||"").toUpperCase();
-  return (c||"STREAM")+(st.bitrate?" "+st.bitrate+"k":"");
-}
 function renderRadioList(ul){
   if(state.radioLoading){
     var li=document.createElement("li");li.className="pl-empty";li.style.cursor="default";
@@ -1368,23 +1364,19 @@ function renderRadioList(ul){
     if(isActive)li.className="active"+(state.radioPlaying?" playing":"");
     li.setAttribute("role","button");li.tabIndex=0;
     li.setAttribute("aria-label","Putar radio "+st.name);
-    var num=document.createElement("span");num.className="pl-num";num.textContent=(i+1)+".";
     var bars=document.createElement("span");bars.className="pl-bars";bars.innerHTML="<i></i><i></i><i></i>";
     var main=document.createElement("span");main.className="pl-main";
     var t=document.createElement("span");t.className="pl-title-t";t.textContent=st.name;
-    var a=document.createElement("span");a.className="pl-artist";a.textContent=stationSub(st);
-    main.appendChild(t);main.appendChild(a);
-    var dur=document.createElement("span");dur.className="pl-dur";dur.textContent=stationCodec(st);
+    main.appendChild(t);
+    var place=[st.state,st.country].filter(Boolean).join(", ");
+    if(place){var a=document.createElement("span");a.className="pl-artist";a.textContent=place;main.appendChild(a);}
     var star=document.createElement("button");star.type="button";
     star.className="pl-star"+(isFav(st)?" fav":"");
     star.textContent=isFav(st)?"★":"☆";
     star.setAttribute("aria-label",(isFav(st)?"Hapus dari favorit: ":"Tambah ke favorit: ")+st.name);
     star.addEventListener("click",function(ev){ev.stopPropagation();toggleFav(st);});
     li.dataset.variant=i%8;
-    li.dataset.stamp=["FM STEREO","ON AIR","SIDE A","LIVE","CrO\u2082 90","RADIO","HI-FI","STEREO"][i%8];
-    var cat=document.createElement("span");cat.className="pl-cat";
-    cat.textContent=["RADIO\nKASET","FM\nSTEREO","ON AIR\nLIVE","KREASI\nRADIO","C-90\nCHROME","SIARAN\nLANGSUNG","NOSTALGIA\nFM","HI-FI\nRADIO"][i%8];
-    li.appendChild(num);li.appendChild(bars);li.appendChild(main);li.appendChild(cat);li.appendChild(dur);li.appendChild(star);
+    li.appendChild(bars);li.appendChild(main);li.appendChild(star);
     li.addEventListener("click",function(){playStation(st,state.radioStations,i,0);});
     li.addEventListener("keydown",function(ev){
       if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();playStation(st,state.radioStations,i,0);}
